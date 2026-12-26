@@ -83,21 +83,21 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/jsx-no-new-object-as-prop",
-      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "sourceSha256": "2edab2feafce48fdaa68a3e8505bb7782129455784fac4bde9f85ee5f8e56037",
       "reason": "The four flagged object props at 951/968/975/981 go to the plain, non-memoized AssistantPanelPlugin. It consumes point-in-time fields into render and event handlers rather than using the object identity in a memo or effect dependency. Stabilizing these objects alone would not avoid the claimed child redraw; allocations still occur.",
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/assistant-plugin/AssistantPanelPlugin.tsx",
-          "sha256": "82ab39c3254798bebc6309e9340a95d92b26f473e05864dbb46bc71ceb4ff590",
-          "witnesses": ["5d88c984f2b2c03eabb68de88489578de5a4ae7bff3ad7473bdadfd1d1253867","e1b6b52f553aa811758fc54a23eca3577e0b883e58b8c3c4f61ef0b7015be113","f4f0c667777710640d51f4f7d5d32cda8d3601b39839cc7818bca99362dc6f81"]
+          "sha256": "5710f224ea2011eaf9013d60ddfc4eb2575b062ecb5a9044689e4de19526e649",
+          "witnesses": ["d2ac0b83b6f9c92365a55be164c771557bef84526425a869a83fd1acd7693d4b","efddff015b87ecd18acab4a175f9d6d7ece882b77445b08f4b0e39cfdda804b0","f4f0c667777710640d51f4f7d5d32cda8d3601b39839cc7818bca99362dc6f81"]
         }
       ],
-      "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
+      "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "sourceSha256": "2edab2feafce48fdaa68a3e8505bb7782129455784fac4bde9f85ee5f8e56037",
       "reason": "The independent pane resets at 196 and 251 are synchronous batches. The passive subscription at 334 calls neither setter in its setup: snapshot and event handlers run on socket delivery, and REST fallback runs on rejection. The paired page/loading snapshot setters share one synchronous delivery; that does not turn distinct deliveries into an effect-driven sequence of redraws. The app uses createRoot. This rebuts one redraw per setter, not the initial post-effect update.",
       "evidence": [
         {
@@ -111,12 +111,12 @@
           "witnesses": ["1902fbf75a4a66fed93f6f6add05992f76e6b5c12892b2382757533720b9f7a8","1943dfa8e95daace27621d85f6b3119f028d6cdc1f3cb9d02739d1c457df3ece","3d5f4cc79b58247f2e773e4a72b183696345356fbdc1385abdcd1b7dd0a3b666","46591d8cae3d38553942ee78a7d0a47239ea5c1cba94bc1d7f89d2dd2d7270da","824c8d2a2dc91e95d93206d75d701b1ca30ee1fd97fd6aa4ea3ce184ddd19366","a6f8b0f3204eec4ac4e6fd60b4c93b3850b9dcda0b20b9350888ad791014500d","c7c7617306487d6e9079e0330ccb9db3c9430107e8585f10752dd6baf0aa9609","c91b5ad1522512d91dc7c8e9dd8d90f8cc5f2375cb93e1972c9f1c8d8540f649","d431f409c043a4fa12830153ab739e2d260974000c03512104b3781038eb3f02"]
         }
       ],
-      "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
+      "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "sourceSha256": "2edab2feafce48fdaa68a3e8505bb7782129455784fac4bde9f85ee5f8e56037",
       "reason": "At 507–524 the viewport/side-panel observer sets only historyFullView; the three adjacent assignments are ref writes. A rerun due to historyFullView sets the same true value and cannot advance a chain of React state transitions. The resize witness triggers with history already open, without clicking history again.",
       "evidence": [
         {
@@ -125,7 +125,7 @@
           "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
         }
       ],
-      "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
+      "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
@@ -149,7 +149,7 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "sourceSha256": "2edab2feafce48fdaa68a3e8505bb7782129455784fac4bde9f85ee5f8e56037",
       "reason": "At 179–190 the destructured callbacks are local useEmbeddedAssistantSession commands, not component props. disconnectSession cancels the hook-owned stream (615–617); resumeActiveRun consults hook refs/status and attaches the existing run (619–631). Neither callback lifts state to a parent.",
       "evidence": [
         {
@@ -158,12 +158,12 @@
           "witnesses": ["2ae80655dd5cc00140a9414ca3f276807df49f7b89515f7b154586a5431c7c08"]
         }
       ],
-      "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
+      "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
-      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "sourceSha256": "2edab2feafce48fdaa68a3e8505bb7782129455784fac4bde9f85ee5f8e56037",
       "reason": "At 179–190 the destructured callbacks are local useEmbeddedAssistantSession commands, not component props. disconnectSession cancels the hook-owned stream (615–617); resumeActiveRun consults hook refs/status and attaches the existing run (619–631). Neither callback lifts state to a parent.",
       "evidence": [
         {
@@ -172,12 +172,12 @@
           "witnesses": ["2ae80655dd5cc00140a9414ca3f276807df49f7b89515f7b154586a5431c7c08"]
         }
       ],
-      "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
+      "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "sourceSha256": "2edab2feafce48fdaa68a3e8505bb7782129455784fac4bde9f85ee5f8e56037",
       "reason": "At 863–894 the flagged separator is an interactive vertical splitter: focusable, named, bounded by aria-value attributes, and operable by arrows and pointer drag. The recommended hr is a static divider, not an equivalent control. The layout witness exercises this separator independently of outer window resize.",
       "evidence": [
         {
@@ -186,7 +186,7 @@
           "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
         }
       ],
-      "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
+      "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/useAssistantPageReferenceSelection.ts",
@@ -229,7 +229,7 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "sourceSha256": "2edab2feafce48fdaa68a3e8505bb7782129455784fac4bde9f85ee5f8e56037",
       "reason": "This frame coordinates one assistant window; session I/O and settings reads are delegated to hooks. History visit ownership and resize presentation are distinct axes: closed/reopened visits reject old pagination, while narrowing a still-open history changes its presentation without ending or moving its owner. A single reducer is not required to express either invariant.",
       "evidence": [
         {
@@ -243,12 +243,12 @@
           "witnesses": ["d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826"]
         }
       ],
-      "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
+      "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "sourceSha256": "2edab2feafce48fdaa68a3e8505bb7782129455784fac4bde9f85ee5f8e56037",
       "reason": "This frame coordinates one assistant window; session I/O and settings reads are delegated to hooks. History visit ownership and resize presentation are distinct axes: closed/reopened visits reject old pagination, while narrowing a still-open history changes its presentation without ending or moving its owner. A single reducer is not required to express either invariant.",
       "evidence": [
         {
@@ -262,12 +262,12 @@
           "witnesses": ["d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826"]
         }
       ],
-      "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
+      "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "sourceSha256": "2edab2feafce48fdaa68a3e8505bb7782129455784fac4bde9f85ee5f8e56037",
       "reason": "Open/close and workspace identity retire UI selection and history lifetimes rather than projecting an immutable prop. Resize switches an already-open sidebar to full view without clearing it. The witnesses cover close/reopen pagination, replacement workspace snapshot ownership and the narrow-layout transition.",
       "evidence": [
         {
@@ -286,7 +286,7 @@
           "witnesses": ["c91b5ad1522512d91dc7c8e9dd8d90f8cc5f2375cb93e1972c9f1c8d8540f649"]
         }
       ],
-      "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
+      "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",

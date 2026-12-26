@@ -80,13 +80,13 @@
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "sourceSha256": "1fa5d0b51af8c8c649d7b100b6d9d4cb32d7067b843d4a7bd7684d6f07773309",
       "reason": "The page/tab effect retires prior scope across saved payload, save error and Studio intent. All setters write owned local state and neither the payload nor Studio intent feeds the scope dependencies. Root reconciliation combines selection and close in one updater; current, missing and removed roots are covered separately by the same-mounted Studio witness.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
-          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa",
-          "witnesses": ["1b029446c32575641ecc868ef709b4a8315532c9b77e44229f6fa722e69506d4","1ed3068b51f509aa1d6f23e973c059843deb8bf38cb84dc85466ff852f30e913","209c94b4d5b8fe5b477aed56339a05ce5ff2d6e15a8bb2bb4708374cab3ee920","2a89a5c126646f65319f75810a0c3cc732c34315a7e9fca259aef1c0711db28b","3df0591982aa1e4ca9e0d3dde30fbff2d3de96b9bc081f76881159e1820f64c6","416b3276e194779d4950e8cb96dd9de737f7a53b0b333bc939ff8fc24e844c14","6ba45a6424c9b80bf3a97e1be50244c6d40362b929c5077a6e6d14cae79b718b","9a1f5916f0cfa22e6bf2ffa73e6450308c0daaae455d9db085858faeef6004ba","c51e043904a3873f43db1a25c4c22ff5d76b003404015cbd877e77706308dba3","d84685e440f4d00b3d49c6478b5eb47a800da85fa7663f1a64f0a0e4df2329b2"]
+          "sha256": "f83446bfe9b7780fe7bdc07569b3c36dbce0e50824beb1a4477605a96038c4b3",
+          "witnesses": ["04044a4e184b43a959ad65782a30d021e8d4e3d84017409674ea4b00d97987ce","424c1c8255d1b7d8bfdb90100f6bab58d977a3b4fc8546581bf91971e9771ebc","4805f7e0e6d3ae86645a8e4fef342d5998274198dd026be0dfa5c44125ac5ecd","5ae0f6d7177d0135330cafe26f094b9c5d5715dd4e1659bb98fe84c21141661f","6bfcb148f20651f4428f50b663d365ac7536bddd4fad5abeafcb4599560cabc5","9a656f2cc3b441adf9439dd55a7fd329ca9541c70798a5a28e47dccdd0d63756","a4acf3416774f12c68ec25a35cd511abdc3d488f0bca8f8dcd20f6dc9a4643a4","ad2e3a0efeffc806037f5f9d4d994a349335e7d8d9496e896e034c94a0d13a6b","b464a9e0d7a7c1422cd2d86b28249f776359afc692eca6bfc5d6d8bc3ccef73c","c90593a6184b31f8badf5c295f2e994aa6be385579077cdbb7bcaf088e6be421"]
         },
         {
           "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-design-persistence.ts",
@@ -94,7 +94,7 @@
           "witnesses": ["cb3caca3abab55c1beddfab7c7ea1e336db1fbae572cf660138faf0523f24eb7"]
         }
       ],
-      "targets": ["546a725244e517524b69e92f6fd40f3bf80b32ed790988c27f02f8bc0db93baf"]
+      "targets": ["52a60f8c84afe7a26010cf3827f63e40a8c9b111bb4f941fc2f951c0af9f57ea"]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
@@ -120,18 +120,18 @@
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-derived-state-effect",
-      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "sourceSha256": "1fa5d0b51af8c8c649d7b100b6d9d4cb32d7067b843d4a7bd7684d6f07773309",
       "reason": "The page/tab transition discards old unsaved UI intent and save/error receipts, not a calculation reconstructed from new inputs. The same-mounted Studio test shows new content that still contains the selected root preserves open intent, whereas removing the root clears it.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
-          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa",
-          "witnesses": ["1b029446c32575641ecc868ef709b4a8315532c9b77e44229f6fa722e69506d4","1ed3068b51f509aa1d6f23e973c059843deb8bf38cb84dc85466ff852f30e913","209c94b4d5b8fe5b477aed56339a05ce5ff2d6e15a8bb2bb4708374cab3ee920","2a89a5c126646f65319f75810a0c3cc732c34315a7e9fca259aef1c0711db28b","3df0591982aa1e4ca9e0d3dde30fbff2d3de96b9bc081f76881159e1820f64c6","416b3276e194779d4950e8cb96dd9de737f7a53b0b333bc939ff8fc24e844c14","6ba45a6424c9b80bf3a97e1be50244c6d40362b929c5077a6e6d14cae79b718b","9a1f5916f0cfa22e6bf2ffa73e6450308c0daaae455d9db085858faeef6004ba","c51e043904a3873f43db1a25c4c22ff5d76b003404015cbd877e77706308dba3","d84685e440f4d00b3d49c6478b5eb47a800da85fa7663f1a64f0a0e4df2329b2"]
+          "sha256": "f83446bfe9b7780fe7bdc07569b3c36dbce0e50824beb1a4477605a96038c4b3",
+          "witnesses": ["04044a4e184b43a959ad65782a30d021e8d4e3d84017409674ea4b00d97987ce","424c1c8255d1b7d8bfdb90100f6bab58d977a3b4fc8546581bf91971e9771ebc","4805f7e0e6d3ae86645a8e4fef342d5998274198dd026be0dfa5c44125ac5ecd","5ae0f6d7177d0135330cafe26f094b9c5d5715dd4e1659bb98fe84c21141661f","6bfcb148f20651f4428f50b663d365ac7536bddd4fad5abeafcb4599560cabc5","9a656f2cc3b441adf9439dd55a7fd329ca9541c70798a5a28e47dccdd0d63756","a4acf3416774f12c68ec25a35cd511abdc3d488f0bca8f8dcd20f6dc9a4643a4","ad2e3a0efeffc806037f5f9d4d994a349335e7d8d9496e896e034c94a0d13a6b","b464a9e0d7a7c1422cd2d86b28249f776359afc692eca6bfc5d6d8bc3ccef73c","c90593a6184b31f8badf5c295f2e994aa6be385579077cdbb7bcaf088e6be421"]
         },
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-          "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5",
-          "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092","f356bdf4c33f29f1ba6bc6bfe7034b83e9817e714727ccf83ada14a474d89fde"]
+          "sha256": "0193f6adaee5af87c1b068a2c56759280ddc93edc28ee9f057b535528463e146",
+          "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","54a138b5cf489ed473c317982119f635510817793184cfd77ba87f324804a838","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092"]
         },
         {
           "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-design-persistence.ts",
@@ -139,7 +139,7 @@
           "witnesses": ["cb3caca3abab55c1beddfab7c7ea1e336db1fbae572cf660138faf0523f24eb7"]
         }
       ],
-      "targets": ["546a725244e517524b69e92f6fd40f3bf80b32ed790988c27f02f8bc0db93baf"]
+      "targets": ["52a60f8c84afe7a26010cf3827f63e40a8c9b111bb4f941fc2f951c0af9f57ea"]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
@@ -168,13 +168,13 @@
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "sourceSha256": "1fa5d0b51af8c8c649d7b100b6d9d4cb32d7067b843d4a7bd7684d6f07773309",
       "reason": "FrontStagePageBody composes the scoped persistent canvas, assembly overlays and separately lazy Studio. Persistence and refresh have dedicated controllers; retained canvas and nested overlay tests exercise the composition. This review is about ownership, not a claim that the component is short.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-          "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5",
-          "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092","f356bdf4c33f29f1ba6bc6bfe7034b83e9817e714727ccf83ada14a474d89fde"]
+          "sha256": "0193f6adaee5af87c1b068a2c56759280ddc93edc28ee9f057b535528463e146",
+          "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","54a138b5cf489ed473c317982119f635510817793184cfd77ba87f324804a838","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092"]
         },
         {
           "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-design-persistence.ts",
@@ -183,30 +183,30 @@
         },
         {
           "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts",
-          "sha256": "d6269554f85977b6e16148583db9eeb060bf3cea0302981a671b68d0546ca299",
-          "witnesses": ["f8fee4eb5e4bb4fbcadd73a53a40a32fc227571c3efb0ff6ba0d21af2224355a"]
+          "sha256": "c307eaa49e091a73feacfa65607169e242d8603ad1f5faa9cb47de44a2fd10f1",
+          "witnesses": ["969514b3535f31d02042c07834607d6ac57ed03cc226fef72ef46aa5716becef"]
         }
       ],
-      "targets": ["94543a05f0b9fc315d14c6b8d63dc91d327a83b621c6675a51b8f6d805723d34"]
+      "targets": ["f2386e5cba603ebca3f96f7cccac24e2de5a038f6222c892c1354ad568f3cb48"]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-many-boolean-props",
-      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "sourceSha256": "1fa5d0b51af8c8c649d7b100b6d9d4cb32d7067b843d4a7bd7684d6f07773309",
       "reason": "Page-content load, block-root load, retained runtime activity and nested route membership can be true independently. The runtime-canvas tests exercise retained runtime amid loading/validation; a single visual mode would not express the independent inputs.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-          "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5",
-          "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092","f356bdf4c33f29f1ba6bc6bfe7034b83e9817e714727ccf83ada14a474d89fde"]
+          "sha256": "0193f6adaee5af87c1b068a2c56759280ddc93edc28ee9f057b535528463e146",
+          "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","54a138b5cf489ed473c317982119f635510817793184cfd77ba87f324804a838","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092"]
         }
       ],
-      "targets": ["94543a05f0b9fc315d14c6b8d63dc91d327a83b621c6675a51b8f6d805723d34"]
+      "targets": ["f2386e5cba603ebca3f96f7cccac24e2de5a038f6222c892c1354ad568f3cb48"]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "sourceSha256": "1fa5d0b51af8c8c649d7b100b6d9d4cb32d7067b843d4a7bd7684d6f07773309",
       "reason": "The reported calls are setSavedPageContent/setBlockSaveError returned directly from a local persistence hook, not props or parent callbacks. The hook declares both via useState and reports neither reset to its callers as a side channel.",
       "evidence": [
         {
@@ -215,21 +215,21 @@
           "witnesses": ["cb3caca3abab55c1beddfab7c7ea1e336db1fbae572cf660138faf0523f24eb7"]
         }
       ],
-      "targets": ["546a725244e517524b69e92f6fd40f3bf80b32ed790988c27f02f8bc0db93baf"]
+      "targets": ["52a60f8c84afe7a26010cf3827f63e40a8c9b111bb4f941fc2f951c0af9f57ea"]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "sourceSha256": "1fa5d0b51af8c8c649d7b100b6d9d4cb32d7067b843d4a7bd7684d6f07773309",
       "reason": "renderAssemblyOverlays() is an ordinary function call returning imported canvas/component element types. The base and nested runtime fixture exercise persistent canvas state across composition and validation; the helper is not used as a JSX component type.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-          "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5",
-          "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092","f356bdf4c33f29f1ba6bc6bfe7034b83e9817e714727ccf83ada14a474d89fde"]
+          "sha256": "0193f6adaee5af87c1b068a2c56759280ddc93edc28ee9f057b535528463e146",
+          "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","54a138b5cf489ed473c317982119f635510817793184cfd77ba87f324804a838","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092"]
         }
       ],
-      "targets": ["546a725244e517524b69e92f6fd40f3bf80b32ed790988c27f02f8bc0db93baf","ba63171faacd307f69a81694b0fef54518a4c0e19a7133463713337d1b0f9d1f"]
+      "targets": ["52a60f8c84afe7a26010cf3827f63e40a8c9b111bb4f941fc2f951c0af9f57ea","ba63171faacd307f69a81694b0fef54518a4c0e19a7133463713337d1b0f9d1f"]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontstageWorkspacePage.tsx",
@@ -268,13 +268,13 @@
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/jsx-no-new-function-as-prop",
-      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
-      "reason": "One workspace action menu binds rename to current selectedPageNode; refresh is only invoked on activation. This is not a list of memoized rows. The action callback must route to the current page rather than capture a stale selection.",
+      "sourceSha256": "1fa5d0b51af8c8c649d7b100b6d9d4cb32d7067b843d4a7bd7684d6f07773309",
+      "reason": "PageWorkspaceActionMenu forwards the selected layout mode to the current document handler. The menu is not memoized and does not subscribe by onLayoutModeChange identity. The design controls and action menu tests cover layout selection, not stable callback identity.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
-          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa",
-          "witnesses": ["1b029446c32575641ecc868ef709b4a8315532c9b77e44229f6fa722e69506d4","1ed3068b51f509aa1d6f23e973c059843deb8bf38cb84dc85466ff852f30e913","209c94b4d5b8fe5b477aed56339a05ce5ff2d6e15a8bb2bb4708374cab3ee920","2a89a5c126646f65319f75810a0c3cc732c34315a7e9fca259aef1c0711db28b","3df0591982aa1e4ca9e0d3dde30fbff2d3de96b9bc081f76881159e1820f64c6","416b3276e194779d4950e8cb96dd9de737f7a53b0b333bc939ff8fc24e844c14","6ba45a6424c9b80bf3a97e1be50244c6d40362b929c5077a6e6d14cae79b718b","9a1f5916f0cfa22e6bf2ffa73e6450308c0daaae455d9db085858faeef6004ba","c51e043904a3873f43db1a25c4c22ff5d76b003404015cbd877e77706308dba3","d84685e440f4d00b3d49c6478b5eb47a800da85fa7663f1a64f0a0e4df2329b2"]
+          "sha256": "f83446bfe9b7780fe7bdc07569b3c36dbce0e50824beb1a4477605a96038c4b3",
+          "witnesses": ["04044a4e184b43a959ad65782a30d021e8d4e3d84017409674ea4b00d97987ce","424c1c8255d1b7d8bfdb90100f6bab58d977a3b4fc8546581bf91971e9771ebc","4805f7e0e6d3ae86645a8e4fef342d5998274198dd026be0dfa5c44125ac5ecd","5ae0f6d7177d0135330cafe26f094b9c5d5715dd4e1659bb98fe84c21141661f","6bfcb148f20651f4428f50b663d365ac7536bddd4fad5abeafcb4599560cabc5","9a656f2cc3b441adf9439dd55a7fd329ca9541c70798a5a28e47dccdd0d63756","a4acf3416774f12c68ec25a35cd511abdc3d488f0bca8f8dcd20f6dc9a4643a4","ad2e3a0efeffc806037f5f9d4d994a349335e7d8d9496e896e034c94a0d13a6b","b464a9e0d7a7c1422cd2d86b28249f776359afc692eca6bfc5d6d8bc3ccef73c","c90593a6184b31f8badf5c295f2e994aa6be385579077cdbb7bcaf088e6be421"]
         },
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/PageWorkspaceActionMenu.test.tsx",
@@ -282,7 +282,7 @@
           "witnesses": ["4f644f22cf24c602a366404afdbfbef006e5798d41aa26cca5dbfd0f1c958f49","8ab29ed2a57e84667b7cfb3c8af8ae08ae04e4b0a93c895cd25f2aef75c1adb0","c04fa76cb3c48818383cd3e5c4568c6ce9bf25667ef58dae0ee309c5af60c778"]
         }
       ],
-      "targets": ["546a725244e517524b69e92f6fd40f3bf80b32ed790988c27f02f8bc0db93baf"]
+      "targets": ["52a60f8c84afe7a26010cf3827f63e40a8c9b111bb4f941fc2f951c0af9f57ea"]
     }
   ]
 }
