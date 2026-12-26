@@ -14,7 +14,7 @@ import { ProfileForm } from '../components/ProfileForm';
 import { AuthenticationMethodsPanel } from '../components/AuthenticationMethodsPanel';
 import { getMeSections, type MeSectionKey } from '../lib/me-sections';
 import './me-page.css';
-import { i18nText } from '../../../shared/i18n/text';
+import { useTranslation } from 'react-i18next';
 
 const profileQueryKey = ['me', 'profile'] as const;
 
@@ -27,6 +27,7 @@ export function MePage({
 }: {
   requestedSectionKey?: MeSectionKey;
 }) {
+  const { t } = useTranslation('me');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const sessionStatus = useAuthStore((state) => state.sessionStatus);
@@ -98,8 +99,8 @@ export function MePage({
     return (
       <Result
         status="warning"
-        title={i18nText('me', 'auto.profile_unavailable')}
-        subTitle={i18nText('me', 'auto.session_missing_user_context')}
+        title={t('auto.profile_unavailable')}
+        subTitle={t('auto.session_missing_user_context')}
       />
     );
   }
@@ -107,15 +108,15 @@ export function MePage({
   if (!fallbackSection) {
     return (
       <SectionPageLayout
-        pageTitle={i18nText('me', 'auto.profile')}
-        pageDescription={i18nText('me', 'auto.profile_description')}
+        pageTitle={t('auto.profile')}
+        pageDescription={t('auto.profile_description')}
         navItems={[]}
         activeKey=""
         contentWidth="narrow"
         emptyState={
           <Result
             status="info"
-            title={i18nText('me', 'auto.account_has_no_content')}
+            title={t('auto.account_has_no_content')}
           />
         }
       >
@@ -130,8 +131,8 @@ export function MePage({
 
   return (
     <SectionPageLayout
-      pageTitle={i18nText('me', 'auto.profile')}
-      pageDescription={i18nText('me', 'auto.profile_description')}
+      pageTitle={t('auto.profile')}
+      pageDescription={t('auto.profile_description')}
       navItems={visibleSections}
       activeKey={activeSection.key}
       contentWidth="narrow"
@@ -143,8 +144,8 @@ export function MePage({
             canEdit={canUpdateProfile}
             statusLabel={
               sessionStatus === 'authenticated'
-                ? i18nText('me', 'auto.logged_in')
-                : i18nText('me', 'auto.not_logged_in')
+                ? t('auto.logged_in')
+                : t('auto.not_logged_in')
             }
             submitting={profileMutation.isPending}
             errorMessage={getErrorMessage(profileMutation.error)}

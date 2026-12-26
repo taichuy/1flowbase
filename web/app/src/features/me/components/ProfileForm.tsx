@@ -188,7 +188,7 @@ export function ProfileForm({
               </Descriptions.Item>
               <Descriptions.Item
                 label={t('profile.fields.introduction')}
-                span={3}
+                span="filled"
               >
                 {me.introduction || (
                   <Typography.Text
