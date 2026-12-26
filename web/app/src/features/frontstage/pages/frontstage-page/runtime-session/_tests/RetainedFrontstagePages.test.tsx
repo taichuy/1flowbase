@@ -117,10 +117,10 @@ describe('retained mounted page sessions', () => {
     utils.rerender(dock(false));
     callbacks.get('a/t1')?.('b');
     expect(navigate).not.toHaveBeenCalled();
-    expect(button.getAttribute('data-context-active')).toBe('false');
+    expect(button).toHaveAttribute('data-context-active', 'false');
     utils.rerender(dock(true));
     expect(screen.getByTestId('a/t1')).toBe(button);
-    expect(button.textContent).toBe('1');
+    expect(button).toHaveTextContent('1');
     callbacks.get('a/t1')?.('b');
     expect(navigate).toHaveBeenCalledOnce();
   });

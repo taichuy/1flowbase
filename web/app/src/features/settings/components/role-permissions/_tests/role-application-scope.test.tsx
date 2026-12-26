@@ -453,23 +453,23 @@ describe('RoleApplicationScopeSection', () => {
     const toggle = screen.getByRole('switch', { name: '包含共享应用' });
     fireEvent.click(toggle);
     await screen.findByText('共享');
-    expect(screen.queryByRole('button', { name: /移\s*除/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /移\s*除/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /添加应用/ }));
     const picker = within(screen.getByRole('dialog'));
     await picker.findByText('codex');
     fireEvent.click(picker.getAllByRole('checkbox')[1]);
     fireEvent.click(picker.getByRole('button', { name: '添加 (1)' }));
     expect(screen.queryByText('手动添加 1 项')).not.toBeInTheDocument();
-    expect(screen.queryByText('codex')).toBeNull();
+    expect(screen.queryByText('codex')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '下一页' }));
     await screen.findByText('codex');
     expect(screen.getByText('共享')).toBeInTheDocument();
     expect(screen.getByText('手动')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /移\s*除/ }));
     expect(screen.getByText('codex')).toBeInTheDocument();
-    expect(screen.queryByText('手动')).toBeNull();
+    expect(screen.queryByText('手动')).not.toBeInTheDocument();
     fireEvent.click(toggle);
-    expect(screen.queryByText('codex')).toBeNull();
+    expect(screen.queryByText('codex')).not.toBeInTheDocument();
     fireEvent.click(toggle);
     await screen.findByText('claude');
     expect(fetchApps).toHaveBeenLastCalledWith(
@@ -511,7 +511,7 @@ describe('RoleApplicationScopeSection', () => {
     }));
     renderSection();
     await screen.findByText('claude');
-    expect(screen.queryByText('共享')).toBeNull();
+    expect(screen.queryByText('共享')).not.toBeInTheDocument();
     expect(fetchApps.mock.calls[0][1]).not.toHaveProperty('include_shared');
     const toggle = screen.getByRole('switch', { name: '包含共享应用' });
     fireEvent.click(toggle);
@@ -521,10 +521,10 @@ describe('RoleApplicationScopeSection', () => {
     expect(screen.queryByText('手动添加 1 项')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /移\s*除/ }));
     expect(screen.getByText('claude')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /移\s*除/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /移\s*除/ })).not.toBeInTheDocument();
     fireEvent.click(toggle);
-    expect(screen.queryByText('claude')).toBeNull();
-    expect(screen.queryByText('codex')).toBeNull();
+    expect(screen.queryByText('claude')).not.toBeInTheDocument();
+    expect(screen.queryByText('codex')).not.toBeInTheDocument();
     expect(screen.queryByText('手动添加 0 项')).not.toBeInTheDocument();
   });
 

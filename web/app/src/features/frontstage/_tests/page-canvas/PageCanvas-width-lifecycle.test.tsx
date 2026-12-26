@@ -110,7 +110,7 @@ describe('PageCanvas width lifecycle', () => {
         const slot = screen.getByTestId('block-slot-wide-block');
         expect(slot.style.contentVisibility).toBe(local ? 'visible' : 'auto');
         expect(slot.style.height).toBe(local ? 'auto' : '100%');
-        if (local) expect(slot.style.minHeight).toBe('100%');
+        if (local) expect(slot).toHaveStyle({minHeight:'100%'});
         act(() => {
           Object.defineProperty(window, 'innerHeight', {
             configurable: true,

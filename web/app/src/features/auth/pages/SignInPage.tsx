@@ -191,7 +191,7 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
           previous &&
           previous.actorId === snapshot.actor.id &&
           previous.workspaceId === snapshot.actor.current_workspace_id &&
-          /^\/(?![\/\\])/.test(previous.path)
+          /^\/(?![/\\])/.test(previous.path)
             ? previous.path
             : '/';
         startEarlyConsoleStartupFlight(snapshot, target);

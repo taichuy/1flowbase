@@ -98,8 +98,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/pages/SignInPage.tsx",
-          "sha256": "b276caf0bdc01aa581902d50f089905b912899a8bfa80b988fce9bd20d13ef94",
-          "witnesses": ["3903ad8a88cd6d6c32e0fdf275946907feac52fc8dfc2b05b4dcd4341a67887b"]
+          "sha256": "411ce5ed73c77aa6c08fc1372bafb345d13d5d509de53fe4a35830bc1adc19da",
+          "witnesses": ["b60027c565bf431ead40fcf411b86ef6e1e8f13220e95ba05986a328ef1d3bd2"]
         },
         {
           "file": "web/app/src/features/auth/lib/public-system-metadata.ts",

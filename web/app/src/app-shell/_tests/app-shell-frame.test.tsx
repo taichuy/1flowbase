@@ -169,7 +169,7 @@ describe('AppShellFrame', () => {
       expect(screen.getByRole('link', { name: 'Me' })).toHaveAttribute('href','/me');
       await domEvents.click(screen.getByRole('button', { name: 'More' }));
       await waitFor(() => expect(screen.getByText('Share page')).toBeVisible());
-      expect(screen.queryByText('Server settings')).toBeNull();
+      expect(screen.queryByText('Server settings')).not.toBeInTheDocument();
     } finally { ua.mockRestore(); }
   });
 
@@ -180,8 +180,8 @@ describe('AppShellFrame', () => {
       expect(await screen.findByText('Server settings')).toBeVisible();
       expect(screen.getByText('Root')).toBeVisible();
       expect(document.querySelector('.mobile-identity')).toHaveTextContent('root');
-      expect(screen.queryByText('Content')).toBeNull();
-      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.queryByText('Content')).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(screen.getByRole('link',{name:'Me'})).toHaveAttribute('aria-current','page');
       await domEvents.click(screen.getByText('Language'));
       const sheet = await screen.findByRole('dialog');
@@ -190,7 +190,7 @@ describe('AppShellFrame', () => {
       expect(document.querySelector('.app-dock')).not.toBeNull();
       expect(document.querySelector('.mobile-identity')).toHaveTextContent('root');
       await domEvents.click(within(sheet).getByRole('button', {name:'Close'}));
-      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       expect(await screen.findByText('Server settings')).toBeVisible();
       await domEvents.click(screen.getByText('Language'));
       await domEvents.click(within(await screen.findByRole('dialog')).getByText('Chinese'));

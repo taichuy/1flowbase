@@ -47,7 +47,7 @@ test('retries a rejected editor import without leaving a rejected lazy boundary'
   );
   fireEvent.click(await screen.findByRole('button'));
   await waitFor(() => expect(editorHarness.props).not.toBeNull());
-  expect(screen.queryByRole('button')).toBeNull();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });
 
 test('AC-001 accepts React default imports supported by the Native React runtime', async () => {
@@ -321,7 +321,7 @@ test('keeps one window loader through drawer, runtime, editor mount and source r
   view.rerender(studio(false));
   expect(loader).not.toBeInTheDocument();
   view.rerender(studio(true));
-  expect(screen.queryByRole('status', { name: 'thinking' })).toBeNull();
+  expect(screen.queryByRole('status', { name: 'thinking' })).not.toBeInTheDocument();
 });
 
 test('closing a narrow window never writes its fallback size to the workspace', async () => {
@@ -336,7 +336,7 @@ test('closing a narrow window never writes its fallback size to the workspace', 
     const view = render(window(true));
     expect(screen.getByRole('dialog')).toBeVisible();
     view.rerender(window(false));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     view.rerender(window(true));
     expect(screen.getByRole('dialog')).toBeVisible();
   } finally {

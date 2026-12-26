@@ -180,7 +180,7 @@ describe('Navigation', () => {
       }
     ]);
     renderNavigation('/route/pages/overview');
-    const navigation = await screen.findByRole('navigation', { name: 'Primary' });
+    const navigation = await screen.findByRole('navigation', { name: '主导航' });
     expect(
       await within(navigation).findByRole('link', { name: '账号' })
     ).toHaveAttribute('href', '/route');
@@ -194,6 +194,7 @@ describe('Navigation', () => {
       within(drawer).getByRole('link', { name: 'Custom page' })
     ).toBeInTheDocument();
     await act(() => appI18n.changeLanguage('en_US'));
+    expect(navigation).toHaveAccessibleName('Primary');
     expect(
       await within(navigation).findByRole('link', { name: 'Account' })
     ).toBeInTheDocument();
@@ -350,7 +351,7 @@ describe('Navigation', () => {
 
     renderNavigation('/sales/pages/page-sales/tabs/tab-1');
 
-    const nav = await screen.findByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: '主导航' });
     expect(
       await within(nav).findByRole('link', { name: '销售' })
     ).toHaveAttribute('href', '/sales');
@@ -522,7 +523,7 @@ describe('Navigation', () => {
 
     renderNavigation('/templates');
 
-    const nav = await screen.findByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: '主导航' });
     expect(nav).toHaveClass('app-shell-navigation');
     expect(within(nav).getByRole('menu')).toHaveClass('app-shell-menu');
     const addMenuButton = await within(nav).findByRole('button', {
@@ -588,7 +589,7 @@ describe('Navigation', () => {
 
     renderNavigation('/embedded-apps');
 
-    const nav = await screen.findByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: '主导航' });
 
     expect(within(nav).queryByRole('link', { name: '工作台' })).not.toBeInTheDocument();
     expect(
@@ -630,7 +631,7 @@ describe('Navigation', () => {
 
     renderNavigation('/embedded-apps');
 
-    const nav = await screen.findByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: '主导航' });
     await waitFor(() => {
       expect(
         within(nav).queryByRole('link', { name: '工作台' })
@@ -653,7 +654,7 @@ describe('Navigation', () => {
 
     renderNavigation('/embedded-apps');
 
-    const nav = await screen.findByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: '主导航' });
     expect(
       await within(nav).findByText('控制台导航加载失败')
     ).toBeInTheDocument();

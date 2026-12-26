@@ -65,7 +65,7 @@ export function EmbeddedAgentAssistant({
           aria-pressed={open}
           onClick={toggleAssistant}
         >
-          AI
+          {i18nText('appShell', 'dock.assistant_short')}
         </Button>
       ) : (
         <Tooltip title={label}>
@@ -85,7 +85,7 @@ export function EmbeddedAgentAssistant({
                     className="app-shell-design-block"
                     role="button"
                   >
-                    AI
+                    {i18nText('appShell', 'dock.assistant_short')}
                   </span>
                 )
               }

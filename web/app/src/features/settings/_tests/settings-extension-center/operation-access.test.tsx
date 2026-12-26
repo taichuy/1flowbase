@@ -43,7 +43,9 @@ describe('Extension center exact operations', () => {
     const detail = await screen.findByRole('dialog');
     await click(within(detail).getByRole('tab', { name: /安装历史/ }));
     const previous = within(detail).getByText('0.9.0').closest('li')!;
-    expect(within(previous).getByRole('button', { name: '切换' })).toHaveProperty('disabled', !allowed);
+    const button = within(previous).getByRole('button', { name: '切换' });
+    if (allowed) expect(button).toBeEnabled();
+    else expect(button).toBeDisabled();
   });
 
   test('one install grant leaves upload and update-check disabled', async () => {

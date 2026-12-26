@@ -38,6 +38,7 @@
     "unavailable": "Device action unavailable"
   },
   "auto": {
+    "primary_navigation": "Primary",
     "console_navigation_load_failed": "Console navigation failed to load",
     "console_navigation_loading": "Loading console navigation",
     "assistant": "AI assistant",

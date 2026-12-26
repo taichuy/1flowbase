@@ -411,10 +411,10 @@ describe('FrontStagePage block arrange actions', () => {
     expect(edit.querySelector('svg')).toBe(icon);
     expect(blockTreeApi.fetchFrontstageBlockNodeCode).toHaveBeenCalledTimes(1);
     await clickAndFlush(within(dialog).getByRole('button', {name:'关闭'}));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await finishOpening();
     expect(loader).not.toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(getBlockRow('hero')).toBe(hero);
   });
 
@@ -428,11 +428,11 @@ describe('FrontStagePage block arrange actions', () => {
     await clickBlockToolbar('hero', '编辑区块');
     expect(screen.getByRole('dialog')).toBeVisible();
     view.setActive(false);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await finishOpening();
     view.setActive(true);
     expect(getBlockRow('hero')).toBe(hero);
-    expect(screen.queryByTestId('frontstage-jsx-studio-hero')).toBeNull();
+    expect(screen.queryByTestId('frontstage-jsx-studio-hero')).not.toBeInTheDocument();
 
     await clickBlockToolbar('hero', '编辑区块');
     expect(
@@ -466,7 +466,7 @@ describe('FrontStagePage block arrange actions', () => {
     fireEvent.change(editor, { target: { value: draft } });
     expect(editor).toHaveValue(draft);
     view.setActive(false);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     view.setActive(true);
     const reopened = within(screen.getByRole('dialog'));
     expect(await reopened.findByDisplayValue(draft)).toBeVisible();
@@ -490,12 +490,12 @@ describe('FrontStagePage block arrange actions', () => {
     });
     expect(
       within(screen.getByRole('dialog')).queryByRole('status', { name: 'thinking' })
-    ).toBeNull();
+    ).not.toBeInTheDocument();
     await clickAndFlush(retry);
     expect(
       await screen.findByRole('textbox', { name: 'Studio draft' })
     ).toBeVisible();
-    expect(screen.queryByText('重试')).toBeNull();
+    expect(screen.queryByText('重试')).not.toBeInTheDocument();
   });
 
   test('mounts the drawer only on edit and retains its component instance across close/reopen', async () => {

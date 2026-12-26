@@ -120,7 +120,7 @@ describe('createSettingsChromeMenuItems', () => {
       const trigger = screen.getByLabelText('设置');
       fireEvent.mouseEnter(trigger);
       expect(await screen.findByText('控制台导航加载中')).toBeInTheDocument();
-      expect(screen.queryByText('auto.data_source')).toBeNull();
+      expect(screen.queryByText('auto.data_source')).not.toBeInTheDocument();
       await act(async () => rejectLoad(new Error('offline')));
       expect(await screen.findByText('控制台导航加载失败')).toBeInTheDocument();
       fireEvent.focus(trigger);

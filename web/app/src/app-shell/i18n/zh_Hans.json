@@ -38,6 +38,7 @@
     "unavailable": "暂时无法调用设备功能"
   },
   "auto": {
+    "primary_navigation": "主导航",
     "console_navigation_load_failed": "控制台导航加载失败",
     "console_navigation_loading": "控制台导航加载中",
     "assistant": "AI 助手",

@@ -307,6 +307,10 @@ export function FrontstageWorkspacePage({
     selectedPageId,
     tabRef
   ]);
+  const { refetch: refetchPageTree } = pageTreeQuery;
+  const { refetch: refetchPageTabs } = pageTabsQuery;
+  const { refetch: refetchPageContent } = pageContentQuery;
+  const { refetch: refetchBlockRoots } = blockRootsQuery;
   useEffect(() => {
     if (
       !active ||
@@ -337,10 +341,10 @@ export function FrontstageWorkspacePage({
       },
       fallback: async () => {
         await Promise.all([
-          pageTreeQuery.refetch(),
-          pageTabsQuery.refetch(),
-          pageContentQuery.refetch(),
-          blockRootsQuery.refetch()
+          refetchPageTree(),
+          refetchPageTabs(),
+          refetchPageContent(),
+          refetchBlockRoots()
         ]);
       }
     });
@@ -355,10 +359,10 @@ export function FrontstageWorkspacePage({
     key,
     workspaceId,
     queryClient,
-    pageTreeQuery.refetch,
-    pageTabsQuery.refetch,
-    pageContentQuery.refetch,
-    blockRootsQuery.refetch
+    refetchPageTree,
+    refetchPageTabs,
+    refetchPageContent,
+    refetchBlockRoots
   ]);
   if (notice?.key === key && notice.denied)
     return (

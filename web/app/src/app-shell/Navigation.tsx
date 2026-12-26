@@ -440,7 +440,7 @@ export function Navigation({
           })
         ];
   return (
-    <nav className={dock ? "app-dock-nav" : "app-shell-navigation"} aria-label="Primary">
+    <nav className={dock ? "app-dock-nav" : "app-shell-navigation"} aria-label={t('auto.primary_navigation')}>
       <Button
         aria-expanded={isMobileNavigationOpen}
         aria-haspopup="dialog"

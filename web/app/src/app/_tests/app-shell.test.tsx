@@ -120,7 +120,7 @@ describe('App shell', () => {
       expect(await screen.findByRole('heading', { name: 'Configured system' }, { timeout: 10_000 })).toBeInTheDocument();
 
       const header = screen.getByRole('banner');
-      const primaryNavigation = screen.getByRole('navigation', { name: 'Primary' });
+      const primaryNavigation = screen.getByRole('navigation', { name: /^(Primary|主导航)$/ });
 
       expect(header).not.toHaveStyle('--app-shell-edge-gap: 5%');
       expect(within(primaryNavigation).getByRole('menu')).toBeInTheDocument();

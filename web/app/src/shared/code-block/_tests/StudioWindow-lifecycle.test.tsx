@@ -70,7 +70,8 @@ test('source failure releases the opening gate even before Monaco mounts', () =>
   expect(loader).not.toBeInTheDocument();
   expect(screen.getByRole('alert')).toHaveTextContent('Source unavailable');
   view.rerender(studio());
-  expect(screen.getByRole('dialog').querySelector('[inert]')).toBeNull();
+  const dialog = screen.getByRole('dialog');
+  expect(dialog.querySelector('[inert]')).toBeNull();
 });
 
 test('changing the requested section keeps the same mounted editor', () => {
@@ -81,7 +82,7 @@ test('changing the requested section keeps the same mounted editor', () => {
   view.rerender(studio({ failed: true, initialSection: 'run' }));
   expect(screen.getByText('Run panel')).toBeVisible();
   view.rerender(studio({ failed: true }));
-  expect(screen.queryByText('Run panel')).toBeNull();
+  expect(screen.queryByText('Run panel')).not.toBeInTheDocument();
   expect(editor).toBeInTheDocument();
 });
 
@@ -94,7 +95,7 @@ test('reopening resets the section but still guards the unchanged dirty document
   expect(screen.getByText('Run panel')).toBeVisible();
   view.rerender(studio({ open: false }));
   view.rerender(studio({ failed: true }));
-  expect(screen.queryByText('Run panel')).toBeNull();
+  expect(screen.queryByText('Run panel')).not.toBeInTheDocument();
   fireEvent.click(action('auto.close'));
   expect(confirm).toHaveBeenCalledOnce();
 });

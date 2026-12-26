@@ -47,25 +47,25 @@ afterEach(() => {
   route.profile = false;
 });
 test('keeps the committed page and tab across dock navigation, but not across sessions', () => {
-  const ui = render(view());
+  const { rerender, unmount } = render(view());
   try {
     const input = screen.getByLabelText('draft');
     fireEvent.change(input, { target: { value: 'work in progress' } });
     route.profile = true;
-    ui.rerender(view());
+    rerender(view());
     expect(input.closest('[hidden]')).not.toBeNull();
-    expect(screen.getByText('home').getAttribute('href')).toBe(
-      '/work/pages/a/tabs/b'
+    expect(screen.getByText('home')).toHaveAttribute(
+      'href', '/work/pages/a/tabs/b'
     );
     route.profile = false;
-    ui.rerender(view());
+    rerender(view());
     expect(screen.getByDisplayValue('work in progress')).toBe(input);
     route.profile = true;
-    ui.rerender(view());
+    rerender(view());
     act(() => useAuthStore.setState({ csrfToken: 'other-session' }));
     expect(input.isConnected).toBe(false);
-    expect(screen.getByText('home').getAttribute('href')).toBe('/');
+    expect(screen.getByText('home')).toHaveAttribute('href', '/');
   } finally {
-    ui.unmount();
+    unmount();
   }
 });
