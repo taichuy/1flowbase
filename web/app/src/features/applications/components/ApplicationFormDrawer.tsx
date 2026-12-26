@@ -121,9 +121,10 @@ export function ApplicationFormDrawer({
     retry: false
   });
 
-  useEffect(() => {
-    if (!open) pendingCreated.current = null;
-  }, [open]);
+  function closeDrawer() {
+    pendingCreated.current = null;
+    onClose();
+  }
 
   const initialValues: Partial<ApplicationFormValues> =
     isEdit && application
@@ -195,7 +196,7 @@ export function ApplicationFormDrawer({
     pendingCreated,
     onSaved: () => {
       form.resetFields();
-      onClose();
+      closeDrawer();
     }
   });
 
@@ -233,7 +234,7 @@ export function ApplicationFormDrawer({
           </Flex>
         )
       }
-      onClose={onClose}
+      onClose={closeDrawer}
     >
       {loading ? (
         <Typography.Text type="secondary">{t('auto.loading')}</Typography.Text>

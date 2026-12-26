@@ -1,5 +1,5 @@
 import { isTemporaryReadFailure } from '../features/frontstage/lib/api-errors';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { ApiClientError } from '@1flowbase/api-client/auth';
 import { mobile as host } from '../features/frontstage/lib/native-modules/mobile/runtime';
 import { rendererFor } from '../shared/surface';
@@ -87,15 +87,16 @@ export function HomeRedirect() {
   const status = error instanceof ApiClientError ? error.status : undefined;
   const transient = isTemporaryReadFailure(error);
   const retriedScope = useRef<string | null>(null);
+  const recover = useEffectEvent(() => {
+    if (!transient || isPaused || isFetching || retriedScope.current === navigationScope) return;
+    retriedScope.current = navigationScope;
+    void refetch();
+  });
   useEffect(() => {
-    if (!workspaceId || isFetching || isPaused) return;
-    if (!transient || retriedScope.current === navigationScope) return;
-    const timer = window.setTimeout(() => {
-      retriedScope.current = navigationScope;
-      void refetch();
-    }, 1000);
+    if (!workspaceId || isFetching || isPaused || !transient || retriedScope.current === navigationScope) return;
+    const timer = window.setTimeout(() => recover(), 1000);
     return () => window.clearTimeout(timer);
-  }, [workspaceId, navigationScope, transient, isFetching, isPaused, refetch]);
+  }, [workspaceId, navigationScope, transient, isFetching, isPaused]);
 
   if (!workspaceId) return <Navigate to="/me" replace />;
   const blocked =
