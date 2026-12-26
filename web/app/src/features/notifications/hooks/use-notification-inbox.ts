@@ -156,11 +156,11 @@ export function useNotificationInbox(open: boolean) {
     resetWrite();
   }, [lifecycle, resetWrite]);
   useEffect(() => {
-    if (authenticated && open) void refresh();
-  }, [authenticated, open, refresh]);
-  useEffect(() => {
     if (!authenticated) return;
+    // Opening and resuming establish the same foreground snapshot. Capture
+    // the current host sequence before subscribing so a replay cannot pull twice.
     let resumeSeq = hostState()?.state.resumeSeq ?? 0;
+    if (open) void refresh();
     const unsubscribe = subscribeHost(({ state }) => {
       if (state.foreground && state.resumeSeq > resumeSeq) {
         resumeSeq = state.resumeSeq;
@@ -175,7 +175,7 @@ export function useNotificationInbox(open: boolean) {
       unsubscribe();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [authenticated, refresh]);
+  }, [authenticated, open, refresh]);
   const paginate = (
     section: 'channels' | 'messages',
     direction: 'next' | 'previous'
