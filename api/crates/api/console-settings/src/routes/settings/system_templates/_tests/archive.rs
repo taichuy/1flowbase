@@ -385,11 +385,13 @@ fn archive_roundtrip_translation_only_v2_and_legacy_checksum_compatibility() {
     let serialized = serde_json::to_value(&legacy).unwrap();
     assert!(serialized.get("i18n_entries").is_none());
     assert!(serialized.get("theme_presets").is_none());
+    assert!(serialized.get("roles").is_none());
     let legacy_files = archive::source_files(&legacy).unwrap();
     assert!(!legacy_files.keys().any(|path| path.starts_with("i18n/")));
     let mut explicit_empty = serialized.clone();
     explicit_empty["i18n_entries"] = json!([]);
     explicit_empty["theme_presets"] = json!([]);
+    explicit_empty["roles"] = json!([]);
     let explicit_empty: PortableTemplatePackage = serde_json::from_value(explicit_empty).unwrap();
     assert_eq!(
         archive::encode(&legacy).unwrap(),
@@ -461,9 +463,34 @@ fn archive_roundtrip_v3_splits_each_theme_preset() {
 #[test]
 fn archive_rejects_unsupported_package_schema() {
     let mut package = package();
-    package.schema_version = "1flowbase.portable-template/v4".into();
+    package.schema_version = "1flowbase.portable-template/v5".into();
     assert!(archive::decode(&archive::encode(&package).unwrap())
         .unwrap_err()
         .to_string()
         .contains("application_template_schema"));
+}
+
+#[test]
+fn archive_v4_roles_are_inline_and_part_of_the_content_checksum() {
+    use control_plane::portable_template::application_template_checksum;
+    use control_plane_contracts::portable_template::PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION;
+
+    let mut value = serde_json::to_value(package()).unwrap();
+    value["schema_version"] = json!(PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION);
+    value["roles"] = json!([{
+        "code": "reader", "name": "Reader", "introduction": "",
+        "groups": [], "own_application_kinds": []
+    }]);
+    let original: PortableTemplatePackage = serde_json::from_value(value.clone()).unwrap();
+    let files = archive::source_files(&original).unwrap();
+    let manifest = archive::read_manifest(&files["manifest.json"]).unwrap();
+    assert_eq!(manifest.package["roles"], value["roles"]);
+    let decoded = archive::decode(&archive::encode(&original).unwrap()).unwrap();
+    assert_eq!(serde_json::to_value(&decoded).unwrap(), value);
+    value["roles"][0]["name"] = json!("Updated");
+    let updated: PortableTemplatePackage = serde_json::from_value(value).unwrap();
+    assert_ne!(
+        application_template_checksum(&decoded).unwrap(),
+        application_template_checksum(&updated).unwrap()
+    );
 }

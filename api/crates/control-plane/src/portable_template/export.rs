@@ -16,6 +16,7 @@ impl<
             + PortableTemplateIdentityRepository
             + crate::ports::PortableTemplateBaselineRepository
             + ApplicationRepository
+            + crate::ports::RoleRepository
             + McpManagementRepository
             + Clone,
     > PortableTemplateService<R>
@@ -130,6 +131,61 @@ impl<
         let mcp_ids = selection.mcp_instance_ids.clone();
         let mut snapshot = self.snapshot(actor_user_id).await?;
         snapshot.i18n_entries = i18n_entries;
+        if !selection.role_codes.is_empty() {
+            let actor =
+                ApplicationRepository::load_actor_context_for_user(&self.repository, actor_user_id)
+                    .await?;
+            anyhow::ensure!(actor.is_root, "portable_template_role_export_requires_root");
+            let workspace = actor.current_workspace_id;
+            let roles = self.repository.list_roles(workspace).await?;
+            for code in selection.role_codes.iter().collect::<BTreeSet<_>>() {
+                let role = roles
+                    .iter()
+                    .find(|r| &r.code == code)
+                    .ok_or_else(|| anyhow::anyhow!("portable_template_role_missing:{code}"))?;
+                anyhow::ensure!(
+                    !role.is_builtin
+                        && !role.is_default_member_role
+                        && !role.auto_grant_new_permissions
+                        && role.is_editable,
+                    "portable_template_role_not_portable:{code}"
+                );
+                let permissions = self
+                    .repository
+                    .get_role_console_policy(workspace, code)
+                    .await?;
+                let scope = self
+                    .repository
+                    .get_role_application_scope(workspace, code, "en_US")
+                    .await?;
+                // Transport the profile, never the source workspace's assignments or shares.
+                snapshot.roles.push(PortableRole {
+                    code: code.clone(),
+                    name: role.name.clone(),
+                    introduction: role.introduction.clone(),
+                    groups: permissions
+                        .groups()
+                        .iter()
+                        .filter(|g| g.enabled())
+                        .cloned()
+                        .collect(),
+                    shared_application_kinds: Some(
+                        scope
+                            .rules
+                            .iter()
+                            .filter(|r| r.include_shared)
+                            .map(|r| r.kind)
+                            .collect(),
+                    ),
+                    own_application_kinds: scope
+                        .rules
+                        .into_iter()
+                        .filter(|r| r.mode == domain::RoleApplicationScopeMode::OwnPlusAllowlist)
+                        .map(|r| r.kind)
+                        .collect(),
+                });
+            }
+        }
         let mut selected_bundle = None;
         if !mcp_ids.is_empty() {
             let mut bundle = McpManagementService::new(self.repository.clone())
@@ -246,8 +302,9 @@ impl<
             &historical,
             &reference_only_fields,
         )?;
-        let preview =
+        let mut preview =
             preview_portable_template_with_merge_plan(package, &target, &identities, &plan);
+        preview_portable_roles(&self.repository, &actor, package, &baselines, &mut preview).await?;
         Ok((preview, identities))
     }
 }
@@ -332,7 +389,15 @@ pub fn export_selected_template(
     if all.theme_presets.len() != selected_themes.len() {
         bail!("portable_template_selection_missing_or_external_source");
     }
-    all.schema_version = if !all.theme_presets.is_empty() {
+    let role_codes: BTreeSet<_> = selection.role_codes.into_iter().collect();
+    all.roles.retain(|r| role_codes.contains(&r.code));
+    anyhow::ensure!(
+        all.roles.len() == role_codes.len(),
+        "portable_template_selection_missing_role"
+    );
+    all.schema_version = if !all.roles.is_empty() {
+        PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION
+    } else if !all.theme_presets.is_empty() {
         PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION
     } else if all.i18n_entries.is_empty() {
         PORTABLE_TEMPLATE_SCHEMA_VERSION
@@ -340,6 +405,7 @@ pub fn export_selected_template(
         PORTABLE_TEMPLATE_I18N_SCHEMA_VERSION
     }
     .into();
+    validate_portable_roles(&all)?;
     if i18n_keys
         .iter()
         .any(|key| !all.i18n_entries.iter().any(|entry| &entry.key == key))
@@ -353,6 +419,7 @@ pub fn export_selected_template(
         && apps.is_empty()
         && models.is_empty()
         && selection.mcp_instance_ids.is_empty()
+        && all.roles.is_empty()
         && selected_themes.is_empty()
         && i18n_keys.is_empty()
     {
