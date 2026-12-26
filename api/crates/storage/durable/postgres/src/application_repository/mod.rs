@@ -184,12 +184,19 @@ async fn find_application(
     .transpose()
 }
 
+enum ApplicationAccessRead {
+    Policies,
+    Use(Option<Uuid>),
+    PersonalKey(Uuid),
+}
+
 impl PgControlPlaneStore {
     async fn application_access_snapshot(
         &self,
-        actor: &domain::ActorContext,
-        include_shared: bool,
-        target: Option<Uuid>,
+        user_id: Uuid,
+        workspace_id: Uuid,
+        role_codes: &[&str],
+        read: ApplicationAccessRead,
     ) -> Result<(
         Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
         std::collections::BTreeSet<Uuid>,
@@ -200,26 +207,35 @@ impl PgControlPlaneStore {
         sqlx::query("set transaction isolation level repeatable read read only")
             .execute(&mut *tx)
             .await?;
-        let workspace_id = actor.current_workspace_id;
-        let role_ids = crate::auth_repository::effective_roles::effective_role_ids_in_transaction(
+        let role_ids = crate::auth_repository::effective_roles::bound_role_ids_for_codes(
             &mut tx,
-            actor.user_id,
+            user_id,
             workspace_id,
-            &actor.effective_display_role,
+            role_codes,
         )
         .await?;
-        let mut policies = Vec::with_capacity(role_ids.len());
-        for role_id in role_ids {
-            let policy =
-                crate::role_repository::role_console_policy_by_id(&mut *tx, role_id).await?;
-            let scope = crate::role_repository::role_application_scope_by_id(
-                &mut *tx,
-                workspace_id,
-                role_id,
-            )
-            .await?;
-            policies.push((policy, scope));
-        }
+        let grants =
+            crate::role_repository::role_console_policies_by_ids(&mut *tx, &role_ids).await?;
+        // Console view denials inspect the complete plan (403 vs concealed 404).
+        let (scope_target, include_shared, target) = match read {
+            ApplicationAccessRead::Policies => (None, false, None),
+            ApplicationAccessRead::Use(target) => (None, true, target),
+            ApplicationAccessRead::PersonalKey(id) => (Some(id), true, Some(id)),
+        };
+        let mut scopes = crate::role_repository::role_application_scopes_by_ids(
+            &mut *tx,
+            workspace_id,
+            &role_ids,
+            scope_target,
+        )
+        .await?;
+        let policies = grants
+            .into_iter()
+            .map(|policy| {
+                let scope = scopes.remove(&policy.role_id()).unwrap_or_default();
+                (policy, scope)
+            })
+            .collect();
         let mut shared = std::collections::BTreeSet::new();
         if include_shared {
             let mut sql = QueryBuilder::new("SELECT id FROM applications WHERE shared AND lifecycle_state = 'active' AND workspace_id = ");
@@ -361,9 +377,33 @@ impl ApplicationRepository for PgControlPlaneStore {
         actor: &domain::ActorContext,
     ) -> Result<Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>> {
         Ok(self
-            .application_access_snapshot(actor, false, None)
+            .application_access_snapshot(
+                actor.user_id,
+                actor.current_workspace_id,
+                &[actor.effective_display_role.as_str()],
+                ApplicationAccessRead::Policies,
+            )
             .await?
             .0)
+    }
+
+    async fn load_personal_key_access(
+        &self,
+        user_id: Uuid,
+        workspace_id: Uuid,
+        role_codes: &[&str],
+        target: Uuid,
+    ) -> Result<(
+        Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
+        std::collections::BTreeSet<Uuid>,
+    )> {
+        self.application_access_snapshot(
+            user_id,
+            workspace_id,
+            role_codes,
+            ApplicationAccessRead::PersonalKey(target),
+        )
+        .await
     }
 
     async fn load_application_use_access(
@@ -374,7 +414,13 @@ impl ApplicationRepository for PgControlPlaneStore {
         Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
         std::collections::BTreeSet<Uuid>,
     )> {
-        self.application_access_snapshot(actor, true, target).await
+        self.application_access_snapshot(
+            actor.user_id,
+            actor.current_workspace_id,
+            &[actor.effective_display_role.as_str()],
+            ApplicationAccessRead::Use(target),
+        )
+        .await
     }
 
     async fn set_application_sharing(

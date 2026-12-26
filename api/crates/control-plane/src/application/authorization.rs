@@ -72,28 +72,36 @@ pub(super) async fn access_snapshot<R: ApplicationRepository + ?Sized>(
     if actor.is_root {
         return Ok((ApplicationVisibilityPlan::all(), shared));
     }
-    for (_, scope) in &mut policies {
+    let plan = paired_access_plan(&mut policies, &shared, operation);
+    if plan.is_none() && !layer_one_grants(&policies, operation) {
+        return Err(ControlPlaneError::PermissionDenied("permission_denied").into());
+    }
+    Ok((plan, shared))
+}
+
+pub(crate) fn paired_access_plan(
+    policies: &mut RolePolicies,
+    shared: &std::collections::BTreeSet<uuid::Uuid>,
+    operation: ApplicationOperation,
+) -> ApplicationVisibilityPlan {
+    for (_, scope) in policies.iter_mut() {
         use domain::RoleApplicationKindScope::*;
         for kind in &scope.shared_kinds {
             let Some(restriction) = scope.rules.get_mut(kind) else {
                 continue;
             };
             if let Allowlist(ids) | OwnPlusAllowlist(ids) = restriction {
-                ids.extend(&shared);
+                ids.extend(shared);
             }
         }
     }
     let group = applications_console_group();
     let id = ConsoleOperationId::try_from(operation.operation_id()).expect("static operation ID");
-    let plan = if operation.is_row() {
-        domain::evaluate_application_row_access_plan(&policies, &group, &id)
+    if operation.is_row() {
+        domain::evaluate_application_row_access_plan(policies, &group, &id)
     } else {
-        domain::evaluate_application_simple_access_plan(&policies, &group, &id)
-    };
-    if plan.is_none() && !layer_one_grants(&policies, operation) {
-        return Err(ControlPlaneError::PermissionDenied("permission_denied").into());
+        domain::evaluate_application_simple_access_plan(policies, &group, &id)
     }
-    Ok((plan, shared))
 }
 
 /// Workspace operations such as create/import have no existing application to intersect.

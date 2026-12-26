@@ -29,6 +29,7 @@ pub mod console_policy_migration;
 mod operations;
 pub(crate) use authorization::{
     application_visibility_plan, authorize_application_operation, authorize_workspace_operation,
+    paired_access_plan,
 };
 pub use operations::ApplicationOperation;
 

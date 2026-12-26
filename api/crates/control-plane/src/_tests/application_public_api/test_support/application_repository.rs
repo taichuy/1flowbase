@@ -2,6 +2,31 @@ use super::*;
 
 #[async_trait]
 impl ApplicationRepository for ApplicationPublicApiTestRepository {
+    async fn load_personal_key_access(
+        &self,
+        _user_id: Uuid,
+        _workspace_id: Uuid,
+        role_codes: &[&str],
+        target: Uuid,
+    ) -> Result<(
+        Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
+        BTreeSet<Uuid>,
+    )> {
+        let inner = self.inner.lock().unwrap();
+        let policies = if inner.key_holder.is_some() {
+            role_codes
+                .iter()
+                .filter_map(|code| inner.key_role_policies.get(*code).cloned())
+                .collect()
+        } else {
+            inner.application_policies.clone()
+        };
+        Ok((
+            policies,
+            inner.shared.get(&target).copied().into_iter().collect(),
+        ))
+    }
+
     async fn load_application_use_access(
         &self,
         actor: &domain::ActorContext,

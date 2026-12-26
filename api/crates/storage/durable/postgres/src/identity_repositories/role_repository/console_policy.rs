@@ -10,11 +10,7 @@ impl PgControlPlaneStore {
         let role_ids = self
             .effective_role_ids(user_id, workspace_id, role_code)
             .await?;
-        let mut policies = Vec::with_capacity(role_ids.len());
-        for role_id in role_ids {
-            policies.push(role_console_policy_by_id(self.pool(), role_id).await?);
-        }
-        Ok(policies)
+        role_console_policies_by_ids(self.pool(), &role_ids).await
     }
 }
 
@@ -25,10 +21,20 @@ pub(crate) async fn role_console_policy_by_id<'e, E>(
 where
     E: sqlx::Executor<'e, Database = Postgres>,
 {
+    role_console_policies_by_ids(executor, &[role_id])
+        .await?
+        .pop()
+        .ok_or_else(|| anyhow!("missing role policy projection"))
+}
+
+pub(crate) async fn role_console_policies_by_ids<'e>(
+    executor: impl sqlx::Executor<'e, Database = Postgres>,
+    role_ids: &[Uuid],
+) -> Result<Vec<domain::RoleConsolePolicy>> {
     let rows = sqlx::query(
         r#"
         select
-          group_policy.id as group_policy_id,
+          group_policy.role_id, group_policy.id as group_policy_id,
           group_policy.group_kind,
           group_policy.group_id,
           group_policy.enabled,
@@ -41,13 +47,30 @@ where
         left join role_console_operation_policies operation_policy
           on operation_policy.group_policy_id = group_policy.id
          and operation_policy.role_id = group_policy.role_id
-        where group_policy.role_id = $1
+        where group_policy.role_id = any($1)
         order by group_policy.group_kind, group_policy.group_id, operation_policy.operation_id
         "#,
     )
-    .bind(role_id)
+    .bind(role_ids)
     .fetch_all(executor)
     .await?;
+    let mut by_role = BTreeMap::<Uuid, Vec<_>>::new();
+    for row in rows {
+        by_role
+            .entry(row.try_get("role_id")?)
+            .or_default()
+            .push(row);
+    }
+    role_ids
+        .iter()
+        .map(|&id| decode_console_policy(id, by_role.remove(&id).unwrap_or_default()))
+        .collect()
+}
+
+fn decode_console_policy(
+    role_id: Uuid,
+    rows: Vec<sqlx::postgres::PgRow>,
+) -> Result<domain::RoleConsolePolicy> {
     let mut stored_groups = BTreeMap::<
         Uuid,
         (

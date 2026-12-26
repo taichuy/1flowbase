@@ -9,7 +9,7 @@ use tracing::warn;
 use uuid::Uuid;
 
 use crate::{
-    application::{authorize_application_operation, ApplicationOperation},
+    application::{authorize_application_operation, paired_access_plan, ApplicationOperation},
     auth::hash_api_key_token,
     errors::ControlPlaneError,
     ports::{
@@ -278,39 +278,27 @@ where
                 _ => error,
             })?;
 
-        // Personal keys have no selected console role. The repository rechecks the
-        // binding for each code and loads its operation and scope in one snapshot.
-        // Root bypasses policy only; admin uses its existing full console grant.
+        // Only root bypasses policy. Admin still needs its own operation and scope.
         if is_root {
             return Ok(());
         }
-        for role in roles {
-            let actor = domain::ActorContext::scoped_in_scope(
-                user.id,
-                key.tenant_id,
-                key.scope_id,
-                &role.code,
-                [],
-            );
-            match authorize_application_operation(
-                &self.repository,
-                &actor,
-                application,
-                ApplicationOperation::CreateApplicationApiKey,
-            )
-            .await
-            {
-                Ok(()) => return Ok(()),
-                Err(error)
-                    if matches!(
-                        error.downcast_ref::<ControlPlaneError>(),
-                        Some(ControlPlaneError::PermissionDenied(_))
-                    ) =>
-                {
-                    continue
-                }
-                Err(error) => return Err(error),
-            }
+        let codes: Vec<_> = roles.iter().map(|role| role.code.as_str()).collect();
+        if codes.is_empty() {
+            return Err(ControlPlaneError::NotAuthenticated.into());
+        }
+        let (mut policies, shared) = self
+            .repository
+            .load_personal_key_access(user.id, key.scope_id, &codes, application.id)
+            .await?;
+        let plan = paired_access_plan(
+            &mut policies,
+            &shared,
+            ApplicationOperation::CreateApplicationApiKey,
+        );
+        if application.kind().is_some_and(|kind| {
+            plan.allows_application(user.id, application.id, application.created_by, kind)
+        }) {
+            return Ok(());
         }
         Err(ControlPlaneError::NotAuthenticated.into())
     }

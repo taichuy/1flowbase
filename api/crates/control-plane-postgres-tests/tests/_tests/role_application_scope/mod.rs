@@ -66,6 +66,45 @@ fn key_ids(keys: Vec<domain::ApiKeyRecord>) -> Vec<Uuid> {
 }
 
 #[tokio::test]
+async fn personal_key_rechecks_the_bound_pool_without_lending_after_revocation() -> Result<()> {
+    let f = Fixture::new().await?;
+    let app = f.application(f.root, "Target").await?;
+    let create = [Op::CreateApplicationApiKey];
+    f.role("issuer", &create, Row::ScopeAll, &[app]).await?;
+    f.role("empty_scope", &create, Row::ScopeAll, &[]).await?;
+    f.role("viewer", &[Op::GetApplication], Row::ScopeAll, &[app])
+        .await?;
+    f.bind(&["empty_scope", "issuer", "viewer"]).await?;
+    let issuer = ApplicationApiKeyService::new(f.store.for_actor(f.actor("issuer").await?));
+    let token = issuer.create_api_key(key(f.user, app)).await?.token;
+    let keys = ApplicationApiKeyService::new(f.store.clone());
+    keys.authenticate_bearer_token(&token).await?;
+
+    // A currently bound issuer outside the filtered user pool must not contribute.
+    let filtered = ["empty_scope", "viewer"];
+    let (pairs, _) = f
+        .store
+        .load_personal_key_access(f.user, f.workspace, &filtered, app)
+        .await?;
+    assert_eq!(pairs.len(), 2);
+    f.bind(&filtered).await?;
+    // Conversely, a stale user pool cannot restore the removed issuer.
+    let (pairs, _) = f
+        .store
+        .load_personal_key_access(f.user, f.workspace, &["issuer", "viewer", "viewer"], app)
+        .await?;
+    assert_eq!(pairs.len(), 1);
+    assert_eq!(
+        keys.authenticate_bearer_token(&token)
+            .await
+            .unwrap_err()
+            .downcast_ref::<ControlPlaneError>(),
+        Some(&ControlPlaneError::NotAuthenticated)
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn key_only_role_can_issue_only_on_a_without_other_operations() -> Result<()> {
     let f = Fixture::new().await?;
     let a = f.application(f.root, "A").await?;

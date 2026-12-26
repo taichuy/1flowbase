@@ -475,12 +475,18 @@ async fn personal_key_requires_one_complete_current_role_grant_on_every_invocati
             Some(&ControlPlaneError::NotAuthenticated)
         );
     };
+    repo.set_shared_for_test(app.id, true);
+    let (code, (policy, mut scope)) = wrong_app.clone();
+    scope.shared_kinds.insert(ApplicationKind::AgentFlow);
+    repo.set_key_holder(user.clone(), true, [(code, (policy, scope))]);
+    invoke().await.unwrap();
     repo.set_key_holder(
         user.clone(),
         true,
         [wrong_app, grant("team", "save_draft", app.id)],
     );
     denied().await;
+    repo.set_shared_for_test(app.id, false);
     repo.set_key_holder(user.clone(), false, [member.clone()]);
     denied().await;
     user.department_roles[0].workspace_id = Some(Uuid::now_v7());
@@ -496,7 +502,7 @@ async fn personal_key_requires_one_complete_current_role_grant_on_every_invocati
     user.id = other_user_id();
     repo.set_key_holder(user, true, [member]);
     denied().await;
-    assert_eq!(repo.api_key_last_used_write_count(key.api_key.id), 2);
+    assert_eq!(repo.api_key_last_used_write_count(key.api_key.id), 3);
 }
 
 #[tokio::test]
@@ -522,6 +528,15 @@ async fn personal_key_preserves_root_and_admin_without_elevating_runtime_or_exte
             repo.set_key_holder(user, false, []);
         } else {
             user.roles[0].code = "admin".into();
+            repo.set_key_holder(user.clone(), true, []);
+            assert_eq!(
+                service
+                    .authenticate_bearer_token(&key.token)
+                    .await
+                    .unwrap_err()
+                    .downcast_ref::<ControlPlaneError>(),
+                Some(&ControlPlaneError::NotAuthenticated)
+            );
             let full = domain::RoleConsolePolicy::new(
                 Uuid::now_v7(),
                 vec![domain::RoleConsoleGroupPolicy::full(

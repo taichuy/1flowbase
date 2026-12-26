@@ -162,33 +162,50 @@ pub(super) async fn list_applications(
     })
 }
 
-/// Authorization reads IDs only, once per role, including its explicitly empty headers.
+#[cfg(test)]
 pub(crate) async fn role_application_scope_by_id<'e>(
     executor: impl Executor<'e, Database = Postgres>,
     workspace_id: Uuid,
     role_id: Uuid,
 ) -> Result<RoleApplicationScope> {
+    Ok(
+        role_application_scopes_by_ids(executor, workspace_id, &[role_id], None)
+            .await?
+            .remove(&role_id)
+            .unwrap_or_default(),
+    )
+}
+
+/// Filter items, never headers: a nonmatching allowlist must remain restrictive.
+pub(crate) async fn role_application_scopes_by_ids<'e>(
+    executor: impl Executor<'e, Database = Postgres>,
+    workspace_id: Uuid,
+    role_ids: &[Uuid],
+    target: Option<Uuid>,
+) -> Result<BTreeMap<Uuid, RoleApplicationScope>> {
     let headers = sqlx::query(
-        r#"select s.application_kind, s.mode, s.include_shared, array(
+        r#"select s.role_id, s.application_kind, s.mode, s.include_shared, array(
         select item.application_id from role_application_scope_items item
         join applications a on a.lifecycle_state = 'active' and a.id = item.application_id and a.workspace_id = r.workspace_id
         where item.role_id = s.role_id and item.application_kind = s.application_kind
+          and ($3::uuid is null or item.application_id = $3)
         ) as ids from role_application_scopes s join roles r on r.id = s.role_id
-        where r.scope_kind = 'workspace' and r.workspace_id = $1 and r.id = $2"#,
+        where r.scope_kind = 'workspace' and r.workspace_id = $1 and r.id = any($2)"#,
     )
     .bind(workspace_id)
-    .bind(role_id)
+    .bind(role_ids)
+    .bind(target)
     .fetch_all(executor)
     .await?;
-    let mut rules = BTreeMap::new();
-    let mut shared_kinds = BTreeSet::new();
+    let mut scopes = BTreeMap::<Uuid, RoleApplicationScope>::new();
     for row in headers {
+        let scope = scopes.entry(row.try_get("role_id")?).or_default();
         let kind = stored_kind(row.try_get("application_kind")?)?;
         if row.try_get("include_shared")? {
-            shared_kinds.insert(kind);
+            scope.shared_kinds.insert(kind);
         }
         let ids = row.try_get::<Vec<Uuid>, _>("ids")?.into_iter().collect();
-        rules.insert(
+        scope.rules.insert(
             kind,
             match stored_mode(row.try_get("mode")?)? {
                 Mode::Unrestricted => RoleApplicationKindScope::Unrestricted,
@@ -197,10 +214,7 @@ pub(crate) async fn role_application_scope_by_id<'e>(
             },
         );
     }
-    Ok(RoleApplicationScope {
-        rules,
-        shared_kinds,
-    })
+    Ok(scopes)
 }
 
 pub(super) async fn replace(

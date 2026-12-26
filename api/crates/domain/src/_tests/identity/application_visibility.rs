@@ -74,6 +74,11 @@ fn per_kind_row_plan_equals_union_of_role_local_intersections() {
                         )
                     });
                     let plan = evaluate_application_row_access_plan(&pairs, &group(), &op());
+                    let repeated = [pairs[1].clone(), pairs[0].clone(), pairs[1].clone()];
+                    assert_eq!(
+                        plan,
+                        evaluate_application_row_access_plan(&repeated, &group(), &op())
+                    );
                     for (kind, a, b) in [
                         (K::AgentFlow, s, t),
                         (K::WorkflowExtension, t, s),

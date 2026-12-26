@@ -65,3 +65,31 @@ pub(crate) async fn effective_role_ids_in_transaction(
         .fetch_all(&mut **transaction)
         .await?)
 }
+
+/// Recheck the durable pool without admitting roles excluded by the user projection.
+pub(crate) async fn bound_role_ids_for_codes(
+    transaction: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    workspace_id: Uuid,
+    codes: &[&str],
+) -> Result<Vec<Uuid>> {
+    match codes {
+        [] => return Ok(Vec::new()),
+        [code] => {
+            return effective_role_ids_in_transaction(transaction, user_id, workspace_id, code)
+                .await
+        }
+        _ => {}
+    }
+    let allowed: std::collections::BTreeSet<_> = codes.iter().copied().collect();
+    let bound: Vec<(Uuid, String)> = sqlx::query_as(BOUND_ROLES_IN_WORKSPACE_SQL)
+        .bind(user_id)
+        .bind(workspace_id)
+        .bind(None::<&str>)
+        .fetch_all(&mut **transaction)
+        .await?;
+    Ok(bound
+        .into_iter()
+        .filter_map(|(id, code)| allowed.contains(code.as_str()).then_some(id))
+        .collect())
+}
