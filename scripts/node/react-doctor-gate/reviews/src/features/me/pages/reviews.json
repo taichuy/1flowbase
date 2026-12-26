@@ -4,10 +4,10 @@
     {
       "file": "web/app/src/features/me/pages/MePage.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "805599ac28f779ca67d9af11c910fe3161b6c2a9d179c9cba4702ee775907ff9",
+      "sourceSha256": "c228c70d622c051e15ba164472f0b044148a0af48b8847b684886f6128d30326",
       "reason": "Successful password rotation delegates to endSession: remove the me query family, clear the auth owner and navigate to sign-in, rather than refetching the ended session. Profile success separately writes the returned record to query cache and auth state. The changed witness uses the policy fingerprint and seeds profile-edit authority from the operation projection; it still verifies edit persistence, read-only denial, and sign-in navigation after password change.",
       "evidenceSet": 0,
-      "targets": ["76df71efbf36f4aa9e719e6f15996f5a5183d72561daa4e08e1bf87021aca6f2"]
+      "targets": ["7c1c4512b51a99238f70da1e0f2ebb43042dfbe176c8452125a0203a2d71a358"]
     }
   ],
   "evidenceSets": [

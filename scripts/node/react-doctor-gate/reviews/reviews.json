@@ -95,8 +95,8 @@
       },
       {
         "file": "web/app/src/features/me/pages/MePage.tsx",
-        "sha256": "805599ac28f779ca67d9af11c910fe3161b6c2a9d179c9cba4702ee775907ff9",
-        "witnesses": ["d8e2177c6fde6439a48bf39f4d6231f22d670b64a52533ff91d7ac8606887efc"]
+        "sha256": "c228c70d622c051e15ba164472f0b044148a0af48b8847b684886f6128d30326",
+        "witnesses": ["10983cd4b1849f807c1e536e69d38a699f06deb861800b083bc4bcb3d6e357e9"]
       },
       {
         "file": "web/app/src/features/me/_tests/authentication-methods.test.tsx",
