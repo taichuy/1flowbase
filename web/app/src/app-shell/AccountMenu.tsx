@@ -1,3 +1,4 @@
+import { useMobilePage } from './mobile/MobilePage';
 import { useSystemMetadata } from '../shared/api/system-metadata';
 import { useTranslation } from 'react-i18next';
 import { useSurfaceMenu } from './shell-surfaces/menu-context';
@@ -219,6 +220,8 @@ export function AccountMenu({
 
 export function MobileAccountPage({ routed = true }: { routed?: boolean }) {
   const { data } = useSystemMetadata();
+  const { tab } = useMobilePage();
+  if (tab) return null;
   return (
     <AccountMenu
       useRouterNavigation={routed}

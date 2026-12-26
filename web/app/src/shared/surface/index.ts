@@ -41,6 +41,7 @@ export const surfaceRegistry = {
   'shell.frame': mobileOverride,
   'shell.home': mobileOverride,
   'account.me': mobileOverride,
+  'account.admin': mobileOverride,
   'account.workspace': mobileOverride,
   'account.role': mobileOverride,
   'account.language': mobileOverride,
@@ -53,8 +54,16 @@ export type SurfaceId = keyof typeof surfaceRegistry;
 export function rendererFor(id: SurfaceId, env = environment()) {
   return resolveSurface<'web' | 'mobile'>(surfaceRegistry[id], env);
 }
-const panels = ['workspace', 'role', 'language', 'help'] as const;
+const panels = ['workspace', 'admin', 'role', 'language', 'help'] as const;
 export type AccountPanel = (typeof panels)[number];
+// Presentation is owned by built-in account screens, not customer blocks.
+export const accountPresentation = {
+  workspace: 'page',
+  admin: 'page',
+  role: 'sheet',
+  language: 'sheet',
+  help: 'sheet'
+} as const satisfies Record<AccountPanel, 'page' | 'sheet'>;
 export function accountPanel(value: unknown) {
   return panels.find((key) => key === value);
 }

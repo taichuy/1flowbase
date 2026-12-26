@@ -88,7 +88,7 @@ test('resolved inline entries reach bootstrap and StrictMode consumers without a
 });
 
 test('consumes the inline session with existing anonymous/error semantics', async () => {
-  vi.mocked(fetchCurrentSession).mockRejectedValue(new Error('401'));
+  vi.mocked(fetchCurrentSession).mockRejectedValue({status:401});
   startDocumentAuthDiscovery();
   await expect(startAuthSessionDiscovery()).resolves.toEqual({
     status: 'anonymous'
@@ -98,7 +98,7 @@ test('consumes the inline session with existing anonymous/error semantics', asyn
 });
 
 test('failed inline entry discovery reaches its consumer and does not poison a revisit', async () => {
-  vi.mocked(fetchCurrentSession).mockRejectedValue(new Error('401'));
+  vi.mocked(fetchCurrentSession).mockRejectedValue({status:401});
   vi.mocked(fetchLoginEntries).mockRejectedValueOnce(new Error('offline'));
   startDocumentAuthDiscovery();
   await expect(consumeLoginEntryDiscovery()).rejects.toThrow('offline');
@@ -107,9 +107,14 @@ test('failed inline entry discovery reaches its consumer and does not poison a r
 });
 
 test('discard on authentication prevents later consumers from using anonymous data', async () => {
-  vi.mocked(fetchCurrentSession).mockRejectedValue(new Error('401'));
+  vi.mocked(fetchCurrentSession).mockRejectedValue({status:401});
   startDocumentAuthDiscovery();
   discardDocumentLoginEntryDiscovery();
   await consumeLoginEntryDiscovery();
   expect(fetchLoginEntries).toHaveBeenCalledTimes(2);
+});
+
+test.each([new TypeError('offline'), {status:503}, {status:403}])('unavailable session is not a logout: %o', async error => {
+  vi.mocked(fetchCurrentSession).mockRejectedValue(error);
+  await expect(startAuthSessionDiscovery()).resolves.toEqual({status:'unavailable'});
 });

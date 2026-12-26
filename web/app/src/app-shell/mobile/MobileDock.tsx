@@ -1,8 +1,14 @@
+import { pageActivation } from '../../features/frontstage/lib/runtime-cache/page-activation';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useHostBack } from './host-back';
+import { accountPresentation } from '../../shared/surface';
 import { Link } from '@tanstack/react-router';
 import HomeOutlined from '@ant-design/icons/es/icons/HomeOutlined';
 import { PageTreeIcon } from '../../features/frontstage/lib/page-tree-icons/registry';
 import { useMobilePages } from '../../features/frontstage/api/use-mobile-pages';
-import { type PropsWithChildren, type ReactNode } from 'react';
+import { MobileHomePath } from '../../routes/MobileFrontstage';
+import { useContext, type PropsWithChildren, type ReactNode } from 'react';
 import { App, Button, Layout, Dropdown } from 'antd';
 import UserOutlined from '@ant-design/icons/es/icons/UserOutlined';
 import ReloadOutlined from '@ant-design/icons/es/icons/ReloadOutlined';
@@ -10,10 +16,14 @@ import ShareAltOutlined from '@ant-design/icons/es/icons/ShareAltOutlined';
 import EllipsisOutlined from '@ant-design/icons/es/icons/EllipsisOutlined';
 import { MobilePage, useMobilePage } from './MobilePage';
 import { useTranslation } from 'react-i18next';
-import { NotificationBell } from '../../features/notifications/components/NotificationBell';
-import { EmbeddedAgentAssistant } from '../../features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistant';
+import { Badge } from 'antd';
+import RobotOutlined from '@ant-design/icons/es/icons/RobotOutlined';
+import BellOutlined from '@ant-design/icons/es/icons/BellOutlined';
+import { useNotificationInbox } from '../../features/notifications/hooks/use-notification-inbox';
+import { useAuthStore } from '../../state/auth-store';
+import { selectNavigationQueryScope } from '../../state/navigation-query-scope';
+import { MobileTabPage } from './MobileTabs';
 import { mobile } from '../../features/frontstage/lib/native-modules/mobile/runtime';
-import { useAssistantClientTools } from '../assistant-client-tools/context';
 import { Navigation } from '../Navigation';
 import './mobile-dock.css';
 
@@ -27,35 +37,53 @@ export function MobileDock({
 }>) {
   const { t } = useTranslation('appShell');
   const { message } = App.useApp();
-  const { panel } = useMobilePage();
+  const { panel, tab } = useMobilePage();
+  const client = useQueryClient();
+  const [more, setMore] = useState(false);
+  useHostBack(more, () => setMore(false));
+  const home = useContext(MobileHomePath);
+  const scope = useAuthStore(selectNavigationQueryScope);
+  const inbox = useNotificationInbox(tab === 'inbox');
   const profile = pathname === '/me' || pathname === '/me/';
   const detail =
     !profile &&
     (pathname.startsWith('/me/') ||
       pathname === '/settings' ||
       pathname.startsWith('/settings/'));
-  const clientTools = useAssistantClientTools();
   const { query, pages, title } = useMobilePages();
   function link(
     path: string,
     content: ReactNode,
     className: string,
-    ariaLabel?: string
+    ariaLabel?: string,
+    target?: 'ai' | 'inbox'
   ) {
     const props = {
       className,
       'aria-label': ariaLabel,
-      'aria-current':
-        pathname === path || (path === '/me' && profile)
-          ? ('page' as const)
-          : undefined
+      'aria-current': (
+        target
+          ? tab === target
+          : !tab && (pathname === path || (path === '/me' && profile))
+      )
+        ? ('page' as const)
+        : undefined
     };
     return useRouterLinks ? (
-      <Link key={path} to={path} {...props}>
+      <Link
+        key={target ?? path}
+        to={path}
+        search={target ? { tab: target } : {}}
+        {...props}
+      >
         {content}
       </Link>
     ) : (
-      <a key={path} href={path} {...props}>
+      <a
+        key={target ?? path}
+        href={target ? `${path}?tab=${target}` : path}
+        {...props}
+      >
         {content}
       </a>
     );
@@ -82,7 +110,11 @@ export function MobileDock({
     );
   }
   return (
-    <Layout className="app-shell app-shell-handset">
+    <Layout
+      className="app-shell app-shell-handset"
+      data-tab={tab}
+      data-page-host={!profile || undefined}
+    >
       {!profile && (
         <header className="app-handset-header" data-window-workspace-top-inset>
           <Navigation
@@ -105,6 +137,8 @@ export function MobileDock({
             })}
           </div>
           <Dropdown
+            open={more}
+            onOpenChange={setMore}
             trigger={['click']}
             placement="bottomRight"
             menu={{
@@ -121,8 +155,10 @@ export function MobileDock({
                 }
               ],
               onClick: ({ key }) => {
-                if (key === 'refresh') location.reload();
-                else
+                setMore(false);
+                if (key === 'refresh') {
+                  if (!pageActivation.get(client)?.refresh()) location.reload();
+                } else
                   void mobile
                     .share({ text: location.origin + location.pathname })
                     .catch(failed);
@@ -138,15 +174,21 @@ export function MobileDock({
           </Dropdown>
         </header>
       )}
-      <Layout.Content className="app-shell-content">{children}</Layout.Content>
-      {!(profile && panel) && (
+      <Layout.Content
+        className="app-shell-content"
+        data-flowbase-page-viewport={!profile ? '' : undefined}
+      >
+        {children}
+        {inbox.authenticated && <MobileTabPage key={scope} inbox={inbox} />}
+      </Layout.Content>
+      {!(profile && panel && accountPresentation[panel] === 'page') && (
         <footer
-          data-personal={profile}
+          data-personal={profile && !tab}
           className="app-dock"
           data-window-workspace-bottom-inset
         >
           {link(
-            '/',
+            home,
             <>
               <PageTreeIcon
                 name={query.data?.home_icon}
@@ -157,12 +199,29 @@ export function MobileDock({
             'app-dock-item app-dock-home',
             t('dock.home')
           )}
-          <EmbeddedAgentAssistant
-            clientTools={clientTools}
-            pageKey={pathname}
-            dock
-          />
-          <NotificationBell dockLabel={t('dock.inbox')} />
+          {link(
+            '/me',
+            <>
+              <RobotOutlined />
+              AI
+            </>,
+            'app-dock-item app-dock-tab',
+            t('auto.assistant'),
+            'ai'
+          )}
+          {inbox.authenticated &&
+            link(
+              '/me',
+              <>
+                <Badge count={inbox.unread.data?.unread_count} size="small">
+                  <BellOutlined />
+                </Badge>
+                {t('dock.inbox')}
+              </>,
+              'app-dock-item app-dock-tab',
+              t('dock.inbox'),
+              'inbox'
+            )}
           {link(
             '/me',
             <>

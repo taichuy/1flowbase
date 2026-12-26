@@ -1,4 +1,5 @@
-import { installMobileBridge } from './features/frontstage/lib/native-modules/mobile/runtime';
+import { installHostControl } from './shared/surface/host-control';
+import { installMobileBridge } from './shared/surface/mobile-bridge';
 import { discardDocumentScene } from './features/auth/components/hero/document-motion';
 import { startLoginEntryDiscovery } from './features/auth/api/login-entry-discovery';
 import { startAuthSessionDiscovery } from './features/auth/api/auth-session-discovery';
@@ -8,6 +9,8 @@ import {
   resetDevModuleRecovery
 } from './app/bootstrap/dev-module-recovery';
 
+const disposeControl = installHostControl(window);
+import.meta.hot?.dispose(disposeControl);
 const disposeMobileBridge = installMobileBridge(window);
 import.meta.hot?.dispose(disposeMobileBridge);
 
@@ -28,7 +31,8 @@ function renderBootFailure(error: unknown) {
   const root = document.getElementById('root');
   if (!root) throw new Error('application root is missing');
   document.documentElement.lang = language;
-  root.innerHTML = '<div class="application-bootstrap-failure" role="alert"><strong></strong><span></span><button type="button"></button></div>';
+  root.innerHTML =
+    '<div class="application-bootstrap-failure" role="alert"><strong></strong><span></span><button type="button"></button></div>';
   const [heading, description, button] = root.firstElementChild!.children;
   heading.textContent = title;
   description.textContent = detail;

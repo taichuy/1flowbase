@@ -1,4 +1,10 @@
 import {
+  readSnapshot,
+  saveSnapshot,
+  snapshotKey,
+  type SnapshotEntry
+} from '../../features/auth/api/bootstrap-snapshot';
+import {
   clearEarlyConsoleStartupState,
   earlyStartupShared
 } from '../../features/auth/api/early-console-startup-flight';
@@ -7,7 +13,6 @@ import { getAuthApiBaseUrl } from '../../features/auth/api/session';
 export const DEFAULT_BOOTSTRAP_VIEWPORT_CODE_LIMIT = 12;
 export const resolveEarlyBootstrapPath = earlyStartupShared.path;
 
-const SNAP_PREFIX = '1fb:bs:';
 const UNSUP_PREFIX = '1fb:bsu:';
 const HANDOFF_TTL_MS = 15_000;
 const NON_FRONTSTAGE_ROOT_RE =
@@ -21,11 +26,7 @@ export interface EarlyBootstrapQuery {
   code_limit?: number;
 }
 
-interface SnapshotEntry<T = unknown> {
-  e: string;
-  p: T;
-}
-
+let cacheGeneration = 0;
 const snapshots = new Map<string, SnapshotEntry>();
 const unsupported = new Set<string>();
 
@@ -48,14 +49,27 @@ export function parseEarlyFrontstageBootstrapQuery(
       const val = decodeURIComponent(parts[2]!);
       if (!val) return null;
       return parts[1] === 'pages'
-        ? { slug, page_id: val, code_limit: DEFAULT_BOOTSTRAP_VIEWPORT_CODE_LIMIT }
-        : { slug, tab_reference: val, code_limit: DEFAULT_BOOTSTRAP_VIEWPORT_CODE_LIMIT };
+        ? {
+            slug,
+            page_id: val,
+            code_limit: DEFAULT_BOOTSTRAP_VIEWPORT_CODE_LIMIT
+          }
+        : {
+            slug,
+            tab_reference: val,
+            code_limit: DEFAULT_BOOTSTRAP_VIEWPORT_CODE_LIMIT
+          };
     }
     if (parts.length === 5 && parts[1] === 'pages' && parts[3] === 'tabs') {
       const page_id = decodeURIComponent(parts[2]!);
       const tab_reference = decodeURIComponent(parts[4]!);
       return page_id && tab_reference
-        ? { slug, page_id, tab_reference, code_limit: DEFAULT_BOOTSTRAP_VIEWPORT_CODE_LIMIT }
+        ? {
+            slug,
+            page_id,
+            tab_reference,
+            code_limit: DEFAULT_BOOTSTRAP_VIEWPORT_CODE_LIMIT
+          }
         : null;
     }
   } catch {
@@ -70,9 +84,12 @@ export function buildBootstrapRequestPath(query: EarlyBootstrapQuery): string {
   if (query.page_id) p.set('page_id', query.page_id);
   if (query.tab_reference) p.set('tab_reference', query.tab_reference);
   if (query.limit !== undefined) p.set('limit', String(query.limit));
-  if (query.code_limit !== undefined) p.set('code_limit', String(query.code_limit));
+  if (query.code_limit !== undefined)
+    p.set('code_limit', String(query.code_limit));
   const qs = p.toString();
-  return qs ? `/api/console/frontstage/bootstrap?${qs}` : '/api/console/frontstage/bootstrap';
+  return qs
+    ? `/api/console/frontstage/bootstrap?${qs}`
+    : '/api/console/frontstage/bootstrap';
 }
 
 export function isBootstrapEndpointMarkedUnsupported(
@@ -102,6 +119,7 @@ export function markBootstrapEndpointUnsupported(
 }
 
 export function clearCachedBootstrapSnapshots(): void {
+  cacheGeneration++;
   snapshots.clear();
   unsupported.clear();
   clearEarlyConsoleStartupState();
@@ -133,7 +151,11 @@ function findRootSlugForPage(nodes: unknown, pageId: string): string | null {
       slug?: unknown;
       children?: unknown;
     };
-    if (root.placement !== 'topbar' || typeof root.slug !== 'string' || !root.slug) {
+    if (
+      root.placement !== 'topbar' ||
+      typeof root.slug !== 'string' ||
+      !root.slug
+    ) {
       continue;
     }
     if (
@@ -146,7 +168,11 @@ function findRootSlugForPage(nodes: unknown, pageId: string): string | null {
   return null;
 }
 
-function writeSingleSnapshot<T>(cacheKey: string, entry: SnapshotEntry<T>, raw: string | null): void {
+function writeSingleSnapshot<T>(
+  cacheKey: string,
+  entry: SnapshotEntry<T>,
+  raw: string | null
+): void {
   const store = earlyStartupShared.store();
   snapshots.set(cacheKey, entry);
   if (snapshots.size > 6) {
@@ -175,14 +201,21 @@ function persistSnapshot<T>(cacheKey: string, etag: string, payload: T): void {
     // ignore serialization errors
   }
   writeSingleSnapshot(cacheKey, entry, raw);
+  const aliases: string[] = [];
 
   // Also index under canonical `/:slug` and `/:slug/pages/:resolved_page_id` paths
   // because backend ETag hashes resolved `(page_id, tab_id)` and router normalizes URLs.
   const marker = ':/api/console/frontstage/bootstrap';
   const markerIdx = cacheKey.indexOf(marker);
-  if (markerIdx > 0 && payload && typeof payload === 'object') {
+  if (
+    markerIdx > 0 &&
+    !cacheKey.slice(markerIdx).includes('tab_reference=') &&
+    payload &&
+    typeof payload === 'object'
+  ) {
     const prefix = cacheKey.slice(0, markerIdx + 1);
-    const resolvedPageId = (payload as { resolved_page_id?: unknown }).resolved_page_id;
+    const resolvedPageId = (payload as { resolved_page_id?: unknown })
+      .resolved_page_id;
     const pages = (payload as { pages?: unknown }).pages;
     if (typeof resolvedPageId === 'string' && resolvedPageId) {
       const slug = findRootSlugForPage(pages, resolvedPageId);
@@ -201,12 +234,14 @@ function persistSnapshot<T>(cacheKey: string, etag: string, payload: T): void {
         for (const p of canonicalPaths) {
           const aliasKey = `${prefix}${p}`;
           if (aliasKey !== cacheKey) {
+            aliases.push(aliasKey);
             writeSingleSnapshot(aliasKey, entry, raw);
           }
         }
       }
     }
   }
+  void saveSnapshot(cacheKey, entry, aliases);
 }
 
 async function settleBootstrapResponse<T>(
@@ -214,12 +249,16 @@ async function settleBootstrapResponse<T>(
   baseUrl: string,
   role: string,
   cacheKey: string,
-  cachedPayload: T | undefined
+  cachedPayload: T | undefined,
+  generation: number,
+  shouldPersist?: (payload: T) => boolean
 ): Promise<T> {
+  if (generation !== cacheGeneration)
+    throw new Error('Expired bootstrap scope');
   if (res.status === 304 && cachedPayload !== undefined) {
     return cachedPayload;
   }
-  if (res.status === 404 || res.status === 403) {
+  if (res.status === 404) {
     markBootstrapEndpointUnsupported(baseUrl, role);
     throw new Error(`Bootstrap HTTP ${res.status}`);
   }
@@ -230,7 +269,12 @@ async function settleBootstrapResponse<T>(
   }
   const payload = unwrap<T>(await res.json());
   const etag = res.headers.get('etag');
-  if (etag && payload) {
+  if (
+    generation === cacheGeneration &&
+    etag &&
+    payload &&
+    (!shouldPersist || shouldPersist(payload))
+  ) {
     persistSnapshot(cacheKey, etag, payload);
   }
   return payload;
@@ -241,21 +285,30 @@ export async function fetchWithConditionalBootstrapCache<T>({
   workspaceId,
   role,
   locale,
+  scope = JSON.stringify([actorId, workspaceId, role]),
   query,
+  signal,
+  onNotModified,
+  shouldPersist,
   baseUrl = getAuthApiBaseUrl()
 }: {
   actorId: string;
   workspaceId: string;
   role: string;
   locale: string;
+  scope?: string;
   query: EarlyBootstrapQuery;
+  signal?: AbortSignal;
+  onNotModified?: () => void;
+  shouldPersist?: (payload: T) => boolean;
   baseUrl?: string;
 }): Promise<T> {
   if (isBootstrapEndpointMarkedUnsupported(baseUrl, role)) {
     throw new Error('frontstage_bootstrap_endpoint_unsupported');
   }
+  const generation = cacheGeneration;
   const requestPath = buildBootstrapRequestPath(query);
-  const cacheKey = `${SNAP_PREFIX}${actorId}:${workspaceId}:${role}:${locale}:${requestPath}`;
+  const cacheKey = snapshotKey(baseUrl, scope, locale, requestPath);
   let cached = snapshots.get(cacheKey) as SnapshotEntry<T> | undefined;
   if (!cached) {
     const store = earlyStartupShared.store();
@@ -274,16 +327,28 @@ export async function fetchWithConditionalBootstrapCache<T>({
       }
     }
   }
+  cached ??= (await readSnapshot(cacheKey)) as SnapshotEntry<T> | undefined;
   const headers: Record<string, string> = cached?.e
     ? { 'if-none-match': cached.e }
     : {};
   const res = await fetch(`${baseUrl}${requestPath}`, {
     method: 'GET',
+    signal,
     credentials: 'include',
     headers,
     cache: 'no-store'
   });
-  return settleBootstrapResponse<T>(res, baseUrl, role, cacheKey, cached?.p);
+  signal?.throwIfAborted();
+  if (res.status === 304 && cached?.p) onNotModified?.();
+  return settleBootstrapResponse<T>(
+    res,
+    baseUrl,
+    role,
+    cacheKey,
+    cached?.p,
+    generation,
+    shouldPersist
+  );
 }
 
 export function consumeEarlyConsoleNavigationFlight<T>(
@@ -308,7 +373,9 @@ export function consumeEarlyFrontstageBootstrapFlight<T>(
   actorId: string,
   workspaceId: string,
   role: string,
-  query: EarlyBootstrapQuery
+  query: EarlyBootstrapQuery,
+  scope: string,
+  locale: string
 ): Promise<T> | null {
   const record = earlyStartupShared.peek();
   if (!record || Date.now() - record.at > HANDOFF_TTL_MS) return null;
@@ -316,18 +383,36 @@ export function consumeEarlyFrontstageBootstrapFlight<T>(
   if (
     record.sc !== `${actorId}:${workspaceId}:${role}` ||
     record.path !== expectedPath ||
-    !record.bs ||
+    record.key !==
+      snapshotKey(getAuthApiBaseUrl(), scope, locale, expectedPath) ||
     !record.key
   ) {
     return null;
   }
+  // The prewarm and committed clients can overlap (including StrictMode replay).
+  // Share the validated result, never try to consume the same Response twice.
+  if (record.bootstrapResult) return record.bootstrapResult as Promise<T>;
+  if (!record.bs) return null;
+  const generation = cacheGeneration;
   const rawBs = record.bs;
   const cacheKey = record.key;
-  const cachedPayload = record.val as T | undefined;
+  const cached = record.val;
   const baseUrl = record.url;
   record.bs = null;
-  record.path = null;
-  return rawBs.then((res) =>
-    settleBootstrapResponse<T>(res, baseUrl, role, cacheKey, cachedPayload)
+  record.val = null;
+  const result = Promise.all([rawBs, cached]).then(([res, entry]) =>
+    settleBootstrapResponse<T>(
+      res,
+      baseUrl,
+      role,
+      cacheKey,
+      entry?.p as T | undefined,
+      generation
+    )
   );
+  record.bootstrapResult = result;
+  void result.catch(() => {
+    record.bootstrapResult = undefined;
+  });
+  return result;
 }

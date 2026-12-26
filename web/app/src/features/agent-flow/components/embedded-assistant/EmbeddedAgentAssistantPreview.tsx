@@ -109,11 +109,13 @@ type AssistantHistoryVisit = {
 
 export function EmbeddedAgentAssistantPreview({
   open,
+  inline = false,
   pageKey,
   onClose,
   clientTools
 }: {
   open: boolean;
+  inline?: boolean;
   pageKey: string;
   onClose: () => void;
   clientTools?: import('@1flowbase/api-client').ConsoleAssistantClientTools;
@@ -141,7 +143,8 @@ export function EmbeddedAgentAssistantPreview({
     refreshSettings,
     refreshing
   } = useEmbeddedAssistantSettings({ open, workspaceId, saving, csrfToken });
-  const [mobile, setMobile] = useState(false);
+  const [narrow, setMobile] = useState(false);
+  const mobile = inline || narrow;
   const [historyWidth, setHistoryWidth] = useState(
     ASSISTANT_HISTORY_DEFAULT_WIDTH
   );
@@ -667,34 +670,7 @@ export function EmbeddedAgentAssistantPreview({
     return null;
   }
 
-  return createPortal(
-    <>
-      {open && windowEntry ? (
-        <WindowWorkspaceWindow
-          active={
-            windowEntry.z_index ===
-            Math.max(
-              ...windowWorkspaceState.windows.map((entry) => entry.z_index)
-            )
-          }
-          bodyClassName="embedded-agent-assistant-preview__body"
-          className="embedded-agent-assistant-preview"
-          dragHandleSelector=".agent-flow-editor__dock-panel-header"
-          initialRect={() => windowEntry.rect}
-          minHeight={320}
-          minWidth={400}
-          rect={windowEntry.rect}
-          resizeEdges={['left', 'right', 'bottom']}
-          resizeLabel={(edge) =>
-            `${i18nText('appShell', 'auto.assistant')} ${edge}`
-          }
-          testId={ASSISTANT_WINDOW_ID}
-          title={i18nText('appShell', 'auto.assistant')}
-          zIndex={assistantWindowZIndex}
-          onActivate={() => activate(ASSISTANT_WINDOW_ID)}
-          onInteractionEnd={persistAssistantWindowSize}
-          onRectChange={updateAssistantWindowRect}
-        >
+  const panel = inline || (open && windowEntry) ? (
           <div
             className="embedded-agent-assistant-preview__layout"
             data-history-full={historyFullView}
@@ -985,7 +961,7 @@ export function EmbeddedAgentAssistantPreview({
                       setSettingsOpen(true);
                     }
                   }}
-                  overlayZIndex={1100 + windowEntry.z_index}
+                  overlayZIndex={assistantSettingsModalZIndex}
                   messages={session.messages}
                   runContext={session.runContext}
                   status={session.status}
@@ -1001,9 +977,10 @@ export function EmbeddedAgentAssistantPreview({
                   title={i18nText('appShell', 'auto.assistant')}
                   onChangeRunContextValue={session.setRunContextValue}
                   onClearSession={session.clearSession}
-                  onClose={() => {
-                    onClose();
-                  }}
+                  onClose={inline ? undefined : onClose}
+                  showClearAction={!inline}
+                  emptyDescription={inline ? i18nText('appShell', 'dock.assistant_welcome') : undefined}
+                  newConversation={inline ? {disabled: !session.canChangeConversation, onClick: () => {void session.startNewConversation();}} : undefined}
                   onLoadArtifact={
                     applicationId
                       ? (artifactRef) =>
@@ -1032,6 +1009,36 @@ export function EmbeddedAgentAssistantPreview({
               </Suspense>
             </div>
           </div>
+  ) : null;
+  const content = (
+    <>
+      {inline ? <section className="embedded-agent-assistant-preview mobile-ai-page">{panel}</section> : open && windowEntry ? (
+        <WindowWorkspaceWindow
+          active={
+            windowEntry.z_index ===
+            Math.max(
+              ...windowWorkspaceState.windows.map((entry) => entry.z_index)
+            )
+          }
+          bodyClassName="embedded-agent-assistant-preview__body"
+          className="embedded-agent-assistant-preview"
+          dragHandleSelector=".agent-flow-editor__dock-panel-header"
+          initialRect={() => windowEntry.rect}
+          minHeight={320}
+          minWidth={400}
+          rect={windowEntry.rect}
+          resizeEdges={['left', 'right', 'bottom']}
+          resizeLabel={(edge) =>
+            `${i18nText('appShell', 'auto.assistant')} ${edge}`
+          }
+          testId={ASSISTANT_WINDOW_ID}
+          title={i18nText('appShell', 'auto.assistant')}
+          zIndex={assistantWindowZIndex}
+          onActivate={() => activate(ASSISTANT_WINDOW_ID)}
+          onInteractionEnd={persistAssistantWindowSize}
+          onRectChange={updateAssistantWindowRect}
+        >
+          {panel}
         </WindowWorkspaceWindow>
       ) : null}
       <AssistantSettingsModal
@@ -1091,7 +1098,7 @@ export function EmbeddedAgentAssistantPreview({
           {i18nText('appShell', 'auto.assistant_reset_defaults')}
         </Button>
       </AssistantSettingsModal>
-    </>,
-    document.body
+    </>
   );
+  return inline ? content : createPortal(content, document.body);
 }

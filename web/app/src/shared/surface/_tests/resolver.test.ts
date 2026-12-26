@@ -3,6 +3,7 @@ import {
   environment,
   resolveSurface,
   rendererFor,
+  accountPresentation,
   accountPanel
 } from '../index';
 test('a narrow browser cannot opt into native overrides', () => {
@@ -38,4 +39,14 @@ test('only registered account panels are addressable', () => {
   expect(accountPanel('workspace')).toBe('workspace');
   for (const value of ['constructor', '__proto__', '/admin', [], undefined])
     expect(accountPanel(value)).toBeUndefined();
+});
+
+test('workspace and administration use full pages', () => {
+  expect(accountPresentation).toEqual({
+    workspace: 'page',
+    admin: 'page',
+    role: 'sheet',
+    language: 'sheet',
+    help: 'sheet'
+  });
 });

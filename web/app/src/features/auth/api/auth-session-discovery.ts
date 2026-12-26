@@ -11,7 +11,8 @@ import { fetchCurrentMe, fetchCurrentSession } from './session';
 
 export type AuthSessionDiscovery =
   | { status: 'authenticated'; snapshot: AuthSnapshot }
-  | { status: 'anonymous' };
+  | { status: 'anonymous' }
+  | { status: 'unavailable' };
 
 let discoveryFlight: Promise<AuthSessionDiscovery> | undefined;
 let resetPrewarmCallback: (() => void) | undefined;
@@ -54,24 +55,28 @@ function finishAuthenticated(
 async function discoverAuthSession(): Promise<AuthSessionDiscovery> {
   try {
     const docSession = takeDocumentSessionDiscovery();
-    if (typeof window !== 'undefined' && /^\/sign-in\/?$/u.test(window.location.pathname)) {
+    if (
+      typeof window !== 'undefined' &&
+      /^\/sign-in\/?$/u.test(window.location.pathname)
+    ) {
       const session = await (docSession ?? fetchCurrentSession());
-      return finishAuthenticated(session, await fetchCurrentMe());
+      const me = await fetchCurrentMe().catch(() => null);
+      return me ? finishAuthenticated(session, me) : { status: 'unavailable' };
     }
     const [sRes, mRes] = await Promise.allSettled([
       docSession ?? Promise.resolve().then(() => fetchCurrentSession()),
       Promise.resolve().then(() => fetchCurrentMe())
     ]);
-    if (
-      sRes.status !== 'fulfilled' ||
-      mRes.status !== 'fulfilled' ||
-      !sRes.value ||
-      !mRes.value
-    ) {
-      return { status: 'anonymous' };
-    }
+    if (sRes.status === 'rejected') throw sRes.reason;
+    if (mRes.status === 'rejected') return { status: 'unavailable' };
+    if (!sRes.value || !mRes.value) return { status: 'unavailable' };
     return finishAuthenticated(sRes.value, mRes.value);
-  } catch {
-    return { status: 'anonymous' };
+  } catch (error) {
+    return typeof error === 'object' &&
+      error !== null &&
+      'status' in error &&
+      error.status === 401
+      ? { status: 'anonymous' }
+      : { status: 'unavailable' };
   }
 }

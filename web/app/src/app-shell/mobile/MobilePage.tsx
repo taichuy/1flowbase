@@ -1,3 +1,4 @@
+import { useHostBack } from './host-back';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { useRouter, useRouterState } from '@tanstack/react-router';
 import ArrowLeftOutlined from '@ant-design/icons/es/icons/ArrowLeftOutlined';
@@ -5,12 +6,14 @@ import CloseOutlined from '@ant-design/icons/es/icons/CloseOutlined';
 import { useTranslation } from 'react-i18next';
 import {
   accountPanel,
+  accountPresentation,
   rendererFor,
   type AccountPanel
 } from '../../shared/surface';
 import './mobile-page.css';
 
 type Navigation = {
+  tab?: 'ai' | 'inbox';
   panel?: AccountPanel;
   open: (panel: AccountPanel) => void;
   back: () => void;
@@ -44,17 +47,25 @@ function RoutedNavigation({ children }: { children: ReactNode }) {
   const router = useRouter();
   const location = useRouterState({ select: (s) => s.location });
   const profile = location.pathname.replace(/\/$/, '') === '/me';
-  const id = profile
-    ? accountPanel(
-        'panel' in location.search ? location.search.panel : undefined
-      )
-    : undefined;
+  const tab =
+    profile &&
+    'tab' in location.search &&
+    (location.search.tab === 'ai' || location.search.tab === 'inbox')
+      ? location.search.tab
+      : undefined;
+  const id =
+    profile && !tab
+      ? accountPanel(
+          'panel' in location.search ? location.search.panel : undefined
+        )
+      : undefined;
   const panel =
     id && rendererFor(`account.${id}`) === 'mobile' ? id : undefined;
   function open(next: AccountPanel) {
     void router.navigate({
       to: '/me',
       search: { panel: next },
+      resetScroll: accountPresentation[next] === 'page',
       state: (prev) => ({ ...prev, fromMobileMe: true })
     });
   }
@@ -66,12 +77,13 @@ function RoutedNavigation({ children }: { children: ReactNode }) {
       router.history.back();
     else void router.navigate({ to: '/me', replace: true });
   }
+  useHostBack(Boolean(panel), close);
   function back() {
     if (router.history.canGoBack()) router.history.back();
     else close();
   }
   return (
-    <NavigationContext.Provider value={{ panel, open, back, close }}>
+    <NavigationContext.Provider value={{ tab, panel, open, back, close }}>
       {children}
     </NavigationContext.Provider>
   );

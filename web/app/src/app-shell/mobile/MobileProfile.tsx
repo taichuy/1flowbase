@@ -1,9 +1,11 @@
+import { registerHostBack } from '../../shared/surface/host-control';
+import { ensureApplicationNamespaces } from '../../shared/i18n/app-i18n';
 import { useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { MobilePage, useMobilePage } from './MobilePage';
-import type { AccountPanel } from '../../shared/surface';
-import { App, Avatar, Input } from 'antd';
+import { accountPresentation, type AccountPanel } from '../../shared/surface';
+import { App, Avatar, Drawer, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { ConsoleWorkspaceSummary } from '@1flowbase/api-client';
 import UserOutlined from '@ant-design/icons/es/icons/UserOutlined';
@@ -69,10 +71,19 @@ export function MobileProfile({
     staleTime: navigationQueryStaleTime
   });
   const sections = data ? settingsSectionItemsFromConsoleNavigation(data) : [];
-  const settings =
-    sections.find((s) => s.to === '/settings/system') ?? sections[0];
+  const { t: settingsT } = useTranslation('settings');
+  const [filter, setFilter] = useState('');
   const { canUpdatePreferences, selectLanguage } = useLanguageSelection();
   const { panel, open, close } = useMobilePage();
+  const labels = useQuery({
+    queryKey: ['mobile-settings-labels', i18n.language],
+    enabled: panel === 'admin',
+    queryFn: async () => {
+      await ensureApplicationNamespaces(['settings']);
+      return true;
+    },
+    staleTime: Infinity
+  });
   const workspace = workspaces.find(
     (w) => w.id === actor?.current_workspace_id
   );
@@ -87,6 +98,7 @@ export function MobileProfile({
     en_US: t('language.en_us')
   };
   const titles = {
+    admin: t('dock.settings'),
     workspace: t('auto.current_workspace'),
     role: t('auto.current_role'),
     language: t('dock.language'),
@@ -95,6 +107,7 @@ export function MobileProfile({
   function link(to: string, children: ReactNode, className = 'mobile-row') {
     return routed ? (
       <Link
+        key={to}
         to={to}
         state={(prev) => ({ ...prev, fromMobileMe: true })}
         className={className}
@@ -102,7 +115,7 @@ export function MobileProfile({
         {children}
       </Link>
     ) : (
-      <a href={to} className={className}>
+      <a key={to} href={to} className={className}>
         {children}
       </a>
     );
@@ -117,7 +130,10 @@ export function MobileProfile({
       <button
         className="mobile-row"
         disabled={!enabled || busy}
-        onClick={() => open(key)}
+        onClick={() => {
+          setFilter('');
+          open(key);
+        }}
       >
         {row(icon, titles[key], value, enabled)}
       </button>
@@ -147,41 +163,66 @@ export function MobileProfile({
       </button>
     );
   }
-  if (panel)
+  const choices =
+    panel &&
+    (panel === 'workspace' ? (
+      <WorkspaceList
+        workspaces={workspaces}
+        current={workspace?.id}
+        choice={choice}
+      />
+    ) : (
+      <div className="mobile-row-group">
+        {panel === 'admin' &&
+          labels.data &&
+          sections
+            .filter((item) =>
+              settingsT(item.label_key)
+                .toLocaleLowerCase()
+                .includes(filter.trim().toLocaleLowerCase())
+            )
+            .map((item) => link(item.to, row(null, settingsT(item.label_key))))}
+        {panel === 'role' &&
+          availableRoles.map((r) =>
+            choice(`role:${r.code}`, r.name, r.code === role?.code)
+          )}
+        {panel === 'language' &&
+          Object.entries(languages).map(([key, name]) =>
+            choice(key, name, key === language)
+          )}
+        {panel === 'help' &&
+          !hideHelp &&
+          helpLinks().map((item) => (
+            <a
+              key={item.key}
+              className="mobile-row"
+              href={item.href}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {row(item.icon, item.label)}
+            </a>
+          ))}
+      </div>
+    ));
+  if (panel && accountPresentation[panel] === 'page')
     return (
       <MobilePage title={titles[panel]}>
         <div className="mobile-choices">
-          {panel === 'workspace' ? (
-            <WorkspaceList
-              workspaces={workspaces}
-              current={workspace?.id}
-              choice={choice}
+          {panel === 'admin' && (
+            <Input
+              allowClear
+              size="large"
+              aria-label={t('dock.search_settings')}
+              placeholder={t('dock.search_settings')}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              style={{ marginBottom: 12 }}
             />
-          ) : (
-            <div className="mobile-row-group">
-              {panel === 'role' &&
-                availableRoles.map((r) =>
-                  choice(`role:${r.code}`, r.name, r.code === role?.code)
-                )}
-              {panel === 'language' &&
-                Object.entries(languages).map(([key, name]) =>
-                  choice(key, name, key === language)
-                )}
-              {panel === 'help' &&
-                !hideHelp &&
-                helpLinks().map((item) => (
-                  <a
-                    key={item.key}
-                    className="mobile-row"
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {row(item.icon, item.label)}
-                  </a>
-                ))}
-            </div>
           )}
+          {panel === 'admin' && labels.isError
+            ? t('dock.unavailable')
+            : choices}
         </div>
       </MobilePage>
     );
@@ -220,16 +261,7 @@ export function MobileProfile({
         )}
       </div>
       <div className="mobile-row-group">
-        {settings &&
-          link(
-            settings.to,
-            row(
-              <SettingOutlined />,
-              settings.key === 'system'
-                ? t('dock.settings')
-                : t('auto.settings')
-            )
-          )}
+        {sections.length > 0 && picker('admin', <SettingOutlined />)}
         {picker(
           'language',
           <TranslationOutlined />,
@@ -264,19 +296,40 @@ export function MobileProfile({
       )}
       <button
         className="mobile-sign-out"
-        onClick={() =>
-          modal.confirm({
+        onClick={() => {
+          const dialog = modal.confirm({
             title: t('dock.confirm_logout'),
             centered: true,
             okText: t('auto.logout'),
             cancelText: t('dock.cancel'),
             okButtonProps: { danger: true },
-            onOk: () => select('sign-out')
-          })
-        }
+            onOk: () => select('sign-out'),
+            afterClose: () => off()
+          });
+          const off = registerHostBack(() => {
+            dialog.destroy();
+            off();
+            return true;
+          });
+        }}
       >
         {t('auto.logout')}
       </button>
+      <Drawer
+        open={!!panel}
+        placement="bottom"
+        size="auto"
+        title={panel && titles[panel]}
+        closable={{ placement: 'end' }}
+        onClose={close}
+        styles={{
+          wrapper: { maxHeight: '80dvh' },
+          section: { borderRadius: '20px 20px 0 0' },
+          body: { padding: '8px 12px calc(12px + env(safe-area-inset-bottom))' }
+        }}
+      >
+        {choices}
+      </Drawer>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import {useHostBack} from './mobile/host-back';
 import { useConsoleOperationAccessStatus } from '../state/console-operation-access';
 import { useSystemMetadata } from '../shared/api/system-metadata';
 import {
@@ -353,6 +354,7 @@ export function Navigation({
     [frontstageNavigationQuery.data]
   );
   const closeMobileNavigation = () => setIsMobileNavigationOpen(false);
+  useHostBack(isMobileNavigationOpen,closeMobileNavigation);
   const items: MenuProps['items'] =
     consoleNavigationQuery.data === undefined
       ? [

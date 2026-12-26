@@ -8,7 +8,7 @@ vi.mock('@1flowbase/api-client/auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@1flowbase/api-client/auth')>()),
   fetchPublicSystemMetadata: publicMetadataMock
 }));
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -163,6 +163,8 @@ describe('AppShellFrame', () => {
       expect(dock).toHaveTextContent('Home');
       expect(dock).not.toHaveTextContent('Navigation');
       expect(dock).toHaveTextContent('AI');
+      expect(dock.querySelector('a[href="/me?tab=ai"]')).toBeTruthy();
+      expect(dock.querySelector('a[href="/me?tab=inbox"]')).toBeTruthy();
       expect(dock.querySelector('[data-guide-target="topbar-ui-mode"]')).toBeNull();
       expect(dock).not.toHaveTextContent('Design');
       expect(screen.getByRole('link', { name: 'Me' })).toHaveAttribute('href','/me');
@@ -172,7 +174,7 @@ describe('AppShellFrame', () => {
     } finally { ua.mockRestore(); }
   });
 
-  test('Android Me is a page with account details, a full-page language selector', async () => {
+  test('Android Me is a page with account details, a bottom language sheet', async () => {
     const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android FlowbaseAndroid/2');
     try {
       await renderShell('/me', <MobileAccountPage routed={false} />);
@@ -183,13 +185,16 @@ describe('AppShellFrame', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.getByRole('link',{name:'Me'})).toHaveAttribute('aria-current','page');
       await domEvents.click(screen.getByText('Language'));
-      expect(await screen.findByRole('heading', {name:'Language'})).toBeVisible();
-      expect(screen.queryByRole('dialog')).toBeNull();
-      expect(document.querySelector('.app-dock')).toBeNull();
-      await domEvents.click(screen.getByRole('button',{name:'Close'}));
+      const sheet = await screen.findByRole('dialog');
+      expect(sheet).toHaveTextContent('Language');
+      expect(sheet.closest('.ant-drawer-bottom')).not.toBeNull();
+      expect(document.querySelector('.app-dock')).not.toBeNull();
+      expect(document.querySelector('.mobile-identity')).toHaveTextContent('root');
+      await domEvents.click(within(sheet).getByRole('button', {name:'Close'}));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       expect(await screen.findByText('Server settings')).toBeVisible();
       await domEvents.click(screen.getByText('Language'));
-      await domEvents.click(screen.getByText('Chinese'));
+      await domEvents.click(within(await screen.findByRole('dialog')).getByText('Chinese'));
       await waitFor(()=>expect(patchUserPreferences).toHaveBeenCalled());
     } finally { ua.mockRestore(); }
   });

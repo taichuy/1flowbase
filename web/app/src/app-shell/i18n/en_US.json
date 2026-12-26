@@ -4,6 +4,14 @@
     "after": "After"
   },
   "dock": {
+    "offline_notice": "Offline. Waiting for the network.",
+    "home_denied": "Home access denied",
+    "home_offline": "You are offline",
+    "home_unavailable": "Home is temporarily unavailable",
+    "home_workspace": "Switch workspace or role in Me.",
+    "home_connection": "Check your network or server address. We will retry when you reconnect.",
+    "search_settings": "Search administration",
+    "assistant_welcome": "How can I help?",
     "previous": "Back",
     "close": "Close",
     "search_workspace": "Search workspaces",
@@ -14,7 +22,7 @@
 
     "more": "More",
     "language": "Language",
-    "settings": "System settings",
+    "settings": "Administration",
     "help": "Help center",
     "confirm_logout": "Log out of this account?",
     "cancel": "Cancel",

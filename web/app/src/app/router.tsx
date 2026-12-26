@@ -1,3 +1,4 @@
+import { MobileFrontstage } from '../routes/MobileFrontstage';
 import { accountPanel, rendererFor } from '../shared/surface';
 import {
   navigationQueryStaleTime,
@@ -190,6 +191,13 @@ function ShellLayout() {
   );
   const ActiveShellFrame = getResolvedAppShellFrame() ?? AppShellFrame;
 
+  const frame = (content: ReactNode) => (
+        <ActiveShellFrame pathname={pathname} useRouterLinks>
+          <LazyRouteBoundary preferCompactFallback={hasCommittedShell}>
+            {content}
+          </LazyRouteBoundary>
+        </ActiveShellFrame>
+  );
   return (
     <SessionGuard>
       <Suspense
@@ -202,11 +210,9 @@ function ShellLayout() {
         }
       >
         <ShellCommitMarker onCommit={() => setHasCommittedShell(true)} />
-        <ActiveShellFrame pathname={pathname} useRouterLinks>
-          <LazyRouteBoundary preferCompactFallback={hasCommittedShell}>
-            <Outlet />
-          </LazyRouteBoundary>
-        </ActiveShellFrame>
+        {rendererFor('shell.frame') === 'mobile' ? (
+          <MobileFrontstage Page={FrontStageSlugRoute}>{frame}</MobileFrontstage>
+        ) : frame(<Outlet />)}
       </Suspense>
     </SessionGuard>
   );
@@ -868,6 +874,7 @@ const meIndexRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/me',
   validateSearch: (search: Record<string, unknown>) => {
+    if (search.tab === 'ai' || search.tab === 'inbox') return { tab: search.tab };
     const panel = accountPanel(search.panel);
     return panel ? { panel } : {};
   },

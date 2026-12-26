@@ -1,7 +1,8 @@
 import { rendererFor } from '../shared/surface';
 import { useSystemMetadata } from '../shared/api/system-metadata';
 import { NotificationBell } from '../features/notifications/components/NotificationBell';
-import { useLayoutEffect, type PropsWithChildren } from 'react';
+import { onlineManager } from '@tanstack/react-query';
+import { useSyncExternalStore, useLayoutEffect, type PropsWithChildren } from 'react';
 
 import { AppShell } from '@1flowbase/ui';
 import { Link } from '@tanstack/react-router';
@@ -131,6 +132,13 @@ function AppShellFrameContent({
   );
 }
 
+const onNetworkChange = (notify: () => void) => onlineManager.subscribe(notify);
+function NetworkNotice() {
+  const { t } = useTranslation('appShell');
+  const online = useSyncExternalStore(onNetworkChange, () => onlineManager.isOnline());
+  return online ? null : <div className="app-shell-offline" role="status">{t('dock.offline_notice')}</div>;
+}
+
 export function AppShellFrame(
   props: PropsWithChildren<{
     pathname?: string;
@@ -140,6 +148,7 @@ export function AppShellFrame(
   return (
     <AssistantClientToolProvider>
       <ShellSurfaceRuntimeProvider routed={props.useRouterLinks}>
+        <NetworkNotice />
         <AppShellFrameContent {...props} />
       </ShellSurfaceRuntimeProvider>
     </AssistantClientToolProvider>
