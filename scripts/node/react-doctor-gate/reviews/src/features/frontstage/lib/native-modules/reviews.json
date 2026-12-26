@@ -4,8 +4,8 @@
     [
       {
         "file": "web/app/src/features/frontstage/lib/native-modules/native-block-surface-context.ts",
-        "sha256": "16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b",
-        "witnesses": ["062a0bf9691c4b238727f64e5d12a7b497dda72d5d5d81a25f4042f69fa0d7ca","160aae8fe905ee4298d3f74d990ac7be7f2038b4a4c11dedab6f9d095da8c2d3","d51923360a5791ab75d2c3bb3fe3331cdaf6bf0098c36cd1ecf7e23d8bbbea5c","e4f7ddf594fe4457cee84101d6f148dcfd7db928a2cdfbabed5dfea5a2fc7380"]
+        "sha256": "40e48b1a55c5fb5c27ceacb3c01853a8564a20e9e60e9d6ee27c2db366b1fa9d",
+        "witnesses": ["062a0bf9691c4b238727f64e5d12a7b497dda72d5d5d81a25f4042f69fa0d7ca","60a73ece7687c2ac5b28ac09591cc53e029d07fbb66721bc9ed294243036ab9d","d51923360a5791ab75d2c3bb3fe3331cdaf6bf0098c36cd1ecf7e23d8bbbea5c","e4f7ddf594fe4457cee84101d6f148dcfd7db928a2cdfbabed5dfea5a2fc7380"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-dropdown-runtime.test.tsx",

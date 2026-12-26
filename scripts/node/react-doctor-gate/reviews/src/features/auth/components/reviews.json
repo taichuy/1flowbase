@@ -98,8 +98,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/pages/SignInPage.tsx",
-          "sha256": "6c80b0d0cb3206bb729e06c4ecaf87f90c82a924bbd5e28667db6788cb2f1c65",
-          "witnesses": ["a6a390af5c332f42eafa49bb281d90155d554ca292ee3e8a17a8be87ddcbc187"]
+          "sha256": "b276caf0bdc01aa581902d50f089905b912899a8bfa80b988fce9bd20d13ef94",
+          "witnesses": ["3903ad8a88cd6d6c32e0fdf275946907feac52fc8dfc2b05b4dcd4341a67887b"]
         },
         {
           "file": "web/app/src/features/auth/lib/public-system-metadata.ts",
@@ -128,7 +128,7 @@
         },
         {
           "file": "api/crates/api/console-settings/src/routes/settings/branding/mod.rs",
-          "sha256": "ca7db62774116bd972cab2e305d56b3d7ca55ad7603d9d7c7ac0d574b72de002"
+          "sha256": "a25f41327955ea10b2ec0f607942b43b41cf4ec76ced33f8c8dcf39a455f1835"
         },
         {
           "file": "api/crates/api/console-settings/src/routes/settings/branding/public_interface.rs",
@@ -144,7 +144,7 @@
         },
         {
           "file": "api/apps/api-server/src/_tests/system_settings/system_branding_routes.rs",
-          "sha256": "578e20fcacca33648a64fd17239863dd5ded4d1cd9fae375f452f5fbc6992477"
+          "sha256": "eee98a7dc3bfe3bf8c22c4627e88530c2248899b3c22bf3e027ce5fe6e0a0c26"
         },
         {
           "file": "web/app/src/features/auth/_tests/sign-in-page.test.tsx",

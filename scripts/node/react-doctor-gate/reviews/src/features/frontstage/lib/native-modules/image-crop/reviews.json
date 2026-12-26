@@ -4,8 +4,8 @@
     [
       {
         "file": "web/app/src/features/frontstage/lib/native-modules/registry.ts",
-        "sha256": "34b45f32e392147ec1ab707c3b528294b643204e4148a52eba7930e2f012c48d",
-        "witnesses": ["aba643924422bef6c30553be19c0963b1c2606dae90bd85026cbce5318c58ed6"]
+        "sha256": "82f85db7fe7c0e3f3609e623649d78c2caeaa8f1a6bee35302c314465cc209c4",
+        "witnesses": ["3eccd057d8bb62f41506935c11e5429008b23c8fb838fcbfdf20c62e7cfd9784","557ea7d404b0f9c6e22dba55a744b71f601882cfeb3a2ce867978006d0f5f9f6","595c59caddcdf9389135663564a44289e1beebf01d2df365aeab6e9c3daee98e","95aad79318daa6912f2d21a52efd4232fe059fa4844e36ceb1e22490d23a964f","c45a9ef382d6e7b36647aebd63f0191a89b7e637761a972ba4d423468b5eabaf","f990bc38159f9fcd0d702513188fe3ceecdde04f23566d1e74bdad06094b1666"]
       },
       {
         "file": "web/app/src/features/frontstage/lib/native-modules/_tests/image-crop-loading.test.ts",

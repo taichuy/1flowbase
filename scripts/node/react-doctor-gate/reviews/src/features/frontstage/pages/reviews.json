@@ -26,8 +26,8 @@
     [
       {
         "file": "web/app/src/features/frontstage/pages/FrontstageWorkspacePage.tsx",
-        "sha256": "34893d3d15c01c4fad7b26e0a8dad21523ba7599d30e27cd45767a5ec15df14a",
-        "witnesses": ["49883220e4b247847a1f3cf9b13a2f3f4b966825c13a24280ab19ce29756938f","d565066b481367112d2c08884bf37fd3d5e4dac614e9c70018e2bf4c64231e5b"]
+        "sha256": "6d5d79c042ef328f972a5245d4ea3af34afd2d311606c426dd79a2b0261f2ebe",
+        "witnesses": ["49883220e4b247847a1f3cf9b13a2f3f4b966825c13a24280ab19ce29756938f","ef5655b2ebb30223dc9e24869258c42dfa49e8be8aca690042e600f476819318"]
       }
     ],
     [
@@ -234,18 +234,18 @@
     {
       "file": "web/app/src/features/frontstage/pages/FrontstageWorkspacePage.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "34893d3d15c01c4fad7b26e0a8dad21523ba7599d30e27cd45767a5ec15df14a",
+      "sourceSha256": "6d5d79c042ef328f972a5245d4ea3af34afd2d311606c426dd79a2b0261f2ebe",
       "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. FrontstageWorkspacePage consumes route/page selection and server queries. The flagged expressions are enabled/queryFn/read-model ternaries for selected backend page IDs, not event handlers. Navigation, queries and the three-stage page workspace remain one route owner. Reassessed: The shell now preserves committed layout while route and page demand resolve. Asynchronous active-workspace and retained-route synchronization remains necessary when selection originates outside a local click.",
       "evidenceSet": 1,
-      "targets": ["ec5b654da0da507433891a3e14423493a9373f6a7d8f6b81c68de8455cc87803"]
+      "targets": ["1cc8e3107ec80e9d969078f88bea027bc918ddb5f6cb24a321d778d30f77625e"]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontstageWorkspacePage.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "34893d3d15c01c4fad7b26e0a8dad21523ba7599d30e27cd45767a5ec15df14a",
+      "sourceSha256": "6d5d79c042ef328f972a5245d4ea3af34afd2d311606c426dd79a2b0261f2ebe",
       "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. FrontstageWorkspacePage consumes route/page selection and server queries. The flagged expressions are enabled/queryFn/read-model ternaries for selected backend page IDs, not event handlers. Navigation, queries and the three-stage page workspace remain one route owner. Reassessed: The shell now preserves committed layout while route and page demand resolve. Asynchronous active-workspace and retained-route synchronization remains necessary when selection originates outside a local click.",
       "evidenceSet": 1,
-      "targets": ["ec5b654da0da507433891a3e14423493a9373f6a7d8f6b81c68de8455cc87803"]
+      "targets": ["1cc8e3107ec80e9d969078f88bea027bc918ddb5f6cb24a321d778d30f77625e"]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",

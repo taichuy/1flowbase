@@ -19,8 +19,8 @@
       },
       {
         "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
-        "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
-        "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+        "sha256": "61ee307bda54520b9f6a58e7940487ed6c87ed9200fc88b27d8079eb0ba619cc",
+        "witnesses": ["40ed1a7b9c2eac4849baebf23a28d997d6d4929030f833783ef6b9366e1f4c6b","66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e"]
       }
     ],
     [

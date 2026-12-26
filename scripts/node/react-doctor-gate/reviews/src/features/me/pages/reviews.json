@@ -19,8 +19,8 @@
       },
       {
         "file": "web/app/src/state/auth-store.ts",
-        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
-        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+        "sha256": "3c2739978670b89e08fae8397d2c5e4bab31cb510ef0a616a4add7eedb02008a",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","bf10d545e32872c842fc1912443fd2c48e547979142c8ddccd721f1bd14d2e98","ca95db7fbcbc5959412fa9f4d37c384701066623735ee50fa03db1ee587d6208"]
       },
       {
         "file": "web/app/src/features/me/api/me.ts",

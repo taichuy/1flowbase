@@ -133,7 +133,7 @@
     {
       "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
       "rule": "react-doctor/async-await-in-loop",
-      "sourceSha256": "186d420524e09f0abeaa768831e6efdb1853102541061566325b8bea45bfa622",
+      "sourceSha256": "898ea9dc4766f4ae326662415277b06a840e1f75303c887cb66d46e612015d98",
       "reason": "The upload queue sends a single file at a time and retains per-row outcomes across retries. The test holds an active upload before the next file, then retries without reuploading successful rows.",
       "evidence": [
         {
@@ -142,12 +142,12 @@
           "witnesses": ["ca55a06f777344a99a6601946c90f972b3070102e5e216c4be1f84d8fdb8ea1a"]
         }
       ],
-      "targets": ["155b1e2bdbb122b69ac2064bb1c9357586f18ed2728e1b8f2b7bd6ff74a86d78"]
+      "targets": ["da7d7694b3c728526f9d48c88b19220e0ba15173ae02746609e23b7069ac4818"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "186d420524e09f0abeaa768831e6efdb1853102541061566325b8bea45bfa622",
+      "sourceSha256": "898ea9dc4766f4ae326662415277b06a840e1f75303c887cb66d46e612015d98",
       "reason": "Only overridable backend warning codes may enter the acknowledgement payload. Filtering before projecting retains that validation boundary independent of the request shape. The tests check exact acknowledgement contents and verify cancellation or a blocked warning cannot trigger another upload.",
       "evidence": [
         {
@@ -156,12 +156,12 @@
           "witnesses": ["07be8f037116571e3a7f8b7301f932e62a40f7ed23975346ae12d6e7f316ffbd","e68726a071f463d22b8fba2a608b14eb36388a62dcdf4100eafc7c538f844c6e"]
         }
       ],
-      "targets": ["155b1e2bdbb122b69ac2064bb1c9357586f18ed2728e1b8f2b7bd6ff74a86d78"]
+      "targets": ["da7d7694b3c728526f9d48c88b19220e0ba15173ae02746609e23b7069ac4818"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "37af4b13babf3073299420b805d0194cacae203a9b263aa08e47f2f547d7fea3",
+      "sourceSha256": "898ea9dc4766f4ae326662415277b06a840e1f75303c887cb66d46e612015d98",
       "reason": "The modal owns one install queue: per-row progress and backend install status belong to the same request. The witness verifies that bytes appear in the file row’s native status region, installation completes before refresh, and retries and risk consent remain explicit.",
       "evidence": [
         {
@@ -170,18 +170,18 @@
           "witnesses": ["07be8f037116571e3a7f8b7301f932e62a40f7ed23975346ae12d6e7f316ffbd","1d52101e9dbdffc71764d122f57eb5e9ee9c5eab22446db53931361bcd051931","e68726a071f463d22b8fba2a608b14eb36388a62dcdf4100eafc7c538f844c6e"]
         }
       ],
-      "targets": ["0eaf9356880cb98e29fb78d036d880f75a6c9a6c7367d343cc7cefdf66283b30"]
+      "targets": ["238b03af9240e9744435829ee31a064ba802dd14cfcd299d1ec5c1ed81a3aeed"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/InstalledExtensionVersionSwitch.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "3f0310540fb3b107c6829ca6e11aae83d851cd0e92c19a7ebee5a012fc84b81a",
-      "reason": "onSuccess awaits required onChanged; the section callback clears selection and awaits the controller invalidator. The version-switch test seeds inactive pages under the instance and tool prefixes, verifies neither is stale before confirmation and both are invalidated after switching. Rechecked 2026-12-08: The visual tooltip and disabled state changed; confirmed switching still awaits onChanged and invalidates both scoped caches in the version-switch test. The disabled managed case now uses the family-switch permission and endpoint as well; the success callback and its scoped invalidations are unchanged.",
+      "sourceSha256": "6c3cf26d2e9f92ba9e27da83241b55cc064ee520651941c5af3e53a6a3dd2f46",
+      "reason": "Mutation settlement delegates onChanged through ExtensionDetailModal and SettingsExtensionCenterSection to the controller, which cancels outstanding inventory requests before invalidating the scoped caches. The successful switch fixture verifies both inactive MCP pages become stale while unrelated data stays fresh. Confirmation starts the mutation; it does not await it.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center/version-switch-invalidation.test.tsx",
-          "sha256": "5f85f930af094047b34ec8cca38af00f8b202ec7f3ca37091893bfefb03ad9ae",
-          "witnesses": ["65c2b6b859b02742e85d5c1c2cc947b14ce3b98c0285c2eb7e45553d55db58c6"]
+          "sha256": "d86bb1c1d9d8b442520511f1b76fbb8dbcc99a1cbcfb87d44fd379565f6f70aa",
+          "witnesses": ["9326793acebbbab9f237558328b8436b9b17ddb043dfedfbe2fc3bd82c01c22c"]
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
@@ -190,11 +190,16 @@
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
-          "sha256": "c6eea9a3e5b99d7863a6eb3da8fddfa65a20678ca69ffd19a3d0c1a8f9027ba9",
-          "witnesses": ["37aa693d52048d3fc4d321af0d336b0077c4a6f87b0bbffb466beff0904effb5","af45bbb4c1ff72334819c421c2dc5db7c94ca477040e9f5adb872238eaf8faab","bedd1878490b0e25e43f4a19ba21448089538cd3635247ffa4735ada87441dae"]
+          "sha256": "df3dbbe8eb4cccac2f6f1ccd8e211074cfc03582028d982c05b3b7b19334f84f",
+          "witnesses": ["37aa693d52048d3fc4d321af0d336b0077c4a6f87b0bbffb466beff0904effb5","4176d97c233def0486679e7413683763ea4f5f5230da737a4d6a4345678c603b","bedd1878490b0e25e43f4a19ba21448089538cd3635247ffa4735ada87441dae"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/extension-center/ExtensionDetailModal.tsx",
+          "sha256": "e934c20e11a83a779ca013646e932636c0e2887ccc9a3d9e8815d0652127dc42",
+          "witnesses": ["7c82a49e156e6d766dc25af33551bc5032f0f6dd7030171e4e14f01a0da5da8b"]
         }
       ],
-      "targets": ["310c06d0755a4713b3f4d50302b88bd421b94c166c2180dc7e4a05a5782e5f75"]
+      "targets": ["7fb2e15431f57e153fa4771c9b9edef6e0bd5e1927335e7a3394aaf6cb84de0e"]
     }
   ]
 }

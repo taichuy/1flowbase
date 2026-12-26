@@ -80,8 +80,8 @@
     [
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
-        "sha256": "e9f73509f29f4ce3abead2840ae36fd8c2e7a0374e412f9abe1f7e2186e80808",
-        "witnesses": ["7992a4c0d3e83f018ba83dd3660af5fe5451b98fe1b59db84ed03b0718681e31"]
+        "sha256": "3bd90b0daf96979ea50ac21f247336d74d0af92824e90b703a2676611e62be9d",
+        "witnesses": ["d177721eecbce3b19622ef3e31af8ee2f734c305a63ca21da705af96715f5885"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts",
@@ -149,8 +149,8 @@
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
-          "sha256": "e9f73509f29f4ce3abead2840ae36fd8c2e7a0374e412f9abe1f7e2186e80808",
-          "witnesses": ["7992a4c0d3e83f018ba83dd3660af5fe5451b98fe1b59db84ed03b0718681e31"]
+          "sha256": "3bd90b0daf96979ea50ac21f247336d74d0af92824e90b703a2676611e62be9d",
+          "witnesses": ["d177721eecbce3b19622ef3e31af8ee2f734c305a63ca21da705af96715f5885"]
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",

@@ -30,7 +30,7 @@
     {
       "file": "web/app/src/app-shell/Navigation.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "ddccb47893f08b313c27dd914d60d823a8f38de1ba508d11eb37ffa19de883c8",
+      "sourceSha256": "1ed3f01c7e84e1c60b817f2e765bfc2cfa5678d1fc2cfdbcf99b310d1b033889",
       "reason": "renderNavigationLink is a module-level element factory, not a directly invoked component or a component type created during render. For unchanged router mode it returns the same imported Link or intrinsic anchor type while props change. The topbar item retains node.id as its menu key and edit mode explicitly selects the Suspense/drag label wrapper.",
       "evidence": [
         {
@@ -44,7 +44,7 @@
           "witnesses": ["68d44ade2358aa51e031e0341bdbb4d1525b174345a2ffb818160f4b020e95f9","74adadf8b18d4532e0b890ca727d9c8dae4ed75424a28f353272b21e360976b6","78427863a0c3ca4f21a4299679b98e139b620d65da54ddcd11d5015ac7c7f6fb","87df5d60a6a3c56f0ebd3504855072c4c6b7e41a60c4ec11255af8f99a0280aa","d9805fddc1961ca2eeb14e86184b471e825f557e372981a360a4160940124cbd"]
         }
       ],
-      "targets": ["b7fcaea81b6189aed72b9fea70633a41623b7507c9680ce06f86ea5a47cc830d"]
+      "targets": ["f29cff14c5f5f190b17f07e7fad08dce20effc89de5b33d8f8af9a1a93b0fb5e"]
     },
     {
       "file": "web/app/src/app-shell/TopbarNavigationDesigner.tsx",

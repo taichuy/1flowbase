@@ -14,8 +14,8 @@
         },
         {
           "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
-          "sha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
-          "witnesses": ["9267e2e1f88c15f05e5397734ef78afc0a2898224d258143ecbb2585e181a013"]
+          "sha256": "4582a2b30d1056b2acc8560f83294eeff361a4dc8837efe1c3f4d3d060420199",
+          "witnesses": ["8f8dbe01dea45f212342c8dbf38ab660eb8ee797dabe906b45064770eb1601fb"]
         }
       ],
       "targets": ["04ff70daaece5ab49e6937854b96eb2c69804539ded1c536d4daffbaa49de7ae"]
@@ -28,8 +28,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
-          "sha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
-          "witnesses": ["9267e2e1f88c15f05e5397734ef78afc0a2898224d258143ecbb2585e181a013"]
+          "sha256": "4582a2b30d1056b2acc8560f83294eeff361a4dc8837efe1c3f4d3d060420199",
+          "witnesses": ["8f8dbe01dea45f212342c8dbf38ab660eb8ee797dabe906b45064770eb1601fb"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",

@@ -4,7 +4,7 @@
     {
       "file": "web/app/src/features/auth/pages/SignInPage.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "6c80b0d0cb3206bb729e06c4ecaf87f90c82a924bbd5e28667db6788cb2f1c65",
+      "sourceSha256": "b276caf0bdc01aa581902d50f089905b912899a8bfa80b988fce9bd20d13ef94",
       "reason": "This effect reconciles an initial or later URL entry with the discovered enabled login entries. It waits out loading/failure and clears only an invalid or unavailable selection. A local click handler cannot handle a URL restored before discovery; the valid and invalid URL and discovery-failure tests cover those branches.",
       "evidence": [
         {
@@ -18,7 +18,7 @@
           "witnesses": ["4d7be64b624287533d75d791a72bff916ac9e775b0e9b04235fb711992ca0519"]
         }
       ],
-      "targets": ["c73b68f32739651bf4ad8acfce6e001570aee7a6eb80ec1a1d5160540471c4b6"]
+      "targets": ["eb83703e88a78509dc358d1ec1d6bd54c06b4d7cfb922ecae39915cb2fc111e2"]
     },
     {
       "file": "web/app/src/features/auth/pages/SignInPage.tsx",

@@ -114,8 +114,8 @@
         },
         {
           "file": "web/app/src/state/auth-store.ts",
-          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
-          "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+          "sha256": "3c2739978670b89e08fae8397d2c5e4bab31cb510ef0a616a4add7eedb02008a",
+          "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","bf10d545e32872c842fc1912443fd2c48e547979142c8ddccd721f1bd14d2e98","ca95db7fbcbc5959412fa9f4d37c384701066623735ee50fa03db1ee587d6208"]
         }
       ],
       "targets": ["6ac5d244f1eb4cf5cc684aab66825edc25704bb6cf888d15fc005f3c639e6c11"]
@@ -396,15 +396,15 @@
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "sourceSha256": "cce21ada789098ab62c915dad98f50b25582831e8ccb07bdc86d152a2ff74a18",
       "reason": "History retains prior timestamped poll samples, deduplicates the latest timestamp and evicts age/cap overflows; the current monitored target cannot reconstruct that sequence. Process-tree synchronization preserves the current selected PID if still present and is keyed by topology rather than metrics; the process snapshot cannot reconstruct prior user selection. Runtime witnesses exercise live chart updates without remounting and compare metric refresh with topology change.",
       "evidenceSet": 5,
-      "targets": ["59bc26e5b367baafd072275cdf00c694e6cec90541bea0e09578139b39c26cda"]
+      "targets": ["7c3a84345a405d95c43005e9c203440b825430d21bdd9fe4cde32ada3195670d"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "sourceSha256": "cce21ada789098ab62c915dad98f50b25582831e8ccb07bdc86d152a2ff74a18",
       "reason": "The monitor assembles one runtime view with independent sampling, process search and saved splitter controls. The witnesses exercise paused polling, preservation of collapsed process branches on metrics changes, and persistence of a completed splitter move. A reducer or file split is not necessary to preserve these independently triggered operations.",
       "evidence": [
         {
@@ -413,7 +413,7 @@
           "witnesses": ["24e5dee3cd9812177c0145ed098c4a40729929f30e6b2600e9996ad440974a8e","7b3bcf22dd2784d8a6edb6a19ac6c68232a944b444848fe09398483b05ea56df","d617b9aef0521839d467674a13ac86275b2e381c12142ad7adbc951babe2644f"]
         }
       ],
-      "targets": ["59bc26e5b367baafd072275cdf00c694e6cec90541bea0e09578139b39c26cda"]
+      "targets": ["7c3a84345a405d95c43005e9c203440b825430d21bdd9fe4cde32ada3195670d"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
@@ -440,7 +440,7 @@
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "sourceSha256": "cce21ada789098ab62c915dad98f50b25582831e8ccb07bdc86d152a2ff74a18",
       "reason": "The monitor assembles one runtime view with independent sampling, process search and saved splitter controls. The witnesses exercise paused polling, preservation of collapsed process branches on metrics changes, and persistence of a completed splitter move. A reducer or file split is not necessary to preserve these independently triggered operations.",
       "evidence": [
         {
@@ -449,7 +449,7 @@
           "witnesses": ["24e5dee3cd9812177c0145ed098c4a40729929f30e6b2600e9996ad440974a8e","7b3bcf22dd2784d8a6edb6a19ac6c68232a944b444848fe09398483b05ea56df","d617b9aef0521839d467674a13ac86275b2e381c12142ad7adbc951babe2644f"]
         }
       ],
-      "targets": ["59bc26e5b367baafd072275cdf00c694e6cec90541bea0e09578139b39c26cda"]
+      "targets": ["7c3a84345a405d95c43005e9c203440b825430d21bdd9fe4cde32ada3195670d"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
@@ -469,8 +469,8 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
-          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043",
-          "witnesses": ["d7f8bbffb0f0cc2e3365553cdf76e28b98e8f58ded0fccb5894a7ee2c01bc85e"]
+          "sha256": "d71432a6ac1754c08a02f854d0252844c121f9661a18f424977e382b25ede38f",
+          "witnesses": ["fd099ea328e3d51a30dd662817aa4c3d7b41f9a52dfade1551a648c238f983cc"]
         }
       ],
       "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
@@ -488,8 +488,8 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
-          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043",
-          "witnesses": ["d7f8bbffb0f0cc2e3365553cdf76e28b98e8f58ded0fccb5894a7ee2c01bc85e"]
+          "sha256": "d71432a6ac1754c08a02f854d0252844c121f9661a18f424977e382b25ede38f",
+          "witnesses": ["fd099ea328e3d51a30dd662817aa4c3d7b41f9a52dfade1551a648c238f983cc"]
         }
       ],
       "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
@@ -517,8 +517,8 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
-          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043",
-          "witnesses": ["d7f8bbffb0f0cc2e3365553cdf76e28b98e8f58ded0fccb5894a7ee2c01bc85e"]
+          "sha256": "d71432a6ac1754c08a02f854d0252844c121f9661a18f424977e382b25ede38f",
+          "witnesses": ["fd099ea328e3d51a30dd662817aa4c3d7b41f9a52dfade1551a648c238f983cc"]
         }
       ],
       "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
@@ -569,8 +569,8 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
-          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043",
-          "witnesses": ["d7f8bbffb0f0cc2e3365553cdf76e28b98e8f58ded0fccb5894a7ee2c01bc85e"]
+          "sha256": "d71432a6ac1754c08a02f854d0252844c121f9661a18f424977e382b25ede38f",
+          "witnesses": ["fd099ea328e3d51a30dd662817aa4c3d7b41f9a52dfade1551a648c238f983cc"]
         }
       ],
       "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
@@ -593,8 +593,8 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
-          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043",
-          "witnesses": ["d7f8bbffb0f0cc2e3365553cdf76e28b98e8f58ded0fccb5894a7ee2c01bc85e"]
+          "sha256": "d71432a6ac1754c08a02f854d0252844c121f9661a18f424977e382b25ede38f",
+          "witnesses": ["fd099ea328e3d51a30dd662817aa4c3d7b41f9a52dfade1551a648c238f983cc"]
         }
       ],
       "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
