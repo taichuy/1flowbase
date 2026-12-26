@@ -159,3 +159,25 @@ fn frontend_block_runtime_code_module_deserializes_without_type_declarations() {
         "declare module '@fixture/calendar' {}"
     );
 }
+
+#[test]
+fn ui_values_parse_only_exact_wire_names() {
+    use crate::ui_management::UiCodeTemplateLanguage;
+
+    assert_eq!(
+        "tsx".parse::<UiCodeTemplateLanguage>(),
+        Ok(UiCodeTemplateLanguage::Tsx)
+    );
+    assert_eq!(
+        "plugin".parse::<UiComponentRecordOrigin>(),
+        Ok(UiComponentRecordOrigin::Plugin)
+    );
+    assert_eq!(
+        "TSX".parse::<UiCodeTemplateLanguage>(),
+        Err(UiManagementInvariantError::InvalidTemplateLanguage)
+    );
+    assert_eq!(
+        " plugin".parse::<UiComponentRecordOrigin>(),
+        Err(UiManagementInvariantError::InvalidComponentOrigin)
+    );
+}

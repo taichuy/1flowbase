@@ -103,6 +103,14 @@ macro_rules! checked_string {
             }
         }
 
+        impl std::str::FromStr for $name {
+            type Err = BackupIdentifierError;
+
+            fn from_str(value: &str) -> Result<Self, Self::Err> {
+                Self::try_from(value)
+            }
+        }
+
         impl TryFrom<&str> for $name {
             type Error = BackupIdentifierError;
 

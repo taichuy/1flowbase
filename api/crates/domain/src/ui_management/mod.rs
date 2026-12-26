@@ -22,6 +22,14 @@ impl UiCodeTemplateLanguage {
     }
 }
 
+impl std::str::FromStr for UiCodeTemplateLanguage {
+    type Err = UiManagementInvariantError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
+    }
+}
+
 impl TryFrom<&str> for UiCodeTemplateLanguage {
     type Error = UiManagementInvariantError;
 
@@ -81,6 +89,14 @@ impl UiComponentRecordOrigin {
             Self::Custom => "custom",
             Self::Plugin => "plugin",
         }
+    }
+}
+
+impl std::str::FromStr for UiComponentRecordOrigin {
+    type Err = UiManagementInvariantError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
     }
 }
 
