@@ -318,12 +318,14 @@ export function EmbeddedAgentAssistantPreview({
           page,
           pageSize: 20
         });
-        if (!ownsHistoryVisit(visit)) return;
-        setHistoryPage((current) =>
-          page === 1
-            ? next
-            : { ...next, items: [...(current?.items ?? []), ...next.items] }
-        );
+        // The visit can retire while the request is in flight.
+        if (ownsHistoryVisit(visit)) {
+          setHistoryPage((current) =>
+            page === 1
+              ? next
+              : { ...next, items: [...(current?.items ?? []), ...next.items] }
+          );
+        }
       } catch {
         // Keep the current page on failure so load-more can be retried.
         // A retired failure has no visible effect.

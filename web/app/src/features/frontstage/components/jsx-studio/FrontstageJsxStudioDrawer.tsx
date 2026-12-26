@@ -217,39 +217,7 @@ export function FrontstageJsxStudioDrawer({
   const hasLegacySource = diagnoseLegacyBlockModuleSource(draft) !== null;
   const insertCode = (insertion: FrontstageJsxInsertion) => {
     const editor = editorRef.current;
-    const selection = editor?.getSelection();
-    const model = editor?.getModel();
-    if (editor && selection && model) {
-      const plan = planFrontstageJsxInsertion({
-        source: model.getValue(),
-        selection: {
-          start: model.getOffsetAt(selection.getStartPosition()),
-          end: model.getOffsetAt(selection.getEndPosition())
-        },
-        insertion
-      });
-      editor.pushUndoStop();
-      editor.executeEdits(
-        'frontstage-jsx-studio',
-        plan.edits.map((edit) => {
-          const start = model.getPositionAt(edit.start);
-          const end = model.getPositionAt(edit.end);
-          return {
-            range: {
-              startLineNumber: start.lineNumber,
-              startColumn: start.column,
-              endLineNumber: end.lineNumber,
-              endColumn: end.column
-            },
-            text: edit.text,
-            forceMoveMarkers: true
-          };
-        })
-      );
-      editor.pushUndoStop();
-      editor.focus();
-      return;
-    }
+    if (insertIntoEditor(editor, insertion)) return;
     const separator = draft && !draft.endsWith('\n') ? '\n' : '';
     const source = `${draft}${separator}`;
     const plan = planFrontstageJsxInsertion({
@@ -399,4 +367,41 @@ export function FrontstageJsxStudioDrawer({
       }
     />
   );
+}
+
+function insertIntoEditor(editor: Parameters<OnMount>[0] | null, insertion: FrontstageJsxInsertion) {
+  const selection = editor?.getSelection();
+  const model = editor?.getModel();
+  if (editor && selection && model) {
+    const plan = planFrontstageJsxInsertion({
+      source: model.getValue(),
+      selection: {
+        start: model.getOffsetAt(selection.getStartPosition()),
+        end: model.getOffsetAt(selection.getEndPosition())
+      },
+      insertion
+    });
+    editor.pushUndoStop();
+    editor.executeEdits(
+      'frontstage-jsx-studio',
+      plan.edits.map((edit) => {
+        const start = model.getPositionAt(edit.start);
+        const end = model.getPositionAt(edit.end);
+        return {
+          range: {
+            startLineNumber: start.lineNumber,
+            startColumn: start.column,
+            endLineNumber: end.lineNumber,
+            endColumn: end.column
+          },
+          text: edit.text,
+          forceMoveMarkers: true
+        };
+      })
+    );
+    editor.pushUndoStop();
+    editor.focus();
+    return true;
+  }
+  return false;
 }

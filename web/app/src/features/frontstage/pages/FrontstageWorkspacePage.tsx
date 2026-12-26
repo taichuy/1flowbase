@@ -317,16 +317,20 @@ export function FrontstageWorkspacePage({
       !managed
     )
       return;
+    // Each activation emits mutually exclusive transitions, not a sequence of state writes.
+    function transition(next: 'changed' | 'applied' | 'denied') {
+      setNotice(next === 'applied' ? undefined : { key, denied: next === 'denied' });
+    }
     return managed.activate({
       slug,
       pageId: selectedPageId,
       tabRef,
       tabId: resolvedTabId,
       isProtected: () => protection.current(),
-      changed: () => setNotice({ key, denied: false }),
-      applied: () => setNotice(undefined),
+      changed: () => transition('changed'),
+      applied: () => transition('applied'),
       denied: () => {
-        setNotice({ key, denied: true });
+        transition('denied');
         queryClient.removeQueries({
           queryKey: ['frontstage', workspaceId, 'pages', selectedPageId]
         });

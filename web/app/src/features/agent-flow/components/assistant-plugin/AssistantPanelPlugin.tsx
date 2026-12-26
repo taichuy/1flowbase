@@ -89,20 +89,6 @@ export function AssistantPanelPlugin({
     selectedModel?.context_window ??
     null;
   const contextTokenUsage = runtime?.contextSnapshot?.input_tokens ?? null;
-  const measuredContextTokenUsage = contextTokenUsage ?? 0;
-  const contextUsagePercent =
-    contextWindow && contextWindow > 0
-      ? Math.min(
-          100,
-          Math.round((measuredContextTokenUsage / contextWindow) * 1000) / 10
-        )
-      : 0;
-  const contextVisualPercent =
-    measuredContextTokenUsage > 0 ? Math.max(1, contextUsagePercent) : 0;
-  const remainingContextPercent = Math.max(
-    0,
-    Math.round((100 - contextUsagePercent) * 10) / 10
-  );
   const runtimePreferenceMenuItems: MenuProps['items'] = runtime
     ? [
         {
@@ -208,48 +194,7 @@ export function AssistantPanelPlugin({
           {runtime?.run_capabilities.model_selection_enabled ? (
             <Flex align="center" gap={8}>
               {contextWindow ? (
-                <Tooltip
-                  color="#ffffff"
-                  styles={{
-                    container: {
-                      border: '1px solid var(--border-subtle)',
-                      borderRadius: '0.5rem',
-                      boxShadow: 'var(--shadow-float)',
-                      padding: '0.5rem 0.625rem'
-                    }
-                  }}
-                  title={
-                    <span className="assistant-panel-plugin__context-tooltip">
-                      {contextTokenUsage !== null ? (
-                        <span>
-                          {i18nText(
-                            'appShell',
-                            'auto.assistant_context_remaining_percent',
-                            {
-                              value1: remainingContextPercent
-                            }
-                          )}
-                        </span>
-                      ) : null}
-                      <span className="assistant-panel-plugin__context-tooltip-total">
-                        {i18nText('appShell', 'auto.assistant_context_total', {
-                          value2: formatLlmTokenCount(contextWindow) ?? '0',
-                          value1: formatLlmTokenCount(contextTokenUsage) ?? '—'
-                        })}
-                      </span>
-                    </span>
-                  }
-                >
-                  <span className="assistant-panel-plugin__context-progress">
-                    <Progress
-                      percent={contextVisualPercent}
-                      showInfo={false}
-                      size={18}
-                      railColor="var(--border-default)"
-                      type="circle"
-                    />
-                  </span>
-                </Tooltip>
+                <ContextGauge contextWindow={contextWindow} contextTokenUsage={contextTokenUsage} />
               ) : null}
               <Dropdown
                 styles={{
@@ -366,5 +311,69 @@ export function AssistantPanelPlugin({
         </>
       }
     />
+  );
+}
+
+function ContextGauge({ contextWindow, contextTokenUsage }: {
+  contextWindow: number;
+  contextTokenUsage: number | null;
+}) {
+  const measuredContextTokenUsage = contextTokenUsage ?? 0;
+  const contextUsagePercent =
+    contextWindow && contextWindow > 0
+      ? Math.min(
+          100,
+          Math.round((measuredContextTokenUsage / contextWindow) * 1000) / 10
+        )
+      : 0;
+  const contextVisualPercent =
+    measuredContextTokenUsage > 0 ? Math.max(1, contextUsagePercent) : 0;
+  const remainingContextPercent = Math.max(
+    0,
+    Math.round((100 - contextUsagePercent) * 10) / 10
+  );
+  return (
+    <Tooltip
+      color="var(--bg-surface)"
+      styles={{
+        container: {
+          border: '1px solid var(--border-subtle)',
+          borderRadius: '0.5rem',
+          boxShadow: 'var(--shadow-float)',
+          padding: '0.5rem 0.625rem'
+        }
+      }}
+      title={
+        <span className="assistant-panel-plugin__context-tooltip">
+          {contextTokenUsage !== null ? (
+            <span>
+              {i18nText(
+                'appShell',
+                'auto.assistant_context_remaining_percent',
+                {
+                  value1: remainingContextPercent
+                }
+              )}
+            </span>
+          ) : null}
+          <span className="assistant-panel-plugin__context-tooltip-total">
+            {i18nText('appShell', 'auto.assistant_context_total', {
+              value2: formatLlmTokenCount(contextWindow) ?? '0',
+              value1: formatLlmTokenCount(contextTokenUsage) ?? '—'
+            })}
+          </span>
+        </span>
+      }
+    >
+      <span className="assistant-panel-plugin__context-progress">
+        <Progress
+          percent={contextVisualPercent}
+          showInfo={false}
+          size={18}
+          railColor="var(--border-default)"
+          type="circle"
+        />
+      </span>
+    </Tooltip>
   );
 }
