@@ -1,0 +1,37 @@
+<resources>
+    <string name="nav_back">‹ Back</string>
+    <string name="nav_close">Close ×</string>
+    <string name="cancel">Cancel</string>
+    <string name="continue_action">Continue</string>
+    <string name="share">Share</string>
+    <string name="refresh">Refresh</string>
+    <string name="exit_app">Exit app</string>
+
+    <string name="server_settings">Server settings</string>
+    <string name="current_server">Current server</string>
+    <string name="connect_workspace">Connect to a workspace</string>
+    <string name="connect_instructions">Enter the address of a 1flowbase site you trust. After connecting, sign in on the web page.</string>
+    <string name="server_address">Server address</string>
+    <string name="server_protocol_hint">HTTP and HTTPS are supported. If you omit the protocol, HTTPS is used. HTTP sends data in plain text. Use it only on trusted networks.</string>
+    <string name="invalid_server_address">Enter a complete HTTP or HTTPS server address.</string>
+    <string name="checking_server">Verifying server…</string>
+    <string name="connected_to_server">Connected · %1$s</string>
+    <string name="connection_failed">Connection failed. Check your network, certificate, and server address.</string>
+    <string name="save_and_open">Save and open</string>
+    <string name="test_connection">Test connection</string>
+    <string name="switch_server_hint">Switching servers clears your current session. You will need to sign in again.</string>
+
+    <string name="switch_server_title">Switch servers?</string>
+    <string name="switch_server_message">This will clear your current sign-in session and web storage, then connect to %1$s.</string>
+    <string name="switch_server_action">Switch</string>
+    <string name="clear_site_data_failed">Could not clear site data. Please try again.</string>
+    <string name="workspace_open_retry">Could not open the workspace. Tap to retry.</string>
+    <string name="page_crash_retry">The page closed unexpectedly. Tap to retry.</string>
+    <string name="download_title">Download file?</string>
+    <string name="download_action">Download</string>
+    <string name="download_start_failed">Could not start the download.</string>
+
+    <string name="camera_prompt">Take a photo and send the preview to this site</string>
+    <string name="settings_prompt">Open server settings</string>
+    <string name="share_prompt">Open the system share sheet\n\n%1$s</string>
+</resources>

@@ -72,9 +72,9 @@ class MainActivity : Activity() {
         val page = connectPage(current) { next ->
             if (next == current) dismissForm()
             else if (current == null) save(next)
-            else AlertDialog.Builder(this).setTitle("切换服务端？")
-                .setMessage("将清理当前登录会话和网页存储，连接到 $next。")
-                .setNegativeButton("取消", null).setPositiveButton("切换") { _, _ ->
+            else AlertDialog.Builder(this).setTitle(getString(R.string.switch_server_title))
+                .setMessage(getString(R.string.switch_server_message, next))
+                .setNegativeButton(getString(R.string.cancel), null).setPositiveButton(getString(R.string.switch_server_action)) { _, _ ->
                     switchSite(current, next)
                 }.show()
         }
@@ -99,7 +99,7 @@ class MainActivity : Activity() {
             save(if (success) next else current)
             if (!success) {
                 configure()
-                Toast.makeText(this, "清理站点数据失败，请重试", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.clear_site_data_failed), Toast.LENGTH_SHORT).show()
             }
         }
         runtime.storageController.clearData(StorageController.ClearFlags.ALL)
@@ -139,12 +139,12 @@ class MainActivity : Activity() {
         val errorView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER
-            addView(button("无法打开工作空间，点此重试") {
+            addView(button(getString(R.string.workspace_open_retry)) {
                 dispose()
                 recovering = false
                 open(origin, retryUrl)
             })
-            addView(button("服务端设置") { configure() })
+            addView(button(getString(R.string.server_settings)) { configure() })
         }
         root.addView(errorView)
         fun showFailure(value: Boolean) {
@@ -243,14 +243,14 @@ class MainActivity : Activity() {
     }
 
     private fun confirmDownload(page: GeckoSession, uri: Uri) {
-        AlertDialog.Builder(this).setTitle("下载文件？").setMessage(uri.path)
-            .setNegativeButton("取消", null).setPositiveButton("下载") { _, _ ->
+        AlertDialog.Builder(this).setTitle(getString(R.string.download_title)).setMessage(uri.path)
+            .setNegativeButton(getString(R.string.cancel), null).setPositiveButton(getString(R.string.download_action)) { _, _ ->
                 if (page !== session) return@setPositiveButton
                 val request = DownloadManager.Request(uri)
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, "flowbase-${System.currentTimeMillis()}")
                 runCatching { getSystemService(DownloadManager::class.java).enqueue(request) }
-                    .onFailure { Toast.makeText(this, "无法启动下载", Toast.LENGTH_SHORT).show() }
+                    .onFailure { Toast.makeText(this, getString(R.string.download_start_failed), Toast.LENGTH_SHORT).show() }
             }.show()
     }
 
@@ -282,13 +282,13 @@ class MainActivity : Activity() {
                     Uri.parse(it).buildUpon().clearQuery().fragment(null).build().toString()
                 }
                 val actions = linkedMapOf<String, () -> Unit>(
-                    "刷新" to {
+                    getString(R.string.refresh) to {
                         if (failed) site?.let { origin -> dispose(); open(origin) } else web.reload()
                     },
-                    "服务端设置" to { configure() }
+                    getString(R.string.server_settings) to { configure() }
                 )
-                if (!failed && link != null) actions["分享"] = { bridge.share(link) }
-                actions["退出应用"] = { finish() }
+                if (!failed && link != null) actions[getString(R.string.share)] = { bridge.share(link) }
+                actions[getString(R.string.exit_app)] = { finish() }
                 AlertDialog.Builder(this).setItems(actions.keys.toTypedArray()) { _, index ->
                     actions.values.elementAt(index)()
                 }.show()
@@ -306,8 +306,8 @@ class MainActivity : Activity() {
                 root.removeAllViews()
                 root.addView(LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    addView(button("页面意外退出，点此重试") { recovering = false; open(origin, target) })
-                    addView(button("服务端设置") { configure() })
+                    addView(button(getString(R.string.page_crash_retry)) { recovering = false; open(origin, target) })
+                    addView(button(getString(R.string.server_settings)) { configure() })
                 })
                 return
             }

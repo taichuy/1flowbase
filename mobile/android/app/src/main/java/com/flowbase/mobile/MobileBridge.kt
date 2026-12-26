@@ -49,14 +49,14 @@ class MobileBridge(private val host: Activity, private val settings: () -> Unit)
         if (!host.hasWindowFocus() || prompt != null || pendingPhoto != null) return reply(null, "busy")
         val text = request.optJSONObject("params")?.opt("text") as? String ?: ""
         val action = when (method) {
-            "camera.capture" -> "拍照并将预览图交给此站点"
-            "settings.open" -> "打开服务端设置"
-            else -> if (text.isBlank()) return reply(null, "invalid") else "打开系统分享\n\n$text"
+            "camera.capture" -> host.getString(R.string.camera_prompt)
+            "settings.open" -> host.getString(R.string.settings_prompt)
+            else -> if (text.isBlank()) return reply(null, "invalid") else host.getString(R.string.share_prompt, text)
         }
         prompt = AlertDialog.Builder(host).setTitle(site).setMessage(action)
-            .setNegativeButton("取消") { _, _ -> reply(null, "cancelled") }
+            .setNegativeButton(host.getString(R.string.cancel)) { _, _ -> reply(null, "cancelled") }
             .setOnCancelListener { reply(null, "cancelled") }
-            .setPositiveButton("继续") { _, _ ->
+            .setPositiveButton(host.getString(R.string.continue_action)) { _, _ ->
                 if (post !== deliver) return@setPositiveButton
                 try {
                     when (method) {
@@ -76,7 +76,7 @@ class MobileBridge(private val host: Activity, private val settings: () -> Unit)
 
     fun share(text: String) {
         val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-        host.startActivity(Intent.createChooser(intent, "分享"))
+        host.startActivity(Intent.createChooser(intent, host.getString(R.string.share)))
     }
 
     fun onPhoto(data: Intent?) {
