@@ -2453,6 +2453,16 @@
         "authorization_operation_id": "members.role_options.list"
       },
       {
+        "interface_id": "get_mobile_navigation",
+        "route": {
+          "method": "GET",
+          "path": "/api/console/settings/mobile-navigation"
+        },
+        "summary": "Read visible mobile navigation",
+        "description": "Read visible mobile shortcuts and the default home page for this workspace.",
+        "authorization_operation_id": null
+      },
+      {
         "interface_id": "model_providers.catalog.view",
         "route": {
           "method": "GET",
@@ -5473,6 +5483,16 @@
         "authorization_operation_id": "save_draft"
       },
       {
+        "interface_id": "set_application_sharing",
+        "route": {
+          "method": "PUT",
+          "path": "/api/console/applications/:id/sharing"
+        },
+        "summary": "Set application sharing",
+        "description": "Set workspace-wide use of this application without changing role grants, management access or personal keys. Requires a workspace administrator.",
+        "authorization_operation_id": "set_application_sharing"
+      },
+      {
         "interface_id": "replace_workflow_event_trigger",
         "route": {
           "method": "PUT",
@@ -5721,6 +5741,16 @@
         "summary": "Replace members roles",
         "description": "Allow users to replace member roles",
         "authorization_operation_id": "members.roles.replace"
+      },
+      {
+        "interface_id": "system.mobile_navigation.save",
+        "route": {
+          "method": "PUT",
+          "path": "/api/console/settings/mobile-navigation"
+        },
+        "summary": "Save workspace mobile navigation",
+        "description": "Replace the mobile home page, home icon and ordered shortcut references in the current workspace.",
+        "authorization_operation_id": "system.mobile_navigation.save"
       },
       {
         "interface_id": "model_providers.main_instance.update",
@@ -7388,6 +7418,10 @@
           {
             "method": "GET",
             "path": "/api/console/settings/i18n/installed-extension/:installation_id/preview"
+          },
+          {
+            "method": "GET",
+            "path": "/api/console/settings/mobile-navigation"
           },
           {
             "method": "GET",
@@ -17191,6 +17225,32 @@
       },
       {
         "root_workspace_only": false,
+        "operation_id": "set_application_sharing",
+        "authorization_profile_id": "applications.update",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.15"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.applications"
+        },
+        "order": 417,
+        "routes": [
+          {
+            "method": "PUT",
+            "path": "/api/console/applications/:id/sharing"
+          }
+        ],
+        "authorization": {
+          "kind": "resource_action",
+          "resource_code": "applications",
+          "action_code": "update"
+        }
+      },
+      {
+        "root_workspace_only": false,
         "operation_id": "settings_feature.access.system.applications",
         "authorization_profile_id": "settings_feature.access.system.applications",
         "owner": {
@@ -17377,6 +17437,30 @@
           {
             "method": "PUT",
             "path": "/api/console/settings/system"
+          }
+        ],
+        "authorization": {
+          "kind": "simple"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "system.mobile_navigation.save",
+        "authorization_profile_id": "system.mobile_navigation.save",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.15"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.branding"
+        },
+        "order": 389,
+        "routes": [
+          {
+            "method": "PUT",
+            "path": "/api/console/settings/mobile-navigation"
           }
         ],
         "authorization": {
@@ -19871,6 +19955,16 @@
       "ownership": {
         "kind": "console_operation",
         "operation_id": "applications.delete"
+      }
+    },
+    {
+      "route": {
+        "method": "PUT",
+        "path": "/api/console/applications/:id/sharing"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "set_application_sharing"
       }
     },
     {
@@ -24626,6 +24720,25 @@
       "ownership": {
         "kind": "console_operation",
         "operation_id": "auth_center.login_entries.delete"
+      }
+    },
+    {
+      "route": {
+        "method": "GET",
+        "path": "/api/console/settings/mobile-navigation"
+      },
+      "ownership": {
+        "kind": "authenticated"
+      }
+    },
+    {
+      "route": {
+        "method": "PUT",
+        "path": "/api/console/settings/mobile-navigation"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "system.mobile_navigation.save"
       }
     },
     {
