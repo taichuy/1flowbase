@@ -6,7 +6,7 @@ import '../../features/notifications/components/notification-bell.css';
 import { ensureApplicationNamespaces } from '../../shared/i18n/app-i18n';
 import { LoadingState } from '../../shared/ui/loading-state/LoadingState';
 import { useAssistantClientTools } from '../assistant-client-tools/context';
-import { useMobilePage } from './MobilePage';
+import { useMobilePage } from './navigation-context';
 
 const Inbox = lazy(async () => {
   const [module] = await Promise.all([

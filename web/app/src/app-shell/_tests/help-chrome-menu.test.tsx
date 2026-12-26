@@ -32,7 +32,7 @@ describe('HelpChromeMenu', () => {
     expect(fetchConsoleReleaseStatus).not.toHaveBeenCalled();
     fireEvent.mouseEnter(screen.getByLabelText('帮助'));
 
-    const githubLink = (await screen.findByText('github')).closest('a');
+    const githubLink = (await screen.findByText('GitHub')).closest('a');
     expect(githubLink).toHaveAttribute(
       'href',
       'https://github.com/taichuy/1flowbase'

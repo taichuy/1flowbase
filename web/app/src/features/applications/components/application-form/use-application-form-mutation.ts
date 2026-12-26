@@ -1,3 +1,4 @@
+import { i18nText } from '../../../../shared/i18n/text';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { RefObject } from 'react';
 import type {
@@ -75,7 +76,7 @@ export function useApplicationFormMutation({
       };
       if (intent.kind === 'create') {
         const kind = kinds?.find((option) => option.value === values.kind);
-        if (!kind) throw new Error('Invalid application kind');
+        if (!kind) throw new Error(i18nText('applications', 'auto.kind_unavailable'));
         const created =
           pendingCreated.current ??
           (await createApplication(

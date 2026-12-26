@@ -172,7 +172,7 @@
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "sourceSha256": "9a98c62ab6aaeb4bb25d2df8c470d7f78fd4b837d13e61eeaa949754c2b384a7",
       "reason": "The updates share an external invalidation event, not a derivation chain that can be replaced by a render calculation. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
       "evidence": [
         {
@@ -186,12 +186,12 @@
           "witnesses": ["279e7e6e4eaf7fcde5f22081de4e0dc36a46b29e5693b02d175ade679e8dfa57","2a4764b80bc39c93ebf0d699ffbdb8bece1f522197f41b75d7f9af44c3cf71d0","368c869f052be1703c6ef64edcaee90dec97d461eacfd5b15c07d3b27df030d2","44cafc9651b64ca56c2a6e7ab2da8a4541b6b06eac2656ebca9cfb5966f0681e","46485b5a225ebd6fa7b172b08ec9d3fb61f68bfce284fd6c1614c820a88c3ff3","476a1b0f309ae6da4247a923336b5a59e651d0466315129f8a16274ae994ca27","8ec6d7937c08831fb869080371d1e339d1a0345946e05fde247c48e7b8296668","aeb39a2133e25518f3ae71f48e873a493e1ec731f4c01c77422e42f9bb1e0b95","bd751d2de95a69248ae899367925e6d54bfaffcdbb2f7977fea8dfd12d999374","dbfa59bdd8345fdf817e3dba0b504a88eb0e0083d448181b6fe72438fa73b8b1","ddea9cc08f8e460944939ca2bbc8c2ad97485addf9acc81fb3de18064e3c5bb2","ea929900ead55f14f04dfc839a4fc3c3f0fa4de19a2a8df2f01046e6c5f42947"]
         }
       ],
-      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
+      "targets": ["561e4dd800fdc68563cde37e9e55f7002f8e3728f32374e3871a0d43ca59e36b"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-derived-state-effect",
-      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "sourceSha256": "9a98c62ab6aaeb4bb25d2df8c470d7f78fd4b837d13e61eeaa949754c2b384a7",
       "reason": "The effect synchronizes a resource or independently editable draft with its external owner. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
       "evidence": [
         {
@@ -205,12 +205,12 @@
           "witnesses": ["279e7e6e4eaf7fcde5f22081de4e0dc36a46b29e5693b02d175ade679e8dfa57","2a4764b80bc39c93ebf0d699ffbdb8bece1f522197f41b75d7f9af44c3cf71d0","368c869f052be1703c6ef64edcaee90dec97d461eacfd5b15c07d3b27df030d2","44cafc9651b64ca56c2a6e7ab2da8a4541b6b06eac2656ebca9cfb5966f0681e","46485b5a225ebd6fa7b172b08ec9d3fb61f68bfce284fd6c1614c820a88c3ff3","476a1b0f309ae6da4247a923336b5a59e651d0466315129f8a16274ae994ca27","8ec6d7937c08831fb869080371d1e339d1a0345946e05fde247c48e7b8296668","aeb39a2133e25518f3ae71f48e873a493e1ec731f4c01c77422e42f9bb1e0b95","bd751d2de95a69248ae899367925e6d54bfaffcdbb2f7977fea8dfd12d999374","dbfa59bdd8345fdf817e3dba0b504a88eb0e0083d448181b6fe72438fa73b8b1","ddea9cc08f8e460944939ca2bbc8c2ad97485addf9acc81fb3de18064e3c5bb2","ea929900ead55f14f04dfc839a4fc3c3f0fa4de19a2a8df2f01046e6c5f42947"]
         }
       ],
-      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
+      "targets": ["561e4dd800fdc68563cde37e9e55f7002f8e3728f32374e3871a0d43ca59e36b"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-effect-chain",
-      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "sourceSha256": "9a98c62ab6aaeb4bb25d2df8c470d7f78fd4b837d13e61eeaa949754c2b384a7",
       "reason": "The second guarded effect reacts to a later server result and only corrects an out-of-range page; it is not a cycle. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
       "evidence": [
         {
@@ -224,12 +224,12 @@
           "witnesses": ["279e7e6e4eaf7fcde5f22081de4e0dc36a46b29e5693b02d175ade679e8dfa57","2a4764b80bc39c93ebf0d699ffbdb8bece1f522197f41b75d7f9af44c3cf71d0","368c869f052be1703c6ef64edcaee90dec97d461eacfd5b15c07d3b27df030d2","44cafc9651b64ca56c2a6e7ab2da8a4541b6b06eac2656ebca9cfb5966f0681e","46485b5a225ebd6fa7b172b08ec9d3fb61f68bfce284fd6c1614c820a88c3ff3","476a1b0f309ae6da4247a923336b5a59e651d0466315129f8a16274ae994ca27","8ec6d7937c08831fb869080371d1e339d1a0345946e05fde247c48e7b8296668","aeb39a2133e25518f3ae71f48e873a493e1ec731f4c01c77422e42f9bb1e0b95","bd751d2de95a69248ae899367925e6d54bfaffcdbb2f7977fea8dfd12d999374","dbfa59bdd8345fdf817e3dba0b504a88eb0e0083d448181b6fe72438fa73b8b1","ddea9cc08f8e460944939ca2bbc8c2ad97485addf9acc81fb3de18064e3c5bb2","ea929900ead55f14f04dfc839a4fc3c3f0fa4de19a2a8df2f01046e6c5f42947"]
         }
       ],
-      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
+      "targets": ["561e4dd800fdc68563cde37e9e55f7002f8e3728f32374e3871a0d43ca59e36b"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "sourceSha256": "9a98c62ab6aaeb4bb25d2df8c470d7f78fd4b837d13e61eeaa949754c2b384a7",
       "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
       "evidence": [
         {
@@ -243,12 +243,12 @@
           "witnesses": ["279e7e6e4eaf7fcde5f22081de4e0dc36a46b29e5693b02d175ade679e8dfa57","2a4764b80bc39c93ebf0d699ffbdb8bece1f522197f41b75d7f9af44c3cf71d0","368c869f052be1703c6ef64edcaee90dec97d461eacfd5b15c07d3b27df030d2","44cafc9651b64ca56c2a6e7ab2da8a4541b6b06eac2656ebca9cfb5966f0681e","46485b5a225ebd6fa7b172b08ec9d3fb61f68bfce284fd6c1614c820a88c3ff3","476a1b0f309ae6da4247a923336b5a59e651d0466315129f8a16274ae994ca27","8ec6d7937c08831fb869080371d1e339d1a0345946e05fde247c48e7b8296668","aeb39a2133e25518f3ae71f48e873a493e1ec731f4c01c77422e42f9bb1e0b95","bd751d2de95a69248ae899367925e6d54bfaffcdbb2f7977fea8dfd12d999374","dbfa59bdd8345fdf817e3dba0b504a88eb0e0083d448181b6fe72438fa73b8b1","ddea9cc08f8e460944939ca2bbc8c2ad97485addf9acc81fb3de18064e3c5bb2","ea929900ead55f14f04dfc839a4fc3c3f0fa4de19a2a8df2f01046e6c5f42947"]
         }
       ],
-      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
+      "targets": ["561e4dd800fdc68563cde37e9e55f7002f8e3728f32374e3871a0d43ca59e36b"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "sourceSha256": "9a98c62ab6aaeb4bb25d2df8c470d7f78fd4b837d13e61eeaa949754c2b384a7",
       "reason": "The finding at 65:17 is a component-length heuristic. MemberManagementPanel still owns the member-management surface and composes OrganizationSelector, DepartmentEditorDrawer and MemberDepartmentFields; the drawer owns its parent draft and the member fields own assignment/primary editing. The pagination swap delegates controls without changing those owners. The linked drawer, member-field and tree tests exercise those boundaries; this review does not validate pagination transitions.",
       "evidence": [
         {
@@ -277,20 +277,20 @@
           "witnesses": ["1f0445ed1c2513c72ff4c29b0eb2b99b6b2518e517d715b7f6a99e64eee428b0","288d211049e57be36bc45a8561ca96b1d858ae37b20d80c53c68f08c8f8cac06","80dbf7e13a3d8075a08af650445363d8bf01d9bf7392dee324dbf57aa5b17634","bd68a7a24b2eb7412e8ed92135deba840a8e1eeadf4ff43be6606cd9ea63a05a","ca995c707e68e1f538ce80ea27f828706e64a7a5d218f259bcba34736d68755f","f53bc4269136c53ae2d328f1a8abda9de54ca59745a84496909dcfdc1ee8c33c"]
         }
       ],
-      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
+      "targets": ["561e4dd800fdc68563cde37e9e55f7002f8e3728f32374e3871a0d43ca59e36b"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-many-boolean-props",
-      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "sourceSha256": "9a98c62ab6aaeb4bb25d2df8c470d7f78fd4b837d13e61eeaa949754c2b384a7",
       "reason": "The five booleans at 65:17 are separate capabilities, not mutually exclusive visual variants. MemberSettingsTabs passes member management and the distinct can_assign_roles, can_list, can_create and can_replace_member_departments values. The linked test varies can_create while listing stays enabled and the other department grants stay off. The pagination swap does not change these props or their consumers.",
       "evidenceSet": 0,
-      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
+      "targets": ["561e4dd800fdc68563cde37e9e55f7002f8e3728f32374e3871a0d43ca59e36b"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "sourceSha256": "9a98c62ab6aaeb4bb25d2df8c470d7f78fd4b837d13e61eeaa949754c2b384a7",
       "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
       "evidence": [
         {
@@ -304,7 +304,7 @@
           "witnesses": ["279e7e6e4eaf7fcde5f22081de4e0dc36a46b29e5693b02d175ade679e8dfa57","2a4764b80bc39c93ebf0d699ffbdb8bece1f522197f41b75d7f9af44c3cf71d0","368c869f052be1703c6ef64edcaee90dec97d461eacfd5b15c07d3b27df030d2","44cafc9651b64ca56c2a6e7ab2da8a4541b6b06eac2656ebca9cfb5966f0681e","46485b5a225ebd6fa7b172b08ec9d3fb61f68bfce284fd6c1614c820a88c3ff3","476a1b0f309ae6da4247a923336b5a59e651d0466315129f8a16274ae994ca27","8ec6d7937c08831fb869080371d1e339d1a0345946e05fde247c48e7b8296668","aeb39a2133e25518f3ae71f48e873a493e1ec731f4c01c77422e42f9bb1e0b95","bd751d2de95a69248ae899367925e6d54bfaffcdbb2f7977fea8dfd12d999374","dbfa59bdd8345fdf817e3dba0b504a88eb0e0083d448181b6fe72438fa73b8b1","ddea9cc08f8e460944939ca2bbc8c2ad97485addf9acc81fb3de18064e3c5bb2","ea929900ead55f14f04dfc839a4fc3c3f0fa4de19a2a8df2f01046e6c5f42947"]
         }
       ],
-      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
+      "targets": ["561e4dd800fdc68563cde37e9e55f7002f8e3728f32374e3871a0d43ca59e36b"]
     },
     {
       "file": "web/app/src/features/settings/components/PersonalAccessTokensPanel.tsx",
@@ -367,7 +367,7 @@
     {
       "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9",
+      "sourceSha256": "137f0388fe45c96e26b732b5b1e8dd3f647ffc7cad53715f85c6073409ce6fcf",
       "reason": "The role panel composes policy tabs and detail forms. The allowlist is an independent RoleApplicationScopeSection owner, with its own requests and edit state; the exact tab inventory and single-tablist fixtures keep composition and embedded mode observable. This does not claim overall complexity is low.",
       "evidence": [
         {
@@ -391,7 +391,7 @@
           "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a1d8608f448c1793d3ef0415c122319284fe57933dc281010f10b7afa6183c42","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f","ffcf072ac045a5c9730b2bb32e8bfdda714fc49757b17e2e9c7f3d01a905d1df"]
         }
       ],
-      "targets": ["a4ac0ad80351b9a966dae1b92e3e9d26361fea039842c330cad6bcf8c35dafa8"]
+      "targets": ["a1eb1f465cceb2a2a345a4e592efb37ad0324b5a71ee2cabaf6741727aab0214"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
@@ -531,8 +531,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
-          "sha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9",
-          "witnesses": ["8cbee4de2253cdc01f3a5a1ad10050a71007452dabd343d9fe4988253d72d349","a0e68f2b4004fff71e28818a49e124cacd36037d721386618035102024ff6b81"]
+          "sha256": "137f0388fe45c96e26b732b5b1e8dd3f647ffc7cad53715f85c6073409ce6fcf",
+          "witnesses": ["8cbee4de2253cdc01f3a5a1ad10050a71007452dabd343d9fe4988253d72d349","fe90a024344e2f7d8db67d0c6022f5e4d88fb1d9d77a1ecc749fe2e111a9e017"]
         }
       ],
       "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]

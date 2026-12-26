@@ -1,5 +1,6 @@
 {
   "auto": {
+    "kind_unavailable": "This application type is unavailable. Choose another type.",
     "save_failed": "Could not save the application",
     "subagents": "Subagents ({{count}})",
     "view_execution_trace": "View execution trace",

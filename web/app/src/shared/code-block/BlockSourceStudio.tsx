@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { useLayoutEffect, useState } from 'react';
 
 import { i18nText } from '../i18n/text';
-import { StudioWindow, useStudioFrame } from './window/StudioWindow';
+import { StudioWindow } from './window/StudioWindow';
+import { useStudioFrame } from './window/studio-frame';
 import {
   BlockSourceEditor,
   type BlockSourceEditorDiagnostic

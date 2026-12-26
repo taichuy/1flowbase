@@ -1,4 +1,5 @@
-import { ExtensionActivity, RecoveringOperations } from '../../hooks/useExtensionActivity';
+import { RecoveringOperations } from '../../components/extension-center/ExtensionProgress';
+import { ExtensionActivity } from '../../hooks/useExtensionActivity';
 import { Suspense, lazy, useRef, type RefObject } from 'react';
 import ReloadOutlined from '@ant-design/icons/es/icons/ReloadOutlined';
 import SearchOutlined from '@ant-design/icons/es/icons/SearchOutlined';

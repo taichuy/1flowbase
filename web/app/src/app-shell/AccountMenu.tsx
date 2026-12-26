@@ -1,4 +1,4 @@
-import { useMobilePage } from './mobile/MobilePage';
+import { useMobilePage } from './mobile/navigation-context';
 import { useSystemMetadata } from '../shared/api/system-metadata';
 import { useTranslation } from 'react-i18next';
 import { useSurfaceMenu } from './shell-surfaces/menu-context';

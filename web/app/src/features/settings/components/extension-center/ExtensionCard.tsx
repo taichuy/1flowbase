@@ -1,7 +1,5 @@
-import {
-  ExtensionProgress,
-  useFamilyActivity
-} from '../../hooks/useExtensionActivity';
+import { ExtensionProgress } from './ExtensionProgress';
+import { useFamilyActivity } from '../../hooks/useExtensionActivity';
 import { useState, type ReactNode } from 'react';
 import { Badge, Button, Switch, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';

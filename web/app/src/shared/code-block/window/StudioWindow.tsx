@@ -1,7 +1,6 @@
+import { FrameContext, useStudioFrame, type StudioFrame } from './studio-frame';
 import { Button, Modal } from 'antd';
 import {
-  createContext,
-  useContext,
   useEffectEvent,
   useLayoutEffect,
   useState,
@@ -41,18 +40,6 @@ interface StudioWindowProps {
   owner: string;
   onClose: () => void;
   children: ReactNode;
-}
-
-interface StudioFrame {
-  width: number;
-  visible: boolean;
-  setOpening?: (opening: boolean) => void;
-  header: (status: string, toolbar: ReactNode) => ReactNode;
-  setDirty: (id: string, dirty: boolean) => void;
-}
-const FrameContext = createContext<StudioFrame | null>(null);
-export function useStudioFrame() {
-  return useContext(FrameContext);
 }
 
 export function StudioWindow(props: StudioWindowProps) {

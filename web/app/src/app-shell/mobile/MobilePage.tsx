@@ -1,5 +1,6 @@
+import { NavigationContext, useMobilePage, type Navigation } from './navigation-context';
 import { useHostBack } from './host-back';
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useRouter, useRouterState } from '@tanstack/react-router';
 import ArrowLeftOutlined from '@ant-design/icons/es/icons/ArrowLeftOutlined';
 import CloseOutlined from '@ant-design/icons/es/icons/CloseOutlined';
@@ -12,19 +13,6 @@ import {
 } from '../../shared/surface';
 import './mobile-page.css';
 
-type Navigation = {
-  tab?: 'ai' | 'inbox';
-  panel?: AccountPanel;
-  open: (panel: AccountPanel) => void;
-  back: () => void;
-  close: () => void;
-};
-const NavigationContext = createContext<Navigation | null>(null);
-export function useMobilePage() {
-  const navigation = useContext(NavigationContext);
-  if (!navigation) throw Error('Missing mobile navigation');
-  return navigation;
-}
 export function MobileNavigation({
   routed,
   children

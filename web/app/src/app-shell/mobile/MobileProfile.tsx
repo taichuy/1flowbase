@@ -3,7 +3,8 @@ import { ensureApplicationNamespaces } from '../../shared/i18n/app-i18n';
 import { useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { MobilePage, useMobilePage } from './MobilePage';
+import { MobilePage } from './MobilePage';
+import { useMobilePage } from './navigation-context';
 import { accountPresentation, type AccountPanel } from '../../shared/surface';
 import { App, Avatar, Drawer, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +29,7 @@ import {
 } from '../../features/settings/api/console-navigation';
 import { settingsSectionItemsFromConsoleNavigation } from '../../features/settings/lib/settings-sections';
 import { mobile } from '../../features/frontstage/lib/native-modules/mobile/runtime';
-import { useLanguageSelection } from '../LanguageChromeMenu';
+import { useLanguageSelection } from '../shell-surfaces/use-language-selection';
 import { helpLinks } from '../shell-surfaces/help-links';
 import type { surfaceMenuItems } from '../shell-surfaces/shell-menu';
 import './mobile-profile.css';

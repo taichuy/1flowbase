@@ -1,5 +1,6 @@
 {
   "auto": {
+    "kind_unavailable": "应用类型不可用，请重新选择。",
     "save_failed": "保存应用失败",
     "subagents": "子代理（{{count}}）",
     "view_execution_trace": "查看执行轨迹",

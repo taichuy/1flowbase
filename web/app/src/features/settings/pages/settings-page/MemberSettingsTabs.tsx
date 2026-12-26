@@ -82,7 +82,7 @@ export function MemberSettingsTabs({
               title={i18nText('settings', 'organization.load_error')}
               action={
                 <Button onClick={() => void accessQuery.refetch()}>
-                  {i18nText('settings', 'auto.retry_permission_data')}
+                  {i18nText('settings', 'system_settings.retry')}
                 </Button>
               }
             />

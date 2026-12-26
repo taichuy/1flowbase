@@ -106,8 +106,8 @@
     [
       {
         "file": "web/app/src/shared/code-block/BlockSourceStudio.tsx",
-        "sha256": "e02b90e97269e652d4fd243e544635f0a4bf1d8d70c6ca3e0711a52fa29f65ef",
-        "witnesses": ["8cd55ed0001eeb3affba5e5abaebd7e4d45a0769343b6c9fa78af4091c44b980","c4dc08fc481d6333959cb18ba043f90915735a2ac801645d4319aef4292451d5"]
+        "sha256": "254900a1f5dc4983e204d2a4c8288b685e623c58cd033ec66d240a75d2c34645",
+        "witnesses": ["c4dc08fc481d6333959cb18ba043f90915735a2ac801645d4319aef4292451d5","e9c40ea3fdc7a15379575addc1d8430d002a9b4cf814d3d239c6605ac3d29480"]
       }
     ],
     [

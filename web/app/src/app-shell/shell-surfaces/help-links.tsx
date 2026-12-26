@@ -7,7 +7,7 @@ import { i18nText } from '../../shared/i18n/text';
 export const helpLinks = () => [
   {
     key: 'github',
-    label: 'github',
+    label: 'GitHub',
     icon: <GithubOutlined />,
     href: 'https://github.com/taichuy/1flowbase'
   },
