@@ -22,11 +22,12 @@ class MobileBridge(private val host: Activity, private val settings: () -> Unit)
     private val camera get() = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
 
     fun close() {
-        port?.close()
+        runCatching { port?.close() }
         port = null
         prompt?.dismiss()
         prompt = null
-        // Keep the pending slot until the system activity returns; never deliver it to a new page.
+        // Reserve the activity result slot without retaining a dead WebView callback.
+        if (pendingPhoto != null) pendingPhoto = { _, _ -> }
     }
 
     fun attach(web: WebView, site: String) {
