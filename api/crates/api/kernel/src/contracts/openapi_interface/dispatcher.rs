@@ -271,9 +271,7 @@ async fn dispatch_with_router(
     let value = parse_response(response, entry.response_media_type.as_deref())
         .await
         .map_err(CallableDispatchError::Api)?;
-    let contract_value = value.get("data").unwrap_or(&value);
-    validate(&entry.response_schema, contract_value, "response_schema")
-        .map_err(CallableDispatchError::Api)?;
+    validate_json_response(&entry.response_schema, &value).map_err(CallableDispatchError::Api)?;
     Ok(CallableDispatchResult::Json(value))
 }
 
@@ -657,6 +655,19 @@ fn next_callable_depth(depth: u8) -> anyhow::Result<HeaderValue> {
     HeaderValue::from_str(&(depth + 1).to_string()).map_err(|_| invalid("callable_dispatch_depth"))
 }
 
+fn validate_json_response(schema: &Value, value: &Value) -> anyhow::Result<()> {
+    // ApiSuccess<T> contracts include the envelope. Keep the schema root intact
+    // so that recursive references in the payload still resolve against its $defs.
+    let envelope = schema.pointer("/properties/data").is_some()
+        && schema.pointer("/properties/meta").is_some();
+    let target = if envelope {
+        value
+    } else {
+        value.get("data").unwrap_or(value)
+    };
+    validate(schema, target, "response_schema")
+}
+
 fn validate(schema: &Value, value: &Value, field: &'static str) -> anyhow::Result<()> {
     let validator = jsonschema::validator_for(schema).map_err(|_| invalid(field))?;
     validator.validate(value).map_err(|_| invalid(field))
@@ -750,5 +761,20 @@ mod tests {
         assert!(encoded.contains("filename=\"hello.txtunsafe\""));
         assert!(encoded.contains("Content-Type: text/plain"));
         assert!(encoded.contains("\r\n\r\nhello\r\n"));
+    }
+
+    #[test]
+    fn callable_response_respects_declared_success_envelope_and_payload_contracts() {
+        let payload =
+            json!({"type":"object","required":["rules"],"properties":{"rules":{"type":"array"}}});
+        let envelope = json!({"type":"object","required":["data","meta"],"properties":{"data":payload,"meta":{}}});
+        let response = json!({"data":{"rules":[]},"meta":{}});
+        for schema in [&envelope, &payload] {
+            validate_json_response(schema, &response).unwrap();
+            assert!(
+                validate_json_response(schema, &json!({"data":{"rules":true},"meta":{}})).is_err()
+            );
+        }
+        assert!(validate_json_response(&envelope, &json!({"data":{"rules":[]}})).is_err());
     }
 }
