@@ -1,3 +1,4 @@
+import { pageActivation } from '../lib/runtime-cache/page-activation';
 import { useAuthStore } from '../../../state/auth-store';
 import {
   navigationQueryStaleTime,
@@ -5,7 +6,16 @@ import {
 } from '../../../state/navigation-query-scope';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate } from '@tanstack/react-router';
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
+import { FrontstageRuntimeActivityContext } from '../lib/page-canvas/runtime-activity';
+import {
+  useState,
+  useContext,
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef
+} from 'react';
 
 import { LazyRouteResult } from '../../../routes/LazyRouteResult';
 
@@ -33,6 +43,7 @@ import {
 } from '../api/page-tree';
 import { useFrontstagePageTreeMutations } from '../hooks/use-frontstage-page-tree-mutations';
 import {
+  isTemporaryReadFailure,
   isForbiddenResponseError,
   isNotFoundResponseError
 } from '../lib/api-errors';
@@ -51,19 +62,11 @@ import { FrontstageWorkspaceShell } from './frontstage-page/workspace-shell/Fron
 import { RetainedFrontstagePages } from './frontstage-page/runtime-session/RetainedFrontstagePages';
 import { refreshCurrentFrontstagePage } from './frontstage-page/refresh-current-page';
 
-let resolvedFrontStagePage:
-  | (typeof import('./FrontStagePage'))['FrontStagePage']
-  | null = null;
-
+// Keep the same component type after resolution so the first dock switch does not remount it.
 const LazyFrontStagePage = lazy(() =>
-  import('./FrontStagePage').then((module) => {
-    if (!import.meta.env.VITEST) {
-      resolvedFrontStagePage = module.FrontStagePage;
-    }
-    return {
-      default: module.FrontStagePage
-    };
-  })
+  import('./FrontStagePage').then((module) => ({
+    default: module.FrontStagePage
+  }))
 );
 
 export interface FrontstageWorkspacePageProps {
@@ -83,7 +86,12 @@ export function FrontstageWorkspacePage({
   blockInputSearch,
   rootNode
 }: FrontstageWorkspacePageProps) {
+  const active = useContext(FrontstageRuntimeActivityContext);
   const queryClient = useQueryClient();
+  const managed = pageActivation.get(queryClient);
+  // React Query still owns cold reads and explicit invalidations. Warm activations use ETag.
+  const structureFreshness =
+    managed && !blockId ? Infinity : navigationQueryStaleTime;
   const navigationScope = useAuthStore(selectNavigationQueryScope);
   const actorId = useAuthStore((state) => state.actor?.id);
   const sessionIdentity = useAuthStore((state) => state.csrfToken);
@@ -155,7 +163,9 @@ export function FrontstageWorkspacePage({
     [selectedPageId, workspaceId]
   );
   if (selectedPageId) {
-    queryClient.setQueryDefaults(pageTabsKey, { staleTime: 30_000 });
+    queryClient.setQueryDefaults(pageTabsKey, {
+      staleTime: navigationQueryStaleTime
+    });
   }
   const pageTabsQuery = useQuery({
     queryKey: pageTabsKey,
@@ -166,8 +176,8 @@ export function FrontstageWorkspacePage({
 
       return fetchFrontstagePageTabs(workspaceId, selectedPageId);
     },
-    staleTime: 30_000,
-    enabled: Boolean(selectedPageId),
+    staleTime: structureFreshness,
+    enabled: active && Boolean(selectedPageId),
     retry: false
   });
   const defaultTabs = pageTabsQuery.data?.filter((tab) => tab.is_default) ?? [];
@@ -211,7 +221,8 @@ export function FrontstageWorkspacePage({
         tabReference
       );
     },
-    enabled: shouldLoadPageContent,
+    staleTime: structureFreshness,
+    enabled: active && shouldLoadPageContent,
     retry: false
   });
   const resolvedTabId = pageContentQuery.data?.tab.id;
@@ -244,7 +255,8 @@ export function FrontstageWorkspacePage({
         tab_id: effectiveRootsTabId
       });
     },
-    enabled: Boolean(selectedPageId && effectiveRootsTabId),
+    staleTime: structureFreshness,
+    enabled: active && Boolean(selectedPageId && effectiveRootsTabId),
     retry: false
   });
   const resolvedTab = pageContentQuery.data?.tab;
@@ -284,13 +296,73 @@ export function FrontstageWorkspacePage({
     }
 
     return null;
-  }, [
-    blockId,
-    resolvedTab,
-    rootNode?.slug,
+  }, [blockId, resolvedTab, rootNode?.slug, selectedPageId, tabRef]);
+
+  const protection = useRef(() => false);
+  const [notice, setNotice] = useState<{ key: string; denied: boolean }>();
+  const slug = rootNode?.slug;
+  const key = JSON.stringify([
+    navigationScope,
+    sessionIdentity,
     selectedPageId,
     tabRef
   ]);
+  useEffect(() => {
+    if (
+      !active ||
+      !slug ||
+      blockId ||
+      !selectedPageId ||
+      !resolvedTabId ||
+      !managed
+    )
+      return;
+    return managed.activate({
+      slug,
+      pageId: selectedPageId,
+      tabRef,
+      tabId: resolvedTabId,
+      isProtected: () => protection.current(),
+      changed: () => setNotice({ key, denied: false }),
+      applied: () => setNotice(undefined),
+      denied: () => {
+        setNotice({ key, denied: true });
+        queryClient.removeQueries({
+          queryKey: ['frontstage', workspaceId, 'pages', selectedPageId]
+        });
+      },
+      fallback: async () => {
+        await Promise.all([
+          pageTreeQuery.refetch(),
+          pageTabsQuery.refetch(),
+          pageContentQuery.refetch(),
+          blockRootsQuery.refetch()
+        ]);
+      }
+    });
+  }, [
+    managed,
+    active,
+    slug,
+    blockId,
+    selectedPageId,
+    tabRef,
+    resolvedTabId,
+    key,
+    workspaceId,
+    queryClient,
+    pageTreeQuery.refetch,
+    pageTabsQuery.refetch,
+    pageContentQuery.refetch,
+    blockRootsQuery.refetch
+  ]);
+  if (notice?.key === key && notice.denied)
+    return (
+      <LazyRouteResult
+        status="403"
+        title={i18nText('frontstage', 'auto.access_changed')}
+      />
+    );
 
   if (rootNode?.kind === 'page' && !pageId && rootNode.slug && !blockId) {
     return (
@@ -394,17 +466,26 @@ export function FrontstageWorkspacePage({
     navigationPageTree: pageTreeQuery.data,
     pageTreeRootId: scopedPageTreeRootId,
     isPageTreeLoading: pageTreeQuery.isLoading,
-    hasPageTreeLoadError: pageTreeQuery.isError,
+    hasPageTreeLoadError:
+      pageTreeQuery.isError &&
+      (pageTreeQuery.data === undefined ||
+        !isTemporaryReadFailure(pageTreeQuery.error)),
     pageContent: pageContentQuery.data,
     blockRoots: blockRootsQuery.data,
     isBlockRootsLoading: blockRootsQuery.isLoading,
-    hasBlockRootsLoadError: blockRootsQuery.isError,
+    hasBlockRootsLoadError:
+      blockRootsQuery.isError &&
+      (blockRootsQuery.data === undefined ||
+        !isTemporaryReadFailure(blockRootsQuery.error)),
     isPageContentLoading: Boolean(
       (!selectedPageId && pageTreeQuery.isLoading) ||
-        (selectedPageId && pageTabsQuery.isLoading) ||
-        pageContentQuery.isLoading
+      (selectedPageId && pageTabsQuery.isLoading) ||
+      pageContentQuery.isLoading
     ),
-    hasPageContentLoadError: pageContentQuery.isError,
+    hasPageContentLoadError:
+      pageContentQuery.isError &&
+      (pageContentQuery.data === undefined ||
+        !isTemporaryReadFailure(pageContentQuery.error)),
     isPageContentPermissionDenied: isForbiddenResponseError(
       pageContentQuery.error
     ),
@@ -432,6 +513,7 @@ export function FrontstageWorkspacePage({
       void pageContentQuery.refetch();
     },
     onRefreshPage: async () => {
+      if (!blockId && managed?.refresh()) return 'conditional' as const;
       await refreshCurrentFrontstagePage({
         refreshPageContent: () =>
           pageContentQuery.refetch({
@@ -488,18 +570,21 @@ export function FrontstageWorkspacePage({
     }
   };
 
-  const ActiveFrontStagePage = resolvedFrontStagePage ?? LazyFrontStagePage;
-  const page = <ActiveFrontStagePage {...workspacePageProps} />;
+  const page = <LazyFrontStagePage {...workspacePageProps} />;
 
   return (
     <>
-      {canonicalTabRedirect}
+      {active && canonicalTabRedirect}
+      {notice?.key === key && !notice.denied && (
+        <div role="status">{i18nText('frontstage', 'auto.update_pending')}</div>
+      )}
       <FrontstageWorkspaceShell
         key={JSON.stringify([navigationScope, sessionIdentity, workspaceId])}
         {...workspacePageProps}
       >
         <Suspense fallback={<LoadingState compact />}>
           <RetainedFrontstagePages
+            protection={protection}
             statisticsScope={
               actorId ? JSON.stringify([actorId, workspaceId]) : undefined
             }

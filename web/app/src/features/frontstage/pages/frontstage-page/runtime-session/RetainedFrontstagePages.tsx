@@ -1,5 +1,10 @@
 import {
+  subscribePressure,
+  type Pressure
+} from '../../../../../shared/surface/host-control';
+import {
   cloneElement,
+  useContext,
   useLayoutEffect,
   useEffect,
   useReducer,
@@ -115,6 +120,7 @@ export function RetainedFrontstagePages({
   pageTree,
   statisticsScope,
   retentionBudgetBytes,
+  protection,
   children
 }: {
   activeKey: string;
@@ -123,8 +129,10 @@ export function RetainedFrontstagePages({
   statisticsScope?: string;
   /** Optional explicit accounting budget; omitted uses this browser's settings. */
   retentionBudgetBytes?: number;
+  protection?: { current: () => boolean };
   children: ReactElement<FrontStagePageProps>;
 }) {
+  const hostActive = useContext(FrontstageRuntimeActivityContext);
   const entries = useRef<Map<string, Entry> | null>(null);
   const fallback = useRef<{ key: string; entry: Entry } | null>(null);
   const activeKeyRef = useRef(activeKey);
@@ -180,7 +188,7 @@ export function RetainedFrontstagePages({
       cache.current.policy.remove(key);
       continue;
     }
-    const nextActive = key === activeKey && ready;
+    const nextActive = hostActive && key === activeKey && ready;
     if (entry.runtimeActive !== nextActive) entry.cost = null;
     entry.runtimeActive = nextActive;
     entry.navigationAllowed = entry.runtimeActive;
@@ -200,10 +208,14 @@ export function RetainedFrontstagePages({
     }
     if (entry.element !== children) entry.cost = null;
     entry.element = children;
-    entry.runtimeActive = true;
-    entry.navigationAllowed = true;
+    entry.runtimeActive = hostActive;
+    entry.navigationAllowed = hostActive;
   }
   const activeEntry = entries.current?.get(activeKey);
+  useLayoutEffect(() => {
+    if (protection)
+      protection.current = () => !!activeEntry?.protectedFromEviction;
+  }, [activeEntry, protection]);
   const needsFallback = !ready || !activeEntry;
   if (needsFallback) {
     if (fallback.current?.key !== activeKey) {
@@ -219,8 +231,8 @@ export function RetainedFrontstagePages({
       };
     }
     fallback.current.entry.element = children;
-    fallback.current.entry.runtimeActive = ready;
-    fallback.current.entry.navigationAllowed = true;
+    fallback.current.entry.runtimeActive = hostActive && ready;
+    fallback.current.entry.navigationAllowed = hostActive;
   } else {
     fallback.current = null;
   }
@@ -244,7 +256,7 @@ export function RetainedFrontstagePages({
     let idle: number | undefined;
     let timer: ReturnType<typeof setTimeout>;
     let cancelled = false;
-    const sweep = () => {
+    const sweep = (pressure?: Pressure) => {
       if (cancelled) return;
       const candidates = [...(entries.current ?? [])].flatMap(
         ([key, entry]) => {
@@ -282,22 +294,29 @@ export function RetainedFrontstagePages({
         configured,
         candidates.reduce((sum, item) => sum + item.cost, 0)
       );
-      const victims = owner.policy.reconcile(candidates, budget);
+      const victims = owner.policy.reconcile(
+        candidates,
+        pressure
+          ? owner.pressure.hostBudget(pressure, budget, candidates)
+          : budget
+      );
       for (const key of victims) entries.current?.delete(key);
       owner.stats.flush();
       if (victims.length) renderAfterEviction();
-      timer = setTimeout(schedule, RETENTION_SAMPLE_MS);
+      if (!pressure) timer = setTimeout(schedule, RETENTION_SAMPLE_MS);
     };
     const schedule = () => {
       if (typeof window.requestIdleCallback === 'function') {
-        idle = window.requestIdleCallback(sweep, { timeout: 1000 });
+        idle = window.requestIdleCallback(() => sweep(), { timeout: 1000 });
       } else timer = setTimeout(sweep, 0);
     };
     const flush = () => owner.stats.flush();
+    const stopPressure = subscribePressure(sweep);
     schedule();
     window.addEventListener('pagehide', flush);
     return () => {
       cancelled = true;
+      stopPressure();
       clearTimeout(timer);
       if (idle !== undefined) window.cancelIdleCallback(idle);
       window.removeEventListener('pagehide', flush);
