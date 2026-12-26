@@ -60,8 +60,8 @@ jobs:
           const entries = [
             {target:'linux-x64', platform:'linux', arch:'x64', runner:'ubuntu-24.04', suffix:'', rust_target:'', verify_on_intel:false},
             {target:'linux-arm64', platform:'linux', arch:'arm64', runner:'ubuntu-24.04-arm', suffix:'', rust_target:'', verify_on_intel:false},
-            {target:'macos-x64', platform:'macos', arch:'x64', runner:'macos-15', suffix:'', rust_target:'x86_64-apple-darwin', verify_on_intel:true},
-            {target:'macos-arm64', platform:'macos', arch:'arm64', runner:'macos-15', suffix:'', rust_target:'', verify_on_intel:false},
+            {target:'macos-x64', platform:'macos', arch:'x64', runner:'macos-26', suffix:'', rust_target:'x86_64-apple-darwin', verify_on_intel:true},
+            {target:'macos-arm64', platform:'macos', arch:'arm64', runner:'macos-26', suffix:'', rust_target:'', verify_on_intel:false},
             {target:'windows-x64', platform:'windows', arch:'x64', runner:'windows-2025', suffix:'.exe', rust_target:'', verify_on_intel:false}
           ];
           const include = entries.filter(item => process.env.TARGET === 'all' || item.target === process.env.TARGET);

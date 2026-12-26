@@ -250,7 +250,8 @@ test('Unix archives avoid duplicate release builds, cross-compile macos-x64 on A
   assert.doesNotMatch(source, /continue-on-error|--ignored/);
   assert.match(build, /needs: select/);
   assert.doesNotMatch(build, /needs:.*source-tests/);
-  assert.match(native, /target:'macos-x64'.*runner:'macos-15'.*rust_target:'x86_64-apple-darwin'.*verify_on_intel:true/);
+  assert.match(native, /target:'macos-x64'.*runner:'macos-26'.*rust_target:'x86_64-apple-darwin'.*verify_on_intel:true/);
+  assert.match(native, /target:'macos-arm64'.*arch:'arm64'.*runner:'macos-26'/);
   assert.match(build, /--target "\$NATIVE_RUST_TARGET"/);
   assert.match(build, /lipo -archs/);
   const steps = build.split(/\n      - /).slice(1);
