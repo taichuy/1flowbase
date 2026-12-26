@@ -1,4 +1,4 @@
-import { useAuthStore } from './auth-store';
+import type { useAuthStore } from './auth-store';
 
 export const navigationQueryStaleTime = 30_000;
 
