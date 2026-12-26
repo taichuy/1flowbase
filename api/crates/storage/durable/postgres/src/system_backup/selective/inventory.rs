@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 // Native projection progress also retains observed conflict keys; include it with execution data.
 // Organization trees and their member/role bindings are persisted member configuration.
 const GROUPS: &[(&str, &str, &str)] = &[
-    ("branding", "system_branding", ""),
+    ("branding", "system_branding workspace_mobile_navigation", ""),
     ("theme", "system_theme_presets", ""),
     // Definitions are event-center configuration; trigger bindings belong to applications.
     // Their workspace/application prerequisites are validated on restore, not auto-selected.
