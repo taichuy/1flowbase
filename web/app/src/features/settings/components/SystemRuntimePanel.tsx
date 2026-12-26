@@ -877,7 +877,7 @@ export function SystemRuntimePanel() {
                       {metrics.memory.cgroup_composition.shared_memory_bytes !==
                       null ? (
                         <span>
-                          {i18nText('settings', 'auto.shared_memory')}{' '}
+                          {i18nText('settings', 'auto.shared')}{' '}
                           {formatBytes(
                             metrics.memory.cgroup_composition
                               .shared_memory_bytes

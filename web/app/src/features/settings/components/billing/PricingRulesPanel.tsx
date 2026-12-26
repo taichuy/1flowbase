@@ -361,7 +361,7 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
             'settings',
             value === 'official'
               ? 'auto.billing_source_official'
-              : 'auto.billing_source_manual'
+              : 'auto.manual'
           )
       },
       {
@@ -495,7 +495,7 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
                     value: 'official'
                   },
                   {
-                    label: i18nText('settings', 'auto.billing_source_manual'),
+                    label: i18nText('settings', 'auto.manual'),
                     value: 'manual'
                   }
                 ]}

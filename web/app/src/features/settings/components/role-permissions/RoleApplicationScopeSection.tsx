@@ -260,15 +260,13 @@ function applicationColumns(
           <div className="role-application-scope__app-name">
             <Typography.Text strong>{record.name}</Typography.Text>
             {source !== 'manual' && record.shared && (
-              <Tag color="blue">
-                {i18nText('settings', 'application_allowlist.shared_tag')}
-              </Tag>
+              <Tag color="blue">{i18nText('settings', 'auto.shared')}</Tag>
             )}
             {manualIds.has(record.id) && (
               <Tag>
                 {source === 'picker'
                   ? i18nText('settings', 'application_allowlist.added_tag')
-                  : i18nText('settings', 'application_allowlist.manual_tag')}
+                  : i18nText('settings', 'auto.manual')}
               </Tag>
             )}
           </div>
@@ -750,7 +748,7 @@ function RoleApplicationScopeEditor({
             disabled={!canEdit}
             onClick={() => handleToggleApplications([record.id], false)}
           >
-            {i18nText('settings', 'auto.extension_upload_remove')}
+            {i18nText('settings', 'auto.remove')}
           </Button>
         ) : null
     }

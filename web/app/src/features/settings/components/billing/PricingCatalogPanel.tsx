@@ -163,7 +163,7 @@ export function PricingCatalogPanel() {
             'settings',
             value === 'official'
               ? 'auto.billing_source_official'
-              : 'auto.billing_source_manual'
+              : 'auto.manual'
           )
       }
     ],

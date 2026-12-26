@@ -224,14 +224,14 @@ function Editor({
               <Button
                 type="text"
                 disabled={disabled || index === 0}
-                aria-label={t('mobile_settings.up')}
+                aria-label={t('auto.move_up')}
                 icon={<ArrowUpOutlined />}
                 onClick={() => move(index, index - 1)}
               />
               <Button
                 type="text"
                 disabled={disabled || index === items.length - 1}
-                aria-label={t('mobile_settings.down')}
+                aria-label={t('auto.move_down')}
                 icon={<ArrowDownOutlined />}
                 onClick={() => move(index, index + 1)}
               />
@@ -239,7 +239,7 @@ function Editor({
                 type="text"
                 danger
                 disabled={disabled}
-                aria-label={t('mobile_settings.remove')}
+                aria-label={t('auto.remove')}
                 icon={<DeleteOutlined />}
                 onClick={() => update(items.filter((i) => i !== item))}
               />

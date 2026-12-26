@@ -308,7 +308,7 @@ export function ExtensionUploadModal({
                     )
                   }
                 >
-                  {t('auto.extension_upload_remove')}
+                  {t('auto.remove')}
                 </Button>
               )
             }
