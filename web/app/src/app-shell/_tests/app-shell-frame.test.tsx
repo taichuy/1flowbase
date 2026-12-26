@@ -149,7 +149,7 @@ describe('AppShellFrame', () => {
 
   test('keeps ordinary Web on the original header and hamburger', async () => {
     await renderShell('/');
-    expect(screen.getByRole('banner').querySelector('.app-shell-mobile-navigation-trigger')).toBeTruthy();
+    expect(screen.getByRole('banner').querySelector('.app-shell-mobile-navigation-trigger')).toBeInTheDocument();
     expect(document.querySelector('.app-dock')).toBeNull();
   });
 
@@ -157,13 +157,13 @@ describe('AppShellFrame', () => {
     const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android FlowbaseAndroid/2');
     try {
       await renderShell('/');
-      expect(screen.getByRole('banner').querySelector('.app-dock-nav button')).toBeTruthy();
+      expect(screen.getByRole('banner').querySelector('.app-dock-nav button')).toBeInTheDocument();
       const dock = document.querySelector('.app-dock')!;
       expect(dock).toHaveTextContent('Home');
       expect(dock).not.toHaveTextContent('Navigation');
       expect(dock).toHaveTextContent('AI');
-      expect(dock.querySelector('a[href="/me?tab=ai"]')).toBeTruthy();
-      expect(dock.querySelector('a[href="/me?tab=inbox"]')).toBeTruthy();
+      expect(dock.querySelector('a[href="/me?tab=ai"]')).toBeInTheDocument();
+      expect(dock.querySelector('a[href="/me?tab=inbox"]')).toBeInTheDocument();
       expect(dock.querySelector('[data-guide-target="topbar-ui-mode"]')).toBeNull();
       expect(dock).not.toHaveTextContent('Design');
       expect(screen.getByRole('link', { name: 'Me' })).toHaveAttribute('href','/me');

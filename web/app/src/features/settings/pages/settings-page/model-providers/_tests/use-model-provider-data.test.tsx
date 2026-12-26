@@ -225,6 +225,9 @@ describe('useModelProviderData', () => {
     });
     expect(view.result.current.installedFamilies).toHaveLength(1);
     expect(view.result.current.retainedFamilies).toEqual([]);
-    expect(view.result.current.familiesByProviderCode.removed).toBeDefined();
+    expect(view.result.current.familiesByProviderCode.removed).toMatchObject({
+      provider_code: 'removed',
+      current_installation_id: 'removed-id'
+    });
   });
 });

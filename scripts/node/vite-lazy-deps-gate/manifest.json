@@ -27,6 +27,13 @@
     },
     {
       "source": "web/app/src/app/router.tsx",
+      "specifier": "../app-shell/AccountMenu",
+      "smokePaths": [
+        "/me"
+      ]
+    },
+    {
+      "source": "web/app/src/app/router.tsx",
       "specifier": "../features/me/pages/MePage",
       "smokePaths": [
         "/me"
@@ -133,6 +140,13 @@
     {
       "source": "web/app/src/features/settings/pages/settings-page/shell/SettingsSectionBody.tsx",
       "specifier": "../../system-settings/SystemSettingsPanel",
+      "smokePaths": [
+        "/settings/system"
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/system-settings/SystemSettingsPanel.tsx",
+      "specifier": "./MobileSettings",
       "smokePaths": [
         "/settings/system"
       ]
