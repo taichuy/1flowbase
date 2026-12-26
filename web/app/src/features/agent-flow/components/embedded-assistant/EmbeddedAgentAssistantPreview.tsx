@@ -667,18 +667,18 @@ function AssistantPreviewContent({
     if (!canUpdateSettings || !csrfToken || refreshing) {
       return;
     }
-    const preference = await form.validateFields();
-    if (
-      !(await ensureConsoleOperationAccess(['assistant_update_settings'])).assistant_update_settings ||
-      useAuthStore.getState().csrfToken !== csrfToken
-    )
-      return;
+    return saveValidatedSettings(await form.validateFields(), csrfToken);
+  }
+
+  async function saveValidatedSettings(preference: ConsoleAssistantPreference, token: string) {
+    const access = await ensureConsoleOperationAccess(['assistant_update_settings']);
+    if (!access.assistant_update_settings || useAuthStore.getState().csrfToken !== token) return;
     invalidateSettingsRead();
     setSaving(true);
     try {
       const nextSettings = await updateConsoleAssistantSettings(
         preference,
-        csrfToken
+        token
       );
       const changed = hasChangedPreference(settings?.preference, preference);
       setSettings(nextSettings);
