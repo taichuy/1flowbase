@@ -32,6 +32,8 @@ pub mod local_command;
 pub mod mcp_bundle;
 pub mod mcp_management;
 pub mod member;
+#[path = "system_services/mobile_navigation.rs"]
+pub mod mobile_navigation;
 pub mod model_definition;
 pub mod model_provider;
 pub mod navigation_cache;
@@ -66,8 +68,6 @@ pub mod system_agent;
 pub mod system_backup;
 #[path = "system_services/system_branding.rs"]
 pub mod system_branding;
-#[path = "system_services/mobile_navigation.rs"]
-pub mod mobile_navigation;
 #[path = "system_services/system_metadata.rs"]
 pub mod system_metadata;
 pub mod system_recovery;
