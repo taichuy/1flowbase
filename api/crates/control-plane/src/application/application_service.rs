@@ -20,6 +20,67 @@ where
         application_visibility_plan(&self.repository, actor, operation).await
     }
 
+    pub async fn set_application_sharing(
+        &self,
+        actor_user_id: Uuid,
+        application_id: Uuid,
+        shared: bool,
+    ) -> Result<()> {
+        let actor = self
+            .repository
+            .load_actor_context_for_user(actor_user_id)
+            .await?;
+        if !actor.is_root && actor.effective_display_role != "admin" {
+            return Err(ControlPlaneError::PermissionDenied("permission_denied").into());
+        }
+        self.load_application_for_operation_for_actor(
+            &actor,
+            application_id,
+            ApplicationOperation::SetApplicationSharing,
+        )
+        .await?;
+        self.repository
+            .set_application_sharing(actor.current_workspace_id, application_id, shared)
+            .await?;
+        self.repository
+            .append_audit_log(&audit_log(
+                Some(actor.current_workspace_id),
+                Some(actor_user_id),
+                "application",
+                Some(application_id),
+                "application.sharing_changed",
+                serde_json::json!({"shared":shared}),
+            ))
+            .await
+    }
+
+    pub async fn list_applications_with_sharing(
+        &self,
+        actor_user_id: Uuid,
+    ) -> Result<Vec<(domain::ApplicationRecord, bool)>> {
+        let actor = self
+            .repository
+            .load_actor_context_for_user(actor_user_id)
+            .await?;
+        let (visibility, shared) = authorization::access_snapshot(
+            &self.repository,
+            &actor,
+            ApplicationOperation::ListApplications,
+            None,
+        )
+        .await?;
+        Ok(self
+            .repository
+            .list_applications(actor.current_workspace_id, actor_user_id, visibility)
+            .await?
+            .into_iter()
+            .map(|app| {
+                let is_shared = shared.contains(&app.id);
+                (with_product_capability_sections(app), is_shared)
+            })
+            .collect())
+    }
+
     pub async fn list_applications(
         &self,
         actor_user_id: Uuid,

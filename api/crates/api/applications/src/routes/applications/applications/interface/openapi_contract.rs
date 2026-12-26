@@ -42,6 +42,13 @@ pub(crate) const DECLARATIONS: &[ConsoleInterfaceDeclaration] = &[
         false,
     ),
     decl(
+        "applications.sharing.set",
+        "http.console.applications.sharing.set.v1",
+        "PUT",
+        "/api/console/applications/:id/sharing",
+        true,
+    ),
+    decl(
         "applications.update",
         "http.console.applications.update.v1",
         "PATCH",
@@ -150,6 +157,10 @@ impl crate::openapi_interface::contract::ApiInput for ApplicationsInput {
             | Self::Delete { application_id }
             | Self::ListEnvironmentVariables { application_id }
             | Self::ListJsDependencies { application_id } => (id_path(application_id), null),
+            Self::SetSharing {
+                application_id,
+                body,
+            } => (id_path(application_id), to_value(body)?),
             Self::Patch {
                 application_id,
                 body,
@@ -188,6 +199,7 @@ impl crate::openapi_interface::contract::ApiOutput for ApplicationsOutput {
             Self::JsDependencies(value) => crate::openapi_interface::contract::to_value(value),
             Self::JsDependency(value) => crate::openapi_interface::contract::to_value(value),
             Self::DeletionStatus(value) => crate::openapi_interface::contract::to_value(value),
+            Self::Sharing(value) => crate::openapi_interface::contract::to_value(value),
             Self::NoContent => Ok(serde_json::Value::Null),
         }
     }

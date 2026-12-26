@@ -52,11 +52,20 @@ pub enum KindVisibilityPlan {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct RoleApplicationScope(pub BTreeMap<ApplicationKind, RoleApplicationKindScope>);
+pub struct RoleApplicationScope {
+    pub rules: BTreeMap<ApplicationKind, RoleApplicationKindScope>,
+    pub shared_kinds: BTreeSet<ApplicationKind>,
+}
 
 impl RoleApplicationScope {
+    pub fn new(rules: BTreeMap<ApplicationKind, RoleApplicationKindScope>) -> Self {
+        Self {
+            rules,
+            shared_kinds: BTreeSet::new(),
+        }
+    }
     pub fn for_kind(&self, kind: ApplicationKind) -> &RoleApplicationKindScope {
-        self.0
+        self.rules
             .get(&kind)
             .unwrap_or(&RoleApplicationKindScope::Unrestricted)
     }

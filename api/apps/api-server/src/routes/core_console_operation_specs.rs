@@ -777,6 +777,15 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     },
     settings("roles.application_scope.replace", "system.roles"),
     CoreConsoleOperationSpec {
+        authorization_profile_id: Some("applications.update"),
+        ..resource_action(
+            "set_application_sharing",
+            "system.applications",
+            "applications",
+            "update",
+        )
+    },
+    CoreConsoleOperationSpec {
         authorization_profile_id: Some("applications.delete"),
         ..resource_action(
             "stop_application_deletion",

@@ -106,6 +106,7 @@ fn managed_hook_projection_validates_forty_agent_logs_and_agent_flow_application
 
     let applications = (0..40)
         .map(|index| ApplicationSummaryResponse {
+            shared: false,
             id: Uuid::from_u128((index + 1) as u128).to_string(),
             application_type: match index % 3 {
                 0 => ApplicationTypeDto::AgentLogs,

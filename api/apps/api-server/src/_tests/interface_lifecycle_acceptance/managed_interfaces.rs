@@ -215,6 +215,7 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
             "system.theme.activate",
             "http.console.system-theme.activate.v1",
         ),
+        ("applications.sharing.set", "http.console.applications.sharing.set.v1"),
         // ba02290d4: controls for an in-progress application deletion.
         (
             "applications.deletion.stop",

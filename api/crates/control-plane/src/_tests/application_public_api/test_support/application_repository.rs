@@ -2,6 +2,29 @@ use super::*;
 
 #[async_trait]
 impl ApplicationRepository for ApplicationPublicApiTestRepository {
+    async fn load_application_use_access(
+        &self,
+        actor: &domain::ActorContext,
+        target: Option<Uuid>,
+    ) -> Result<(
+        Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
+        BTreeSet<Uuid>,
+    )> {
+        let policies = self
+            .load_role_application_access_policies_for_user(actor)
+            .await?;
+        let shared = self
+            .inner
+            .lock()
+            .unwrap()
+            .shared
+            .iter()
+            .copied()
+            .filter(|id| target.is_none_or(|value| value == *id))
+            .collect();
+        Ok((policies, shared))
+    }
+
     async fn record_application_extension_source(
         &self,
         _workspace_id: Uuid,
@@ -29,14 +52,18 @@ impl ApplicationRepository for ApplicationPublicApiTestRepository {
 
     async fn load_role_application_access_policies_for_user(
         &self,
-        _actor: &domain::ActorContext,
+        actor: &domain::ActorContext,
     ) -> anyhow::Result<Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>> {
-        Ok(self
-            .inner
-            .lock()
-            .expect("application public api test repo mutex poisoned")
-            .application_policies
-            .clone())
+        let inner = self.inner.lock().unwrap();
+        if inner.key_holder.is_some() {
+            return Ok(inner
+                .key_role_policies
+                .get(&actor.effective_display_role)
+                .cloned()
+                .into_iter()
+                .collect());
+        }
+        Ok(inner.application_policies.clone())
     }
 
     async fn list_applications(

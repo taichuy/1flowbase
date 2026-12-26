@@ -152,6 +152,7 @@ pub(super) fn input_schema() -> Value {
         var_s("Create", create),
         var_s("CreateTag", obj_s! { "name": bytes_s() }),
         id_s("Get"),
+        body_s("SetSharing", obj_s! { "shared": json!({"type":"boolean"}) }),
         body_s("Patch", patch),
         id_s("StopDeletion"),
         id_s("ResumeDeletion"),
@@ -214,6 +215,14 @@ pub(super) fn project_input(input: &ApplicationsInput) -> Option<Value> {
         ApplicationsInput::Create(b) => project_create(b)?,
         ApplicationsInput::CreateTag(b) => var_v("CreateTag", obj_v! { "name": bytes_v(&b.name) }),
         ApplicationsInput::Get { application_id } => id_v("Get", application_id),
+        ApplicationsInput::SetSharing {
+            application_id,
+            body,
+        } => body_v(
+            "SetSharing",
+            application_id,
+            obj_v! { "shared": json!(body.shared) },
+        ),
         ApplicationsInput::Patch {
             application_id,
             body: b,
@@ -270,6 +279,7 @@ pub(super) fn project_input(input: &ApplicationsInput) -> Option<Value> {
 pub(super) fn output_schema() -> Value {
     let tag_item = obj_s! { "id": mp::text_schema(), "name": bytes_s() };
     let summary = obj_s! {
+        "shared": json!({"type":"boolean"}),
         "id": mp::text_schema(), "application_type": enum_s(APP_TYPES),
         "name": bytes_s(), "description": bytes_s(), "icon": opt_s(bytes_s()),
         "icon_type": opt_s(mp::text_schema()), "icon_background": opt_s(bytes_s()),
@@ -327,12 +337,14 @@ pub(super) fn output_schema() -> Value {
             "DeletionStatus",
             obj_s! { "lifecycle_state": mp::text_schema(), "deletion_total_units": mp::count_schema(), "deletion_completed_units": mp::count_schema() },
         ),
+        var_s("Sharing", obj_s! { "shared": json!({"type":"boolean"}) }),
         tag_s("NoContent"),
     ])
 }
 
 fn project_summary(i: &ApplicationSummaryResponse) -> Option<Value> {
     Some(obj_v! {
+        "shared": json!(i.shared),
         "id": mp::text(&i.id)?, "application_type": app_type_v(&i.application_type),
         "name": bytes_v(&i.name), "description": bytes_v(&i.description),
         "icon": opt_bytes_v(i.icon.as_deref()), "icon_type": opt_text_v(i.icon_type.as_deref())?,
@@ -438,6 +450,7 @@ pub(super) fn project_output(output: &ApplicationsOutput) -> Option<Value> {
             "DeletionStatus",
             obj_v! { "lifecycle_state": mp::text(&status.lifecycle_state)?, "deletion_total_units": json!(status.deletion_total_units), "deletion_completed_units": json!(status.deletion_completed_units) },
         ),
+        ApplicationsOutput::Sharing(s) => var_v("Sharing", obj_v! { "shared": json!(s.shared) }),
         ApplicationsOutput::NoContent => tag_v("NoContent"),
     })
 }

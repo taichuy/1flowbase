@@ -325,6 +325,7 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "model_definitions.list" => Some("List model definitions"),
         "plugin_settings_module_asset" => Some("Plugin settings module asset"),
         "redeem_invitation" => Some("Redeem invitation"),
+        "set_application_sharing" => Some("Set application sharing"),
         "stop_application_deletion" => Some("Stop application deletion"),
         "resume_application_deletion" => Some("Resume application deletion"),
         "events.api_operations.list" => Some("List API event operations"),

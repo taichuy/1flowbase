@@ -659,6 +659,7 @@ pub(crate) fn production_interface_contributions(
                 "applications.get",
                 "applications.update",
                 "applications.delete",
+                "applications.sharing.set",
                 "applications.deletion.stop",
                 "applications.deletion.resume",
                 "applications.catalog.get",

@@ -245,11 +245,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-inline-start: auto;
 }
 
-.role-application-scope__selected-count {
-  font-size: 12px;
-  white-space: nowrap;
+.role-application-scope__toolbar-right label {
+  cursor: pointer;
 }
 
 .role-application-scope__hint {
@@ -262,6 +262,14 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+
+.role-application-scope__app-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  overflow-wrap: anywhere;
 }
 
 .role-application-scope__desc {

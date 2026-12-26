@@ -410,3 +410,148 @@ async fn application_public_api_rejects_legacy_data_model_api_key_tokens() {
         .await
         .is_err());
 }
+
+#[tokio::test]
+async fn personal_key_requires_one_complete_current_role_grant_on_every_invocation() {
+    use control_plane::ports::AuthRepository;
+    use domain::{
+        ApplicationKind, ConsoleOperationRowScope::ScopeAll, RoleApplicationKindScope,
+        RoleApplicationScope,
+    };
+
+    let harness = ApplicationPublicApiTestHarness::new();
+    let app = harness.seed_application(other_user_id(), "Target");
+    let repo = harness.repository();
+    let service = ApplicationApiKeyService::new(repo.clone());
+    let key = service
+        .create_api_key(CreateApplicationApiKeyCommand {
+            actor_user_id: actor_user_id(),
+            application_id: app.id,
+            name: "personal".into(),
+            expires_at: None,
+        })
+        .await
+        .unwrap();
+    let mut user = repo
+        .find_user_by_id(actor_user_id())
+        .await
+        .unwrap()
+        .unwrap();
+    let mut inherited = user.roles[0].clone();
+    inherited.code = "team".into();
+    user.department_roles.push(inherited);
+    let grant = |code: &str, op: &str, id| {
+        (
+            code.to_owned(),
+            (
+                application_console_policy(vec![application_row_operation(op, ScopeAll)]),
+                RoleApplicationScope::new(
+                    [(
+                        ApplicationKind::AgentFlow,
+                        RoleApplicationKindScope::Allowlist([id].into()),
+                    )]
+                    .into(),
+                ),
+            ),
+        )
+    };
+    let create = "create_application_api_key";
+    let member = grant("member", create, app.id);
+    let team = grant("team", create, app.id);
+    let wrong_app = grant("member", create, Uuid::now_v7());
+    let invoke = || service.authenticate_bearer_token(&key.token);
+    repo.set_key_holder(user.clone(), true, [member.clone(), team.clone()]);
+    invoke().await.unwrap();
+    repo.set_key_holder(user.clone(), true, [wrong_app.clone(), team.clone()]);
+    let actor = invoke().await.unwrap().actor;
+    assert!(!actor.is_root);
+    assert_eq!(actor.effective_display_role, "application_api_key");
+    let denied = async || {
+        assert_eq!(
+            invoke()
+                .await
+                .unwrap_err()
+                .downcast_ref::<ControlPlaneError>(),
+            Some(&ControlPlaneError::NotAuthenticated)
+        );
+    };
+    repo.set_key_holder(
+        user.clone(),
+        true,
+        [wrong_app, grant("team", "save_draft", app.id)],
+    );
+    denied().await;
+    repo.set_key_holder(user.clone(), false, [member.clone()]);
+    denied().await;
+    user.department_roles[0].workspace_id = Some(Uuid::now_v7());
+    repo.set_key_holder(user.clone(), true, [team]);
+    denied().await;
+    let mut unbound = user.clone();
+    unbound.roles.clear();
+    repo.set_key_holder(unbound, true, [member.clone()]);
+    denied().await;
+    user.status = domain::UserStatus::Disabled;
+    repo.set_key_holder(user.clone(), true, [member.clone()]);
+    denied().await;
+    user.id = other_user_id();
+    repo.set_key_holder(user, true, [member]);
+    denied().await;
+    assert_eq!(repo.api_key_last_used_write_count(key.api_key.id), 2);
+}
+
+#[tokio::test]
+async fn personal_key_preserves_root_and_admin_without_elevating_runtime_or_extending_expiry() {
+    use control_plane::ports::AuthRepository;
+    for holder in [root_user_id(), actor_user_id()] {
+        let harness = ApplicationPublicApiTestHarness::new();
+        let repo = harness.repository();
+        let service = ApplicationApiKeyService::new(repo.clone());
+        let app = harness.seed_application(other_user_id(), "Target");
+        let issue = |expires_at| {
+            service.create_api_key(CreateApplicationApiKeyCommand {
+                actor_user_id: holder,
+                application_id: app.id,
+                name: "personal".into(),
+                expires_at,
+            })
+        };
+        let key = issue(None).await.unwrap();
+        let expired = issue(Some(time::OffsetDateTime::UNIX_EPOCH)).await.unwrap();
+        let mut user = repo.find_user_by_id(holder).await.unwrap().unwrap();
+        if holder == root_user_id() {
+            repo.set_key_holder(user, false, []);
+        } else {
+            user.roles[0].code = "admin".into();
+            let full = domain::RoleConsolePolicy::new(
+                Uuid::now_v7(),
+                vec![domain::RoleConsoleGroupPolicy::full(
+                    applications_console_group(),
+                )],
+            );
+            repo.set_key_holder(
+                user,
+                true,
+                [(
+                    "admin".into(),
+                    (full, domain::RoleApplicationScope::default()),
+                )],
+            );
+        }
+        let actor = service
+            .authenticate_bearer_token(&key.token)
+            .await
+            .unwrap()
+            .actor;
+        assert_eq!(actor.current_workspace_id, app.workspace_id);
+        assert!(!actor.is_root);
+        assert!(actor.permissions.is_empty());
+        assert_eq!(
+            service
+                .authenticate_bearer_token(&expired.token)
+                .await
+                .unwrap_err()
+                .downcast_ref::<ControlPlaneError>(),
+            Some(&ControlPlaneError::NotAuthenticated)
+        );
+    }
+}

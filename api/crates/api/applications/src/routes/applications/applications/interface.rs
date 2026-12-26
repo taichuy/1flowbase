@@ -44,6 +44,10 @@ mod openapi_contract;
 pub(crate) use openapi_contract::DECLARATIONS;
 
 pub enum ApplicationsInput {
+    SetSharing {
+        application_id: Uuid,
+        body: super::ApplicationSharing,
+    },
     List,
     Catalog {
         locale: ConsoleLocaleHints,
@@ -106,6 +110,7 @@ impl InterfaceContract for ApplicationsInput {
     reason = "the typed application output is projected immediately into the console response"
 )]
 pub enum ApplicationsOutput {
+    Sharing(super::ApplicationSharing),
     Applications(Vec<ApplicationSummaryResponse>),
     Catalog(ApplicationCatalogResponse),
     Application(ApplicationDetailResponse),
@@ -151,6 +156,7 @@ fn affects_event_subscriptions(input: &ApplicationsInput) -> bool {
         | ApplicationsInput::Get { .. }
         | ApplicationsInput::StopDeletion { .. }
         | ApplicationsInput::ResumeDeletion { .. }
+        | ApplicationsInput::SetSharing { .. }
         | ApplicationsInput::Patch { .. }
         | ApplicationsInput::ListEnvironmentVariables { .. }
         | ApplicationsInput::ReplaceEnvironmentVariables { .. }
@@ -233,10 +239,10 @@ impl ApplicationsAdapter {
         match input {
             ApplicationsInput::List => Ok(ApplicationsOutput::Applications(
                 service
-                    .list_applications(actor.user_id)
+                    .list_applications_with_sharing(actor.user_id)
                     .await?
                     .into_iter()
-                    .map(super::to_application_summary)
+                    .map(|(app, shared)| super::to_application_summary(shared, app))
                     .collect::<Result<Vec<_>, _>>()?,
             )),
             ApplicationsInput::Catalog { locale, scope } => Ok(ApplicationsOutput::Catalog(
@@ -280,6 +286,15 @@ impl ApplicationsAdapter {
                     .get_application(actor.user_id, application_id)
                     .await?;
                 project_application_detail(application)
+            }
+            ApplicationsInput::SetSharing {
+                application_id,
+                body,
+            } => {
+                service
+                    .set_application_sharing(actor.user_id, application_id, body.shared)
+                    .await?;
+                Ok(ApplicationsOutput::Sharing(body))
             }
             ApplicationsInput::Patch {
                 application_id,
@@ -439,31 +454,15 @@ pub fn compile_registry(
 }
 
 fn application_kind_catalog(locale: &domain::CatalogLocale) -> Vec<ApplicationKindOptionResponse> {
-    use domain::ApplicationKind::*;
-    [
-        AgentFlow,
-        WorkflowSchedule,
-        WorkflowEvent,
-        WorkflowExtension,
-        AgentLogs,
-    ]
-    .into_iter()
-    .map(|value| {
-        let (en, zh) = match value {
-            AgentFlow => ("LLM Gateway", "LLM 网关"),
-            WorkflowSchedule => ("Scheduled Task", "定时任务"),
-            WorkflowEvent => ("Event Trigger", "事件触发"),
-            WorkflowExtension => ("API Extension", "API 扩展"),
-            AgentLogs => ("Log Collection", "日志采集"),
-        };
-        ApplicationKindOptionResponse {
+    domain::ApplicationKind::CATALOG
+        .into_iter()
+        .map(|value| ApplicationKindOptionResponse {
             value,
-            label: if locale.as_str() == "zh_Hans" { zh } else { en }.to_owned(),
+            label: value.catalog_label(locale.as_str()).to_owned(),
             application_type: value.application_type().into(),
             workflow_trigger_type: value.workflow_trigger_type().map(Into::into),
-        }
-    })
-    .collect()
+        })
+        .collect()
 }
 
 async fn application_type_catalog(

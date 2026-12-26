@@ -20,7 +20,9 @@ use crate::{
     app_state::ApiState,
     error_response::ApiError,
     response::ApiSuccess,
-    routes::console_route_assembly::{console_get, console_post, ConsoleRouteAssembly},
+    routes::console_route_assembly::{
+        console_get, console_post, console_put, ConsoleRouteAssembly,
+    },
 };
 
 pub mod interface;
@@ -127,6 +129,12 @@ pub struct CreateWorkflowTriggerConfigBody {
     pub http_method: Option<WorkflowExtensionHttpMethodBody>,
     /// Extension response mode: sync or async. Defaults to sync.
     pub response_mode: Option<WorkflowExtensionResponseModeBody>,
+}
+
+#[derive(Debug, Deserialize, Serialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ApplicationSharing {
+    pub shared: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema, serde::Serialize)]
@@ -278,6 +286,7 @@ pub struct ApplicationCatalogResponse {
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct ApplicationSummaryResponse {
+    pub shared: bool,
     pub id: String,
     pub application_type: ApplicationTypeDto,
     pub name: String,
@@ -433,6 +442,17 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
             ),
         )
         .route(
+            "/applications/:id/sharing",
+            console_put(
+                set_application_sharing,
+                ConsoleOperation(
+                    ApplicationOperation::SetApplicationSharing
+                        .operation_id()
+                        .to_string(),
+                ),
+            ),
+        )
+        .route(
             "/applications/:id/deletion/stop",
             console_post(
                 stop_application_deletion,
@@ -546,9 +566,11 @@ fn to_application_js_dependency_selection(
 }
 
 fn to_application_summary(
+    shared: bool,
     application: domain::ApplicationRecord,
 ) -> Result<ApplicationSummaryResponse, ApiError> {
     Ok(ApplicationSummaryResponse {
+        shared,
         id: application.id.to_string(),
         application_type: application.application_type.into(),
         name: application.name,
@@ -979,6 +1001,38 @@ pub async fn replace_application_js_dependency_selection(
         );
     };
     Ok(Json(ApiSuccess::new(selection)))
+}
+
+#[utoipa::path(
+    put, path = "/api/console/applications/{id}/sharing",
+    description = "Set workspace-wide use of this application without changing role grants, management access or personal keys. Requires a workspace administrator.",
+    params(("id" = String, Path, description = "Application id")),
+    request_body = ApplicationSharing,
+    responses((status = 200, body = ApplicationSharing),
+        (status = 401, body = crate::error_response::ErrorBody),
+        (status = 403, body = crate::error_response::ErrorBody),
+        (status = 404, body = crate::error_response::ErrorBody))
+)]
+pub async fn set_application_sharing(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(id): Path<Uuid>,
+    Json(body): Json<ApplicationSharing>,
+) -> Result<Json<ApiSuccess<ApplicationSharing>>, ApiError> {
+    let output = crate::routes::console_interface::invoke_non_create(
+        Arc::clone(&state),
+        "http.console.applications.sharing.set.v1",
+        crate::extension_bus::ConsoleAuthenticationCredential::ProtocolWithCsrf { state, headers },
+        interface::ApplicationsInput::SetSharing {
+            application_id: id,
+            body,
+        },
+    )
+    .await?;
+    let interface::ApplicationsOutput::Sharing(value) = output else {
+        return Err(anyhow::anyhow!("applications sharing output contract mismatch").into());
+    };
+    Ok(Json(ApiSuccess::new(value)))
 }
 
 #[utoipa::path(
