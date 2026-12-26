@@ -314,7 +314,7 @@ test('keeps one window loader through drawer, runtime, editor mount and source r
   view.rerender(studio(true));
   await waitFor(() => expect(editorHarness.props).not.toBeNull());
   expect(screen.getByRole('status', { name: 'thinking' })).toBe(loader);
-  act(() => editorHarness.props?.onMount?.({ getModel: () => null }, {
+  await act(async () => editorHarness.props?.onMount?.({ getModel: () => null }, {
     languages: { typescript: { JsxEmit: {}, ModuleResolutionKind: {}, ScriptTarget: {}, typescriptDefaults: { setCompilerOptions: vi.fn() } } }
   }));
   expect(screen.getByRole('status', { name: 'thinking' })).toBe(loader);

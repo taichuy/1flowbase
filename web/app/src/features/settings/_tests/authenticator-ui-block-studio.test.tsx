@@ -257,6 +257,7 @@ describe('LoginEntryUiBlockStudio', () => {
       />
     );
 
+    await screen.findByRole('textbox', { name: 'TSX source' });
     fireEvent.click(await screen.findByRole('button', { name: '变量' }));
     expect(resourcePanelHook.render).toHaveBeenCalledWith(
       expect.objectContaining({ contextVariables: undefined })
@@ -286,6 +287,7 @@ describe('LoginEntryUiBlockStudio', () => {
       />
     );
 
+    await screen.findByRole('textbox', { name: 'TSX source' });
     fireEvent.click(await screen.findByRole('button', { name: '区块设置' }));
     expect(
       screen
