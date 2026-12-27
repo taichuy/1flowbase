@@ -1,5 +1,12 @@
 import { useLayoutEffect, useState } from 'react';
 
+export function frontstageScrollOwner(node: HTMLElement) {
+  return (
+    node.closest<HTMLElement>('[data-flowbase-page-viewport]') ??
+    node.closest<HTMLElement>('[data-flowbase-frontstage-scroll-owner]')
+  );
+}
+
 /** Allocate the remaining page viewport, independent of the block's content. */
 export function useFrontstageCanvasViewportHeight(
   canvas: HTMLElement | null,
@@ -10,7 +17,7 @@ export function useFrontstageCanvasViewportHeight(
 
   useLayoutEffect(() => {
     const owner = canvas?.closest<HTMLElement>(
-      '[data-flowbase-frontstage-scroll-owner]'
+      '[data-flowbase-frontstage-scroll-owner], [data-flowbase-page-viewport]'
     );
     const view = canvas?.ownerDocument.defaultView;
     if (!enabled || !canvas || !owner || !view) {
@@ -18,6 +25,10 @@ export function useFrontstageCanvasViewportHeight(
       return;
     }
 
+    // A host may reserve its own navigation outside the canvas viewport.
+    const viewport = owner.closest<HTMLElement>(
+      '[data-flowbase-page-viewport]'
+    );
     const ancestors: HTMLElement[] = [];
     const footer = owner.querySelector<HTMLElement>(
       '[data-flowbase-frontstage-canvas-footer]'
@@ -28,6 +39,7 @@ export function useFrontstageCanvasViewportHeight(
       node = node.parentElement
     ) {
       ancestors.push(node);
+      if (node === viewport) break;
     }
     const measure = () => {
       const bounds = canvas.getBoundingClientRect();
@@ -41,7 +53,7 @@ export function useFrontstageCanvasViewportHeight(
           (Number.parseFloat(style.marginTop) || 0) +
           (Number.parseFloat(style.marginBottom) || 0);
       }
-      let scrollTop = view.scrollY;
+      let scrollTop = viewport ? 0 : view.scrollY;
       for (const node of ancestors) {
         const style = view.getComputedStyle(node);
         bottomInsets +=
@@ -51,9 +63,11 @@ export function useFrontstageCanvasViewportHeight(
           scrollTop += node.scrollTop;
         }
       }
+      const bottom =
+        viewport?.getBoundingClientRect().bottom ?? view.innerHeight;
       const next = Math.max(
         0,
-        Math.floor(view.innerHeight - bounds.top - scrollTop - bottomInsets)
+        Math.floor(bottom - bounds.top - scrollTop - bottomInsets)
       );
       setHeight((current) => (current === next ? current : next));
     };

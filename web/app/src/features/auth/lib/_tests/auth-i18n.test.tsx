@@ -2,7 +2,11 @@ import { act, render, screen } from '@testing-library/react';
 import { beforeEach, expect, test } from 'vitest';
 import en from '../../i18n/en_US.json';
 import zh from '../../i18n/zh_Hans.json';
-import { authText, useAuthTranslation } from '../auth-i18n';
+import {
+  authText,
+  externalAuthErrorKey,
+  useAuthTranslation
+} from '../auth-i18n';
 import { writeLocalePreferenceToStorage } from '../../../../shared/user-preferences/locale-preference';
 
 beforeEach(() => {
@@ -47,4 +51,34 @@ test('locale changes update mounted copy from the existing dictionaries', () => 
     dispatchEvent(new PopStateEvent('popstate'));
   });
   expect(screen.getByText(en.sign_in.fallback_title)).toBeInTheDocument();
+});
+
+// These backend callback codes are dynamic, not unused UI copy. Keep the list
+// independent of the dictionaries so deletion in both languages fails the test.
+test.each([
+  'account_too_new',
+  'cancelled',
+  'email_required',
+  'entry_unavailable',
+  'identity_exists',
+  'identity_unlinked',
+  'invalid_state',
+  'invitation_required',
+  'provider_unavailable',
+  'registration_disabled',
+  'registration_ineligible',
+  'session_expired',
+  'user_disabled'
+])('resolves external sign-in callback %s in both public bundles', (code) => {
+  const key = externalAuthErrorKey(code);
+  expect(key).toBe(`external_auth.${code}`);
+  for (const [locale, bundle] of [
+    ['zh_Hans', zh],
+    ['en_US', en]
+  ] as const) {
+    const message =
+      bundle.external_auth[code as keyof typeof bundle.external_auth];
+    expect(message).toMatch(/\S/);
+    expect(authText(key, {}, locale)).toBe(message);
+  }
 });

@@ -273,6 +273,7 @@ export function useFrontstagePageCanvasNativePreparations({
           scopedActorId,
           readPlan.workspaceId,
           request.codeRef,
+          request.source_sha256??'',
           modulePolicySha256,
           `refresh:${refreshGeneration}`,
           catalogEntries === undefined

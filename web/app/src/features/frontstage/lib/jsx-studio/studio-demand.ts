@@ -3,9 +3,6 @@ let studioFlight:
       typeof import('../../components/jsx-studio/FrontstageJsxStudioDrawer')
     >
   | undefined;
-let runPanelFlight:
-  | Promise<typeof import('../../components/jsx-studio/JsxStudioRunPanel')>
-  | undefined;
 
 export function loadFrontstageStudio() {
   if (!studioFlight) {
@@ -17,17 +14,6 @@ export function loadFrontstageStudio() {
     });
   }
   return studioFlight;
-}
-
-export function loadFrontstageStudioRunPanel() {
-  if (!runPanelFlight) {
-    const attempt = import('../../components/jsx-studio/JsxStudioRunPanel');
-    runPanelFlight = attempt;
-    void attempt.catch(() => {
-      if (runPanelFlight === attempt) runPanelFlight = undefined;
-    });
-  }
-  return runPanelFlight;
 }
 
 function loadFrontstageEditorCore() {

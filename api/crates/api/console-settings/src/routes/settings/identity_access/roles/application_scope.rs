@@ -83,6 +83,9 @@ impl RoleApplicationScopeQuery {
 pub struct RoleApplicationScopeRule {
     pub kind: ApplicationKind,
     pub mode: RoleApplicationScopeMode,
+    /// Include workspace-shared applications for use, not management. Ignored for unrestricted access.
+    #[serde(default)]
+    pub include_shared: bool,
     pub application_ids: Vec<Uuid>,
 }
 impl From<RoleApplicationScopeRule> for ReplaceRoleApplicationKindScopeRule {
@@ -90,6 +93,7 @@ impl From<RoleApplicationScopeRule> for ReplaceRoleApplicationKindScopeRule {
         Self {
             kind: rule.kind,
             mode: rule.mode,
+            include_shared: rule.include_shared,
             application_ids: rule.application_ids,
         }
     }
@@ -132,7 +136,9 @@ pub struct RoleApplicationScopeApplicationsPageResponse {
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct RoleApplicationScopeItemResponse {
+    /// Explicit role grant, independent of workspace sharing.
     pub selected: bool,
+    pub shared: bool,
     #[serde(with = "time::serde::rfc3339")]
     #[schema(value_type = String, format = DateTime)]
     pub updated_at: time::OffsetDateTime,
@@ -163,6 +169,7 @@ impl From<RoleApplicationScopeView> for RoleApplicationScopeResponse {
                 .map(|r| RoleApplicationScopeRule {
                     kind: r.kind,
                     mode: r.mode,
+                    include_shared: r.include_shared,
                     application_ids: r.application_ids,
                 })
                 .collect(),
@@ -196,6 +203,7 @@ impl From<RoleApplicationScopeApplicationsPage> for RoleApplicationScopeApplicat
                 .into_iter()
                 .map(|item| RoleApplicationScopeItemResponse {
                     selected: item.selected,
+                    shared: item.shared,
                     updated_at: item.updated_at,
                     id: item.id,
                     kind: item.kind,
@@ -307,7 +315,8 @@ pub async fn replace_role_application_scope(
         ("id" = String, Path, description = "Role code"),
         ("kind" = ApplicationKind, Query),
         ("q" = Option<String>, Query, description = "Case-insensitive substring of name, description, or active extension slug"),
-        ("selected_only" = Option<bool>, Query, description = "Only persisted selections (default false)"),
+        ("selected_only" = Option<bool>, Query, description = "Limit to selected applications (default false)"),
+        ("include_shared" = Option<bool>, Query, description = "Also show shared applications when filtering selections. Preview only; does not change role grants."),
         ("page" = Option<u32>, Query, description = "One-based page (default and minimum 1)"),
         ("page_size" = Option<u32>, Query, description = "Rows per page (default 10, clamped to 1–50)")
     ),

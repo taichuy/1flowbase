@@ -151,14 +151,37 @@ pub(crate) fn parse_managed_manifest_with(
 }
 
 impl PackageLoader {
+    #[cfg(test)]
     pub(crate) fn load_managed(
         package_root: impl AsRef<Path>,
         request: &runtime_core::runtime_backend::RuntimeManagedActivation,
     ) -> FrameworkResult<crate::managed_worker::LoadedManagedBinding> {
+        Self::load_managed_batch(package_root.as_ref(), std::slice::from_ref(request))?
+            .pop()
+            .ok_or_else(|| PluginFrameworkError::invalid_provider_package("missing binding"))
+    }
+
+    pub(crate) fn load_managed_batch(
+        package_root: &Path,
+        requests: &[runtime_core::runtime_backend::RuntimeManagedActivation],
+    ) -> FrameworkResult<Vec<crate::managed_worker::LoadedManagedBinding>> {
+        let Some(request) = requests.first() else {
+            return Ok(Vec::new());
+        };
+        if requests.iter().any(|member| {
+            member.artifact != request.artifact
+                || member.artifact.as_str() != member.identity.installation_id().as_str()
+                || member.plugin_id != request.plugin_id
+                || member.identity.workspace_id() != request.identity.workspace_id()
+                || member.identity.artifact_fingerprint() != request.identity.artifact_fingerprint()
+        }) {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "mixed managed package admission",
+            ));
+        }
         use extension_contracts::extension_bus::ManagedArtifactFingerprint;
-        let package_root = fs::canonicalize(package_root.as_ref()).map_err(|error| {
-            PluginFrameworkError::io(Some(package_root.as_ref()), error.to_string())
-        })?;
+        let package_root = fs::canonicalize(package_root)
+            .map_err(|error| PluginFrameworkError::io(Some(package_root), error.to_string()))?;
         let manifest_path = package_root.join("manifest.yaml");
         let manifest_raw = fs::read_to_string(&manifest_path)
             .map_err(|error| PluginFrameworkError::io(Some(&manifest_path), error.to_string()))?;
@@ -186,6 +209,25 @@ impl PackageLoader {
                 "managed artifact marker identity does not match activation",
             ));
         }
+        // One immutable activation snapshot, never shared across publications or executions.
+        let mut fingerprints =
+            std::collections::HashMap::<PathBuf, ManagedArtifactFingerprint>::new();
+        requests
+            .iter()
+            .map(|request| Self::load_binding(&package_root, &manifest, request, &mut fingerprints))
+            .collect()
+    }
+
+    fn load_binding(
+        package_root: &Path,
+        manifest: &PluginManifestV1,
+        request: &runtime_core::runtime_backend::RuntimeManagedActivation,
+        fingerprints: &mut std::collections::HashMap<
+            PathBuf,
+            extension_contracts::extension_bus::ManagedArtifactFingerprint,
+        >,
+    ) -> FrameworkResult<crate::managed_worker::LoadedManagedBinding> {
+        use extension_contracts::extension_bus::ManagedArtifactFingerprint;
         let managed = manifest.managed.as_ref().ok_or_else(|| {
             PluginFrameworkError::invalid_provider_package(
                 "managed activation requires an explicit managed manifest",
@@ -216,17 +258,23 @@ impl PackageLoader {
             ));
         }
         let runtime_executable = fs::canonicalize(package_root.join(&binding.runtime.entry))
-            .map_err(|error| PluginFrameworkError::io(Some(&package_root), error.to_string()))?;
-        if !runtime_executable.starts_with(&package_root) || !runtime_executable.is_file() {
+            .map_err(|error| PluginFrameworkError::io(Some(package_root), error.to_string()))?;
+        if !runtime_executable.starts_with(package_root) || !runtime_executable.is_file() {
             return Err(PluginFrameworkError::invalid_provider_package(
                 "managed execution entry must be a file inside the installed artifact",
             ));
         }
-        let (executable_fingerprint, _) = fs::File::open(&runtime_executable)
-            .and_then(ManagedArtifactFingerprint::from_reader)
-            .map_err(|error| {
-                PluginFrameworkError::io(Some(&runtime_executable), error.to_string())
-            })?;
+        let executable_fingerprint = if let Some(digest) = fingerprints.get(&runtime_executable) {
+            digest.clone()
+        } else {
+            let (digest, _) = fs::File::open(&runtime_executable)
+                .and_then(ManagedArtifactFingerprint::from_reader)
+                .map_err(|error| {
+                    PluginFrameworkError::io(Some(&runtime_executable), error.to_string())
+                })?;
+            fingerprints.insert(runtime_executable.clone(), digest.clone());
+            digest
+        };
         Ok(crate::managed_worker::LoadedManagedBinding {
             plugin_id: request.plugin_id.clone(),
             publisher_namespace: manifest.publisher_namespace.clone(),

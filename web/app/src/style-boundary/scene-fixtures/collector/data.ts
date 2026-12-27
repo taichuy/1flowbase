@@ -1,3 +1,4 @@
+import { applicationKinds } from '../../../test/fixtures/application-kinds';
 import type {
   ConsoleApplicationCatalog,
   ConsoleApplicationCollector
@@ -31,6 +32,7 @@ export const collector: ConsoleApplicationCollector = {
 };
 const catalog: ConsoleApplicationCatalog = {
   types: [{ value: 'agent_logs', label: 'Agent Logs' }],
+  kinds: applicationKinds,
   workflow_triggers: [],
   tags: [],
   collectors: [collector]

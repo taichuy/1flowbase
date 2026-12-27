@@ -257,7 +257,19 @@ pub fn serving_router(router: Router, owner: Arc<GenerationDispatch>) -> Router 
     ))
 }
 
+/// Host-only opt-in after admission: polling this body never needs generation dispatch.
+/// Keep the marker on the response so nested serving layers make the same decision.
+#[derive(Clone, Copy)]
+pub struct GenerationIndependentBody;
+
 pub fn bind_response(response: Response, owner: Arc<GenerationDispatch>) -> Response {
+    if response
+        .extensions()
+        .get::<GenerationIndependentBody>()
+        .is_some()
+    {
+        return response;
+    }
     let (parts, inner) = response.into_parts();
     Response::from_parts(
         parts,

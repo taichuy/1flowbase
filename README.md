@@ -33,7 +33,15 @@
 
 1flowbase is an open-source, self-hosted platform for building internal tools that people and AI agents can use together. Build with PostgreSQL tables, React pages, and workflows. Choose which queries and actions to share with Claude Code, Codex, and other agents, then compare what they did with the results you care about.
 
+**[Try the live demo](https://1flowbase2demo.taichuy.com/)** · Sign in with GitHub. No local setup required.
+
 Take a website growth dashboard. You can review last week’s releases in the UI while Codex queries the same records and checks traffic in Umami through MCP. The next time you ask Claude Code to update the site, it can look up what you tried, what happened, and which questions are still open.
+
+**Already using Claude Code or Codex?** Start with one feature.
+
+- The Rust-based [AI Gateway](https://1flowbase.taichuy.com/docs/smart-routing/?utm_source=github&utm_medium=readme&utm_campaign=readme_intro&utm_content=ai_gateway) routes requests to different models by task.
+- [MCP Gateway](https://1flowbase.taichuy.com/docs/quickstart-mcp/?utm_source=github&utm_medium=readme&utm_campaign=readme_intro&utm_content=mcp_gateway) lets you expose selected tools, such as a query for last week’s releases.
+- [Agent Logs](https://1flowbase.taichuy.com/docs/agent-logs-local/?utm_source=github&utm_medium=readme&utm_campaign=readme_intro&utm_content=agent_logs) lets you keep your current gateway and use a local collector to review sessions and tool calls.
 
 [Download a native package](https://github.com/taichuy/1flowbase/releases/latest) · [Deploy with Docker](https://1flowbase.taichuy.com/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme) · [Interactive diagram](https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme#why-loop) · [Documentation](https://1flowbase.taichuy.com/docs/) · [Official plugins](https://github.com/taichuy/1flowbase-official-plugins)
 
@@ -43,7 +51,9 @@ Take a website growth dashboard. You can review last week’s releases in the UI
 
 ### Find projects worth studying on GitHub Trending
 
-GitHub Trending changes every day. To see which tools keep showing up, we save daily snapshots.
+[Explore the daily GitHub rankings in the demo](https://1flowbase2demo.taichuy.com/). Compare today’s star gains across projects.
+
+GitHub Trending changes every day. To see which tools keep showing up, we save daily snapshots. Record the date, owner/repository, rank and source URL. Count each repository once per day.
 
 We store repositories, rankings, and observations in 1flowbase tables and give agents read-only access. While writing this README, we queried those records through 1flowbase Gateway. With a similar table in your workspace, you can ask an agent:
 
@@ -73,7 +83,7 @@ Suppose you rewrite the title of your installation guide. A week later, traffic 
 3. **Check the results.** Export impressions, clicks, and click-through rate for the same page and query from Google Search Console. Use the [Umami plugin](https://github.com/taichuy/1flowbase-official-plugins/tree/main/runtime-extensions/%40taichuy/umami) to check landing page visits, referrers, and any download events you’ve configured.
 4. **Save what you learned.** If most new visitors came from GitHub and search clicks stayed flat, record that finding and any open questions in a [shared knowledge base](https://1flowbase.taichuy.com/templates/cross-agent-memory-wiki/). The next agent can retrieve the evidence through MCP.
 
-Search Console measures search performance. Umami tracks what visitors do on your site. Compare the same pages and dates across both sources. A traffic increase alone can’t tell you whether the new title worked.
+Search Console measures search performance. Umami tracks what visitors do on your site. Compare the same pages and dates across both sources. A traffic increase alone can’t tell you whether the new title worked. [Check the math with two weeks of sample data](https://1flowbase.taichuy.com/blog/measure-seo-changes-with-search-console-and-umami/?utm_source=github&utm_medium=readme&utm_campaign=hands_on&utm_content=seo_review).
 
 ## One record, three ways to use it
 
@@ -111,8 +121,10 @@ The plugin can reassemble a placeholder split across server-sent event (SSE) chu
 | --- | --- |
 | Use one endpoint for multiple models | The [self-hosted AI gateway](https://1flowbase.taichuy.com/templates/ai-gateway-form-router/) supports OpenAI Responses, Chat Completions, and Anthropic Messages. Use [smart routing](https://1flowbase.taichuy.com/docs/smart-routing/) to select a model by task. |
 | Combine answers from several models | A [Fusion workflow](https://1flowbase.taichuy.com/docs/fusion-workflow/) runs models in parallel, combines their answers, and exposes the workflow as a single model endpoint. |
-| Archive Claude Code and Codex history | Keep your existing gateway and use the [local collector](https://1flowbase.taichuy.com/docs/agent-logs-local/). Review conversations, tool calls, and cost estimates based on reported usage. Routing and retry details require the corresponding [gateway traces](https://1flowbase.taichuy.com/docs/token-bom/). |
+| Archive Claude Code and Codex history | Keep your model provider and gateway. Use the [local collectors](https://1flowbase.taichuy.com/docs/agent-logs-local/?utm_source=github&utm_medium=readme&utm_campaign=hands_on&utm_content=archive) to sync one `EXP-042` test session per client. Gateway masking does not automatically cover collector uploads. [Token counts](https://1flowbase.taichuy.com/docs/token-bom/) depend on what each client reports. |
 | Connect a workflow to WeChat | The [WeChat assistant template](https://1flowbase.taichuy.com/templates/wechat-ai-assistant-event-cli/) shows how to receive a screenshot and ask a model to explain it. |
+
+[Try five hands-on examples and check your results](https://1flowbase.taichuy.com/use-cases/?utm_source=github&utm_medium=readme&utm_campaign=hands_on&utm_content=examples)
 
 ## Run locally
 
@@ -132,3 +144,32 @@ Compare the answer with the record in the UI. Once both show the same data, try 
 Building a similar system? Explore the [Rust and PostgreSQL architecture](https://1flowbase.taichuy.com/docs/architecture/), [plugin development guide](https://1flowbase.taichuy.com/docs/plugin-extensions/), and [official plugin repository](https://github.com/taichuy/1flowbase-official-plugins). Star this repository to find it again, or [open an issue](https://github.com/taichuy/1flowbase/issues) to share a workflow you’d like your agents to use.
 
 [Contributing](CONTRIBUTING.md) · [Apache License 2.0](LICENSE)
+
+## Thanks and friends
+
+- [Linux.do](https://linux.do/) - Learn AI, on L Station.
+- [OpenAI](https://openai.com/form/codex-for-oss/) - Thanks to the early OpenAI Developer Program for supporting this project.
+- [AionUi](https://github.com/iOfficeAI/AionUi) - Remotely control AI from your phone.
+- [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) - Office suite designed for AI Agents.
+- [deepseek-pp](https://github.com/zhu1090093659/deepseek-pp) - DeepSeek web chat browser extension.
+- [MuseAI](https://github.com/yejiming/MuseAI) - Local AI companion, text adventure, and interactive fiction app.
+- [FrontAgent](https://github.com/FrontAgent/FrontAgent) - AI Agent system designed for frontend engineering.
+- [Beav (formerly RedBox)](https://github.com/Jamailar/Beav) - Localized AI creation workspace for Xiaohongshu creators.
+
+## Contributors
+
+<p align="center">
+  <a href="https://github.com/taichuy/1flowbase/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=taichuy/1flowbase&max=50" alt="Contributors" />
+  </a>
+</p>
+
+## Star History
+
+<a href="https://www.star-history.com/?type=date&repos=taichuy%2F1flowbase">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left" />
+ </picture>
+</a>

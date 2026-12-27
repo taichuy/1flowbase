@@ -27,11 +27,26 @@ import {
 vi.mock('../../../../shared/code-block/monaco-runtime', () => ({
   loadMonacoEditorModule: () => import('@monaco-editor/react')
 }));
-vi.mock('@monaco-editor/react', () => ({
-  default: ({ value }: { value?: string }) => (
-    <textarea aria-label="JSX source" readOnly value={value} />
-  )
-}));
+vi.mock('@monaco-editor/react', async () => {
+  const { useEffect, useRef } = await import('react');
+  return {
+    default: function MockEditor({ value, onMount }: {
+      value?: string;
+      onMount: (editor: unknown, monaco: unknown) => void;
+    }) {
+      const mount = useRef(onMount);
+      useEffect(() => {
+        mount.current({ getModel: () => null }, {
+          languages: { registerCompletionItemProvider: () => ({ dispose: vi.fn() }), typescript: {
+            JsxEmit: {}, ModuleResolutionKind: {}, ScriptTarget: {},
+            typescriptDefaults: { setCompilerOptions: vi.fn(), addExtraLib: () => ({ dispose: vi.fn() }) }
+          } }
+        });
+      }, []);
+      return <textarea aria-label="JSX source" readOnly value={value} />;
+    }
+  };
+});
 
 describe('FrontStagePage - design controls', () => {
   test('shows page context and design mode is unavailable without permission', () => {
@@ -428,7 +443,7 @@ describe('FrontStagePage - design controls', () => {
       { name: 'TSX 编辑器' },
       { timeout: 5_000 }
     );
-    const configurationButton = within(studio).getByRole('button', {
+    const configurationButton = await within(studio).findByRole('button', {
       name: '区块设置'
     });
     expect(await within(studio).findByLabelText('JSX source')).toBeVisible();

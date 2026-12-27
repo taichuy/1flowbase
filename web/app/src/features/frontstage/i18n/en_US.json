@@ -7,6 +7,8 @@
   "move_topbar_root": "Top navigation bar",
   "move_projection": "{{page}} · {{position}}",
   "auto": {
+    "access_changed": "Page unavailable or access changed",
+    "update_pending": "Page updated. Save your edits before refreshing.",
     "save_as_page_template": "Save as page template",
     "save_template_draft": "Save template draft",
     "save_template_draft_description": "Save the current block code as a template draft, excluding page layout and business data. Publish it to reuse it in other blocks.",

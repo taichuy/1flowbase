@@ -560,6 +560,26 @@ async fn agent_logs_real_application_key_authentication_cannot_generate() {
     let auth = control_plane::application_public_api::api_keys::ApplicationApiKeyService::new(
         store.clone(),
     );
+    // Membership alone cannot authorize a personal application key. Even a
+    // valid key issued by root must not turn a log collector into a generator.
+    let denied = auth.authenticate_bearer_token(token).await.unwrap_err();
+    assert!(matches!(
+        denied.downcast_ref::<control_plane::errors::ControlPlaneError>(),
+        Some(control_plane::errors::ControlPlaneError::NotAuthenticated)
+    ));
+    sqlx::query("insert into roles (id, scope_kind, scope_id, code, name) values ($1, 'system', $2, 'root', 'Root') on conflict do nothing")
+        .bind(Uuid::now_v7())
+        .bind(domain::SYSTEM_SCOPE_ID)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    sqlx::query("insert into user_role_bindings (id, user_id, role_id, scope_id) select $1, $2, id, $3 from roles where code='root' and scope_kind='system' and scope_id=$3")
+        .bind(Uuid::now_v7())
+        .bind(owner)
+        .bind(domain::SYSTEM_SCOPE_ID)
+        .execute(store.pool())
+        .await
+        .unwrap();
     let actor = auth.authenticate_bearer_token(token).await.unwrap();
     assert_eq!(actor.application_id, app);
     assert_eq!(actor.api_key_id, key);

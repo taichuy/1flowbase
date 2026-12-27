@@ -98,8 +98,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/pages/SignInPage.tsx",
-          "sha256": "6c80b0d0cb3206bb729e06c4ecaf87f90c82a924bbd5e28667db6788cb2f1c65",
-          "witnesses": ["a6a390af5c332f42eafa49bb281d90155d554ca292ee3e8a17a8be87ddcbc187"]
+          "sha256": "ad6eee986f71775438f37174600bc123f879cf93dc122ef97c5027c34700ed24",
+          "witnesses": ["180d1aa029fa23dcbdb15071fe28d1321ed8db9a276b08a116828ce9fb6095e8"]
         },
         {
           "file": "web/app/src/features/auth/lib/public-system-metadata.ts",
@@ -128,7 +128,7 @@
         },
         {
           "file": "api/crates/api/console-settings/src/routes/settings/branding/mod.rs",
-          "sha256": "ca7db62774116bd972cab2e305d56b3d7ca55ad7603d9d7c7ac0d574b72de002"
+          "sha256": "a25f41327955ea10b2ec0f607942b43b41cf4ec76ced33f8c8dcf39a455f1835"
         },
         {
           "file": "api/crates/api/console-settings/src/routes/settings/branding/public_interface.rs",
@@ -144,7 +144,7 @@
         },
         {
           "file": "api/apps/api-server/src/_tests/system_settings/system_branding_routes.rs",
-          "sha256": "578e20fcacca33648a64fd17239863dd5ded4d1cd9fae375f452f5fbc6992477"
+          "sha256": "eee98a7dc3bfe3bf8c22c4627e88530c2248899b3c22bf3e027ce5fe6e0a0c26"
         },
         {
           "file": "web/app/src/features/auth/_tests/sign-in-page.test.tsx",
@@ -167,8 +167,8 @@
       "evidence": [
         {
           "file": "web/app/build/sign-in-motion-document.ts",
-          "sha256": "fc6e847a721ea2071f88128ac6a062068418753cb32417457db49fb85e337960",
-          "witnesses": ["dc3aba308c328938c86d6b52413ae0bd018d77f8f717eea238d48b8867bc2231"]
+          "sha256": "84c8ab72364b6ff9964cdce29dd7b928c5d7402d86bac7d6d385d726bf456b3c",
+          "witnesses": ["3b27f7b54a38911d0f1279ecb4cff09cb8d0da4289a55e66b296ab9bc7e378b8","d83776c7385e73a30f2c344498660468f2fc6a03770f001e358bfe54cbfefcd5"]
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",

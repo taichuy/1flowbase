@@ -1,5 +1,9 @@
 {
   "sign_in": {
+    "expired": "登录已过期，请重新登录。",
+    "unavailable": "无法验证登录状态，请检查网络或服务端连接。",
+    "reconnect": "重新连接",
+    "server": "服务端设置",
     "back_to_login_options": "返回其他登录方式",
     "fallback_authentication_failed": "登录失败，请检查账号和密码后重试。",
     "fallback_form_label": "使用密码登录",

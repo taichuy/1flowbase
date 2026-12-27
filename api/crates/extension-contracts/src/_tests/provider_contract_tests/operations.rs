@@ -284,3 +284,20 @@ fn provider_balance_result_serializes_deepseek_shape() {
     assert_eq!(payload["balance_infos"][0]["topped_up_balance"], "100.00");
     assert_eq!(payload["provider_metadata"]["provider"], "deepseek");
 }
+
+#[test]
+fn model_discovery_mode_parse_preserves_normalization_and_errors() {
+    assert_eq!(
+        " Hybrid ".parse::<ModelDiscoveryMode>().unwrap(),
+        ModelDiscoveryMode::Hybrid
+    );
+    assert_eq!(
+        " UNKNOWN "
+            .parse::<ModelDiscoveryMode>()
+            .unwrap_err()
+            .to_string(),
+        ModelDiscoveryMode::try_from("unknown")
+            .unwrap_err()
+            .to_string()
+    );
+}

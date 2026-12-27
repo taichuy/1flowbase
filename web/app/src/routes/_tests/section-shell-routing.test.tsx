@@ -12,8 +12,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 // Routing fixtures isolate the bell's independent HTTP/SSE lifecycle.
 vi.mock('@1flowbase/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@1flowbase/api-client')>()),
-  getNotificationUnreadCount: vi.fn().mockResolvedValue({ unread_count: 0 }),
-  subscribeNotificationChanges: vi.fn(() => () => {})
+  getNotificationUnreadCount: vi.fn().mockResolvedValue({ unread_count: 0 })
 }));
 
 const membersApi = vi.hoisted(() => ({
@@ -238,6 +237,7 @@ const extensionsApi = vi.hoisted(() => ({
       query: { q?: string; slot_code?: string; cursor?: string }
     ) => ['extensions', category, query.q, query.slot_code, query.cursor]
   ),
+  fetchSettingsActiveTasks: vi.fn().mockResolvedValue({}),
   fetchSettingsInstalledExtensions: vi.fn(),
   fetchSettingsExtensionCatalog: vi.fn(),
   fetchSettingsExtensionCatalogEntry: vi.fn(),

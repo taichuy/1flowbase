@@ -5,7 +5,10 @@ import {
 } from './canvas/RenderPlanSlot';
 
 import { useFrontstagePageCanvasWidth } from '../lib/page-canvas/geometry/use-canvas-width';
-import { useFrontstageCanvasViewportHeight } from '../lib/page-canvas/geometry/use-canvas-viewport-height';
+import {
+  frontstageScrollOwner,
+  useFrontstageCanvasViewportHeight
+} from '../lib/page-canvas/geometry/use-canvas-viewport-height';
 import { Alert, Button, Empty, Space, Typography } from 'antd';
 
 import type { IsolatedFrontendBlockCapabilityHandlers } from '@1flowbase/page-runtime';
@@ -158,9 +161,7 @@ type FrontstageScrollAnchor = {
 function captureFrontstageScrollAnchor(
   canvasNode: HTMLElement | null
 ): FrontstageScrollAnchor | null {
-  const scrollOwner = canvasNode?.closest<HTMLElement>(
-    '[data-flowbase-frontstage-scroll-owner]'
-  );
+  const scrollOwner = canvasNode && frontstageScrollOwner(canvasNode);
   if (!canvasNode || !scrollOwner) return null;
   const ownerRect = scrollOwner.getBoundingClientRect();
   const visibleBlocks = Array.from(
@@ -312,6 +313,13 @@ export const PageCanvas: FC<PageCanvasProps> = ({
     isDesignMode
   );
   const fillsPageViewport = singleAutoBlock && viewportHeight > 0;
+  const localViewport = !!gridContainerNode?.closest(
+    '[data-flowbase-page-viewport]'
+  );
+  const viewportRows = Math.max(
+    1,
+    Math.floor(viewportHeight / FRONTSTAGE_GRID_ROW_HEIGHT)
+  );
   const interactionCompactor = useMemo(
     () => createFrontstageInteractionCompactor(document?.layoutMode ?? 'auto'),
     [document?.layoutMode]
@@ -340,10 +348,7 @@ export const PageCanvas: FC<PageCanvasProps> = ({
     if (fillsPageViewport) {
       for (const layout of Object.values(responsiveLayouts)) {
         for (const item of layout) {
-          item.h = Math.max(
-            1,
-            Math.floor(viewportHeight / FRONTSTAGE_GRID_ROW_HEIGHT)
-          );
+          item.h = viewportRows;
         }
       }
     }
@@ -355,7 +360,7 @@ export const PageCanvas: FC<PageCanvasProps> = ({
     document?.layoutMode,
     renderItems,
     fillsPageViewport,
-    viewportHeight
+    viewportRows
   ]);
   useEffect(() => {
     autoRowsRef.current = autoRows;
@@ -616,7 +621,11 @@ export const PageCanvas: FC<PageCanvasProps> = ({
             breakpoints={FRONTSTAGE_GRID_BREAKPOINTS}
             cols={FRONTSTAGE_GRID_COLUMNS}
             layouts={layouts}
-            rowHeight={FRONTSTAGE_GRID_ROW_HEIGHT}
+            rowHeight={
+              fillsPageViewport && localViewport
+                ? viewportHeight / viewportRows
+                : FRONTSTAGE_GRID_ROW_HEIGHT
+            }
             margin={[16, FRONTSTAGE_GRID_VERTICAL_MARGIN]}
             compactor={interactionCompactor}
             dragConfig={{
@@ -729,6 +738,7 @@ export const PageCanvas: FC<PageCanvasProps> = ({
                       : frontstageGridRowsToPixels(autoRows[item.blockId])
                   }
                   allocatedHeightEpoch={autoAllocatedHeightEpochs[item.blockId]}
+                  localViewport={localViewport}
                   fillsPageViewport={fillsPageViewport}
                   onRuntimeDemandChange={onRuntimeDemandChange}
                   onRuntimeRetry={onRuntimeRetry}

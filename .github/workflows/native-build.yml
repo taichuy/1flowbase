@@ -2,6 +2,15 @@ name: Native portable build
 
 on:
   workflow_call:
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_KEYSTORE_PASSWORD:
+        required: true
+      ANDROID_KEY_ALIAS:
+        required: true
+      ANDROID_KEY_PASSWORD:
+        required: true
     inputs:
       target:
         type: string
@@ -23,7 +32,68 @@ permissions:
   contents: read
 
 jobs:
+  android:
+    if: inputs.target == 'all' || inputs.target == 'android'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build unsigned Android packages from the candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          # Leave half the memory envelope for Kotlin, native tools and the runner.
+          workers=$(node scripts/node/testing/resources/budget.js cpu-jobs)
+          limits=$(node scripts/node/testing/resources/budget.js memory-limits)
+          read -r _ _ maxBytes <<< "$limits"
+          heapMiB=$((maxBytes / 2 / 1024 / 1024))
+          cd mobile/android
+          ./gradlew --no-daemon --max-workers="$workers" "-Dorg.gradle.jvmargs=-Xmx${heapMiB}m" :app:assembleRelease
+      - name: Sign both ABIs and verify release identity
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          key=$(mktemp "$RUNNER_TEMP/android.XXXXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key"
+          unset ANDROID_KEYSTORE_BASE64
+          mkdir -p tmp/android-release
+          for abi in arm64-v8a x86_64; do
+            apk="tmp/android-release/1flowbase-android-$abi.apk"
+            "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+              --v4-signing-enabled false --out "$apk" "mobile/android/app/build/outputs/apk/release/app-$abi-release-unsigned.apk"
+            "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/cert.txt"
+            grep -Fx 'Signer #1 certificate SHA-256 digest: 4ae78c243b11c76192d5690f3de3838a1ff35a5140128d26c920e4f085f0e9a7' "$RUNNER_TEMP/cert.txt"
+            "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+            grep -F "package: name='com.flowbase.mobile'" "$RUNNER_TEMP/badging.txt" | grep -F "versionName='$(tr -d '[:space:]' < VERSION)'"
+            grep -Fx "native-code: '$abi'" "$RUNNER_TEMP/badging.txt"
+            "$tools/zipalign" -c 4 "$apk"
+          done
+          cd tmp/android-release
+          sha256sum 1flowbase-android-*.apk > 1flowbase-android.sha256
+          sha256sum -c 1flowbase-android.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: 1flowbase-android
+          path: tmp/android-release/
+          if-no-files-found: error
+          compression-level: 0
+
   select:
+    if: inputs.target != 'android'
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
@@ -60,8 +130,8 @@ jobs:
           const entries = [
             {target:'linux-x64', platform:'linux', arch:'x64', runner:'ubuntu-24.04', suffix:'', rust_target:'', verify_on_intel:false},
             {target:'linux-arm64', platform:'linux', arch:'arm64', runner:'ubuntu-24.04-arm', suffix:'', rust_target:'', verify_on_intel:false},
-            {target:'macos-x64', platform:'macos', arch:'x64', runner:'macos-15', suffix:'', rust_target:'x86_64-apple-darwin', verify_on_intel:true},
-            {target:'macos-arm64', platform:'macos', arch:'arm64', runner:'macos-15', suffix:'', rust_target:'', verify_on_intel:false},
+            {target:'macos-x64', platform:'macos', arch:'x64', runner:'macos-26', suffix:'', rust_target:'x86_64-apple-darwin', verify_on_intel:true},
+            {target:'macos-arm64', platform:'macos', arch:'arm64', runner:'macos-26', suffix:'', rust_target:'', verify_on_intel:false},
             {target:'windows-x64', platform:'windows', arch:'x64', runner:'windows-2025', suffix:'.exe', rust_target:'', verify_on_intel:false}
           ];
           const include = entries.filter(item => process.env.TARGET === 'all' || item.target === process.env.TARGET);
@@ -70,7 +140,7 @@ jobs:
           NODE
 
   source-tests:
-    if: inputs.target != 'windows-x64'
+    if: inputs.target != 'windows-x64' && inputs.target != 'android'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

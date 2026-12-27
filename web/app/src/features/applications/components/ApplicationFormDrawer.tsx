@@ -67,12 +67,12 @@ export function ApplicationFormDrawer({
     queryKey: applicationCatalogQueryKey,
     queryFn: fetchApplicationCatalog,
     enabled: open,
+    // The management page refreshes this shared query; opening a drawer only consumes it.
+    staleTime: Infinity,
     retry: false
   });
-  const defaultApplicationType = catalogQuery.data?.types[0]?.value;
-  const defaultWorkflowTriggerType =
-    catalogQuery.data?.workflow_triggers[0]?.value;
   const application = detailQuery.data ?? null;
+  const defaultKind = catalogQuery.data?.kinds[0]?.value;
   const isExtension =
     isEdit && application?.workflow_trigger_type === 'extension';
   const isSchedule =
@@ -121,55 +121,46 @@ export function ApplicationFormDrawer({
     retry: false
   });
 
-  useEffect(() => {
-    if (!open) {
-      form.resetFields();
-      pendingCreated.current = null;
-      return;
-    }
-    if (!isEdit) {
-      if (!defaultApplicationType || !defaultWorkflowTriggerType) {
-        return;
-      }
+  function closeDrawer() {
+    pendingCreated.current = null;
+    onClose();
+  }
 
-      form.setFieldsValue({
-        application_type: defaultApplicationType,
-        trigger_type: defaultWorkflowTriggerType,
-        extension_subpath: '',
-        extension_http_method: 'POST',
-        extension_response_mode: 'sync',
-        event: {
-          contract_id: '',
-          trigger_phase: 'published',
-          input_mapping: {}
-        },
-        schedule_enabled: false,
-        schedule_cron: DEFAULT_SCHEDULE_CRON,
-        schedule_timezone: undefined,
-        schedule_input_payload: {},
-        name: '',
-        description: '',
-        tag_ids: []
-      });
-      return;
-    }
-    if (!application || !defaultWorkflowTriggerType) return;
-    form.setFieldsValue({
-      application_type: application.application_type,
-      trigger_type:
-        application.workflow_trigger_type ?? defaultWorkflowTriggerType,
-      name: application.name,
-      description: application.description,
-      tag_ids: application.tags.map((tag) => tag.id)
-    });
-  }, [
-    application,
-    defaultApplicationType,
-    defaultWorkflowTriggerType,
-    form,
-    isEdit,
-    open
-  ]);
+  const schedule = isSchedule ? scheduleQuery.data : null;
+  const initialValues: Partial<ApplicationFormValues> =
+    isEdit && application
+      ? {
+          ...(isSchedule && {
+            schedule_enabled: schedule?.enabled ?? false,
+            schedule_cron: schedule?.cron ?? DEFAULT_SCHEDULE_CRON,
+            schedule_timezone: schedule?.timezone || undefined,
+            schedule_input_payload:
+              schedule && typeof schedule.input_payload === 'object' &&
+              schedule.input_payload !== null
+                ? schedule.input_payload
+                : {}
+          }),
+          name: application.name,
+          description: application.description,
+          tag_ids: application.tags.map((tag) => tag.id)
+        }
+      : {
+          kind: defaultKind,
+          extension_subpath: '',
+          extension_http_method: 'POST',
+          extension_response_mode: 'sync',
+          event: {
+            contract_id: '',
+            trigger_phase: 'published',
+            input_mapping: {}
+          },
+          schedule_enabled: false,
+          schedule_cron: DEFAULT_SCHEDULE_CRON,
+          schedule_input_payload: {},
+          name: '',
+          description: '',
+          tag_ids: []
+        };
 
   useEffect(() => {
     const extension = mappingQuery.data?.extension;
@@ -181,20 +172,6 @@ export function ApplicationFormDrawer({
       extension_response_mode: extension.response_mode
     });
   }, [form, mappingQuery.data]);
-
-  useEffect(() => {
-    if (!scheduleQuery.data) return;
-    form.setFieldsValue({
-      schedule_enabled: scheduleQuery.data.enabled,
-      schedule_cron: scheduleQuery.data.cron,
-      schedule_timezone: scheduleQuery.data.timezone || undefined,
-      schedule_input_payload:
-        typeof scheduleQuery.data.input_payload === 'object' &&
-        scheduleQuery.data.input_payload !== null
-          ? scheduleQuery.data.input_payload
-          : {}
-    });
-  }, [form, scheduleQuery.data]);
 
   const extension = mappingQuery.data?.extension ?? null;
   const extensionContract = useMemo(() => {
@@ -208,6 +185,7 @@ export function ApplicationFormDrawer({
   }, [orchestrationQuery.data]);
 
   const mutation = useApplicationFormMutation({
+    kinds: catalogQuery.data?.kinds,
     csrfToken,
     intent,
     isEvent,
@@ -215,13 +193,19 @@ export function ApplicationFormDrawer({
     pendingCreated,
     onSaved: () => {
       form.resetFields();
-      onClose();
+      closeDrawer();
     }
   });
 
-  const loading = catalogQuery.isPending || (isEdit && detailQuery.isPending);
+  // Seed the draft once; a later background refresh must not replace edits.
+  const loading =
+    catalogQuery.isPending ||
+    (isEdit && detailQuery.isPending) ||
+    (isSchedule && (scheduleQuery.isPending ||
+      (scheduleQuery.isFetching && !scheduleQuery.isFetchedAfterMount)));
   const triggerLoadFailed =
     catalogQuery.isError ||
+    (!isEdit && !defaultKind) ||
     mappingQuery.isError ||
     scheduleQuery.isError ||
     eventQuery.isError ||
@@ -252,12 +236,15 @@ export function ApplicationFormDrawer({
           </Flex>
         )
       }
-      onClose={onClose}
+      onClose={closeDrawer}
     >
       {loading ? (
         <Typography.Text type="secondary">{t('auto.loading')}</Typography.Text>
       ) : (
         <Form<ApplicationFormValues>
+          key={applicationId}
+          initialValues={initialValues}
+          clearOnDestroy
           id={APPLICATION_FORM_ID}
           form={form}
           layout="vertical"

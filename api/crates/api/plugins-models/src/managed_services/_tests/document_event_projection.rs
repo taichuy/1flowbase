@@ -46,7 +46,7 @@ fn payload() -> Value {
 #[test]
 fn managed_document_codec_uses_actual_post_before_json_and_explicit_owner_markers() {
     let operation = operation(false);
-    let policy = Arc::new(OperationPolicy::new(&operation));
+    let policy = test_policy(&operation);
     let mut input = ManagedServiceInput {
         interface_id: operation.interface_id.clone(),
         payload: payload(),
@@ -71,14 +71,14 @@ fn managed_document_codec_uses_actual_post_before_json_and_explicit_owner_marker
     ] {
         assert!(!value.to_string().contains(sentinel));
     }
-    let schema = policy.request_schema.as_ref().unwrap();
+    let schema = request_schema(&policy).unwrap();
     assert!(!schema.to_string().contains("SCHEMA_MANAGED_SECRET"));
     for property in ["credential", "outbound", "keyMaterial"] {
         assert!(schema
             .pointer(&format!("/properties/body/properties/{property}"))
             .is_none());
     }
-    let validator = jsonschema::validator_for(schema).unwrap();
+    let validator = jsonschema::validator_for(&schema).unwrap();
     assert!(validator.is_valid(&value));
     assert!(!validator.is_valid(&input.payload));
     assert!(value.get("body_bytes").is_none());
@@ -87,7 +87,7 @@ fn managed_document_codec_uses_actual_post_before_json_and_explicit_owner_marker
 #[test]
 fn managed_document_ticket_and_true_business_terminal_share_only_safe_result_schema() {
     let operation = operation(true);
-    let policy = Arc::new(OperationPolicy::new(&operation));
+    let policy = test_policy(&operation);
     let context = context(&operation);
     let ticket = ManagedServiceOutput(
         json!({"ticket":"TICKET_MANAGED_SECRET"}),
@@ -110,7 +110,7 @@ fn managed_document_ticket_and_true_business_terminal_share_only_safe_result_sch
     assert_eq!(value, json!({"items":items}));
     assert_eq!(result.0["outputSecret"], "OUTPUT_MANAGED_SECRET");
     assert!(value.get("stream_completed").is_none());
-    let schema = policy.result_schema().unwrap();
+    let schema = result_schema(&policy).unwrap();
     let validator = jsonschema::validator_for(&schema).unwrap();
     assert!(validator.is_valid(&safe_ticket));
     assert!(validator.is_valid(&value));
@@ -122,7 +122,7 @@ fn managed_document_ticket_and_true_business_terminal_share_only_safe_result_sch
 fn managed_document_duplex_projection_never_serializes_handles_origin_or_ack_owner() {
     use runtime_core::runtime_backend::{RuntimeManagedDuplex, RuntimeManagedDuplexEvent};
     let operation = operation(true);
-    let policy = Arc::new(OperationPolicy::new(&operation));
+    let policy = test_policy(&operation);
     let (_input, receiver) = tokio::sync::mpsc::channel(1);
     let (events, _receiver) = tokio::sync::mpsc::channel(1);
     let (_cancel, cancel) = tokio::sync::watch::channel(false);
@@ -169,7 +169,7 @@ fn managed_document_plain_json_and_typed_maps_preserve_actual_business_values() 
         json!({"type":"object","properties":{"body":true},"required":["body"]});
     operation.output_schema =
         json!({"type":"object","additionalProperties":{"type":"array","items":{"type":"string"}}});
-    let policy = Arc::new(OperationPolicy::new(&operation));
+    let policy = test_policy(&operation);
     let source = json!({"body":{"ordinary":[1,{"arbitrary":"business JSON"}],"nested":{"body":{"text":"full value"}}}});
     let input = ManagedServiceInput {
         interface_id: operation.interface_id.clone(),
@@ -182,11 +182,7 @@ fn managed_document_plain_json_and_typed_maps_preserve_actual_business_values() 
         source
     );
     assert_eq!(
-        policy
-            .request_schema
-            .as_ref()
-            .unwrap()
-            .pointer("/properties/body"),
+        request_schema(&policy).unwrap().pointer("/properties/body"),
         Some(&Value::Bool(true))
     );
     let source =
@@ -198,7 +194,7 @@ fn managed_document_plain_json_and_typed_maps_preserve_actual_business_values() 
             .unwrap(),
         source
     );
-    assert!(jsonschema::validator_for(&policy.result_schema().unwrap())
+    assert!(jsonschema::validator_for(&result_schema(&policy).unwrap())
         .unwrap()
         .is_valid(&source));
 }
@@ -207,7 +203,7 @@ fn managed_document_plain_json_and_typed_maps_preserve_actual_business_values() 
 fn managed_document_request_uses_actual_http_locations_instead_of_worker_envelope() {
     let mut operation = operation(false);
     operation.method = "GET".into();
-    let policy = Arc::new(OperationPolicy::new(&operation));
+    let policy = test_policy(&operation);
     let input = ManagedServiceInput {
         interface_id: operation.interface_id.clone(),
         payload: payload(),
@@ -219,12 +215,12 @@ fn managed_document_request_uses_actual_http_locations_instead_of_worker_envelop
         value,
         json!({"path":{"item_id":"actual-id"},"query":{"locale":"zh-Hans"}})
     );
-    let schema = policy.request_schema.as_ref().unwrap();
+    let schema = request_schema(&policy).unwrap();
     assert!(
         schema.pointer("/properties/body").is_none(),
         "GET has no documented HTTP request body even though its worker envelope has body"
     );
-    assert!(jsonschema::validator_for(schema).unwrap().is_valid(&value));
+    assert!(jsonschema::validator_for(&schema).unwrap().is_valid(&value));
 }
 
 struct PendingPort;
@@ -285,10 +281,7 @@ fn compiled(
         [interface_runtime::InterfaceOwner::new("fixture").unwrap()],
     );
     compiler.absorb_snapshot(&registry).unwrap();
-    let policies = BTreeMap::from([(
-        operation.interface_id.clone(),
-        Arc::new(OperationPolicy::new(operation)),
-    )]);
+    let policies = BTreeMap::from([(operation.interface_id.clone(), test_policy(operation))]);
     refine_registry(&mut compiler, &registry, &policies).unwrap();
     compiler.compile().unwrap()
 }
@@ -311,9 +304,9 @@ fn managed_document_registry_freezes_real_manifest_schemas_and_stream_terminal()
             .unwrap()
             .static_descriptor
             .unwrap();
-        let policy = OperationPolicy::new(&operation);
-        assert_eq!(descriptor.schemas.request, policy.request_schema);
-        assert_eq!(descriptor.schemas.result, policy.result_schema());
+        let policy = test_policy(&operation);
+        assert_eq!(descriptor.schemas.request, request_schema(&policy));
+        assert_eq!(descriptor.schemas.result, result_schema(&policy));
         assert!(descriptor.schemas.request_unavailable.is_none());
         assert!(descriptor.schemas.result_unavailable.is_none());
         assert!(
@@ -341,7 +334,7 @@ fn managed_document_sensitive_root_has_explicit_reason_and_policy_binding_mismat
         descriptor.schemas.result_unavailable.as_deref(),
         Some("credential_boundary")
     );
-    let policy = Arc::new(OperationPolicy::new(&operation));
+    let policy = test_policy(&operation);
     let output = ManagedServiceOutput(
         json!("ROOT_MANAGED_SECRET"),
         OutputPolicy::BusinessResult(policy.clone()),

@@ -5,6 +5,9 @@ use super::{PluginCompatibilityOverrideBody, PluginRiskOverrideBody};
 
 #[derive(Debug, Default, Deserialize, IntoParams, Clone, Serialize)]
 pub struct LocalExtensionInventoryQuery {
+    /// Only read in-flight operations; do not materialize any inventory pages.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tasks_only: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub category: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -116,6 +119,8 @@ pub struct LocalExtensionInventoryEntryResponse {
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct LocalExtensionInventoryPageResponse {
+    /// Current node lifecycle operations, keyed by stable catalog identity.
+    pub active_tasks: std::collections::BTreeMap<String, String>,
     pub limit: usize,
     pub total_entries: usize,
     pub next_cursor: Option<String>,

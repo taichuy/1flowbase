@@ -203,6 +203,7 @@ describe('MePage', () => {
     expect(
       screen.getByRole('button', { name: /Edit profile/ })
     ).toBeInTheDocument();
+    expect(screen.getByText('Security settings')).toBeInTheDocument();
     expect(screen.getAllByText('Interface language').length).toBeGreaterThan(0);
     expect(screen.getByText('Role')).toBeInTheDocument();
   });

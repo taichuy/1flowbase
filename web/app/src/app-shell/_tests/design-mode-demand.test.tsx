@@ -20,9 +20,6 @@ vi.mock('../../features/frontstage/lib/jsx-studio/studio-demand', () => ({
   prepareFrontstageStudio: demand.prepareStudio,
   loadFrontstageStudio: vi.fn(async () => ({
     FrontstageJsxStudioDrawer: () => null
-  })),
-  loadFrontstageStudioRunPanel: vi.fn(async () => ({
-    JsxStudioRunPanel: () => null
   }))
 }));
 

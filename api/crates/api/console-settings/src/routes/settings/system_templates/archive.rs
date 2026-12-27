@@ -143,7 +143,14 @@ fn materialize(
             control_plane_contracts::portable_template::PORTABLE_TEMPLATE_SCHEMA_VERSION
                 | control_plane_contracts::portable_template::PORTABLE_TEMPLATE_I18N_SCHEMA_VERSION
                 | control_plane_contracts::portable_template::PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION
+                | control_plane_contracts::portable_template::PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION
         ),
+        "application_template_schema"
+    );
+    ensure!(
+        package.roles.is_empty()
+            || package.schema_version
+                == control_plane_contracts::portable_template::PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION,
         "application_template_schema"
     );
     Ok(package)

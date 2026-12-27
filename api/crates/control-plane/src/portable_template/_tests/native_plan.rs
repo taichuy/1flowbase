@@ -384,3 +384,107 @@ fn native_model_code_binding_requires_an_unoccupied_compatible_superset() {
     map_existing_template_identities(&source, &target, &mut ids);
     assert!(!ids.contains_key(&required.id.to_string()));
 }
+
+#[test]
+fn portable_roles_require_v4_and_explicit_group_scoped_grants() {
+    let mut package = snapshot();
+    let group = domain::ConsolePolicyGroup::other("other.frontend-blocks").unwrap();
+    let grant =
+        |id: &str, enabled| domain::ConsoleOperationPolicy::simple(id.try_into().unwrap(), enabled);
+    let custom = |ops| domain::RoleConsoleGroupPolicy::custom(group.clone(), ops);
+    let read = grant("frontend_blocks.view", true);
+    package.roles.push(PortableRole {
+        code: "example_developer".into(),
+        name: "Developer".into(),
+        introduction: String::new(),
+        groups: vec![custom(vec![read.clone()])],
+        own_application_kinds: vec![domain::ApplicationKind::AgentFlow],
+        shared_application_kinds: None,
+    });
+    assert!(!validate_portable_template(&package).is_empty());
+    package.schema_version = PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION.into();
+    assert!(validate_portable_template(&package).is_empty());
+    let preview = preview_portable_template(&package, &snapshot());
+    assert!(preview.valid);
+    assert_eq!(preview.effects.len(), 1);
+    assert_eq!(preview.effects[0].kind, "role");
+    assert_eq!(preview.effects[0].action, "create");
+    assert!(!preview_portable_template(&package, &package).valid);
+    let kind = domain::ApplicationKind::AgentFlow;
+    package.roles[0].shared_application_kinds = Some(vec![kind]);
+    validate_portable_roles(&package).unwrap();
+    package.roles[0].shared_application_kinds = Some(vec![kind, kind]);
+    assert!(validate_portable_roles(&package).is_err());
+    package.roles[0].shared_application_kinds = None;
+    for code in ["root", "admin", "member", " ADMIN ", ""] {
+        let mut invalid = package.clone();
+        invalid.roles[0].code = code.into();
+        assert!(validate_portable_roles(&invalid).is_err());
+    }
+    for policy in [
+        domain::RoleConsoleGroupPolicy::full(group.clone()),
+        custom(vec![]),
+        custom(vec![read.clone()]).with_enabled(false),
+        custom(vec![read.clone(), read.clone()]),
+        custom(vec![grant("frontend_blocks.view", false)]),
+        custom(vec![grant("roles.create", true)]),
+        custom(vec![grant("frontstage.blocks.update", true)]),
+        custom(vec![grant("create_application", true)]),
+    ] {
+        let mut invalid = package.clone();
+        invalid.roles[0].groups = vec![policy];
+        assert!(validate_portable_roles(&invalid).is_err());
+    }
+    package.roles.push(package.roles[0].clone());
+    assert!(validate_portable_roles(&package).is_err());
+}
+
+#[test]
+fn portable_role_grants_match_expanded_operation_kind_and_group() {
+    use domain::{
+        ConsoleOperationPolicy as Op, ConsoleOperationRowScope as Scope,
+        ConsolePolicyGroup as Group, RoleConsoleGroupPolicy as Policy,
+    };
+    let mut package = snapshot();
+    package.schema_version = PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION.into();
+    let app = Group::settings_feature("system.applications").unwrap();
+    let ui = Group::settings_feature("system.ui-management").unwrap();
+    let view = Op::row("list_applications".try_into().unwrap(), Scope::Own);
+    let simple = |id: &str| Op::simple(id.try_into().unwrap(), true);
+    package.roles.push(PortableRole {
+        code: "workflow_editor".into(),
+        name: "Editor".into(),
+        introduction: String::new(),
+        groups: vec![
+            Policy::custom(
+                app.clone(),
+                vec![view.clone(), simple("create_application")],
+            ),
+            Policy::custom(ui.clone(), vec![simple("get_frontstage_block_node")]),
+        ],
+        own_application_kinds: vec![],
+        shared_application_kinds: None,
+    });
+    validate_portable_roles(&package).unwrap();
+    for (group, operation) in [
+        (app.clone(), simple("list_applications")),
+        (
+            app.clone(),
+            Op::row("list_applications".try_into().unwrap(), Scope::Disabled),
+        ),
+        (app, simple("roles.update")),
+        (ui.clone(), simple("save_frontstage_block_node_code")),
+        (ui, view),
+        (
+            Group::plugin("system.applications").unwrap(),
+            simple("create_application"),
+        ),
+        (
+            Group::settings_feature("system.roles").unwrap(),
+            simple("roles.update"),
+        ),
+    ] {
+        package.roles[0].groups = vec![Policy::custom(group, vec![operation])];
+        assert!(validate_portable_roles(&package).is_err());
+    }
+}

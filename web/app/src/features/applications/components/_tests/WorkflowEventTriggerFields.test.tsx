@@ -1,3 +1,4 @@
+import { applicationKinds } from '../../../../test/fixtures/application-kinds';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Button, Form } from 'antd';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -277,6 +278,7 @@ test.each([
     });
     api.fetchApplicationCatalog.mockResolvedValue({
       types: [{ value: 'workflow', label: 'Workflow' }],
+      kinds: applicationKinds,
       workflow_triggers: [{ value: 'event', label: 'Event' }],
       tags: []
     });

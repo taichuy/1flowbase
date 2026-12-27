@@ -108,7 +108,7 @@
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugConversationPane.tsx",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "bf60225dd00a0c5eedba880f0152549d64507f8715ed639a1a5b888ca9d7817e",
+      "sourceSha256": "55d07d63aedfabaf1e3143439b29923f700df8540df244197744bc8372835f85",
       "reason": "User-only details are chosen only after indexing openable assistant detail IDs from the complete message stream. The assistant may come after the user message. Collapsing the two passes into an order-dependent pass would show duplicate detail actions when the answer arrives; the positive control retains the enabled user-only detail until it does.",
       "evidence": [
         {
@@ -117,12 +117,12 @@
           "witnesses": ["0e820bfd4ac224125a1c61a6e6536ba7c86fc28700d0f21d6259ac026d4b0579","725b176c7faa8b50eae7656bd688cfd8fd061945bb5b4383be77405004b7dc09","b44948c6bc5d3e1d18e8afec781422633731c279ceea080ba63ec79e115cb4b3"]
         }
       ],
-      "targets": ["c190a8f2e316e34dd531baeffd3817d41c875c6819d827452a5017e6565c9ffc"]
+      "targets": ["4db20d2e2fcaac896828a27634598f3b09faad9f5e9707eebaeac6392fb0df07"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugConversationPane.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "bf60225dd00a0c5eedba880f0152549d64507f8715ed639a1a5b888ca9d7817e",
+      "sourceSha256": "55d07d63aedfabaf1e3143439b29923f700df8540df244197744bc8372835f85",
       "reason": "The pane is the conversation orchestration boundary for one list and its composer; message/Markdown/tool renderers are separate. It owns scroll pinning and the stream-dependent transition from a running placeholder to an answer. The size finding is real, but splitting the container solely at a line threshold does not improve those ownership boundaries.",
       "evidence": [
         {
@@ -131,7 +131,7 @@
           "witnesses": ["564cfb1b052b6f2d94d54bf5984ee1f6c8adb285d067c0aa66b6ef8390f81cd9","5a6da6567d3ab984a071278706a578cc6c2bdd73730a239346e7de2ef29bc4ab"]
         }
       ],
-      "targets": ["c190a8f2e316e34dd531baeffd3817d41c875c6819d827452a5017e6565c9ffc"]
+      "targets": ["4db20d2e2fcaac896828a27634598f3b09faad9f5e9707eebaeac6392fb0df07"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugWorkflowProcess.tsx",

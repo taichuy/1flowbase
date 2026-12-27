@@ -8,6 +8,14 @@ use serde::{Deserialize, Serialize};
 
 pub(crate) const ARTIFACT_MARKER_FILE: &str = ".1flowbase-artifact.json";
 
+// A retained workspace assignment alone cannot distinguish uninstall from disk loss.
+pub(super) const PROVIDER_UNINSTALLED: &str = "provider_uninstalled";
+
+pub(super) fn is_uninstalled_provider(artifact: &domain::PluginArtifactInstanceRecord) -> bool {
+    artifact.artifact_status == domain::PluginArtifactInstanceStatus::Missing
+        && artifact.last_error.as_deref() == Some(PROVIDER_UNINSTALLED)
+}
+
 #[derive(Debug, Clone)]
 pub struct RefreshCurrentNodePluginArtifactCommand {
     pub actor_user_id: Uuid,
@@ -431,7 +439,15 @@ async fn scan_and_refresh_current_node_artifact<R: PluginRepository + ?Sized>(
         let observed_artifact = repository
             .get_artifact_instance(node_id, installation.id)
             .await?;
-        let scanned = scan_current_node_artifact_at(install_root, installation).await;
+        let mut scanned = scan_current_node_artifact_at(install_root, installation).await;
+        // Preserve explicit removal across rescans, but let restored files replace it.
+        if scanned.artifact_status == domain::PluginArtifactInstanceStatus::Missing
+            && observed_artifact
+                .as_ref()
+                .is_some_and(is_uninstalled_provider)
+        {
+            scanned.last_error = Some(PROVIDER_UNINSTALLED.into());
+        }
         let refreshed = repository
             .refresh_artifact_instance(
                 &control_plane_contracts::ports::RefreshPluginArtifactInstanceInput {

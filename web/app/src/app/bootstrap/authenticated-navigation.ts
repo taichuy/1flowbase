@@ -1,3 +1,4 @@
+import { clearCachedBootstrapSnapshots } from './early-console-startup-handoff';
 import { QueryClient } from '@tanstack/react-query';
 
 import { frontstagePageTreeQueryOptions } from '../../features/frontstage/api/page-tree';
@@ -42,6 +43,7 @@ export function startAuthenticatedNavigation(
     // Cancel/remove the previous identity before publishing its replacement.
     // Query removal also prevents late, non-abortable transports repopulating it.
     if (previousScope !== null) {
+      clearCachedBootstrapSnapshots();
       queryClient.clear();
       options.onClear?.(queryClient);
     }

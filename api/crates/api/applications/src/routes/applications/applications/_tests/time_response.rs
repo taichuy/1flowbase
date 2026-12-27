@@ -67,7 +67,11 @@ fn application(at: time::OffsetDateTime) -> domain::ApplicationRecord {
 
 #[test]
 fn application_summary_response_timestamp_contract() {
-    assert_timestamp_mapping(|at| Ok(vec![to_application_summary(application(at))?.updated_at]));
+    assert_timestamp_mapping(|at| {
+        Ok(vec![
+            to_application_summary(false, application(at))?.updated_at,
+        ])
+    });
 }
 
 #[test]

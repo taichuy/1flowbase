@@ -5,12 +5,15 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
+pub const PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION: &str = "1flowbase.portable-template/v4";
 pub const PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION: &str = "1flowbase.portable-template/v3";
 pub const PORTABLE_TEMPLATE_I18N_SCHEMA_VERSION: &str = "1flowbase.portable-template/v2";
 pub const PORTABLE_TEMPLATE_SCHEMA_VERSION: &str = "1flowbase.portable-template/v1";
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PortableTemplateSelection {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub role_codes: Vec<String>,
     #[serde(default)]
     pub theme_preset_ids: Vec<Uuid>,
     #[serde(default)]
@@ -36,7 +39,22 @@ pub struct PortableTemplateRelease {
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct PortableRole {
+    pub code: String,
+    pub name: String,
+    pub introduction: String,
+    pub groups: Vec<domain::RoleConsoleGroupPolicy>,
+    /// Other kinds start with an empty allowlist. Never export tenant app IDs.
+    pub own_application_kinds: Vec<domain::ApplicationKind>,
+    /// Omitted in older packages: preserve local flags. An empty list clears them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shared_application_kinds: Option<Vec<domain::ApplicationKind>>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct PortableTemplatePackage {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub roles: Vec<PortableRole>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub theme_presets: Vec<PortableThemePreset>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

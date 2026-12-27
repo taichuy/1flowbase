@@ -1,5 +1,6 @@
+import { ApiClientError } from '@1flowbase/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthStore } from '../../../../state/auth-store';
@@ -18,7 +19,9 @@ export function useBlockI18n(workspaceId: string, active: boolean) {
     active &&
     sessionStatus === 'authenticated' &&
     actor?.current_workspace_id === workspaceId;
-  const policyFingerprint = me ? createFrontstageBlockCatalogPermissionFingerprint(me) : '';
+  const policyFingerprint = me
+    ? createFrontstageBlockCatalogPermissionFingerprint(me)
+    : '';
   const query = useQuery({
     queryKey: [
       'frontstage',
@@ -33,8 +36,19 @@ export function useBlockI18n(workspaceId: string, active: boolean) {
     staleTime: 5 * 60 * 1000,
     retry: false
   });
-  // Never expose a prior identity/workspace/locale snapshot while the new one loads.
-  const catalog = enabled && !query.isError ? query.data : undefined;
+  // React Query retains data even across 403 → network error. Only continue
+  // showing a snapshot this consumer was already allowed to display.
+  const [displayed, setDisplayed] = useState<typeof query.data>(undefined);
+  const transientRefresh =
+    displayed === query.data &&
+    query.isRefetchError &&
+    (query.error instanceof TypeError ||
+      (query.error instanceof ApiClientError && query.error.status >= 500));
+  const catalog =
+    enabled && !query.isPlaceholderData && (!query.isError || transientRefresh)
+      ? query.data
+      : undefined;
+  if (displayed !== catalog) setDisplayed(catalog);
   const status = query.isError ? 'error' : catalog ? 'ready' : 'loading';
   return useMemo(
     () => createBlockI18n({ locale, status, messages: catalog?.messages }),

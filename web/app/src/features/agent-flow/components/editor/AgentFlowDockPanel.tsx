@@ -16,7 +16,7 @@ interface AgentFlowDockPanelProps {
   closeLabel?: string;
   subtitle?: ReactNode;
   title: string;
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 export function AgentFlowDockPanel({
@@ -58,16 +58,18 @@ export function AgentFlowDockPanel({
         </div>
         <Space size={4} wrap>
           {actions}
-          <Button
-            aria-label={
-              closeLabel ??
-              i18nText('agentFlow', 'auto.close', { value1: title })
-            }
-            icon={<CloseOutlined />}
-            size="small"
-            type="text"
-            onClick={onClose}
-          />
+          {onClose && (
+            <Button
+              aria-label={
+                closeLabel ??
+                i18nText('agentFlow', 'auto.close', { value1: title })
+              }
+              icon={<CloseOutlined />}
+              size="small"
+              type="text"
+              onClick={onClose}
+            />
+          )}
         </Space>
       </div>
       {children}

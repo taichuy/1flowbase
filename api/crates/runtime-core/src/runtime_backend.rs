@@ -609,6 +609,18 @@ pub trait CapabilityRuntimePort: Send + Sync {
         &self,
         request: RuntimeManagedActivation,
     ) -> Result<extension_contracts::extension_bus::ManagedExecutionHandle, RuntimeBackendError>;
+    /// One package admission. Append every mounted handle in order, even when a
+    /// later mount fails: only the composition owner knows which handles to retire.
+    async fn activate_managed_package(
+        &self,
+        requests: Vec<RuntimeManagedActivation>,
+        mounted: &mut Vec<extension_contracts::ManagedExecutionHandle>,
+    ) -> Result<(), RuntimeBackendError> {
+        for request in requests {
+            mounted.push(self.activate_managed_contribution(request).await?);
+        }
+        Ok(())
+    }
     async fn deactivate_managed_contribution(
         &self,
         handle: &extension_contracts::extension_bus::ManagedExecutionHandle,

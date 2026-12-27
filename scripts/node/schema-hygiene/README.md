@@ -5,6 +5,7 @@
 - `managed_table` is the default for every unmarked physical table.
 - `dynamic_model_table` is for generated workspace-scoped user data tables.
 - `registered_system_table` is a fixed physical table registered into metadata.
+- `workspace_settings_table` is opt-in for one settings object per workspace. `workspace_mobile_navigation` uses the sole `workspace_id` primary key for lookup and replacement, a cascading foreign key to `workspaces(id)`, and non-null JSONB object settings. Missing rows use application defaults.
 
 ## registered_system_table
 

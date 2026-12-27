@@ -1,3 +1,4 @@
+import { applicationKinds } from '../test/fixtures/application-kinds';
 import { runtimeActivity } from './scene-fixtures/application-runtime-activity';
 import { seedConsoleOperationAccessForTests } from '../state/console-operation-access';
 import { getStyleBoundaryOriginalFetch } from './scene-fixtures/original-fetch';
@@ -660,7 +661,7 @@ export function seedStyleBoundaryApplicationFetch() {
       );
     }
 
-    if (url.endsWith('/api/console/applications/catalog')) {
+    if (requestUrl.pathname === '/api/console/applications/catalog') {
       return new Response(
         JSON.stringify({
           data: {
@@ -670,6 +671,7 @@ export function seedStyleBoundaryApplicationFetch() {
                 label: 'AgentFlow'
               }
             ],
+            kinds: applicationKinds,
             workflow_triggers: [
               {
                 value: 'extension',

@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const TARGETS = ['linux-x64', 'linux-arm64', 'macos-x64', 'macos-arm64', 'windows-x64', 'all'];
+const TARGETS = ['linux-x64', 'linux-arm64', 'macos-x64', 'macos-arm64', 'windows-x64', 'android', 'all'];
 function validateBuildInputs({ target, tag = '', publish = false }) {
   if (!TARGETS.includes(target)) throw new Error('Unsupported native target');
   if (tag && (target !== 'all' || !/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(tag))) throw new Error('Release requires all targets and a valid version tag');

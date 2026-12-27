@@ -163,9 +163,7 @@ describe('SettingsExtensionCenterSection', () => {
   });
 
   test('switches an installed runtime version from the install history tab', async () => {
-    extensionsApi.switchSettingsPluginFamilyVersion.mockResolvedValue(
-      installedEntry
-    );
+    extensionsApi.switchSettingsPluginFamilyVersion.mockResolvedValue({status: 'succeeded'});
     await renderSection();
     const row = await screen.findByRole('article', { name: /openai/ });
     await click(within(row).getByRole('button', { name: '查看' }));

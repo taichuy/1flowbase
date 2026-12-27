@@ -1,23 +1,11 @@
 import type { OnMount } from '@monaco-editor/react';
-import { Alert, Button, Modal } from 'antd';
+import { Alert, Button } from 'antd';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 import { i18nText } from '../i18n/text';
-import { WindowWorkspaceWindow } from '../ui/window-workspace/WindowWorkspaceWindow';
-import {
-  fitWindowWorkspaceRect,
-  getWindowWorkspaceViewport
-} from '../ui/window-workspace/window-workspace-geometry';
-import { WindowWorkspaceProvider } from '../ui/window-workspace/WindowWorkspaceProvider';
-import {
-  useOptionalWindowWorkspace,
-  useWindowWorkspace
-} from '../ui/window-workspace/window-workspace-context';
-import {
-  closeWindowWorkspaceEntry,
-  type WindowWorkspaceRect
-} from '../ui/window-workspace/window-workspace-state';
+import { StudioWindow } from './window/StudioWindow';
+import { useStudioFrame } from './window/studio-frame';
 import {
   BlockSourceEditor,
   type BlockSourceEditorDiagnostic
@@ -30,8 +18,6 @@ import {
   BlockStudioWorkspace,
   type BlockStudioSection
 } from './BlockStudioWorkspace';
-import { BlockStudioWindowHeader } from './BlockStudioWindowHeader';
-
 import './block-source-studio.css';
 
 export interface BlockSourceStudioProps<
@@ -47,6 +33,7 @@ export interface BlockSourceStudioProps<
   declarationLoader?: BlockSourceDeclarationLoader;
   initialSection: Section;
   loading: boolean;
+  sourceFailed?: boolean;
   open: boolean;
   owner: string;
   path: string;
@@ -70,26 +57,27 @@ export interface BlockSourceStudioProps<
 const EMPTY_EDITOR_DIAGNOSTICS: readonly BlockSourceEditorDiagnostic[] = [];
 const EMPTY_EXTRA_LIBS: readonly BlockSourceExtraLib[] = [];
 
-const INITIAL_WINDOW_RECT: WindowWorkspaceRect = {
-  left: 120,
-  top: 64,
-  width: 1080,
-  height: 680
-};
-
 export function BlockSourceStudio<Section extends BlockStudioSection>(
   props: BlockSourceStudioProps<Section>
 ) {
-  const sharedWindowWorkspace = useOptionalWindowWorkspace();
-  if (sharedWindowWorkspace) return <BlockSourceStudioWindow {...props} />;
+  const frame = useStudioFrame();
+  if (frame) return <BlockSourceStudioWindow {...props} />;
   return (
-    <WindowWorkspaceProvider>
+    <StudioWindow {...props} standalone>
       <BlockSourceStudioWindow {...props} />
-    </WindowWorkspaceProvider>
+    </StudioWindow>
   );
 }
 
-function BlockSourceStudioWindow<Section extends BlockStudioSection>({
+function BlockSourceStudioWindow<Section extends BlockStudioSection>(
+  props: BlockSourceStudioProps<Section>
+) {
+  const frame = useStudioFrame()!;
+  if (!frame.visible) return null;
+  return <StudioContent {...props} />;
+}
+
+function StudioContent<Section extends BlockStudioSection>({
   contextComment,
   dirty,
   editorDiagnostics = EMPTY_EDITOR_DIAGNOSTICS,
@@ -100,15 +88,13 @@ function BlockSourceStudioWindow<Section extends BlockStudioSection>({
   declarationLoader,
   initialSection,
   loading,
+  sourceFailed,
   onChange,
-  onClose,
   onEditorMount,
   onInjectContext,
   onReset,
   onRun,
   onSave,
-  open,
-  owner,
   path,
   readOnly,
   canRun = true,
@@ -116,83 +102,23 @@ function BlockSourceStudioWindow<Section extends BlockStudioSection>({
   saving,
   sections,
   source,
-  testId,
   windowId
 }: BlockSourceStudioProps<Section>) {
-  const {
-    activate,
-    close,
-    open: openWindow,
-    setDirty,
-    setRect,
-    state: windowWorkspaceState,
-    toggleMaximized
-  } = useWindowWorkspace();
-  const [mobile, setMobile] = useState(false);
-  const [activeSection, setActiveSection] =
-    useState<BlockStudioSection>(initialSection);
+  const frame = useStudioFrame()!;
+  const { setDirty } = frame;
+  // A new section request must not remount Monaco or discard its undo stack.
+  const [selection, setSelection] = useState<{
+    initial: BlockStudioSection;
+    active: BlockStudioSection;
+  }>({ initial: initialSection, active: initialSection });
+  const setActiveSection = (active: BlockStudioSection) =>
+    setSelection({ initial: initialSection, active });
+  if (selection.initial !== initialSection) setActiveSection(initialSection);
 
-  useEffect(() => {
-    if (open) setActiveSection(initialSection);
-  }, [initialSection, open]);
-
-  useEffect(() => {
-    if (!open) {
-      close(windowId);
-      return;
-    }
-    openWindow({
-      id: windowId,
-      owner,
-      parent_id: null,
-      rect: INITIAL_WINDOW_RECT,
-      dirty: false
-    });
-    return () => close(windowId);
-  }, [close, open, openWindow, owner, windowId]);
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     setDirty(windowId, dirty);
   }, [dirty, setDirty, windowId]);
 
-  useEffect(() => {
-    const updateViewportMode = () => setMobile(window.innerWidth <= 600);
-    updateViewportMode();
-    window.addEventListener('resize', updateViewportMode);
-    return () => window.removeEventListener('resize', updateViewportMode);
-  }, []);
-
-  const windowEntry = windowWorkspaceState.windows.find(
-    (entry) => entry.id === windowId
-  );
-
-  useEffect(() => {
-    if (mobile && windowEntry && !windowEntry.maximized) {
-      toggleMaximized(windowId, viewportRect());
-    }
-  }, [mobile, toggleMaximized, windowEntry, windowId]);
-
-  const requestClose = () => {
-    const closing = closeWindowWorkspaceEntry(
-      windowWorkspaceState,
-      windowId
-    ).closed;
-    const finishClose = () => {
-      close(windowId);
-      onClose();
-    };
-    if (!closing.some((entry) => entry.dirty)) {
-      finishClose();
-      return;
-    }
-    Modal.confirm({
-      title: i18nText('frontstage', 'auto.unsaved_close_title'),
-      content: i18nText('frontstage', 'auto.unsaved_close_description'),
-      onOk: finishClose
-    });
-  };
-
-  if (!open || !windowEntry) return null;
   const status = loading
     ? i18nText('frontstage', 'auto.code_loading')
     : dirty
@@ -200,85 +126,57 @@ function BlockSourceStudioWindow<Section extends BlockStudioSection>({
       : i18nText('frontstage', 'auto.synced');
 
   return (
-    <WindowWorkspaceWindow
-      active={
-        windowEntry.z_index ===
-        Math.max(...windowWorkspaceState.windows.map((entry) => entry.z_index))
-      }
-      bodyClassName="frontstage-jsx-studio__window-body"
-      className="frontstage-jsx-studio frontstage-jsx-studio--window"
-      dragHandleSelector="[data-window-drag-handle='true']"
-      initialRect={() => windowEntry.rect}
-      minHeight={320}
-      minWidth={320}
-      rect={windowEntry.rect}
-      resizeLabel={() => i18nText('frontstage', 'auto.resize_jsx_studio')}
-      testId={testId}
-      title={i18nText('frontstage', 'auto.jsx_studio')}
-      zIndex={1050 + windowEntry.z_index}
-      onActivate={() => activate(windowId)}
-      onRectChange={(nextRect) => setRect(windowId, nextRect)}
-    >
-      <BlockStudioWindowHeader
-        closeLabel={i18nText('frontstage', 'auto.close')}
-        maximized={windowEntry.maximized}
-        maximizeLabel={i18nText('frontstage', 'auto.maximize_window')}
-        mobile={mobile}
-        restoreLabel={i18nText('frontstage', 'auto.restore_window')}
-        status={status}
-        title={i18nText('frontstage', 'auto.jsx_studio')}
-        toolbar={
-          <>
-            <Button
-              disabled={loading || readOnly || saving}
-              onClick={() => {
-                if (!loading && !readOnly && !saving)
-                  onChange(onInjectContext(source, contextComment));
-              }}
-            >
-              {i18nText('frontstage', 'auto.inject_context')}
-            </Button>
-            <Button
-              disabled={!dirty || loading || readOnly || saving}
-              onClick={() => {
-                if (!readOnly) onReset();
-              }}
-            >
-              {i18nText('frontstage', 'auto.reset')}
-            </Button>
-            <Button
-              disabled={!dirty || loading || readOnly || saving}
-              loading={saving}
-              onClick={() => {
-                if (!readOnly) onSave();
-              }}
-            >
-              {i18nText('frontstage', 'auto.save')}
-            </Button>
-            <Button
-              disabled={!canRun || loading || saving}
-              type="primary"
-              onClick={() => {
-                if (!canRun || loading || saving) return;
-                onRun(source);
-                setActiveSection('run');
-              }}
-            >
-              {i18nText('frontstage', 'auto.run')}
-            </Button>
-          </>
-        }
-        onClose={requestClose}
-        onToggleMaximized={() => toggleMaximized(windowId, viewportRect())}
-      />
+    <>
+      {frame.header(
+        status,
+        <>
+          <Button
+            disabled={loading || readOnly || saving}
+            onClick={() => {
+              if (!loading && !readOnly && !saving)
+                onChange(onInjectContext(source, contextComment));
+            }}
+          >
+            {i18nText('frontstage', 'auto.inject_context')}
+          </Button>
+          <Button
+            disabled={!dirty || loading || readOnly || saving}
+            onClick={() => {
+              if (!readOnly) onReset();
+            }}
+          >
+            {i18nText('frontstage', 'auto.reset')}
+          </Button>
+          <Button
+            disabled={!dirty || loading || readOnly || saving}
+            loading={saving}
+            onClick={() => {
+              if (!readOnly) onSave();
+            }}
+          >
+            {i18nText('frontstage', 'auto.save')}
+          </Button>
+          <Button
+            disabled={!canRun || loading || saving}
+            type="primary"
+            onClick={() => {
+              if (!canRun || loading || saving) return;
+              onRun(source);
+              setActiveSection('run');
+            }}
+          >
+            {i18nText('frontstage', 'auto.run')}
+          </Button>
+        </>
+      )}
       <BlockStudioWorkspace
-        activeSection={activeSection}
+        activeSection={selection.active}
         onSectionChange={setActiveSection}
         renderResource={(section) =>
           renderResource(section as Exclude<Section, 'code'>)
         }
         sections={sections}
-        windowWidth={windowEntry.rect.width}
+        windowWidth={frame.width}
         editor={
           <main className="frontstage-jsx-studio__editor-panel">
             <div className="frontstage-jsx-studio__editor-header">
@@ -304,26 +202,14 @@ function BlockSourceStudioWindow<Section extends BlockStudioSection>({
                   if (!readOnly) onChange(nextSource, modelPath);
                 }}
                 onMount={onEditorMount}
+                onOpeningChange={frame.setOpening}
+                sourceLoading={loading}
+                sourceFailed={sourceFailed}
               />
             </div>
           </main>
         }
       />
-    </WindowWorkspaceWindow>
-  );
-}
-
-function viewportRect(): WindowWorkspaceRect {
-  const viewport = getWindowWorkspaceViewport();
-  return fitWindowWorkspaceRect(
-    {
-      left: viewport.left,
-      top: viewport.top,
-      width: viewport.width,
-      height: viewport.height
-    },
-    320,
-    320,
-    viewport
+    </>
   );
 }

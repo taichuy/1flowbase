@@ -534,7 +534,9 @@ function wrapWithHostProviders(
         theme={providerScope?.theme}
       >
         <NativeBlockSurfaceProvider scope={surfaceRuntime}>
-          <AntdApp>
+          <AntdApp
+            style={{ height: 'var(--frontstage-block-app-height, auto)' }}
+          >
             <NativeBlockAntdEffectScope>{children}</NativeBlockAntdEffectScope>
           </AntdApp>
         </NativeBlockSurfaceProvider>

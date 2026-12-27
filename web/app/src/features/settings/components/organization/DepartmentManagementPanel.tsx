@@ -84,7 +84,7 @@ export function DepartmentManagementPanel({
                 void query.reload();
               }}
             >
-              {i18nText('settings', 'auto.retry_permission_data')}
+              {i18nText('settings', 'system_settings.retry')}
             </Button>
           }
         />

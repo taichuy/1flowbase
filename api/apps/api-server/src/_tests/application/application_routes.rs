@@ -375,6 +375,33 @@ async fn application_routes_support_catalog_tags_and_patching_metadata() {
         catalog_payload["data"]["types"].as_array().unwrap().len(),
         3
     );
+    assert_eq!(
+        catalog_payload["data"]["kinds"].as_array().unwrap().len(),
+        5
+    );
+    for scope in ["basic", "collectors"] {
+        let response = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(format!("/api/console/applications/catalog?scope={scope}"))
+                    .header("cookie", &cookie)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let scoped: Value = serde_json::from_slice(&body).unwrap();
+        for field in ["kinds", "types", "tags", "workflow_triggers", "collectors"] {
+            if (scope == "collectors") == (field == "collectors") {
+                assert_eq!(scoped["data"][field], catalog_payload["data"][field]);
+            } else {
+                assert_eq!(scoped["data"][field], json!([]));
+            }
+        }
+    }
     let values = |field: &str| {
         catalog_payload["data"][field]
             .as_array()

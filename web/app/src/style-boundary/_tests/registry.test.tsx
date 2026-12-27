@@ -324,7 +324,7 @@ describe('style boundary registry', () => {
       { timeout: 10_000 }
     );
     expect(
-      screen.getByRole('navigation', { name: 'Primary' })
+      screen.getByRole('navigation', { name: /^(Primary|主导航)$/ })
     ).toBeInTheDocument();
   }, 15_000);
 

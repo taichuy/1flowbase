@@ -21,10 +21,17 @@ interface AuthState {
   availableRoles: ConsoleAvailableRole[];
   setAuthenticated: (payload: AuthSnapshot) => void;
   setAnonymous: () => void;
+  expired: {
+    actorId: string;
+    workspaceId?: string | null;
+    path: string;
+  } | null;
+  expireSession: () => void;
   setMe: (me: ConsoleMe) => void;
 }
 
 const initialState = {
+  expired: null,
   sessionStatus: 'unknown' as const,
   csrfToken: null,
   actor: null,
@@ -36,14 +43,28 @@ export const useAuthStore = create<AuthState>((set) => ({
   ...initialState,
   setAuthenticated: ({ csrfToken, actor, me, availableRoles }) =>
     set({
+      expired: null,
       sessionStatus: 'authenticated',
       csrfToken,
       actor,
       me,
       availableRoles: availableRoles ?? []
     }),
+  expireSession: () =>
+    set(({ actor }) => ({
+      ...initialState,
+      sessionStatus: 'anonymous',
+      expired: actor
+        ? {
+            actorId: actor.id,
+            workspaceId: actor.current_workspace_id,
+            path: window.location.pathname + window.location.search
+          }
+        : null
+    })),
   setAnonymous: () =>
     set({
+      expired: null,
       sessionStatus: 'anonymous',
       csrfToken: null,
       actor: null,

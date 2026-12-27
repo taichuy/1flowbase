@@ -81,6 +81,7 @@ operations! {
         ResumeApplicationDeletion => "resume_application_deletion",
         CreateApplicationApiKey => "create_application_api_key",
         DeleteDebugVariableCacheEntries => "delete_debug_variable_cache_entries",
+        SetApplicationSharing => "set_application_sharing",
         PatchApplication => "patch_application",
         ReplaceApplicationApiMapping => "replace_application_api_mapping",
         ReplaceApplicationEnvironmentVariables => "replace_application_environment_variables",

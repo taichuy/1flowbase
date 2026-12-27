@@ -25,7 +25,7 @@ fn ids(values: &[u128]) -> BTreeSet<Uuid> {
     values.iter().copied().map(Uuid::from_u128).collect()
 }
 fn scope(kind: K, rule: Rule) -> Scope {
-    Scope([(kind, rule)].into())
+    Scope::new([(kind, rule)].into())
 }
 
 #[test]
@@ -67,13 +67,18 @@ fn per_kind_row_plan_equals_union_of_role_local_intersections() {
                     let pairs = [(left, s, t), (right, t, s)].map(|(row, a, b)| {
                         (
                             policy(vec![ConsoleOperationPolicy::row(op(), row)]),
-                            Scope(
+                            Scope::new(
                                 [(K::AgentFlow, a.clone()), (K::WorkflowExtension, b.clone())]
                                     .into(),
                             ),
                         )
                     });
                     let plan = evaluate_application_row_access_plan(&pairs, &group(), &op());
+                    let repeated = [pairs[1].clone(), pairs[0].clone(), pairs[1].clone()];
+                    assert_eq!(
+                        plan,
+                        evaluate_application_row_access_plan(&repeated, &group(), &op())
+                    );
                     for (kind, a, b) in [
                         (K::AgentFlow, s, t),
                         (K::WorkflowExtension, t, s),

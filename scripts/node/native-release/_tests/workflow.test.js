@@ -250,7 +250,8 @@ test('Unix archives avoid duplicate release builds, cross-compile macos-x64 on A
   assert.doesNotMatch(source, /continue-on-error|--ignored/);
   assert.match(build, /needs: select/);
   assert.doesNotMatch(build, /needs:.*source-tests/);
-  assert.match(native, /target:'macos-x64'.*runner:'macos-15'.*rust_target:'x86_64-apple-darwin'.*verify_on_intel:true/);
+  assert.match(native, /target:'macos-x64'.*runner:'macos-26'.*rust_target:'x86_64-apple-darwin'.*verify_on_intel:true/);
+  assert.match(native, /target:'macos-arm64'.*arch:'arm64'.*runner:'macos-26'/);
   assert.match(build, /--target "\$NATIVE_RUST_TARGET"/);
   assert.match(build, /lipo -archs/);
   const steps = build.split(/\n      - /).slice(1);
@@ -310,4 +311,13 @@ test('quality gate container-images lane rehearses full-scale native archive pac
   assert.match(imageJob, /fetchPostgres\("linux-x64", "tmp\/qg-native\/postgres"\)/);
   assert.match(imageJob, /node scripts\/node\/native-release\/package\.js[\s\S]*--platform linux --arch arm64/);
   assert.match(imageJob, /node scripts\/node\/native-release\/unpack\.js[\s\S]*1flowbase-linux-arm64/);
+});
+
+test('Android release dexing uses the runner budget instead of the Gradle default heap', () => {
+  const build = job(read('native-build.yml'), 'android');
+  const assemble = build.split('\n').find(line => line.includes(':app:assembleRelease'));
+  assert.match(assemble, /-Dorg\.gradle\.jvmargs=-Xmx\$\{heapMiB\}m/);
+  assert.match(assemble, /--max-workers[= ]"?\$workers/);
+  assert.match(build, /budget\.js memory-limits/);
+  assert.match(build, /budget\.js cpu-jobs/);
 });

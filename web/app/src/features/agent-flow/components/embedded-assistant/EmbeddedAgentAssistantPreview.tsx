@@ -56,7 +56,7 @@ import {
 } from '../../../../shared/ui/window-workspace/WindowWorkspaceWindow';
 import { getWindowWorkspaceViewport } from '../../../../shared/ui/window-workspace/window-workspace-geometry';
 import { useWindowWorkspace } from '../../../../shared/ui/window-workspace/window-workspace-context';
-import type { WindowWorkspaceRect } from '../../../../shared/ui/window-workspace/window-workspace-state';
+import type { WindowWorkspaceEntry, WindowWorkspaceRect } from '../../../../shared/ui/window-workspace/window-workspace-state';
 import { PageReferenceDraftRow } from '../debug-console/conversation/PageReferenceTag';
 import { useAssistantPageReferenceSelection } from './useAssistantPageReferenceSelection';
 import { writeAssistantWindowSize } from './assistant-window-size-storage';
@@ -107,17 +107,72 @@ type AssistantHistoryVisit = {
   csrfToken: string;
 };
 
-export function EmbeddedAgentAssistantPreview({
-  open,
-  pageKey,
-  onClose,
-  clientTools
-}: {
+type PreviewProps = {
   open: boolean;
+  inline?: boolean;
   pageKey: string;
   onClose: () => void;
   clientTools?: import('@1flowbase/api-client').ConsoleAssistantClientTools;
+};
+
+export function EmbeddedAgentAssistantPreview(props: PreviewProps) {
+  return props.inline ? (
+    <AssistantPreviewContent {...props} mobile />
+  ) : (
+    <FloatingAssistantPreview {...props} />
+  );
+}
+
+function FloatingAssistantPreview(props: PreviewProps) {
+  const workspace = useWindowWorkspace();
+  const { toggleMaximized } = workspace;
+  const windowEntry = workspace.state.windows.find(
+    (entry) => entry.id === ASSISTANT_WINDOW_ID
+  );
+  const [mobile, setMobile] = useState(false);
+  const maximized = windowEntry?.maximized;
+  const maximizePending = useRef(false);
+
+  useEffect(() => {
+    if (maximized !== false) maximizePending.current = false;
+    const syncViewport = () => {
+      const narrow = window.innerWidth <= 640;
+      setMobile(narrow);
+      if (narrow && maximized === false && !maximizePending.current) {
+        // A second toggle before the workspace commits would undo the first.
+        maximizePending.current = true;
+        toggleMaximized(ASSISTANT_WINDOW_ID, getWindowWorkspaceViewport());
+      }
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    return () => window.removeEventListener('resize', syncViewport);
+  }, [toggleMaximized, maximized]);
+
+  return (
+    <AssistantPreviewContent
+      {...props}
+      mobile={mobile}
+      workspace={workspace}
+      windowEntry={windowEntry}
+    />
+  );
+}
+
+function AssistantPreviewContent({
+  open,
+  pageKey,
+  onClose,
+  clientTools,
+  mobile,
+  workspace,
+  windowEntry
+}: PreviewProps & {
+  mobile: boolean;
+  workspace?: ReturnType<typeof useWindowWorkspace>;
+  windowEntry?: WindowWorkspaceEntry;
 }) {
+  const inline = !workspace;
   const canAccess = useConsoleOperationAccess();
   const canUpdateSettings = canAccess('assistant_update_settings');
   const csrfToken = useAuthStore((state) => state.csrfToken);
@@ -141,7 +196,6 @@ export function EmbeddedAgentAssistantPreview({
     refreshSettings,
     refreshing
   } = useEmbeddedAssistantSettings({ open, workspaceId, saving, csrfToken });
-  const [mobile, setMobile] = useState(false);
   const [historyWidth, setHistoryWidth] = useState(
     ASSISTANT_HISTORY_DEFAULT_WIDTH
   );
@@ -158,17 +212,25 @@ export function EmbeddedAgentAssistantPreview({
   const assistantWindowRectRef = useRef<WindowWorkspaceRect | null>(null);
   const assistantOpenRef = useRef(open);
   const [form] = Form.useForm<ConsoleAssistantPreference>();
-  const {
-    activate,
-    setRect,
-    state: windowWorkspaceState,
-    toggleMaximized
-  } = useWindowWorkspace();
   const session = useEmbeddedAssistantSession(
     settings?.preference.application_id ?? null,
     clientTools
   );
-  const { resumeActiveRun, disconnectSession } = session;
+  const {
+    resumeActiveRun,
+    disconnectSession,
+    canChangeConversation,
+    startNewConversation
+  } = session;
+  const newConversation = useMemo(
+    () => inline
+      ? {
+          disabled: !canChangeConversation,
+          onClick: () => { void startNewConversation(); }
+        }
+      : undefined,
+    [inline, canChangeConversation, startNewConversation]
+  );
   const activityMessage =
     session.messages.find(
       (message) =>
@@ -258,13 +320,6 @@ export function EmbeddedAgentAssistantPreview({
     historyLeftResizeWidthRef.current = 0;
   }, [workspaceId]);
 
-  useEffect(() => {
-    const updateMobile = () => setMobile(window.innerWidth <= 640);
-    updateMobile();
-    window.addEventListener('resize', updateMobile);
-    return () => window.removeEventListener('resize', updateMobile);
-  }, []);
-
   const selectedFlow = settings?.published_agent_flows.find(
     (flow) => flow.application_id === settings.preference.application_id
   );
@@ -315,12 +370,14 @@ export function EmbeddedAgentAssistantPreview({
           page,
           pageSize: 20
         });
-        if (!ownsHistoryVisit(visit)) return;
-        setHistoryPage((current) =>
-          page === 1
-            ? next
-            : { ...next, items: [...(current?.items ?? []), ...next.items] }
-        );
+        // The visit can retire while the request is in flight.
+        if (ownsHistoryVisit(visit)) {
+          setHistoryPage((current) =>
+            page === 1
+              ? next
+              : { ...next, items: [...(current?.items ?? []), ...next.items] }
+          );
+        }
       } catch {
         // Keep the current page on failure so load-more can be retried.
         // A retired failure has no visible effect.
@@ -365,9 +422,6 @@ export function EmbeddedAgentAssistantPreview({
     ).catch(() => loadHistory(visit, 1));
     return () => controller?.abort();
   }, [csrfToken, historyActive, historyOwner, loadHistory, ownsHistoryVisit]);
-  const windowEntry = windowWorkspaceState.windows.find(
-    (entry) => entry.id === ASSISTANT_WINDOW_ID
-  );
   assistantWindowRectRef.current = windowEntry?.rect ?? null;
   historyWidthRef.current = historyWidth;
   const assistantWindowZIndex = 1050 + (windowEntry?.z_index ?? 0);
@@ -431,7 +485,7 @@ export function EmbeddedAgentAssistantPreview({
     historyExpansionWidthRef.current = occupiedWidth;
     historyLeftResizeWidthRef.current = 0;
     assistantWindowRectRef.current = nextRect;
-    setRect(ASSISTANT_WINDOW_ID, nextRect);
+    workspace?.setRect(ASSISTANT_WINDOW_ID, nextRect);
     setHistoryFullView(false);
   }
 
@@ -470,7 +524,7 @@ export function EmbeddedAgentAssistantPreview({
             }
           : { ...rect, left: rect.left + leftResizeWidth, width: nextWidth };
       assistantWindowRectRef.current = nextRect;
-      setRect(ASSISTANT_WINDOW_ID, nextRect);
+      workspace?.setRect(ASSISTANT_WINDOW_ID, nextRect);
     }
     historyExpansionSideRef.current = null;
     historyExpansionWidthRef.current = 0;
@@ -495,12 +549,6 @@ export function EmbeddedAgentAssistantPreview({
     collapseSidePanel();
     setActivityMessageId(null);
   }
-
-  useEffect(() => {
-    if (mobile && windowEntry && !windowEntry.maximized) {
-      toggleMaximized(ASSISTANT_WINDOW_ID, getWindowWorkspaceViewport());
-    }
-  }, [mobile, toggleMaximized, windowEntry]);
 
   useEffect(() => {
     if (!open || !sidePanelOpen) {
@@ -596,11 +644,11 @@ export function EmbeddedAgentAssistantPreview({
       historyLeftResizeWidthRef.current += acceptedDelta;
       assistantWindowRectRef.current = acceptedRect;
       setHistoryWidth(nextHistoryWidth);
-      setRect(ASSISTANT_WINDOW_ID, acceptedRect);
+      workspace?.setRect(ASSISTANT_WINDOW_ID, acceptedRect);
       return;
     }
     assistantWindowRectRef.current = nextRect;
-    setRect(ASSISTANT_WINDOW_ID, nextRect);
+    workspace?.setRect(ASSISTANT_WINDOW_ID, nextRect);
   }
 
   function persistAssistantWindowSize(rect: WindowWorkspaceRect | null) {
@@ -619,18 +667,18 @@ export function EmbeddedAgentAssistantPreview({
     if (!canUpdateSettings || !csrfToken || refreshing) {
       return;
     }
-    const preference = await form.validateFields();
-    if (
-      !(await ensureConsoleOperationAccess(['assistant_update_settings'])).assistant_update_settings ||
-      useAuthStore.getState().csrfToken !== csrfToken
-    )
-      return;
+    return saveValidatedSettings(await form.validateFields(), csrfToken);
+  }
+
+  async function saveValidatedSettings(preference: ConsoleAssistantPreference, token: string) {
+    const access = await ensureConsoleOperationAccess(['assistant_update_settings']);
+    if (!access.assistant_update_settings || useAuthStore.getState().csrfToken !== token) return;
     invalidateSettingsRead();
     setSaving(true);
     try {
       const nextSettings = await updateConsoleAssistantSettings(
         preference,
-        csrfToken
+        token
       );
       const changed = hasChangedPreference(settings?.preference, preference);
       setSettings(nextSettings);
@@ -667,34 +715,7 @@ export function EmbeddedAgentAssistantPreview({
     return null;
   }
 
-  return createPortal(
-    <>
-      {open && windowEntry ? (
-        <WindowWorkspaceWindow
-          active={
-            windowEntry.z_index ===
-            Math.max(
-              ...windowWorkspaceState.windows.map((entry) => entry.z_index)
-            )
-          }
-          bodyClassName="embedded-agent-assistant-preview__body"
-          className="embedded-agent-assistant-preview"
-          dragHandleSelector=".agent-flow-editor__dock-panel-header"
-          initialRect={() => windowEntry.rect}
-          minHeight={320}
-          minWidth={400}
-          rect={windowEntry.rect}
-          resizeEdges={['left', 'right', 'bottom']}
-          resizeLabel={(edge) =>
-            `${i18nText('appShell', 'auto.assistant')} ${edge}`
-          }
-          testId={ASSISTANT_WINDOW_ID}
-          title={i18nText('appShell', 'auto.assistant')}
-          zIndex={assistantWindowZIndex}
-          onActivate={() => activate(ASSISTANT_WINDOW_ID)}
-          onInteractionEnd={persistAssistantWindowSize}
-          onRectChange={updateAssistantWindowRect}
-        >
+  const panel = inline || (open && windowEntry) ? (
           <div
             className="embedded-agent-assistant-preview__layout"
             data-history-full={historyFullView}
@@ -985,7 +1006,7 @@ export function EmbeddedAgentAssistantPreview({
                       setSettingsOpen(true);
                     }
                   }}
-                  overlayZIndex={1100 + windowEntry.z_index}
+                  overlayZIndex={assistantSettingsModalZIndex}
                   messages={session.messages}
                   runContext={session.runContext}
                   status={session.status}
@@ -1001,9 +1022,10 @@ export function EmbeddedAgentAssistantPreview({
                   title={i18nText('appShell', 'auto.assistant')}
                   onChangeRunContextValue={session.setRunContextValue}
                   onClearSession={session.clearSession}
-                  onClose={() => {
-                    onClose();
-                  }}
+                  onClose={inline ? undefined : onClose}
+                  showClearAction={!inline}
+                  emptyDescription={inline ? i18nText('appShell', 'dock.assistant_welcome') : undefined}
+                  newConversation={newConversation}
                   onLoadArtifact={
                     applicationId
                       ? (artifactRef) =>
@@ -1032,6 +1054,36 @@ export function EmbeddedAgentAssistantPreview({
               </Suspense>
             </div>
           </div>
+  ) : null;
+  const content = (
+    <>
+      {inline ? <section className="embedded-agent-assistant-preview mobile-ai-page">{panel}</section> : open && windowEntry ? (
+        <WindowWorkspaceWindow
+          active={
+            windowEntry.z_index ===
+            Math.max(
+              ...workspace.state.windows.map((entry) => entry.z_index)
+            )
+          }
+          bodyClassName="embedded-agent-assistant-preview__body"
+          className="embedded-agent-assistant-preview"
+          dragHandleSelector=".agent-flow-editor__dock-panel-header"
+          initialRect={() => windowEntry.rect}
+          minHeight={320}
+          minWidth={400}
+          rect={windowEntry.rect}
+          resizeEdges={['left', 'right', 'bottom']}
+          resizeLabel={(edge) =>
+            `${i18nText('appShell', 'auto.assistant')} ${edge}`
+          }
+          testId={ASSISTANT_WINDOW_ID}
+          title={i18nText('appShell', 'auto.assistant')}
+          zIndex={assistantWindowZIndex}
+          onActivate={() => workspace.activate(ASSISTANT_WINDOW_ID)}
+          onInteractionEnd={persistAssistantWindowSize}
+          onRectChange={updateAssistantWindowRect}
+        >
+          {panel}
         </WindowWorkspaceWindow>
       ) : null}
       <AssistantSettingsModal
@@ -1091,7 +1143,7 @@ export function EmbeddedAgentAssistantPreview({
           {i18nText('appShell', 'auto.assistant_reset_defaults')}
         </Button>
       </AssistantSettingsModal>
-    </>,
-    document.body
+    </>
   );
+  return inline ? content : createPortal(content, document.body);
 }

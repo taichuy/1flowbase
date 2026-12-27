@@ -1241,8 +1241,6 @@ async fn inference_successor_selected_run_is_start_even_when_prior_callback_auth
     let (events, claims) = collect_projection(attached.into_events_for_test_support()).await;
     assert_exact_response(&events, &payloads, successor.id);
     assert_eq!(claims, 1);
-    assert_eq!(
-        delivery_statuses(&state, &[committed.tool_delivery_events[0].id]).await,
-        vec!["acked"]
-    );
+    // Channel EOF precedes the detached writer settler; require the durable ACK.
+    super::cold_replay::await_tool_ack(&state, committed.tool_delivery_events[0].id).await;
 }

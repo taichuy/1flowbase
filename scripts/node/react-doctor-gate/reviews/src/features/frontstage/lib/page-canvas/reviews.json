@@ -9,8 +9,8 @@
       },
       {
         "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-        "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5",
-        "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092","f356bdf4c33f29f1ba6bc6bfe7034b83e9817e714727ccf83ada14a474d89fde"]
+        "sha256": "0193f6adaee5af87c1b068a2c56759280ddc93edc28ee9f057b535528463e146",
+        "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","54a138b5cf489ed473c317982119f635510817793184cfd77ba87f324804a838","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/page-canvas/fixtures/native-preparation-source.ts",
@@ -39,13 +39,13 @@
       },
       {
         "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
-        "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-        "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
+        "sha256": "4dc23d7a778e5eee72cd3d9cbac1eaa2a37ce3e9160cbff1e57ccfd3e9a568d3",
+        "witnesses": ["2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0","643efb276880fc47061988da330e9233dc640abeb5fe256c5177b3ba492e9075"]
       },
       {
         "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
-        "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
-        "witnesses": ["0d66092499cffbf5502a766d233f42c44b2eed9591ff3a0b02ede3e1e74ae8de","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55"]
+        "sha256": "5c41ce0cfa06fe88713bd965cea41a9f4fee781ee2bbb6c6fb1579fa4253f51e",
+        "witnesses": ["46b8bc8c81ebb8df1303cf22a1f9cdd7c2b8f9697185a3862516cfb2bcd35073","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b47737e5aeaaa23c05b622ce9ab7edadf22dedb57001619db8bec95e43b017b9"]
       },
       {
         "file": "web/app/src/features/frontstage/components/page-canvas/NativeRuntimeSlotSurface.tsx",
@@ -59,8 +59,8 @@
       },
       {
         "file": "web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-native-preparations.ts",
-        "sha256": "bcfed9a9cbd6f473dd6a8c3822af7a20777882b885998a7e92402f0f806e8fb9",
-        "witnesses": ["a28241d0d92fd94b8611bb7dec85a2ce7958b19ed619c2942cab4b5da2eb75ee","a90105c8a6508dc0a8c1c1c7b2efcbd83e2334f92941884cde893a04a10a567f","ad3c3a275a93f7f7720c47f3da955bedda05531178198c0daa1ac67538c008d1"]
+        "sha256": "61c5b284d367dd242c818e7c4d65e5b255676df905421932726e12d73d18206e",
+        "witnesses": ["18c8a6eaa5fa6e0cbfab11dbaa46c65bf1628d747d3b120c4a8292ad26b12a39","a28241d0d92fd94b8611bb7dec85a2ce7958b19ed619c2942cab4b5da2eb75ee","ad3c3a275a93f7f7720c47f3da955bedda05531178198c0daa1ac67538c008d1"]
       },
       {
         "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",

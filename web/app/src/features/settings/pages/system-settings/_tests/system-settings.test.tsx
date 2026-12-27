@@ -51,6 +51,8 @@ test('saves the entire form, preserves HTML and publishes updated public metadat
     </AppProviders>
   );
   await screen.findByDisplayValue('1flowbase');
+  expect(screen.getByRole('tab', { name: '系统设置' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('tab', { name: '移动端设置' })).toHaveAttribute('aria-selected', 'false');
   fireEvent.change(screen.getByLabelText('系统名称'), {
     target: { value: '新系统' }
   });

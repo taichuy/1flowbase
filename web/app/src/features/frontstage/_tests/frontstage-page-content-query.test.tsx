@@ -487,7 +487,7 @@ describe('frontstage page content query route wiring', () => {
       renderApp('/frontstage/pages/page-1');
 
       const detailsTabButton = await screen.findByRole('tab', { name: '详情' });
-      const topbarNav = screen.getByRole('navigation', { name: 'Primary' });
+      const topbarNav = screen.getByRole('navigation', { name: /^(Primary|主导航)$/ });
       const sidebarTree = screen.getByRole('tree');
       expect(
         screen.queryByTestId('workspace-shell-skeleton')
@@ -502,7 +502,7 @@ describe('frontstage page content query route wiring', () => {
       });
 
       // Topbar and sidebar DOM instances must stay strictly preserved (zero shell remount).
-      expect(screen.getByRole('navigation', { name: 'Primary' })).toBe(
+      expect(screen.getByRole('navigation', { name: /^(Primary|主导航)$/ })).toBe(
         topbarNav
       );
       expect(screen.getByRole('tree')).toBe(sidebarTree);

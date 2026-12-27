@@ -1,6 +1,9 @@
+import { renderHook, waitFor } from '@testing-library/react';
+import { useTranslation } from 'react-i18next';
 import i18next from 'i18next';
 import { expect, test, vi } from 'vitest';
 
+import { appI18n } from '../app-i18n';
 import { createApplicationResourceLoader } from '../application-resource-loader';
 import { applicationTranslationLoaders } from '../application-i18n-resources';
 import {
@@ -11,10 +14,14 @@ import {
 import { FALLBACK_APP_LOCALE } from '../locales';
 
 function coldInstance() {
-  // Do NOT import appI18n: global setup loads every dictionary into that instance.
+  // Only share the missing-key policy; never reuse the preloaded resource store.
   const instance = i18next.createInstance();
   void instance.init({
     resources: {},
+    saveMissing: appI18n.options.saveMissing,
+    saveMissingPlurals: appI18n.options.saveMissingPlurals,
+    missingKeyHandler: appI18n.options.missingKeyHandler,
+    react: appI18n.options.react,
     lng: 'en_US',
     fallbackLng: FALLBACK_APP_LOCALE,
     initAsync: false
@@ -79,7 +86,8 @@ test.each([
       tags: '标签',
       submit: '创建应用',
       importButton: '导入应用',
-      triggerType: '触发方式',
+      schedule: '已启用',
+      deleteLogs: '删除',
       published: '发布成功',
       typeFilter: '应用类型'
     }
@@ -94,7 +102,8 @@ test.each([
       tags: 'Tags',
       submit: 'Create app',
       importButton: 'Import application',
-      triggerType: 'Trigger type',
+      schedule: 'Enabled',
+      deleteLogs: 'Delete',
       published: 'Posted successfully',
       typeFilter: 'Application type'
     }
@@ -124,7 +133,8 @@ test.each([
     tags: app('auto.tags'),
     submit: app('auto.create_application'),
     importButton: app('auto.import_template'),
-    triggerType: instance.t('auto.workflow_trigger_type', { ns: 'workflow' }),
+    schedule: instance.t('auto.workflow_schedule_enabled', { ns: 'workflow' }),
+    deleteLogs: app('log_deletion.button'),
     published: instance.t('auto.posted_successfully', { ns: 'agentFlow' }),
     typeFilter: instance.t('auto.application_management_type', {
       ns: 'settingsApplicationManagement'
@@ -387,8 +397,23 @@ test('default activatePrimary avoids eager fallback bundle downloads and loads f
   expect(instance.t('greeting', { ns: 'page' })).toBe('你好');
   expect(loaders.page.en_US).not.toHaveBeenCalled();
 
-  instance.emit('missingKey', ['zh_Hans'], 'page', 'onlyInEn', 'onlyInEn');
-  await waitForBundle(Promise.resolve());
+  const loaded = vi.fn();
+  instance.on('loaded', loaded);
+  const t = instance.getFixedT(null, 'page');
+  const { result, unmount } = renderHook(() => {
+    const { t: translate } = useTranslation('page', { i18n: instance });
+    return translate('onlyInEn', { defaultValue: '…' });
+  });
+  expect(result.current).toBe('…');
+  expect(t('onlyInEn', { defaultValue: 'pending' })).toBe('pending');
+  expect(instance.hasResourceBundle('en_US', 'page')).toBe(false);
+  await waitFor(() => expect(result.current).toBe('Fallback value'));
+  unmount();
+  expect(loaded).toHaveBeenCalledTimes(1);
+  expect(t('onlyInEn')).toBe('Fallback value');
+  expect(t('greeting')).toBe('你好');
+  expect(t('neverDefined', { defaultValue: 'not saved' })).toBe('not saved');
+  expect(instance.exists('neverDefined', { ns: 'page' })).toBe(false);
   expect(loaders.page.en_US).toHaveBeenCalledTimes(1);
 });
 

@@ -364,3 +364,29 @@ async fn system_branding_read_grant_does_not_allow_save() {
     .await;
     assert_eq!(status, StatusCode::OK, "{body}");
 }
+
+#[tokio::test]
+async fn mobile_navigation_is_workspace_scoped_and_protected() {
+    let app = test_app().await;
+    let path = "/api/console/settings/mobile-navigation";
+    let (root, csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
+    let (status, initial) = request(&app, "GET", path, &root, "", Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        initial["data"],
+        json!({"home_page_id":null,"home_icon":null,"shortcuts":[]})
+    );
+    let draft = json!({"home_page_id":null,"home_icon":"HomeOutlined","shortcuts":[]});
+    let (status, saved) = request(&app, "PUT", path, &root, &csrf, draft.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    let invalid = json!({"home_page_id":"00000000-0000-0000-0000-000000000001","shortcuts":[]});
+    let (status, _) = request(&app, "PUT", path, &root, &csrf, invalid).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    create_member(&app, &root, &csrf, "mobile_reader", "temp-pass").await;
+    let (member, token) = login_and_capture_cookie(&app, "mobile_reader", "temp-pass").await;
+    let (status, result) = request(&app, "GET", path, &member, "", Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(result["data"], draft);
+    let (status, _) = request(&app, "PUT", path, &member, &token, draft).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+}

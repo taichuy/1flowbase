@@ -169,7 +169,7 @@ export function OrganizationSelector({
                 onRetry();
               }}
             >
-              {i18nText('settings', 'auto.retry_permission_data')}
+              {i18nText('settings', 'system_settings.retry')}
             </Button>
           }
         />

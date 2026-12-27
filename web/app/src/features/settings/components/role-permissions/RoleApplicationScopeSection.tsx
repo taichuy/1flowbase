@@ -1,4 +1,4 @@
-import { useMemo, useState, type Key } from 'react';
+import { useId, useMemo, useState, type Key } from 'react';
 
 import {
   keepPreviousData,
@@ -16,6 +16,7 @@ import {
   Modal,
   Tag,
   Segmented,
+  Switch,
   Table,
   Tree,
   Typography
@@ -52,10 +53,7 @@ interface RoleApplicationScopeSectionProps {
   canEdit: boolean;
 }
 
-interface RuleState {
-  mode: SettingsRoleApplicationScopeMode;
-  application_ids: string[];
-}
+type RuleState = Omit<SettingsRoleApplicationScopeRule, 'kind'>;
 
 interface ScopeDraft {
   roleCode: string;
@@ -80,6 +78,7 @@ type ItemsById = Record<string, ScopeItem>;
 
 const DEFAULT_RULE: RuleState = {
   mode: 'unrestricted',
+  include_shared: false,
   application_ids: []
 };
 
@@ -98,6 +97,7 @@ function buildRuleMap(
   for (const rule of rules) {
     map[rule.kind] = {
       mode: rule.mode,
+      include_shared: rule.include_shared ?? false,
       application_ids: [...rule.application_ids]
     };
   }
@@ -165,6 +165,16 @@ function toTreeData(
 function formatKindStatus(rule: RuleState): string {
   if (rule.mode === 'unrestricted') {
     return i18nText('settings', 'application_allowlist.mode_unrestricted');
+  }
+  if (rule.include_shared) {
+    const count = rule.application_ids.length;
+    return rule.mode === 'own_plus_allowlist'
+      ? i18nText('settings', 'application_allowlist.kind_status_own_shared', {
+          count
+        })
+      : i18nText('settings', 'application_allowlist.kind_status_shared', {
+          count
+        });
   }
   if (rule.mode === 'own_plus_allowlist') {
     return i18nText('settings', 'application_allowlist.kind_status_own_plus', {
@@ -236,7 +246,10 @@ function renderApplicationEndpoint(item: SettingsRoleApplicationScopeItem) {
   );
 }
 
-function applicationColumns(addedIds?: Set<string>): ColumnsType<ScopeItem> {
+function applicationColumns(
+  manualIds: Set<string>,
+  source: 'picker' | 'manual' | 'combined'
+): ColumnsType<ScopeItem> {
   return [
     {
       title: i18nText('settings', 'auto.request_log_application'),
@@ -244,11 +257,16 @@ function applicationColumns(addedIds?: Set<string>): ColumnsType<ScopeItem> {
       key: 'name',
       render: (_value, record) => (
         <div className="role-application-scope__app-cell">
-          <div>
+          <div className="role-application-scope__app-name">
             <Typography.Text strong>{record.name}</Typography.Text>
-            {addedIds?.has(record.id) && (
+            {source !== 'manual' && record.shared && (
+              <Tag color="blue">{i18nText('settings', 'auto.shared')}</Tag>
+            )}
+            {manualIds.has(record.id) && (
               <Tag>
-                {i18nText('settings', 'application_allowlist.added_tag')}
+                {source === 'picker'
+                  ? i18nText('settings', 'application_allowlist.added_tag')
+                  : i18nText('settings', 'auto.manual')}
               </Tag>
             )}
           </div>
@@ -273,6 +291,7 @@ function applicationColumns(addedIds?: Set<string>): ColumnsType<ScopeItem> {
       title: i18nText('settings', 'application_allowlist.column_updated_at'),
       dataIndex: 'updated_at',
       key: 'updated_at',
+      responsive: ['md'],
       width: 152,
       render: (value: string) => (
         <Typography.Text
@@ -320,11 +339,13 @@ function useApplicationList(
   kind: SettingsRoleApplicationKind | null,
   selectedOnly: boolean,
   list: ListControls,
-  enabled: boolean
+  enabled: boolean,
+  includeShared = false
 ) {
   const params = kind && {
     kind,
     selected_only: selectedOnly,
+    ...(includeShared && { include_shared: true }),
     q: list.appliedQuery || undefined,
     page: list.page,
     page_size: list.pageSize
@@ -460,7 +481,7 @@ function AddApplicationsModal({
             scroll={{ y: 340 }}
             loading={apps.isFetching}
             dataSource={apps.data?.items}
-            columns={applicationColumns(addedIds)}
+            columns={applicationColumns(addedIds, 'picker')}
             rowSelection={{
               type: 'checkbox',
               preserveSelectedRowKeys: true,
@@ -494,6 +515,7 @@ function RoleApplicationScopeEditor({
   roleCode,
   canEdit
 }: RoleApplicationScopeSectionProps) {
+  const sharingId = useId();
   const { message } = App.useApp();
   const { i18n } = useTranslation();
   const queryClient = useQueryClient();
@@ -561,6 +583,7 @@ function RoleApplicationScopeEditor({
       const draftRule = activeDraft.rulesByKind[kind] ?? DEFAULT_RULE;
       if (draftRule.mode !== serverRule.mode) return true;
       if (draftRule.mode === 'unrestricted') return false;
+      if (draftRule.include_shared !== serverRule.include_shared) return true;
       return !sameIdSet(draftRule.application_ids, serverRule.application_ids);
     });
   }, [activeDraft, leafEntries, serverRulesByKind, serverScope]);
@@ -569,18 +592,16 @@ function RoleApplicationScopeEditor({
   const isRestrictedMode = activeKindRule.mode !== 'unrestricted';
 
   const persistedRule = activeKind && serverRulesByKind[activeKind];
-  const loadSelected = Boolean(
-    isRestrictedMode &&
-    persistedRule &&
-    persistedRule.mode !== 'unrestricted' &&
-    persistedRule.application_ids.length
-  );
+  const includeShared = isRestrictedMode && activeKindRule.include_shared;
+  const savedIds = new Set(persistedRule?.application_ids);
+  const loadSelected = isRestrictedMode && (includeShared || savedIds.size > 0);
   const applicationsQuery = useApplicationList(
     roleCode,
     activeKind,
     true,
     list,
-    loadSelected
+    loadSelected,
+    includeShared
   );
   const activeSelectedIdSet = new Set(activeKindRule.application_ids);
 
@@ -611,6 +632,7 @@ function RoleApplicationScopeEditor({
           return {
             kind,
             mode: rule.mode,
+            include_shared: rule.mode !== 'unrestricted' && rule.include_shared,
             application_ids:
               rule.mode === 'unrestricted' ? [] : [...rule.application_ids]
           };
@@ -689,8 +711,8 @@ function RoleApplicationScopeEditor({
   const handleModeChange = (nextMode: SettingsRoleApplicationScopeMode) => {
     if (!canEdit || !activeKind) return;
     updateKindRule(activeKind, (current) => ({
-      mode: nextMode,
-      application_ids: current.application_ids
+      ...current,
+      mode: nextMode
     }));
     list.setPage(1);
   };
@@ -714,20 +736,21 @@ function RoleApplicationScopeEditor({
   };
 
   const tableColumns: ColumnsType<ScopeItem> = [
-    ...applicationColumns(),
+    ...applicationColumns(activeSelectedIdSet, includeShared ? 'combined' : 'manual'),
     {
       title: i18nText('settings', 'application_allowlist.column_action'),
       key: 'action',
-      render: (_, record) => (
-        <Button
-          type="link"
-          danger
-          disabled={!canEdit}
-          onClick={() => handleToggleApplications([record.id], false)}
-        >
-          {i18nText('settings', 'auto.extension_upload_remove')}
-        </Button>
-      )
+      render: (_, record) =>
+        activeSelectedIdSet.has(record.id) ? (
+          <Button
+            type="link"
+            danger
+            disabled={!canEdit}
+            onClick={() => handleToggleApplications([record.id], false)}
+          >
+            {i18nText('settings', 'auto.remove')}
+          </Button>
+        ) : null
     }
   ];
 
@@ -745,6 +768,9 @@ function RoleApplicationScopeEditor({
           (item) =>
             item.kind === activeKind &&
             activeSelectedIdSet.has(item.id) &&
+            // Saved and shared entries belong to the server, possibly on another page.
+            !savedIds.has(item.id) &&
+            !(includeShared && item.shared) &&
             !serverPageIds.has(item.id) &&
             (!needle ||
               [item.name, item.description, item.extension_slug].some((text) =>
@@ -754,7 +780,10 @@ function RoleApplicationScopeEditor({
       : [];
   const pageItems = [
     ...localItems,
-    ...serverItems.filter((item) => activeSelectedIdSet.has(item.id))
+    ...serverItems.filter(
+      (item) =>
+        activeSelectedIdSet.has(item.id) || (includeShared && item.shared)
+    )
   ];
   const hasMore = loadSelected && Boolean(applicationsQuery.data?.has_more);
   const emptyTableDescription = appliedQuery
@@ -791,7 +820,10 @@ function RoleApplicationScopeEditor({
       <div className="role-application-scope__body">
         <div className="role-application-scope__kinds">
           <Tree<TreeMetaNode>
-            aria-label={i18nText('settings', 'application_allowlist.kinds_aria_label')}
+            aria-label={i18nText(
+              'settings',
+              'application_allowlist.kinds_aria_label'
+            )}
             blockNode
             showIcon={false}
             treeData={treeData}
@@ -818,9 +850,7 @@ function RoleApplicationScopeEditor({
                     getRuleForKind(childKind).mode !== 'unrestricted'
                 ).length;
                 return (
-                  <div
-                    className="role-application-scope__tree-row role-application-scope__tree-row--group"
-                  >
+                  <div className="role-application-scope__tree-row role-application-scope__tree-row--group">
                     <span className="role-application-scope__kind-label">
                       {node.label}
                     </span>
@@ -929,16 +959,22 @@ function RoleApplicationScopeEditor({
                 <div className="role-application-scope__toolbar">
                   <ApplicationSearch list={list} />
                   <div className="role-application-scope__toolbar-right">
-                    <Typography.Text
-                      type="secondary"
-                      className="role-application-scope__selected-count"
-                    >
-                      {i18nText(
-                        'settings',
-                        'application_allowlist.selected_count',
-                        { count: activeKindRule.application_ids.length }
-                      )}
-                    </Typography.Text>
+                    <label htmlFor={sharingId}>
+                      {i18nText('settings', 'application_allowlist.include_shared')}
+                    </label>
+                    <Switch
+                      id={sharingId}
+                      checked={activeKindRule.include_shared}
+                      disabled={!canEdit}
+                      onChange={(checked) => {
+                        if (!canEdit || !activeKind) return;
+                        updateKindRule(activeKind, (current) => ({
+                          ...current,
+                          include_shared: checked
+                        }));
+                        list.setPage(1);
+                      }}
+                    />
                     <Button
                       icon={<PlusOutlined />}
                       disabled={!canEdit}

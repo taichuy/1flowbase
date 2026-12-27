@@ -785,3 +785,44 @@ test('locale pairs require nonblank leaves and the same interpolation inputs, no
     'empty-translation:blank', 'interpolation-mismatch:absent', 'interpolation-mismatch:name'
   ]);
 });
+
+test('static consumers catch bilingual deletion even when the last key disappears', (t) => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-missing-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const owner = 'web/app/src/features/example';
+  writeI18nPair(repoRoot, owner, {}, {});
+  writeFile(repoRoot, 'web/app/src/shared/i18n/app-i18n.ts', [
+    "import exampleZh from '../../features/example/i18n/zh_Hans.json';",
+    'const resources = { example: exampleZh };'
+  ].join('\n'));
+  writeFile(repoRoot, `${owner}/Page.tsx`, [
+    "const { t } = useTranslation('example');",
+    "t('actions.missing');",
+    "i18nText('example', 'title');",
+    "const status = 'pending';",
+    't(`status.${status}`);',
+    "other.t('unrelated');",
+    "t('from_another_bundle', { ns: 'other' });",
+    "t('optional', { defaultValue: 'Optional' });",
+    "// t('retired');"
+  ].join('\n'));
+  const errors = collectI18nHygieneFindings({ repoRoot }).filter(f => f.severity === 'error');
+  assert.deepEqual(errors.map(f => [f.rule, f.key, f.line]).sort(), [
+    ['missing-i18n-key', 'actions.missing', 2],
+    ['missing-i18n-key', 'title', 3]
+  ]);
+});
+
+test('nested frontend messages count as references and report missing targets', (t) => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-nested-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const owner = 'web/app/src/features/example';
+  writeI18nPair(repoRoot, owner,
+    { action: '删除', button: '$t(action)' },
+    { action: 'Delete', button: '$t(removed)' });
+  writeFile(repoRoot, `${owner}/Page.tsx`, "const labelKey = 'button';");
+  const findings = collectI18nHygieneFindings({ repoRoot });
+  assert.deepEqual(findings.map(f => [f.rule, f.key, f.locale, f.severity]), [
+    ['missing-i18n-key', 'removed', 'en_US', 'error']
+  ]);
+});

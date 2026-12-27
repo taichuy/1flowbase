@@ -2,18 +2,30 @@ import {
   takeDocumentSessionDiscovery,
   discardDocumentSessionDiscovery
 } from './document-start-discovery';
-import {
-  clearEarlyConsoleStartupState,
-  startEarlyConsoleStartupFlight
-} from './early-console-startup-flight';
 import type { AuthSnapshot } from '../../../state/auth-store';
 import { fetchCurrentMe, fetchCurrentSession } from './session';
 
 export type AuthSessionDiscovery =
   | { status: 'authenticated'; snapshot: AuthSnapshot }
-  | { status: 'anonymous' };
+  | { status: 'anonymous' }
+  | { status: 'unavailable' };
 
 let discoveryFlight: Promise<AuthSessionDiscovery> | undefined;
+let startupGeneration = 0;
+
+// Snapshot storage and console requests are not part of anonymous discovery.
+// Start them alongside shell loading; a discovery reset retires a pending module import.
+export function prepareConsoleStartup(snapshot: AuthSnapshot, path?: string) {
+  if (import.meta.env.VITEST) return;
+  const generation = ++startupGeneration;
+  void import('./early-console-startup-flight')
+    .then((flight) => {
+      if (generation === startupGeneration)
+        flight.startEarlyConsoleStartupFlight(snapshot, path);
+    })
+    .catch(() => undefined);
+}
+
 let resetPrewarmCallback: (() => void) | undefined;
 
 export function startAuthSessionDiscovery(): Promise<AuthSessionDiscovery> {
@@ -24,7 +36,13 @@ export function startAuthSessionDiscovery(): Promise<AuthSessionDiscovery> {
 export function resetAuthSessionDiscovery() {
   discoveryFlight = undefined;
   resetPrewarmCallback?.();
-  clearEarlyConsoleStartupState();
+  const generation = ++startupGeneration;
+  void import('./early-console-startup-flight')
+    .then((flight) => {
+      if (generation === startupGeneration)
+        flight.clearEarlyConsoleStartupState();
+    })
+    .catch(() => undefined);
   discardDocumentSessionDiscovery();
 }
 
@@ -39,7 +57,7 @@ function finishAuthenticated(
     availableRoles: session.available_roles
   };
   if (!import.meta.env.VITEST) {
-    startEarlyConsoleStartupFlight(snapshot);
+    prepareConsoleStartup(snapshot);
     void Promise.all([
       import('../../../app/bootstrap/frontstage-startup-prefetch').then((m) => {
         resetPrewarmCallback = m.discardPrewarmedAuthenticatedQueryClient;
@@ -54,24 +72,28 @@ function finishAuthenticated(
 async function discoverAuthSession(): Promise<AuthSessionDiscovery> {
   try {
     const docSession = takeDocumentSessionDiscovery();
-    if (typeof window !== 'undefined' && /^\/sign-in\/?$/u.test(window.location.pathname)) {
+    if (
+      typeof window !== 'undefined' &&
+      /^\/sign-in\/?$/u.test(window.location.pathname)
+    ) {
       const session = await (docSession ?? fetchCurrentSession());
-      return finishAuthenticated(session, await fetchCurrentMe());
+      const me = await fetchCurrentMe().catch(() => null);
+      return me ? finishAuthenticated(session, me) : { status: 'unavailable' };
     }
     const [sRes, mRes] = await Promise.allSettled([
       docSession ?? Promise.resolve().then(() => fetchCurrentSession()),
       Promise.resolve().then(() => fetchCurrentMe())
     ]);
-    if (
-      sRes.status !== 'fulfilled' ||
-      mRes.status !== 'fulfilled' ||
-      !sRes.value ||
-      !mRes.value
-    ) {
-      return { status: 'anonymous' };
-    }
+    if (sRes.status === 'rejected') throw sRes.reason;
+    if (mRes.status === 'rejected') return { status: 'unavailable' };
+    if (!sRes.value || !mRes.value) return { status: 'unavailable' };
     return finishAuthenticated(sRes.value, mRes.value);
-  } catch {
-    return { status: 'anonymous' };
+  } catch (error) {
+    return typeof error === 'object' &&
+      error !== null &&
+      'status' in error &&
+      error.status === 401
+      ? { status: 'anonymous' }
+      : { status: 'unavailable' };
   }
 }

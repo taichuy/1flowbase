@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { Plugin, ViteDevServer } from 'vite';
+import type { Connect, Plugin, ViteDevServer } from 'vite';
 
 import {
   pruneDevGenerationCaches,
@@ -249,6 +249,32 @@ async function waitForCriticalInteropCache(
     : new Error('critical CommonJS optimization timed out');
 }
 
+// A failed transform is broadcast to every HMR client. Reject requests for
+// local configuration before Vite's module loader, not in its error handler.
+export function devConfigRequestGuard(
+  proxyPrefixes: readonly string[]
+): Connect.NextHandleFunction {
+  return (request, response, next) => {
+    const url = request.url ?? '';
+    const query = url.indexOf('?');
+    let pathname = query < 0 ? url : url.slice(0, query);
+    if (pathname.includes('%')) {
+      try {
+        pathname = decodeURIComponent(pathname);
+      } catch {
+        return next();
+      }
+    }
+    if (
+      !/(?:^|[\\/])(?:vite\.config\.[cm]?[jt]s|\.env(?:\.[^/\\]+)?)$/iu.test(pathname) ||
+      proxyPrefixes.some((prefix) => url.startsWith(prefix))
+    ) return next();
+    response.statusCode = 404;
+    response.setHeader('cache-control', 'no-store');
+    response.end();
+  };
+}
+
 function attachReadinessMiddleware(
   server: ViteDevServer,
   receipt: DevRuntimeReceipt
@@ -375,6 +401,25 @@ function attachPreReadyTrafficGate(
   });
 }
 
+// Vite generates a full inline identity map for untransformed JS. Optimizer
+// maps already exist on disk; raw Monaco worker libraries need no identity map.
+export function dependencyMapTransform(cacheDir: string) {
+  const deps = `${cacheDir.replaceAll('\\', '/')}/deps/`;
+  return (code: string, id: string) => {
+    const [file] = id.split('?');
+    if (!file?.endsWith('.js')) return null;
+    const optimized = file.startsWith(deps);
+    if (!optimized && !file.includes('/node_modules/monaco-editor/esm/'))
+      return null;
+    const external =
+      optimized && fs.existsSync(`${file}.map`)
+        ? `//# sourceMappingURL=${path.basename(file)}.map`
+        : '';
+    // A changed transform result and empty mappings opt out of Vite's fallback.
+    return { code: `${code}\n${external}`, map: { mappings: '' } };
+  };
+}
+
 function oneFlowbaseDevRuntimePlugin({
   root,
   mode,
@@ -420,12 +465,27 @@ function oneFlowbaseDevRuntimePlugin({
         });
     });
   };
+  let transformDependency:
+    | ReturnType<typeof dependencyMapTransform>
+    | undefined;
   let runtimeLogger: ViteDevServer['config']['logger'] | null = null;
   let releaseGeneration: (() => Promise<void>) | null = null;
   return {
     name: '1flowbase-dev-runtime',
     enforce: 'pre',
+    ...(command === 'serve'
+      ? {
+          transform: {
+            filter: { id: /\.js(?:\?|$)/u },
+            handler(code: string, id: string) {
+              return transformDependency?.(code, id);
+            }
+          }
+        }
+      : {}),
     async configResolved(config) {
+      if (command === 'serve')
+        transformDependency = dependencyMapTransform(config.cacheDir);
       if (
         command === 'serve' &&
         config.cacheDir ===
@@ -484,6 +544,9 @@ function oneFlowbaseDevRuntimePlugin({
           { state: 'Building' as DevRuntimeState, at: new Date().toISOString() }
         ]
       };
+      server.middlewares.use(
+        devConfigRequestGuard(Object.keys(server.config.server.proxy ?? {}))
+      );
       attachReadinessMiddleware(server, receipt);
       if (hmrProbeFile) attachHmrProbeMiddleware(server, hmrProbeFile);
       attachRecoveryProbeMiddleware(

@@ -32,6 +32,7 @@ const TEST_ROOT_USER_ID: Uuid = Uuid::from_u128(0x333333333333333333333333333333
 
 #[derive(Default)]
 struct ApplicationPublicApiTestRepositoryInner {
+    shared: BTreeSet<Uuid>,
     applications: HashMap<Uuid, domain::ApplicationRecord>,
     event_definitions: HashMap<Uuid, domain::event_center::EventDefinitionRecord>,
     registered_event_catalog: Vec<domain::event_center::EventCatalogEntry>,
@@ -40,6 +41,9 @@ struct ApplicationPublicApiTestRepositoryInner {
     conversations:
         HashMap<(Uuid, Uuid, String, String), conversations::ApplicationPublicConversationRecord>,
     run_conversations: HashMap<Uuid, Uuid>,
+    key_holder: Option<domain::UserRecord>,
+    workspace_access_denied: bool,
+    key_role_policies: HashMap<String, (domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
     actor_permissions: Vec<String>,
     application_policies: Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
     mappings: HashMap<Uuid, mapping::ApplicationApiMappingDraft>,
@@ -88,6 +92,15 @@ pub struct ApplicationPublicApiTestRepository {
 }
 
 impl ApplicationPublicApiTestRepository {
+    pub fn set_shared_for_test(&self, id: Uuid, shared: bool) {
+        let mut inner = self.inner.lock().unwrap();
+        if shared {
+            inner.shared.insert(id);
+        } else {
+            inner.shared.remove(&id);
+        }
+    }
+
     /// Inject a dependency fault after authentication, at a real native-run repository port.
     pub fn set_native_repository_failure(
         &self,

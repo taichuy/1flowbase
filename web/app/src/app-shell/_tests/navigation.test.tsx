@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { seedAccessFixture } from '../../test/fixtures/console-access';
 vi.mock('../../shared/api/system-metadata', () => ({
   useSystemMetadata: () => ({
@@ -179,7 +180,7 @@ describe('Navigation', () => {
       }
     ]);
     renderNavigation('/route/pages/overview');
-    const navigation = await screen.findByRole('navigation', { name: 'Primary' });
+    const navigation = await screen.findByRole('navigation', { name: '主导航' });
     expect(
       await within(navigation).findByRole('link', { name: '账号' })
     ).toHaveAttribute('href', '/route');
@@ -193,6 +194,7 @@ describe('Navigation', () => {
       within(drawer).getByRole('link', { name: 'Custom page' })
     ).toBeInTheDocument();
     await act(() => appI18n.changeLanguage('en_US'));
+    expect(navigation).toHaveAccessibleName('Primary');
     expect(
       await within(navigation).findByRole('link', { name: 'Account' })
     ).toBeInTheDocument();
@@ -200,6 +202,54 @@ describe('Navigation', () => {
     expect(
       await within(drawer).findByRole('link', { name: 'Overview' })
     ).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('uses shell copy for untitled topbar pages before frontstage loads', async () => {
+    resetAuthStore();
+    useAuthStore.getState().setAuthenticated({
+      csrfToken: 'csrf',
+      me: null,
+      actor: {
+        id: 'navigation-actor',
+        account: 'member',
+        effective_display_role: 'member',
+        current_workspace_id: 'navigation-workspace'
+      }
+    });
+    frontstageNavigationApi.fetchFrontstagePageTree.mockResolvedValueOnce([
+      {
+        id: 'blank',
+        title: '',
+        kind: 'page',
+        placement: 'topbar',
+        slug: 'blank'
+      }
+    ]);
+    const bundles = (['zh_Hans', 'en_US'] as const).map((locale) => {
+      const data = appI18n.getResourceBundle(locale, 'frontstage');
+      appI18n.removeResourceBundle(locale, 'frontstage');
+      return { locale, data };
+    });
+    const client = new QueryClient();
+    const view = render(
+      <QueryClientProvider client={client}>
+        <Navigation pathname="/me" useRouterLinks={false} />
+      </QueryClientProvider>
+    );
+    try {
+      expect(
+        await screen.findByRole('link', { name: '未命名页面' })
+      ).toHaveAttribute('href', '/blank');
+      await act(() => appI18n.changeLanguage('en_US'));
+      expect(
+        await screen.findByRole('link', { name: 'Unnamed page' })
+      ).toHaveAttribute('href', '/blank');
+    } finally {
+      view.unmount();
+      client.clear();
+      for (const { locale, data } of bundles)
+        appI18n.addResourceBundle(locale, 'frontstage', data);
+    }
   });
 
   test('marks navigation interactive only after both menus and runtime labels are ready', async () => {
@@ -301,7 +351,7 @@ describe('Navigation', () => {
 
     renderNavigation('/sales/pages/page-sales/tabs/tab-1');
 
-    const nav = await screen.findByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: '主导航' });
     expect(
       await within(nav).findByRole('link', { name: '销售' })
     ).toHaveAttribute('href', '/sales');
@@ -473,7 +523,7 @@ describe('Navigation', () => {
 
     renderNavigation('/templates');
 
-    const nav = await screen.findByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: '主导航' });
     expect(nav).toHaveClass('app-shell-navigation');
     expect(within(nav).getByRole('menu')).toHaveClass('app-shell-menu');
     const addMenuButton = await within(nav).findByRole('button', {
@@ -539,7 +589,7 @@ describe('Navigation', () => {
 
     renderNavigation('/embedded-apps');
 
-    const nav = await screen.findByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: '主导航' });
 
     expect(within(nav).queryByRole('link', { name: '工作台' })).not.toBeInTheDocument();
     expect(
@@ -581,7 +631,7 @@ describe('Navigation', () => {
 
     renderNavigation('/embedded-apps');
 
-    const nav = await screen.findByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: '主导航' });
     await waitFor(() => {
       expect(
         within(nav).queryByRole('link', { name: '工作台' })
@@ -604,7 +654,7 @@ describe('Navigation', () => {
 
     renderNavigation('/embedded-apps');
 
-    const nav = await screen.findByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: '主导航' });
     expect(
       await within(nav).findByText('控制台导航加载失败')
     ).toBeInTheDocument();

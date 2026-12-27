@@ -82,6 +82,29 @@ async fn plugin_management_service_uninstalls_family_without_deleting_durable_re
             .unwrap(),
     );
 
+    let family_status = || async {
+        service
+            .list_families(
+                repository.actor.user_id,
+                PluginCatalogFilter::default(),
+                requested_locales(),
+            )
+            .await
+            .unwrap()
+            .entries[0]
+            .installation_status
+    };
+    use crate::plugin_management::OfficialPluginInstallStatus::{Assigned, Uninstalled};
+    let refresh = || {
+        service.refresh_current_node_artifact(
+            crate::plugin_management::RefreshCurrentNodePluginArtifactCommand {
+                actor_user_id: repository.actor.user_id,
+                installation_id: current_installation,
+            },
+        )
+    };
+    assert_eq!(family_status().await, Assigned);
+
     let task = service
         .delete_family(DeletePluginFamilyCommand {
             actor_user_id: repository.actor.user_id,
@@ -142,6 +165,10 @@ async fn plugin_management_service_uninstalls_family_without_deleting_durable_re
     );
     assert_eq!(repository.pending_artifact_cleanup_count().await, 0);
 
+    assert_eq!(family_status().await, Uninstalled);
+    refresh().await.unwrap();
+    assert_eq!(family_status().await, Uninstalled);
+
     let repeated_task = service
         .delete_family(DeletePluginFamilyCommand {
             actor_user_id: repository.actor.user_id,
@@ -167,6 +194,7 @@ async fn plugin_management_service_uninstalls_family_without_deleting_durable_re
         .await
         .unwrap();
 
+    assert_eq!(family_status().await, Assigned);
     assert_eq!(reinstalled.installation.id, current_installation);
     assert_eq!(
         reinstalled.installation.desired_state,

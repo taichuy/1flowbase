@@ -270,8 +270,8 @@
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
-      "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "editorNotice is a conditional ReactNode slot, not a newly defined component type; the shared workspace places it next to the editor. The permission decision is outside this review.",
+      "sourceSha256": "be12b10549bdc0aa5a4d35ad757804616bc13403f3abbe0f141a5016b5b9539c",
+      "reason": "The editorNotice slot includes a retry action for the selected tab. BlockSourceStudio and StudioContent render the node directly without a memo boundary or subscription keyed by element identity. The runtime fixture covers retry and tab state.",
       "evidence": [
         {
           "file": "web/app/src/shared/code-block/BlockStudioWorkspace.tsx",
@@ -283,92 +283,95 @@
         }
       ],
       "targets": [
-        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+        "1c48f43bfb65e46a267bb7aef685a53c5eab0f928f841b079f91c2b37cf98d27"
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
+      "sourceSha256": "be12b10549bdc0aa5a4d35ad757804616bc13403f3abbe0f141a5016b5b9539c",
       "reason": "The run revision is an explicit Run event result, not a pure projection of activeBlockId. A block-tab switch or Drawer reopen resets the old run revision even when there is no Run event. The run and save controls in the Drawer runtime suite show that starting a run is independent of save persistence.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
+          "sha256": "38fba14875140dde7038a528104d514f979103586d09e8477ce6b9a8906c595c",
           "witnesses": [
-            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26",
-            "3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588",
-            "ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73",
-            "aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7",
-            "b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617",
-            "bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575",
-            "beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94",
-            "c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d",
-            "e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"
+            "043fa6fc026df32416ff5ff366a007926b4bcbf6327ddc05f9b17acc2a133d51",
+            "282ebeb24a9597bb1b6ddd719e30a6b1a1a6fe1661da54e20d156773e4519fc8",
+            "3e8c803c22a69d4f2a893fbe4984bea8ff28ce6478ae632bc037735ffe7e9e8c",
+            "65f7b13134b8c1aaa5e14354bde11b58f9c2ba628b1f790015d408cab6c883d1",
+            "6ed2995f223a6ef3d7dfbd3991567a5f8b466094bcd2efd890aac7c8d9099f5b",
+            "845c0d4e61227c23de98cec422de6b5dcdd9eb924b124ddf324e88edbf5574fa",
+            "9486f94f04052fcf1e9cbbd73585584e737fc4be8b5a0a9f92e4a695aa36110a",
+            "967099ac073e81e1794b2aa937e028a6a04195b6418aa5434bac62d8f26f9421",
+            "9ed9edeb95a17d84eb8b114158154582453915d2f3e3591206a6f823ba0936b9",
+            "cff567fc1c52e59b81b0837dce795c25c29a37a7e1e5e2046b38860917850335"
           ]
         }
       ],
       "targets": [
-        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+        "1c48f43bfb65e46a267bb7aef685a53c5eab0f928f841b079f91c2b37cf98d27"
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
+      "sourceSha256": "be12b10549bdc0aa5a4d35ad757804616bc13403f3abbe0f141a5016b5b9539c",
       "reason": "The run revision is an explicit Run event result, not a pure projection of activeBlockId. A block-tab switch or Drawer reopen resets the old run revision even when there is no Run event. The run and save controls in the Drawer runtime suite show that starting a run is independent of save persistence.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
+          "sha256": "38fba14875140dde7038a528104d514f979103586d09e8477ce6b9a8906c595c",
           "witnesses": [
-            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26",
-            "3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588",
-            "ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73",
-            "aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7",
-            "b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617",
-            "bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575",
-            "beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94",
-            "c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d",
-            "e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"
+            "043fa6fc026df32416ff5ff366a007926b4bcbf6327ddc05f9b17acc2a133d51",
+            "282ebeb24a9597bb1b6ddd719e30a6b1a1a6fe1661da54e20d156773e4519fc8",
+            "3e8c803c22a69d4f2a893fbe4984bea8ff28ce6478ae632bc037735ffe7e9e8c",
+            "65f7b13134b8c1aaa5e14354bde11b58f9c2ba628b1f790015d408cab6c883d1",
+            "6ed2995f223a6ef3d7dfbd3991567a5f8b466094bcd2efd890aac7c8d9099f5b",
+            "845c0d4e61227c23de98cec422de6b5dcdd9eb924b124ddf324e88edbf5574fa",
+            "9486f94f04052fcf1e9cbbd73585584e737fc4be8b5a0a9f92e4a695aa36110a",
+            "967099ac073e81e1794b2aa937e028a6a04195b6418aa5434bac62d8f26f9421",
+            "9ed9edeb95a17d84eb8b114158154582453915d2f3e3591206a6f823ba0936b9",
+            "cff567fc1c52e59b81b0837dce795c25c29a37a7e1e5e2046b38860917850335"
           ]
         }
       ],
       "targets": [
-        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+        "1c48f43bfb65e46a267bb7aef685a53c5eab0f928f841b079f91c2b37cf98d27"
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/no-reset-all-state-on-prop-change",
-      "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
+      "sourceSha256": "be12b10549bdc0aa5a4d35ad757804616bc13403f3abbe0f141a5016b5b9539c",
       "reason": "The effect resets only the run revision when the active block changes or the Drawer opens; it does not reset the draft or remount the editor. The runtime test asserts that running a draft does not save it.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
+          "sha256": "38fba14875140dde7038a528104d514f979103586d09e8477ce6b9a8906c595c",
           "witnesses": [
-            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26",
-            "3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588",
-            "ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73",
-            "aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7",
-            "b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617",
-            "bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575",
-            "beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94",
-            "c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d",
-            "e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"
+            "043fa6fc026df32416ff5ff366a007926b4bcbf6327ddc05f9b17acc2a133d51",
+            "282ebeb24a9597bb1b6ddd719e30a6b1a1a6fe1661da54e20d156773e4519fc8",
+            "3e8c803c22a69d4f2a893fbe4984bea8ff28ce6478ae632bc037735ffe7e9e8c",
+            "65f7b13134b8c1aaa5e14354bde11b58f9c2ba628b1f790015d408cab6c883d1",
+            "6ed2995f223a6ef3d7dfbd3991567a5f8b466094bcd2efd890aac7c8d9099f5b",
+            "845c0d4e61227c23de98cec422de6b5dcdd9eb924b124ddf324e88edbf5574fa",
+            "9486f94f04052fcf1e9cbbd73585584e737fc4be8b5a0a9f92e4a695aa36110a",
+            "967099ac073e81e1794b2aa937e028a6a04195b6418aa5434bac62d8f26f9421",
+            "9ed9edeb95a17d84eb8b114158154582453915d2f3e3591206a6f823ba0936b9",
+            "cff567fc1c52e59b81b0837dce795c25c29a37a7e1e5e2046b38860917850335"
           ]
         }
       ],
       "targets": [
-        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+        "1c48f43bfb65e46a267bb7aef685a53c5eab0f928f841b079f91c2b37cf98d27"
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/rerender-memo-with-default-value",
-      "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "The optional empty pageBlocks array is only passed through to the resource panel, not used as a memo or effect dependency in the Drawer. The consumer reads the list for variable sources.",
+      "sourceSha256": "be12b10549bdc0aa5a4d35ad757804616bc13403f3abbe0f141a5016b5b9539c",
+      "reason": "The optional pageBlocks default is read by the trial-block lookup and the resource panel. Neither reads array identity as a subscription or memo key. The runtime test covers selecting the trial block after Run.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
@@ -381,7 +384,7 @@
         }
       ],
       "targets": [
-        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+        "1c48f43bfb65e46a267bb7aef685a53c5eab0f928f841b079f91c2b37cf98d27"
       ]
     },
     {
@@ -510,9 +513,18 @@
         },
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
+          "sha256": "38fba14875140dde7038a528104d514f979103586d09e8477ce6b9a8906c595c",
           "witnesses": [
-            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26"
+            "043fa6fc026df32416ff5ff366a007926b4bcbf6327ddc05f9b17acc2a133d51",
+            "282ebeb24a9597bb1b6ddd719e30a6b1a1a6fe1661da54e20d156773e4519fc8",
+            "3e8c803c22a69d4f2a893fbe4984bea8ff28ce6478ae632bc037735ffe7e9e8c",
+            "65f7b13134b8c1aaa5e14354bde11b58f9c2ba628b1f790015d408cab6c883d1",
+            "6ed2995f223a6ef3d7dfbd3991567a5f8b466094bcd2efd890aac7c8d9099f5b",
+            "845c0d4e61227c23de98cec422de6b5dcdd9eb924b124ddf324e88edbf5574fa",
+            "9486f94f04052fcf1e9cbbd73585584e737fc4be8b5a0a9f92e4a695aa36110a",
+            "967099ac073e81e1794b2aa937e028a6a04195b6418aa5434bac62d8f26f9421",
+            "9ed9edeb95a17d84eb8b114158154582453915d2f3e3591206a6f823ba0936b9",
+            "cff567fc1c52e59b81b0837dce795c25c29a37a7e1e5e2046b38860917850335"
           ]
         }
       ],

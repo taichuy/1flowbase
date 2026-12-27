@@ -392,7 +392,7 @@ async fn dependency_read_cannot_lend_its_unrestricted_scope_to_a_replace_grant()
                     operation_id("replace_application_js_dependency_selection"),
                     ScopeAll,
                 )]),
-                RoleApplicationScope(
+                RoleApplicationScope::new(
                     [(
                         domain::ApplicationKind::AgentFlow,
                         domain::RoleApplicationKindScope::Allowlist(Default::default()),

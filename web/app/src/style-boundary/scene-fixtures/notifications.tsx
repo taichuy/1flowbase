@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from 'react';
-import { NotificationSceneEventSource } from './notifications/data';
 import { NotificationBell } from '../../features/notifications/components/NotificationBell';
 import { NotificationLogs } from '../../features/settings/pages/notifications/NotificationLogs';
 import { NotificationsPage } from '../../features/settings/pages/notifications/NotificationsPage';
@@ -18,9 +17,6 @@ export function NotificationInboxStyleBoundaryScene({
 }: { selectChannel?: boolean; width?: number } = {}) {
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const originalEventSource = globalThis.EventSource;
-    globalThis.EventSource =
-      NotificationSceneEventSource as unknown as typeof EventSource;
     localStorage.setItem(
       `resizable-drawer:width:${window.location.pathname}`,
       String(width)
@@ -39,10 +35,7 @@ export function NotificationInboxStyleBoundaryScene({
     });
     if (selectChannel)
       observer.observe(document.body, { childList: true, subtree: true });
-    return () => {
-      observer.disconnect();
-      globalThis.EventSource = originalEventSource;
-    };
+    return () => observer.disconnect();
   }, [selectChannel, width]);
   return (
     <div ref={root} data-testid="notification-bell-scene">

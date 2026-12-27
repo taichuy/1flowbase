@@ -44,4 +44,5 @@ plugin-framework = { path = "../../plugin-framework" }
 storage-durable-postgres = { path = "../../storage/durable/postgres" }
 storage-ephemeral = { path = "../../storage/ephemeral" }
 [dev-dependencies]
+api-host-kernel = { path = "../kernel", features = ["test-support"] }
 postgres-test-support={path="../../postgres-test-support"}

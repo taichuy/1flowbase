@@ -37,7 +37,10 @@ export function resolveNativeBlockScrollOwner(
   let candidate = root.parentElement;
   while (candidate) {
     if (candidate.hasAttribute('data-flowbase-frontstage-scroll-owner')) {
-      return candidate;
+      return (
+        candidate.closest<HTMLElement>('[data-flowbase-page-viewport]') ??
+        candidate
+      );
     }
     const overflowY = window.getComputedStyle(candidate).overflowY;
     if (

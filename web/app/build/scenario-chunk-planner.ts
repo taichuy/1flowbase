@@ -257,11 +257,16 @@ export const scenarioCodeSplitting = {
       test: /[\\/]src[\\/]features[\\/]frontstage[\\/](?:pages[\\/](?:FrontStagePage\.tsx$|frontstage-page[\\/](?:controllers[\\/]|block-catalog-helpers\.ts$|page-action-helpers\.ts$))|state[\\/]|hooks[\\/](?!_tests|runtime-i18n[\\/]|use-frontstage-page-tree-mutations\.ts$)|components[\\/](?:PageCanvas\.tsx$|FrontstagePageTabs\.tsx$|canvas[\\/]|page-canvas[\\/]|data-blocks[\\/]DataBlockPageProvider\.tsx$))/u,
       priority: 4
     },
+    {
+      name: 'console-startup-flight',
+      test: /[\\/]features[\\/]auth[\\/]api[\\/](?:bootstrap-snapshot|early-console-startup-flight)\.ts$/u,
+      priority: 24
+    },
     // HTML starts discovery independently. Co-locate the lightweight anonymous
     // entry; authenticated/MCP/custom imports remain real dynamic boundaries.
     {
       name: 'auth-anonymous',
-      test: /[\\/]src[\\/](?:bootstrap\.ts|main\.tsx|app[\\/](?:AnonymousAppRuntime|ApplicationRuntimeBootstrap)\.tsx|shared[\\/]api[\\/]system-metadata-seed\.ts|features[\\/]auth[\\/]api[\\/]early-console-startup-flight\.ts)$|vite[\\/]modulepreload-polyfill(?:\.js)?$/u,
+      test: /[\\/]src[\\/](?:bootstrap\.ts|main\.tsx|app[\\/](?:AnonymousAppRuntime|ApplicationRuntimeBootstrap)\.tsx|shared[\\/]api[\\/]system-metadata-seed\.ts)$|vite[\\/]modulepreload-polyfill(?:\.js)?$/u,
       priority: 25
     },
     // Coalesced authenticated Ant Design shell/chrome primitives (zero table/list/tour/picker).

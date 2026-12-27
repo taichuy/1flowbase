@@ -153,3 +153,31 @@ mod run_archive_import;
 mod run_detail_response;
 mod runtime_helpers;
 mod start_node_response;
+
+#[test]
+fn log_reprice_schemas_match_the_serialized_counters() {
+    use control_plane::agent_logs::AgentLogsRepriceSummary;
+    use interface_runtime::InterfaceContract;
+    use log_reprice::RepriceOutput;
+    use utoipa::PartialSchema;
+
+    let counters = serde_json::to_value(AgentLogsRepriceSummary::default()).expect("summary");
+    let managed = RepriceOutput::managed_projection_schema().expect("managed schema");
+    let openapi = serde_json::to_value(RepriceOutput::schema()).expect("OpenAPI schema");
+    for schema in [managed, openapi] {
+        let properties = schema["properties"].as_object().expect("properties");
+        let required = schema["required"].as_array().expect("required counters");
+        assert_eq!(schema["additionalProperties"], false);
+        assert_eq!(
+            properties.len(),
+            counters.as_object().expect("counters").len()
+        );
+        assert_eq!(required.len(), properties.len());
+        for (key, property) in properties {
+            assert_eq!(counters[key], 0);
+            assert!(required.iter().any(|field| field == key));
+            assert_eq!(property["type"], "integer");
+            assert_eq!(property["minimum"].as_f64(), Some(0.0));
+        }
+    }
+}

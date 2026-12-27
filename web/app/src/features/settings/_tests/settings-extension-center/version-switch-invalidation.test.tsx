@@ -5,7 +5,6 @@ import { expect, test, vi } from 'vitest';
 import {
   click,
   extensionsApi,
-  installedEntry,
   renderSection,
   setupExtensionCenterFixture
 } from './fixture';
@@ -13,9 +12,7 @@ import {
 setupExtensionCenterFixture();
 
 test('confirming a version switch invalidates previously cached instance and tool pages', async () => {
-  extensionsApi.switchSettingsPluginFamilyVersion.mockResolvedValue(
-    installedEntry
-  );
+  extensionsApi.switchSettingsPluginFamilyVersion.mockResolvedValue({status: 'succeeded'});
   const mcpManagementApi = await vi.importActual<
     typeof import('../../api/mcp-management')
   >('../../api/mcp-management');
@@ -41,7 +38,7 @@ test('confirming a version switch invalidates previously cached instance and too
   ).not.toHaveBeenCalled();
   await act(async () => {
     await vi.mocked(Modal.confirm).mock.calls.at(-1)?.[0].onOk?.();
-    // mutateAsync awaits refetches, but observer notifications are scheduled separately.
+    // The confirmation closes immediately; wait for mutation observers separately.
     await new Promise<void>((resolve) => notifyManager.schedule(resolve));
   });
   expect(extensionsApi.switchSettingsPluginFamilyVersion).toHaveBeenCalledWith(

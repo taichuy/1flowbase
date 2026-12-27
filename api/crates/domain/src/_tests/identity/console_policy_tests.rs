@@ -74,3 +74,19 @@ fn canonical_plugin_group_preserves_full_custom_and_disabled_authorization() {
     );
     assert!(!check(legacy, &allowed));
 }
+
+#[test]
+fn console_ids_parse_like_try_from_without_trimming() {
+    use crate::console_policy::ConsolePolicyGroupId;
+
+    for value in ["system.applications", " application_list", "bad/id"] {
+        assert_eq!(
+            value.parse::<ConsolePolicyGroupId>(),
+            ConsolePolicyGroupId::try_from(value)
+        );
+        assert_eq!(
+            value.parse::<ConsoleOperationId>(),
+            ConsoleOperationId::try_from(value)
+        );
+    }
+}

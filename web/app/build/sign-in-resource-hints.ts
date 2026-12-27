@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { motionDocument } from './sign-in-motion-document.ts';
+import { motionDocument, openingStyles } from './sign-in-motion-document.ts';
 
 /** Static reachability only: a lazy route, worker or form is not a visual dependency. */
 export function signInPreloads(
@@ -55,6 +55,18 @@ export function signInResourceHintsPlugin(): Plugin {
       base = config.base;
       root = config.root;
       building = config.command === 'build';
+    },
+    // Both entry documents own their opening styles. The motion document
+    // minifies these with its scene CSS; React reuses them after handoff.
+    transformIndexHtml() {
+      return [
+        {
+          tag: 'style',
+          attrs: { 'data-document-opening': true },
+          children: openingStyles(root),
+          injectTo: 'head-prepend'
+        }
+      ];
     },
     resolveId(id) {
       if (id === prewarmId) return '\0' + prewarmId;

@@ -3,7 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+const { createHash } = require('node:crypto');
+const APKS = ['1flowbase-android-arm64-v8a.apk', '1flowbase-android-x86_64.apk'];
 const ASSETS = [
+  ...APKS, '1flowbase-android.sha256',
   '1flowbase-linux-arm64.tar.gz', '1flowbase-linux-x64.tar.gz',
   '1flowbase-macos-arm64.tar.gz', '1flowbase-macos-x64.tar.gz', '1flowbase-windows-x64.zip',
 ];
@@ -23,7 +26,12 @@ function validateReleaseTarget(tagCommit, existingRelease, sha) {
   if (existingRelease && !existingRelease.isDraft && tagCommit !== sha) throw new Error('Published release must have a tag at the exact candidate');
 }
 function releaseNotes({ kind = 'native', tag, sha, repo, server = 'https://github.com', runId = '' }) {
-  const native = `## Native portable distributions / 原生便携包
+  const native = `## Android
+
+Android 10+ · Install the signed arm64-v8a or x86_64 APK for your device. Verify with 1flowbase-android.sha256.
+Android 10 及以上：按设备架构选择签名 APK，使用 1flowbase-android.sha256 校验。正式版与预览版独立安装。
+
+## Native portable distributions / 原生便携包
 
 Download the archive for your OS and architecture below. Extract once; edit the root .env; launch 1flowbase.
 下载下方对应系统/架构的包，解压一次，根目录 .env 为运行配置。
@@ -74,7 +82,14 @@ function publishRelease(options, run = spawnSync) {
   const prerelease = kind === 'native';
   if (!prerelease && !/^v\d+\.\d+\.\d+$/.test(tag)) throw new Error('Combined Docker releases require a stable version');
   const names = fs.readdirSync(directory).filter(name => name.startsWith('1flowbase-')).sort();
-  if (JSON.stringify(names) !== JSON.stringify(ASSETS) || names.some(name => !fs.lstatSync(path.join(directory, name)).isFile() || fs.statSync(path.join(directory, name)).size === 0)) throw new Error('All five validated native archives are required');
+  if (JSON.stringify(names) !== JSON.stringify(ASSETS) || names.some(name => !fs.lstatSync(path.join(directory, name)).isFile() || fs.statSync(path.join(directory, name)).size === 0)) throw new Error('All five validated native archives, two Android APKs and checksums are required');
+  const checksums = APKS.map(name => {
+    const digest = createHash('sha256').update(fs.readFileSync(path.join(directory, name))).digest('hex');
+    return `${digest}  ${name}\n`;
+  }).join('');
+  if (fs.readFileSync(path.join(directory, '1flowbase-android.sha256'), 'utf8') !== checksums) {
+    throw new Error('Android APK checksum mismatch');
+  }
   const invoke = args => run('gh', args, { encoding: 'utf8', env: process.env });
   function gh(args) {
     const result = invoke(args);

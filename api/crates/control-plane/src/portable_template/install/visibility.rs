@@ -14,6 +14,7 @@ impl<R: PortableTemplateInstallRepository> PortableTemplateInstallService<R> {
         actor: &domain::ActorContext,
         package: &PortableTemplatePackage,
     ) -> Result<()> {
+        roles::authorize_roles(actor, package)?;
         let codes = role_codes(package);
         if codes.is_empty() {
             return Ok(());
@@ -26,7 +27,8 @@ impl<R: PortableTemplateInstallRepository> PortableTemplateInstallService<R> {
                 "portable_template_root_role_rule_unsupported"
             );
             anyhow::ensure!(
-                roles.iter().any(|r| r.code == code),
+                roles.iter().any(|r| r.code == code)
+                    || package.roles.iter().any(|r| r.code == code),
                 "portable_template_target_role_missing:{code}"
             );
         }

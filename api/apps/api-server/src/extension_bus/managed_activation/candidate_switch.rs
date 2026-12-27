@@ -48,6 +48,7 @@ impl ManagedExtensionComposition {
         target: Uuid,
         audit: domain::AuditLogRecord,
     ) -> Result<u64> {
+        let started = std::time::Instant::now();
         let _assembly = self.assembly.lock().await;
         let old = self.snapshot(workspace_id).await;
         let previous = self.snapshots.lock().await.clone();
@@ -99,6 +100,7 @@ impl ManagedExtensionComposition {
             let (admitted_ids, quarantined_map) = partition.node_outcomes();
             input.quarantined_installations = quarantined_map.keys().copied().collect();
             let expected = &partition.expected;
+            let resolved = std::time::Instant::now();
             let contributions = if self.publisher()?.is_some() {
                 self.candidate_console_contributions(
                     (workspace_id == domain::SYSTEM_SCOPE_ID).then_some(packages.as_slice()),
@@ -126,6 +128,7 @@ impl ManagedExtensionComposition {
             let prepared_host = self
                 .prepare_host_generation(contributions, generation_snapshots)
                 .await?;
+            let prepared = std::time::Instant::now();
             let event_catalog = prepared_host
                 .as_ref()
                 .map(|(_, prepared)| prepared.event_catalog.clone());
@@ -153,6 +156,7 @@ impl ManagedExtensionComposition {
             }
             Self::validate_loaded_artifacts(&packages, lease.authority())?;
             Self::validate_package_files(&packages).await?;
+            let validated = std::time::Instant::now();
             let compatible_types =
                 control_plane::notifications::compatible_notification_migration_types(
                     &lease
@@ -199,6 +203,13 @@ impl ManagedExtensionComposition {
             drop(visible);
             self.reclaim_unreferenced_retained_locked().await;
             self.notify_reclamation();
+            tracing::debug!(
+                resolve_ms = (resolved - started).as_millis(),
+                preparation_ms = (prepared - resolved).as_millis(),
+                verify_ms = (validated - prepared).as_millis(),
+                commit_and_reclaim_ms = validated.elapsed().as_millis(),
+                "managed version switch completed"
+            );
             Ok::<_, anyhow::Error>(migrated)
         }
         .await;

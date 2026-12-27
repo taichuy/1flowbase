@@ -147,6 +147,7 @@ export interface ConsoleInstalledExtension {
 }
 
 export interface ConsoleInstalledExtensionPage {
+  active_tasks: Record<string, string>;
   limit: number;
   total_entries: number;
   next_cursor: string | null;
@@ -323,6 +324,7 @@ interface ConsoleExtensionRiskChallengeErrorBody {
 const BASE = '/api/console/settings/extension-center';
 
 export interface ConsoleInstalledExtensionFilter {
+  tasks_only?: boolean;
   locale?: string;
   q?: string;
   slot_code?: string;
@@ -336,6 +338,7 @@ export function listConsoleInstalledExtensions(
   filters?: ConsoleInstalledExtensionFilter
 ) {
   const query = new URLSearchParams({ limit: String(limit) });
+  if (filters?.tasks_only) query.set('tasks_only', 'true');
   if (cursor) query.set('cursor', cursor);
   if (category) query.set('category', category);
   if (filters?.q) query.set('q', filters.q);

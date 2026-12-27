@@ -341,7 +341,7 @@ export function AgentLogsDeleteButton(
           (missingId && !pendingInput && !active(job))
         }
       >
-        {t('auto.delete')}
+        {t('log_deletion.button')}
       </Button>
       <Modal
         title={

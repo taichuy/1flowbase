@@ -40,7 +40,7 @@ async fn hot_generation_new_service_freezes_against_older_workspace_snapshot() {
             .as_str()
             == point_id));
     }
-    let registration = ManagedServiceRegistration { root_workspace_only: false, resource_imports: Vec::new(), publisher_namespace: "test".into(), data_models: Vec::new(),
+    let registration = ManagedServiceRegistration::new(api_host_kernel::managed_services::registration::ManagedServiceDefinition { root_workspace_only: false, resource_imports: Vec::new(), publisher_namespace: "test".into(), data_models: Vec::new(),
         display_name: "Fixture plugin".into(), description: "Fixture plugin operations".into(),
         installation_id: uuid::Uuid::now_v7(),
         plugin_code: "coexistence".into(),
@@ -61,7 +61,7 @@ async fn hot_generation_new_service_freezes_against_older_workspace_snapshot() {
 feature_id: "coexistence.settings".into(), contribution_code: "settings".into(),
             source_file: "ui/Settings.tsx".into(), language: "tsx".into(),
         }],
-    };
+    });
     let publisher =
         ManagedGenerationPublisher::new(&fixture.state, test_config(), vec![], fixture.app.clone())
             .unwrap();

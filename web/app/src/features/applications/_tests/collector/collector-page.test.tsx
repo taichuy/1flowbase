@@ -1,3 +1,4 @@
+import { applicationKinds } from '../../../../test/fixtures/application-kinds';
 import '../../../../test/fixtures/rc-util-unique-ids';
 import {
   act,
@@ -15,10 +16,10 @@ import type {
 } from '@1flowbase/api-client';
 import { ApiClientError } from '@1flowbase/api-client';
 const api = vi.hoisted(() => ({
-  fetchApplicationCatalog: vi.fn(),
+  fetchCollectorCatalog: vi.fn(),
   installApplicationCollector: vi.fn(),
   getApplicationsApiBaseUrl: vi.fn(),
-  applicationCatalogQueryKey: ['applications', 'catalog']
+  collectorCatalogQueryKey: ['applications', 'catalog', 'collectors']
 }));
 const publicApi = vi.hoisted(() => ({
   createApplicationApiKey: vi.fn(),
@@ -81,6 +82,7 @@ const uninstalled: ConsoleApplicationCollector = {
 };
 const catalog: ConsoleApplicationCatalog = {
   types: [],
+  kinds: applicationKinds,
   workflow_triggers: [],
   tags: [],
   collectors: [collector]
@@ -94,7 +96,7 @@ const renderPage = () =>
 beforeEach(() => {
   vi.clearAllMocks();
   useAuthStore.setState({ csrfToken: 'csrf-collector-test' });
-  api.fetchApplicationCatalog.mockResolvedValue(catalog);
+  api.fetchCollectorCatalog.mockResolvedValue(catalog);
   api.getApplicationsApiBaseUrl.mockReturnValue('https://console.example.com');
   api.installApplicationCollector.mockResolvedValue({
     installation: { id: 'installation-one' }
@@ -230,7 +232,7 @@ test('collector tabs address separate packages even when they share a source cli
     display_name: 'Codex Alternate',
     description: 'Alternate package description'
   };
-  api.fetchApplicationCatalog.mockResolvedValue({
+  api.fetchCollectorCatalog.mockResolvedValue({
     ...catalog,
     collectors: [collector, other]
   });
@@ -245,7 +247,7 @@ test('collector tabs address separate packages even when they share a source cli
 });
 
 test('platform install uses existing extension mutation, waits for backend refresh, then enables local CLI', async () => {
-  api.fetchApplicationCatalog
+  api.fetchCollectorCatalog
     .mockResolvedValueOnce({ ...catalog, collectors: [uninstalled] })
     .mockResolvedValue(catalog);
   let resolve!: (value: unknown) => void;
@@ -279,7 +281,7 @@ test('platform install uses existing extension mutation, waits for backend refre
   expect(
     await screen.findByRole('button', { name: '复制命令' })
   ).toBeInTheDocument();
-  expect(api.fetchApplicationCatalog).toHaveBeenCalledTimes(2);
+  expect(api.fetchCollectorCatalog).toHaveBeenCalledTimes(2);
   expect(screen.getByRole('tab', { name: 'Codex' })).toHaveAttribute(
     'aria-selected',
     'true'
@@ -287,7 +289,7 @@ test('platform install uses existing extension mutation, waits for backend refre
 });
 
 test('installation failure remains uninstalled and retryable without a local command', async () => {
-  api.fetchApplicationCatalog.mockResolvedValue({
+  api.fetchCollectorCatalog.mockResolvedValue({
     ...catalog,
     collectors: [uninstalled]
   });
@@ -308,7 +310,7 @@ test('installation failure remains uninstalled and retryable without a local com
 });
 
 test('existing integrity challenge requires explicit confirmation before retry', async () => {
-  api.fetchApplicationCatalog
+  api.fetchCollectorCatalog
     .mockResolvedValueOnce({ ...catalog, collectors: [uninstalled] })
     .mockResolvedValue(catalog);
   api.installApplicationCollector.mockRejectedValueOnce(
@@ -369,7 +371,7 @@ test.each([
 ])(
   'permission and missing local package never generate a runnable command',
   async ({ value, message }) => {
-    api.fetchApplicationCatalog.mockResolvedValue({
+    api.fetchCollectorCatalog.mockResolvedValue({
       ...catalog,
       collectors: [value]
     });
@@ -386,7 +388,7 @@ test.each([
 );
 
 test('installed package keeps local downloads when remote catalog no longer supplies it', async () => {
-  api.fetchApplicationCatalog.mockResolvedValue({
+  api.fetchCollectorCatalog.mockResolvedValue({
     ...catalog,
     collectors: [{ ...collector, installable: false }]
   });
@@ -399,7 +401,7 @@ test('installed package keeps local downloads when remote catalog no longer supp
 });
 
 test('update keeps current pinned download version until a genuine platform update completes', async () => {
-  api.fetchApplicationCatalog.mockResolvedValue({
+  api.fetchCollectorCatalog.mockResolvedValue({
     ...catalog,
     collectors: [{ ...collector, version: '0.2.0' }]
   });
@@ -452,7 +454,7 @@ test.each([
 
 test('catalog error and retry preserve filter without using stale instructions', async () => {
   let reject!: (reason: Error) => void;
-  api.fetchApplicationCatalog.mockReturnValueOnce(
+  api.fetchCollectorCatalog.mockReturnValueOnce(
     new Promise((_, rej) => {
       reject = rej;
     })
@@ -468,7 +470,7 @@ test('catalog error and retry preserve filter without using stale instructions',
 });
 
 test('empty backend catalog does not invent any collector or tab', async () => {
-  api.fetchApplicationCatalog.mockResolvedValue({ ...catalog, collectors: [] });
+  api.fetchCollectorCatalog.mockResolvedValue({ ...catalog, collectors: [] });
   renderPage();
   expect(
     await screen.findByText('暂无可用的受支持采集器。')
@@ -605,7 +607,7 @@ test('failed command copy explains the usable manual fallback for a masked key p
 });
 
 test('catalog icons appear on cards and installation details, with initials when absent or broken', async () => {
-  api.fetchApplicationCatalog.mockResolvedValue({
+  api.fetchCollectorCatalog.mockResolvedValue({
     ...catalog,
     collectors: [
       collector,

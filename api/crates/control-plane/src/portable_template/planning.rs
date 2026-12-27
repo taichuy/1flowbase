@@ -6,13 +6,18 @@ use uuid::Uuid;
 
 pub fn validate_portable_template(package: &PortableTemplatePackage) -> Vec<String> {
     let mut failures = super::identity::validate_identity_namespace(package);
+    if let Err(error) = validate_portable_roles(package) {
+        failures.push(error.to_string());
+    }
     if package.schema_version != PORTABLE_TEMPLATE_SCHEMA_VERSION
+        && package.schema_version != PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION
         && package.schema_version != PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION
         && package.schema_version != PORTABLE_TEMPLATE_I18N_SCHEMA_VERSION
     {
         failures.push("portable_template_schema_version".into());
     }
-    if package.pages.len()
+    if package.roles.len()
+        + package.pages.len()
         + package.applications.len()
         + package.data_models.len()
         + package.i18n_entries.len()
@@ -26,12 +31,14 @@ pub fn validate_portable_template(package: &PortableTemplatePackage) -> Vec<Stri
         failures.push("portable_template_empty".into());
     }
     if !package.i18n_entries.is_empty()
+        && package.schema_version != PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION
         && package.schema_version != PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION
         && package.schema_version != PORTABLE_TEMPLATE_I18N_SCHEMA_VERSION
     {
         failures.push("portable_template_i18n_requires_v2".into());
     }
     if !package.theme_presets.is_empty()
+        && package.schema_version != PORTABLE_TEMPLATE_ROLE_SCHEMA_VERSION
         && package.schema_version != PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION
     {
         failures.push("portable_template_theme_presets_require_v3".into());
@@ -433,7 +440,32 @@ pub fn preview_portable_template_with_map(
     target: &PortableTemplatePackage,
     identities: &BTreeMap<String, String>,
 ) -> PortableTemplatePreview {
-    preview_portable_template_skipping(package, target, identities, &BTreeSet::new())
+    let mut preview =
+        preview_portable_template_skipping(package, target, identities, &BTreeSet::new());
+    // A standalone snapshot has no scoped ownership receipts. Only the repository
+    // preview can prove that a same-code role is eligible for an upgrade.
+    for role in &package.roles {
+        if target
+            .roles
+            .iter()
+            .any(|local| local.code.eq_ignore_ascii_case(&role.code))
+        {
+            preview.failures.push(format!(
+                "portable_template_local_role_collision:{}",
+                role.code
+            ));
+            preview.valid = false;
+        } else {
+            preview.effects.push(PortableTemplateEffect {
+                kind: "role".into(),
+                source_id: role.code.clone(),
+                target_id: None,
+                action: "create".into(),
+                reason: None,
+            });
+        }
+    }
+    preview
 }
 
 pub fn preview_portable_template_with_merge_plan(

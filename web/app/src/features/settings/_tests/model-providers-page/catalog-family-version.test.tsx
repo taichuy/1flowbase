@@ -473,6 +473,38 @@ describe('ModelProvidersPage - catalog and family version', () => {
     fileManagementApi.fetchSettingsFileTables.mockResolvedValue([]);
   });
 
+  test('distinguishes missing files from uninstall and refreshes both panels after removal', async () => {
+    authenticateAsModelProviderManager();
+    const [family] = await pluginsApi.fetchSettingsPluginFamilies();
+    const missing = {
+      ...family,
+      current_local_artifact: {
+        ...family.current_local_artifact,
+        artifact_status: 'missing',
+        availability_status: 'artifact_missing',
+        local_path: null,
+        last_error: 'artifact_missing'
+      }
+    };
+    pluginsApi.fetchSettingsPluginFamilies.mockResolvedValue([missing]);
+    pluginsApi.fetchSettingsOfficialPluginCatalog.mockResolvedValue({
+      source_kind: 'official_registry',
+      source_label: '官方源',
+      entries: [{ ...family, plugin_id: '1flowbase.openai_compatible', install_status: 'uninstalled' }]
+    });
+    renderApp('/settings/model-providers');
+    await screen.findByText('产物缺失', {}, { timeout: 5000 });
+    expect(screen.queryByText('已卸载')).not.toBeInTheDocument();
+    pluginsApi.fetchSettingsPluginFamilies.mockResolvedValue([
+      { ...missing, installation_status: 'uninstalled' }
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: '卸载' }));
+    await screen.findByText('已卸载');
+    expect(screen.queryByRole('button', { name: '卸载' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '重新安装' })).toBeEnabled();
+    expect(screen.getByText(/管理保留的实例/)).toBeInTheDocument();
+  });
+
   test('renders the row update action with a yellow availability dot and shared confirmation', async () => {
     authenticateAsModelProviderManager();
     pluginsApi.fetchSettingsOfficialPluginCatalog.mockResolvedValue({

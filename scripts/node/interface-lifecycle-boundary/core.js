@@ -29,7 +29,7 @@ function rustSourcesUnder(repoRoot, relativeRoot) {
       if (entry.isDirectory()) {
         if (entry.name !== '_tests' && entry.name !== 'tests') visit(target);
       } else if (entry.isFile() && entry.name.endsWith('.rs') && entry.name !== 'tests.rs') {
-        result.push([path.relative(repoRoot, target), fs.readFileSync(target, 'utf8')]);
+        result.push([path.relative(repoRoot, target).split(path.sep).join('/'), fs.readFileSync(target, 'utf8')]);
       }
     }
   };
@@ -110,7 +110,6 @@ function inspectInterfaceLifecycleBoundary(repoRoot) {
   const compatibility = read(repoRoot, 'api/crates/api/public-gateway/src/routes/application_public_api/compatibility_interface.rs');
   const mcp = read(repoRoot, 'api/crates/api/mcp/src/routes/mcp_protocol.rs');
   const apiServer = bootRustSources(repoRoot);
-  const endpointCatalog = read(repoRoot, 'api/crates/api/kernel/src/slices/console_contracts/external_endpoint_catalog.rs');
   const endpointCompiler = read(repoRoot, 'api/apps/api-server/src/console_contracts/external_endpoint_catalog.rs');
   const protocolSources = `${stream}\n${openai}\n${anthropic}`;
   const violations = inspectExternalRouteAssemblyBoundary(apiServer);
@@ -202,15 +201,9 @@ function inspectInterfaceLifecycleBoundary(repoRoot) {
         violations.push(`${relativePath} erases the global ApiState behind a narrow Port trait`);
       }
     }
-    // This signal-only transport is a declared Protocol Control, not a business
-    // invocation. The exact catalog declaration must remain present; a pathname
-    // or comment alone never exempts direct authentication in ordinary routes.
-    const notificationProtocolControl = relativePath === 'api/crates/api/console-interaction/src/routes/notifications/events.rs'
-      && /Self::NotificationEvents\s*=>\s*ExternalEndpointContribution::protocol_control_http\(\s*"notification-refresh-signal",\s*"GET",\s*"\/api\/console\/notifications\/events",\s*\)/u.test(endpointCatalog);
     if ((source.includes('require_session(&state') || source.includes('require_csrf(&headers'))
       && relativePath !== 'api/crates/api/console-interaction/src/routes/assistant/websocket.rs'
-      && relativePath !== 'api/crates/api/console-settings/src/routes/settings/system_backups/mod.rs'
-      && !notificationProtocolControl) {
+      && relativePath !== 'api/crates/api/console-settings/src/routes/settings/system_backups/mod.rs') {
       violations.push(`${relativePath} retains a direct route authentication owner`);
     }
   }

@@ -19,13 +19,12 @@ pub fn route_assembly(
 ) -> ConsoleRouteAssembly<Arc<ApiState>> {
     let mut assembly = ConsoleRouteAssembly::new();
     for service in services {
-        for operation in &service.declaration.operations {
+        for operation in super::event_projection::policies(service) {
             if operation.stream.is_some() {
                 assembly = assembly.merge(super::stream::route_assembly(service, operation));
                 continue;
             }
-            let operation = Arc::new(operation.clone());
-            let event_policy = Arc::new(super::event_projection::OperationPolicy::new(&operation));
+            let operation = operation.clone();
             let owner = access_control::ConsoleRouteOwnership::ConsoleOperation(
                 operation.interface_id.clone(),
             );
@@ -37,8 +36,7 @@ pub fn route_assembly(
                                 headers: HeaderMap,
                                 body: Bytes| {
                 let operation = operation.clone();
-                let event_policy = event_policy.clone();
-                async move { invoke(state, operation, event_policy, path, query, headers, body).await }
+                async move { invoke(state, operation, path, query, headers, body).await }
             };
             let router = match method.as_str() {
                 "GET" => console_get(handler, owner),
@@ -55,8 +53,7 @@ pub fn route_assembly(
 }
 async fn invoke(
     state: Arc<ApiState>,
-    operation: Arc<plugin_framework::ManagedServiceOperation>,
-    event_policy: Arc<super::event_projection::OperationPolicy>,
+    operation: Arc<super::event_projection::OperationPolicy>,
     path: BTreeMap<String, String>,
     query: BTreeMap<String, String>,
     headers: HeaderMap,
@@ -110,7 +107,7 @@ async fn invoke(
         &format!("http.{}.v1", operation.interface_id),
         credential,
         ManagedServiceInput {
-            event_policy,
+            event_policy: operation.clone(),
             stream: None,
             interface_id: operation.interface_id.clone(),
             payload: serde_json::json!({"path":path,"query":query_value,"body":body}),

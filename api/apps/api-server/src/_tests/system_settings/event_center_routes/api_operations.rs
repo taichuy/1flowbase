@@ -174,7 +174,6 @@ async fn event_center_api_directory_matches_complete_shared_catalog_including_mc
         ("/health", "operational_control"),
         ("/api/console/health", "operational_control"),
         ("/api/console/assistant/runs/websocket", "protocol_control"),
-        ("/api/console/notifications/events", "protocol_control"),
     ] {
         let row = rows
             .iter()

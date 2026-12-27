@@ -81,3 +81,17 @@
     margin-left: 180px;
   }
 }
+.system-settings .mobile-settings-home,
+.system-settings .mobile-settings-page {
+  width: 280px;
+  max-width: 100%;
+}
+.system-settings .mobile-settings-label {
+  width: 160px;
+}
+.system-settings .mobile-settings-icon {
+  width: 200px;
+}
+.system-settings [draggable='true'] {
+  cursor: grab;
+}

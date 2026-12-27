@@ -339,6 +339,11 @@ describe('native block Anchor runtime adapter', () => {
 
     fixedViewport.style.overflowY = 'visible';
     expect(resolveNativeBlockScrollOwner(root)).toBe(pageScrollOwner);
+
+    const viewport = document.createElement('main');
+    viewport.dataset.flowbasePageViewport = '';
+    viewport.append(pageScrollOwner);
+    expect(resolveNativeBlockScrollOwner(root)).toBe(viewport);
   });
 
   test('I1910-AC-004 keeps duplicate target ids isolated by ShadowRoot', async () => {

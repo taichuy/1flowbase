@@ -32,6 +32,8 @@ pub mod local_command;
 pub mod mcp_bundle;
 pub mod mcp_management;
 pub mod member;
+#[path = "system_services/mobile_navigation.rs"]
+pub mod mobile_navigation;
 pub mod model_definition;
 pub mod model_provider;
 pub mod navigation_cache;

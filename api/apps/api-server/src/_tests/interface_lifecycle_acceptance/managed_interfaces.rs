@@ -160,6 +160,14 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
     // The frozen #2014 inventory predates these API-owned console additions.
     let console_additions = [
         (
+            "console.mobile_navigation.get",
+            "http.console.mobile-navigation.get.v1",
+        ),
+        (
+            "system.mobile_navigation.save",
+            "http.console.mobile-navigation.put.v1",
+        ),
+        (
             "billing.pricing_targets.list",
             "http.console.settings.billing.pricing-targets.list.v1",
         ),
@@ -214,6 +222,10 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
         (
             "system.theme.activate",
             "http.console.system-theme.activate.v1",
+        ),
+        (
+            "applications.sharing.set",
+            "http.console.applications.sharing.set.v1",
         ),
         // ba02290d4: controls for an in-progress application deletion.
         (
