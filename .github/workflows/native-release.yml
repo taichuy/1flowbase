@@ -7,7 +7,7 @@ on:
         description: Platform to build and verify
         type: choice
         default: linux-x64
-        options: [linux-x64, linux-arm64, macos-x64, macos-arm64, windows-x64, all]
+        options: [linux-x64, linux-arm64, macos-x64, macos-arm64, windows-x64, android, all]
       release_tag:
         description: Optional new Release tag (for example v0.5.8-native.1); requires all targets
         type: string
@@ -46,14 +46,21 @@ jobs:
           NODE
 
   build-web-dist:
+    if: inputs.target != 'android'
     needs: validate
     uses: ./.github/workflows/web-build.yml
 
   build:
+    if: ${{ !cancelled() && needs.validate.result == 'success' && (inputs.target == 'android' || needs.build-web-dist.result == 'success') }}
     needs:
       - validate
       - build-web-dist
     uses: ./.github/workflows/native-build.yml
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     with:
       target: ${{ inputs.target }}
       release_tag: ${{ inputs.release_tag }}

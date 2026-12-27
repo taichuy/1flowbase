@@ -1,8 +1,16 @@
-# 1flowbase Android 0.4.0 Gecko 预览
+# 1flowbase Android Gecko 客户端
 
 支持 Android 10+ 的 arm64-v8a 和 x86_64 设备。APK 内置 Mozilla GeckoView `162.0.20261218144139`，页面和动态 React 区块共用 Firefox 移动内核。支持 HTTP 与 HTTPS，HTTP 明文传输且无法验证站点身份，请仅在可信网络连接可信站点，使用根地址（可带端口），不要输入 API 路径。手机须能访问站点，HTTPS 须信任证书。测试连接读取 `/api/public/auth/login-entries` 的成功响应，不提交凭据。切服先关闭 GeckoSession，再清理 Gecko 浏览数据（含 Cookie、网页存储和缓存），未保存的页面内容会丢失；不做多账户或离线同步。
 
-## 构建
+## 正式包与预演
+
+版本取仓库根目录 `VERSION`，`versionCode = major × 1000000 + minor × 1000 + patch`。正式版 `com.flowbase.mobile` 和调试版 `.preview` 独立安装。
+
+`native-release.yml` 选择 `android` 可单独构建两种 ABI；选择 `all` 与五端便携包一起构建。预演不填 `release_tag`，`publish=false`，从本次 Actions 的 `1flowbase-android` 下载两个 APK 和 `1flowbase-android.sha256`。解压后运行 `sha256sum -c 1flowbase-android.sha256`。正式联合发版由 `latest` 的版本发布流程统一上传。
+
+构建只生成未签名包，独立签名步骤使用 Actions Secrets 的 `ANDROID_KEYSTORE_BASE64`（PKCS12）、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS` 和 `ANDROID_KEY_PASSWORD`，核对签名证书指纹、包名、版本和 ABI。不得提交密钥、备份 JSON 或签名密码。
+
+## 本地预览构建
 
 在 `mobile/android` 用 JDK 17 执行 `./gradlew :app:assembleDebug`。GeckoView 162 的 AAR 要求 Android SDK Platform 37.2，目标 SDK 仍为 35。AGP 9.1.1 配 Gradle 9.3.1，AGP 官方测试范围到 37.0，构建会提示警告。依赖来自 Google Maven、Maven Central 和 Mozilla Maven。
 

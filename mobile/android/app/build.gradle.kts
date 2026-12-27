@@ -6,6 +6,12 @@ buildscript {
 plugins {
     id("com.android.application") version "9.1.1"
 }
+val productVersion = rootProject.file("../../VERSION").readText().trim()
+val (major, minor, patch) = productVersion.split('.').map(String::toInt)
+require(minor in 0..999 && patch in 0..999)
+val productCode = major.toLong() * 1_000_000 + minor * 1_000L + patch
+require(productCode in 1..2_100_000_000L)
+
 android {
     namespace = "com.flowbase.mobile"
     compileSdk {
@@ -15,8 +21,8 @@ android {
         applicationId = "com.flowbase.mobile"
         minSdk = 29
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0-gecko"
+        versionCode = productCode.toInt()
+        versionName = productVersion
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

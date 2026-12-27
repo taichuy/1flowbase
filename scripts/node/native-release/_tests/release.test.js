@@ -22,6 +22,9 @@ function fixture(t, { tag = 'v0.5.9', commit = null, release = null, uploadFails
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'native-publish-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   for (const name of ASSETS) fs.writeFileSync(path.join(directory, name), 'validated-archive-fixture');
+  const digest = require('node:crypto').createHash('sha256').update('validated-archive-fixture').digest('hex');
+  fs.writeFileSync(path.join(directory, '1flowbase-android.sha256'),
+    `${digest}  1flowbase-android-arm64-v8a.apk\n${digest}  1flowbase-android-x86_64.apk\n`);
   const calls = [];
   const run = (command, args) => {
     assert.equal(command, 'gh'); calls.push(args);
@@ -45,7 +48,7 @@ function fixture(t, { tag = 'v0.5.9', commit = null, release = null, uploadFails
 }
 const mutations = calls => calls.filter(args => (args[0] === 'release' && ['create', 'upload', 'edit'].includes(args[1])) || args.includes('POST'));
 
-test('combined release stays draft until all five archives are uploaded, then publishes stable', t => {
+test('combined release stays draft until all desktop and Android assets are uploaded, then publishes stable', t => {
   const f = fixture(t);
   publishRelease(f.options, f.run);
   const writes = mutations(f.calls);
@@ -101,4 +104,17 @@ test('a partial draft at the same candidate resumes without creating a second re
 test('Docker installation instructions and native instructions coexist in generated notes', () => {
   const notes = releaseNotes({ kind: 'combined', tag: 'v0.5.9', sha, repo, runId: '123' });
   for (const text of ['Linux/macOS:', 'Windows PowerShell:', 'Windows CMD:', 'scripts/shell/docker-deploy.sh', 'scripts/powershell/docker-deploy.ps1', 'NoProfile -ExecutionPolicy Bypass', 'upgrade.cmd / upgrade.sh', '不创建备份']) assert.ok(notes.includes(text), text);
+});
+
+test('Android packages are mandatory, checksummed and never published alone', t => {
+  const { validateBuildInputs } = require('../plan.js');
+  validateBuildInputs({ target: 'android' });
+  assert.throws(() => validateBuildInputs({ target: 'android', tag: 'v0.6.15' }));
+  for (const abi of ['arm64-v8a', 'x86_64']) {
+    const name = `1flowbase-android-${abi}.apk`;
+    const f = fixture(t);
+    fs.appendFileSync(path.join(f.directory, name), 'modified');
+    assert.throws(() => publishRelease(f.options, f.run), /checksum/i);
+    assert.equal(f.calls.length, 0);
+  }
 });
