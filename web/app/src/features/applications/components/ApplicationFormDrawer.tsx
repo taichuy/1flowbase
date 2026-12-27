@@ -126,9 +126,20 @@ export function ApplicationFormDrawer({
     onClose();
   }
 
+  const schedule = isSchedule ? scheduleQuery.data : null;
   const initialValues: Partial<ApplicationFormValues> =
     isEdit && application
       ? {
+          ...(isSchedule && {
+            schedule_enabled: schedule?.enabled ?? false,
+            schedule_cron: schedule?.cron ?? DEFAULT_SCHEDULE_CRON,
+            schedule_timezone: schedule?.timezone || undefined,
+            schedule_input_payload:
+              schedule && typeof schedule.input_payload === 'object' &&
+              schedule.input_payload !== null
+                ? schedule.input_payload
+                : {}
+          }),
           name: application.name,
           description: application.description,
           tag_ids: application.tags.map((tag) => tag.id)
@@ -162,20 +173,6 @@ export function ApplicationFormDrawer({
     });
   }, [form, mappingQuery.data]);
 
-  useEffect(() => {
-    if (!scheduleQuery.data) return;
-    form.setFieldsValue({
-      schedule_enabled: scheduleQuery.data.enabled,
-      schedule_cron: scheduleQuery.data.cron,
-      schedule_timezone: scheduleQuery.data.timezone || undefined,
-      schedule_input_payload:
-        typeof scheduleQuery.data.input_payload === 'object' &&
-        scheduleQuery.data.input_payload !== null
-          ? scheduleQuery.data.input_payload
-          : {}
-    });
-  }, [form, scheduleQuery.data]);
-
   const extension = mappingQuery.data?.extension ?? null;
   const extensionContract = useMemo(() => {
     const nodes = orchestrationQuery.data?.draft.document.graph.nodes ?? [];
@@ -200,7 +197,12 @@ export function ApplicationFormDrawer({
     }
   });
 
-  const loading = catalogQuery.isPending || (isEdit && detailQuery.isPending);
+  // Seed the draft once; a later background refresh must not replace edits.
+  const loading =
+    catalogQuery.isPending ||
+    (isEdit && detailQuery.isPending) ||
+    (isSchedule && (scheduleQuery.isPending ||
+      (scheduleQuery.isFetching && !scheduleQuery.isFetchedAfterMount)));
   const triggerLoadFailed =
     catalogQuery.isError ||
     (!isEdit && !defaultKind) ||

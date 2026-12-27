@@ -1008,6 +1008,13 @@ describe('ApplicationManagementPanel', () => {
   });
 
   test('AC-001 saves schedule configuration through its dedicated endpoint', async () => {
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    const schedule = applicationsPublicApi.fetchWorkflowScheduleTrigger.getMockImplementation()!;
+    applicationsPublicApi.fetchWorkflowScheduleTrigger.mockImplementationOnce(async () => {
+      await pending;
+      return schedule('app-workflow');
+    });
     render(
       <AppProviders>
         <ApplicationManagementPanel />
@@ -1021,6 +1028,9 @@ describe('ApplicationManagementPanel', () => {
     const drawer = await screen.findByRole('dialog', {
       name: '编辑应用信息'
     });
+    await waitFor(() => expect(applicationsPublicApi.fetchWorkflowScheduleTrigger).toHaveBeenCalledWith('app-workflow'));
+    expect(within(drawer).queryByRole('combobox', { name: '重复频率' })).not.toBeInTheDocument();
+    await act(async () => release());
     fireEvent.mouseDown(await within(drawer).findByRole('combobox', { name: '重复频率' }));
     fireEvent.click(await screen.findByText('自定义 Cron', { selector: '.ant-select-item-option-content' }));
     const cron = within(drawer).getByRole('textbox', { name: 'Cron 表达式' });
