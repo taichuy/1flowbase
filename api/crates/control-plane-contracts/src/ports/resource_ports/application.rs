@@ -188,6 +188,49 @@ impl ReplaceApplicationJsDependencySelectionInput {
 
 #[async_trait]
 pub trait ApplicationRepository: Send + Sync {
+    /// One target, one snapshot. Intersect the caller's filtered role codes with
+    /// current bindings, keeping each operation policy paired with its own scope.
+    async fn load_personal_key_access(
+        &self,
+        _user_id: Uuid,
+        _workspace_id: Uuid,
+        _role_codes: &[&str],
+        _target: Uuid,
+    ) -> anyhow::Result<(
+        Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
+        std::collections::BTreeSet<Uuid>,
+    )> {
+        anyhow::bail!("personal key access not supported")
+    }
+
+    /// Read effective grants and workspace shares in one snapshot. A specific
+    /// target keeps the key-authentication path independent of workspace size.
+    async fn load_application_use_access(
+        &self,
+        actor: &domain::ActorContext,
+        _target: Option<Uuid>,
+    ) -> anyhow::Result<(
+        Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
+        std::collections::BTreeSet<Uuid>,
+    )> {
+        Ok((
+            self.load_role_application_access_policies_for_user(actor)
+                .await?,
+            Default::default(),
+        ))
+    }
+
+    /// Commit the active application update and its audit record in one transaction.
+    async fn set_application_sharing(
+        &self,
+        _workspace_id: Uuid,
+        _id: Uuid,
+        _shared: bool,
+        _audit: &domain::AuditLogRecord,
+    ) -> anyhow::Result<()> {
+        anyhow::bail!("application sharing not supported")
+    }
+
     async fn settle_application_archive_releases(
         &self,
         workspace_id: Uuid,

@@ -14,8 +14,8 @@
         },
         {
           "file": "web/app/src/style-boundary/scene-fixtures/notifications/data.ts",
-          "sha256": "16632214299b5b396a40df4c97c7c4589a8dad0eff04d17e44928bfc70a3b092",
-          "witnesses": ["1bfd1c5b147ef67c2106502f851346c967d7da72879950c0e022531e52c5b42b","1dca6b809742d3e39ce1af16a953c0158a8630fd63533a75a89482789e8c653f","5cc8cca9002801a91c6a12c7a64cd8fb6ebb0f5c405fb68659b311430a593930","a3284ccc74ce2cd3be01bfdbee1676e21b370fb906500d3b68bbbdad9806792f","b1619cef26e2767e6e9c0edcc02c0891a6a7c99cac943088cf575332daa67a53"]
+          "sha256": "e67a9278ccf1b1f50d7f9dc7012fb8a7c1e6d5d6efc212901dc81ee3ce9a1458",
+          "witnesses": ["1bfd1c5b147ef67c2106502f851346c967d7da72879950c0e022531e52c5b42b","5cc8cca9002801a91c6a12c7a64cd8fb6ebb0f5c405fb68659b311430a593930","a3284ccc74ce2cd3be01bfdbee1676e21b370fb906500d3b68bbbdad9806792f"]
         }
       ],
       "targets": ["3a16d46e4cacea8880bbc4fa96a8212c49e09ce2c7aefe31fb748748e52eff05"]

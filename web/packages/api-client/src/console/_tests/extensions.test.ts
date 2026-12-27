@@ -27,6 +27,11 @@ describe('extension center client contract', () => {
     );
   });
 
+  test('requests only the live task projection without materializing installations', async () => {
+    const fetch = vi.spyOn(transport, 'apiFetch').mockResolvedValue({active_tasks:{}});
+    await listConsoleInstalledExtensions(undefined, undefined, undefined, {tasks_only:true});
+    expect(fetch).toHaveBeenCalledWith(expect.objectContaining({path:'/api/console/settings/extension-center/installed?limit=20&tasks_only=true'}));
+  });
   test('D4-AC-001 keeps installed inventory local and paginated', async () => {
     await expect(
       listConsoleInstalledExtensions('cursor-1', 20, 'agent-flow', {
@@ -40,6 +45,7 @@ describe('extension center client contract', () => {
 
   test('D4-AC-013 keeps family pagination and version history in the backend DTO', () => {
     const page = {
+      active_tasks: {},
       limit: 20,
       total_entries: 1,
       next_cursor: null,

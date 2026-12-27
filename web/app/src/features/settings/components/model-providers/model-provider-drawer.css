@@ -105,3 +105,11 @@
   align-items: center;
   gap: 4px;
 }
+
+.model-provider-drawer__endpoint-switch {
+  white-space: nowrap;
+}
+
+.model-provider-drawer__endpoint-preview {
+  overflow-wrap: anywhere;
+}

@@ -1,3 +1,4 @@
+import { applicationKinds } from '../../test/fixtures/application-kinds';
 import { seedAccessFixture } from '../../test/fixtures/console-access';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Grid } from 'antd';
@@ -34,7 +35,10 @@ const applicationApi = vi.hoisted(() => ({
   replaceApplicationEnvironmentVariables: vi.fn()
 }));
 
-vi.mock('../../features/applications/api/applications', () => applicationApi);
+vi.mock('../../features/applications/api/applications', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../features/applications/api/applications')>()),
+  ...applicationApi
+}));
 
 const publicApi = vi.hoisted(() => ({
   applicationApiKeysQueryKey: (applicationId: string) => [
@@ -233,7 +237,7 @@ describe('application shell routing', () => {
     applicationApi.fetchApplications.mockResolvedValue([]);
     applicationApi.fetchApplicationCatalog.mockReset();
     applicationApi.fetchApplicationCatalog.mockResolvedValue({
-      types: [{ value: 'agent_flow', label: 'AgentFlow' }],
+      kinds: applicationKinds,
       tags: []
     });
     applicationApi.fetchApplicationDetail.mockReset();

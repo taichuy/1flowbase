@@ -327,7 +327,7 @@ function McpClientConfigurationVisit({
         onCancel={onClose}
         footer={[
           <Button key="close" onClick={onClose}>
-            {i18nText('settings', 'auto.off')}
+            {i18nText('settingsMcpManagement', 'auto.close')}
           </Button>,
           ...(clientTab === 'oauth'
             ? []

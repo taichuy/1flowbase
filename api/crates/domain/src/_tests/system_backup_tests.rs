@@ -253,3 +253,39 @@ fn compatibility_rejects_an_unknown_source_migration_path() {
 
     assert_eq!(result, Err(vec![BackupIncompatibility::MigrationHead]));
 }
+
+#[test]
+fn backup_strings_parse_like_try_from_for_each_validator() {
+    use crate::ManifestAuthenticationTag;
+
+    for value in ["postgres/main", "db@host:5432", "0123456789abcdef", ""] {
+        assert_eq!(
+            value.parse::<BackupComponentId>(),
+            BackupComponentId::try_from(value)
+        );
+        assert_eq!(
+            value.parse::<BackupSourceIdentity>(),
+            BackupSourceIdentity::try_from(value)
+        );
+        assert_eq!(
+            value.parse::<ApplicationBuild>(),
+            ApplicationBuild::try_from(value)
+        );
+        assert_eq!(
+            value.parse::<MigrationHead>(),
+            MigrationHead::try_from(value)
+        );
+        assert_eq!(
+            value.parse::<ContentDigest>(),
+            ContentDigest::try_from(value)
+        );
+        assert_eq!(
+            value.parse::<KeyFingerprint>(),
+            KeyFingerprint::try_from(value)
+        );
+        assert_eq!(
+            value.parse::<ManifestAuthenticationTag>(),
+            ManifestAuthenticationTag::try_from(value)
+        );
+    }
+}

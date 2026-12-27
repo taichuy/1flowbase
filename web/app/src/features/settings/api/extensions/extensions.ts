@@ -119,6 +119,16 @@ export const settingsExtensionCatalogInfiniteQueryKey = (
     slot_code ?? 'all-slots'
   ] as const;
 
+export async function fetchSettingsActiveTasks() {
+  const { active_tasks } = await listConsoleInstalledExtensions(
+    undefined,
+    undefined,
+    undefined,
+    { tasks_only: true }
+  );
+  return active_tasks;
+}
+
 export function fetchSettingsInstalledExtensions(
   cursor?: string,
   category?: SettingsInstalledCategoryFilter,

@@ -1,0 +1,57 @@
+.frontstage-jsx-studio__window-body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+
+.frontstage-jsx-studio--window {
+  border: 1px solid var(--border-default, #d5ddd8);
+  border-radius: 10px;
+  background: var(--bg-surface, #fff);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.22);
+}
+
+.frontstage-jsx-studio__window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-default, #d5ddd8);
+  background: var(--bg-elevated, #f8fcf9);
+  cursor: move;
+}
+
+.frontstage-jsx-studio__window-actions {
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.frontstage-jsx-studio__opening {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .frontstage-jsx-studio--window {
+    border-radius: 0;
+  }
+}
+
+.frontstage-jsx-studio__content {
+  display: contents;
+}
+
+/* Keep layout measurable for Monaco while the window owns the only spinner. */
+.frontstage-jsx-studio__content[aria-hidden='true'] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  visibility: hidden;
+}

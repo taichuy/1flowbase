@@ -42,6 +42,7 @@ const extensionsApi = vi.hoisted(() => ({
       query.cursor ?? 'start'
     ]
   ),
+  fetchSettingsActiveTasks: vi.fn(),
   fetchSettingsInstalledExtensions: vi.fn(),
   fetchSettingsExtensionCatalog: vi.fn(),
   fetchSettingsExtensionCatalogEntry: vi.fn(),
@@ -336,6 +337,7 @@ export function setupExtensionCenterFixture() {
   beforeEach(() => {
     vi.clearAllMocks();
     // Clear one-shot response queues as well as call history between scenarios.
+    extensionsApi.fetchSettingsActiveTasks.mockReset().mockResolvedValue({});
     extensionsApi.fetchSettingsInstalledExtensions.mockReset();
     extensionsApi.fetchSettingsExtensionCatalog.mockReset();
     resetAuthStore();
@@ -382,16 +384,9 @@ export function setupExtensionCenterFixture() {
     extensionsApi.deleteSettingsInstalledExtensionVersion.mockResolvedValue(
       undefined
     );
-    extensionsApi.enableSettingsInstalledExtension.mockResolvedValue({
-      ...installedEntry,
-      desired_state: 'active_requested',
-      availability_status: 'available'
-    });
-    extensionsApi.disableSettingsInstalledExtension.mockResolvedValue({
-      ...installedEntry,
-      desired_state: 'disabled',
-      availability_status: 'disabled'
-    });
+    extensionsApi.switchSettingsPluginFamilyVersion.mockResolvedValue({status: 'succeeded'});
+    extensionsApi.enableSettingsInstalledExtension.mockResolvedValue({status: 'succeeded'});
+    extensionsApi.disableSettingsInstalledExtension.mockResolvedValue({status: 'succeeded'});
     extensionsApi.getSettingsExtensionRiskChallenge.mockReturnValue(null);
     extensionsApi.getSettingsInstalledMcpExtensionConflict.mockReturnValue(
       null

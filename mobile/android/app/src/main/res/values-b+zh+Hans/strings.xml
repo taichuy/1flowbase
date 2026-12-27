@@ -1,0 +1,37 @@
+<resources>
+    <string name="nav_back">‹ 返回</string>
+    <string name="nav_close">关闭 ×</string>
+    <string name="cancel">取消</string>
+    <string name="continue_action">继续</string>
+    <string name="share">分享</string>
+    <string name="refresh">刷新</string>
+    <string name="exit_app">退出应用</string>
+
+    <string name="server_settings">服务端设置</string>
+    <string name="current_server">当前服务器</string>
+    <string name="connect_workspace">连接工作空间</string>
+    <string name="connect_instructions">输入你信任的 1flowbase 网站地址，连接后在网页中登录。</string>
+    <string name="server_address">服务端地址</string>
+    <string name="server_protocol_hint">支持 HTTP 和 HTTPS，省略协议时使用 HTTPS。HTTP 明文传输，请仅在可信网络使用。</string>
+    <string name="invalid_server_address">请输入完整的 HTTP 或 HTTPS 服务端地址</string>
+    <string name="checking_server">正在验证服务端…</string>
+    <string name="connected_to_server">已连接 · %1$s</string>
+    <string name="connection_failed">连接失败，请检查网络、证书和服务端地址。</string>
+    <string name="save_and_open">保存并进入</string>
+    <string name="test_connection">测试连接</string>
+    <string name="switch_server_hint">切换服务器会清除当前会话，需要重新登录。</string>
+
+    <string name="switch_server_title">切换服务端？</string>
+    <string name="switch_server_message">将清理当前登录会话和网页存储，连接到 %1$s。</string>
+    <string name="switch_server_action">切换</string>
+    <string name="clear_site_data_failed">清理站点数据失败，请重试</string>
+    <string name="workspace_open_retry">无法打开工作空间，点此重试</string>
+    <string name="page_crash_retry">页面意外退出，点此重试</string>
+    <string name="download_title">下载文件？</string>
+    <string name="download_action">下载</string>
+    <string name="download_start_failed">无法启动下载</string>
+
+    <string name="camera_prompt">拍照并将预览图交给此站点</string>
+    <string name="settings_prompt">打开服务端设置</string>
+    <string name="share_prompt">打开系统分享\n\n%1$s</string>
+</resources>

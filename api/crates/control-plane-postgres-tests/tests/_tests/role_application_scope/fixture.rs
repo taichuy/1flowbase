@@ -103,6 +103,7 @@ impl Fixture {
                 rules: vec![control_plane::ports::ReplaceRoleApplicationKindScopeRule {
                     kind: domain::ApplicationKind::AgentFlow,
                     mode: RoleApplicationScopeMode::Allowlist,
+                    include_shared: false,
                     application_ids: allowlist.to_vec(),
                 }],
             })

@@ -23,15 +23,26 @@ export function createApplicationResourceLoader<Namespace extends string>(
   let activation = 0;
 
   if (!customScheduleBackground && typeof instance.on === 'function') {
+    const recovering = new Set<Namespace>();
     instance.on('missingKey', (_lngs, namespace) => {
       const ns = namespace as Namespace;
       if (
         ns &&
-        ns in loaders &&
+        Object.hasOwn(loaders, ns) &&
+        // A deferred feature (e.g. the inbox) isn't a missing translation.
+        instance.hasResourceBundle(instance.language, ns) &&
+        !recovering.has(ns) &&
         instance.language !== FALLBACK_APP_LOCALE &&
         !instance.hasResourceBundle(FALLBACK_APP_LOCALE, ns)
       ) {
-        void loadBundle(FALLBACK_APP_LOCALE, ns).catch(() => undefined);
+        recovering.add(ns);
+        void loadBundle(FALLBACK_APP_LOCALE, ns)
+          .then(() => {
+            // Refresh mounted consumers once, without simulating a locale switch.
+            instance.emit('loaded', { [FALLBACK_APP_LOCALE]: { [ns]: true } });
+          })
+          .catch(() => undefined)
+          .finally(() => recovering.delete(ns));
       }
     });
   }
@@ -132,5 +143,12 @@ export function createApplicationResourceLoader<Namespace extends string>(
     return true;
   }
 
-  return { load, demandPrimary, ready, readyPrimary, activate, activatePrimary };
+  return {
+    load,
+    demandPrimary,
+    ready,
+    readyPrimary,
+    activate,
+    activatePrimary
+  };
 }

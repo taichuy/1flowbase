@@ -437,7 +437,7 @@
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "51e96cd7ca191e9ef78b58e99f28e52ef44f033e994bd81ccaf465ee8ae3010b",
+      "sourceSha256": "f538aea14664b56f781409794e12cb831014f38b7b8bc86d4bdfa41c39080e75",
       "reason": "AgentLogsDeleteButton is the presentation of the existing useDeletionJobController in this file. That hook alone owns preview and job queries, captured time bounds, stable job_id for ambiguous retries, create/stop mutations and terminal onFinished deduplication. The component composes one deletion modal with form, server job details, progress and action slots; it does not execute the deletion loop or own another resource. Exact create/stop grants guard mutation entry. log-deletion tests cover stable-id retry, server-observed running jobs, stop, terminal refresh and durable Agent Flow deletion without the legacy delete endpoint. Declaration length does not identify a competing owner. Source reassessed 2026-11-03; execution remains centralized QA. P21b reassessed 2026-11-17: Deletion extends the existing job controller to workflow and displays an extra non-Agent-Flow warning. Its adopted backend job, stable retry id, polling, stop and terminal callback deduplication remain in useDeletionJobController. Logs controller passes applicationType to columns and exposes the same delete action across supported application owners; external URL/popstate, viewport clamping, independent overlays and ordered archive export retain their existing owners. Deletion test delta asserts workflow application type and warning. Status-tag claims are held rather than renewed.",
       "evidence": [
         {
@@ -451,7 +451,7 @@
           "witnesses": ["1f13701014254751c4409ec7586a885b5b82e3e7504df56f6f1f3f29dd415bdd","2d18a8051faee315251af0cbc789a48f824fa6b5ef7c2699fa13e7f4ad39421a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e"]
         }
       ],
-      "targets": ["2aa0a575f2907ea6a1580e2b872796d83ee1cb8baceacbce4bce4310c9ca1fce"]
+      "targets": ["df258831aec71b6c67c4170947689d860de885184f53138998b69c5f34aa57bc"]
     }
   ]
 }

@@ -1,8 +1,9 @@
 use access_control::*;
 use plugin_framework::{ManagedServiceManifest, PluginSettingsPageManifest};
+use std::sync::{Arc, OnceLock};
 
 #[derive(Debug, Clone)]
-pub struct ManagedServiceRegistration {
+pub struct ManagedServiceDefinition {
     pub root_workspace_only: bool,
     pub resource_imports: Vec<control_plane::plugin_management::ResolvedPluginResource>,
     pub installation_id: uuid::Uuid,
@@ -15,7 +16,73 @@ pub struct ManagedServiceRegistration {
     pub declaration: ManagedServiceManifest,
     pub pages: Vec<PluginSettingsPageManifest>,
 }
+
+/// Registration clones (surfaces, dispatch, MCP and adapters) share one frozen definition.
+/// Plans refer only to the definition, never back to the table that owns them.
+#[derive(Debug, Clone)]
+pub struct ManagedServiceRegistration {
+    definition: Arc<ManagedServiceDefinition>,
+    plans: Arc<OnceLock<Vec<Arc<ManagedOperationPlan>>>>,
+}
+
+#[derive(Debug)]
+pub struct ManagedOperationPlan {
+    definition: Arc<ManagedServiceDefinition>,
+    index: usize,
+    pub document_input: Option<serde_json::Value>,
+}
+
+impl std::ops::Deref for ManagedOperationPlan {
+    type Target = plugin_framework::ManagedServiceOperation;
+    fn deref(&self) -> &Self::Target {
+        &self.definition.declaration.operations[self.index]
+    }
+}
+
+impl std::ops::Deref for ManagedServiceRegistration {
+    type Target = ManagedServiceDefinition;
+    fn deref(&self) -> &Self::Target {
+        &self.definition
+    }
+}
+
+// Fixtures edit cloned candidates before publication. Never reuse the old projection.
+#[cfg(any(test, feature = "test-support"))]
+impl std::ops::DerefMut for ManagedServiceRegistration {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        self.plans = Arc::default();
+        Arc::make_mut(&mut self.definition)
+    }
+}
+
 impl ManagedServiceRegistration {
+    pub fn new(definition: ManagedServiceDefinition) -> Self {
+        Self {
+            definition: Arc::new(definition),
+            plans: Arc::default(),
+        }
+    }
+
+    pub fn operation_plans(
+        &self,
+        document_input: fn(&plugin_framework::ManagedServiceOperation) -> Option<serde_json::Value>,
+    ) -> &[Arc<ManagedOperationPlan>] {
+        self.plans.get_or_init(|| {
+            self.declaration
+                .operations
+                .iter()
+                .enumerate()
+                .map(|(index, operation)| {
+                    Arc::new(ManagedOperationPlan {
+                        definition: self.definition.clone(),
+                        index,
+                        document_input: document_input(operation),
+                    })
+                })
+                .collect()
+        })
+    }
+
     pub fn resource_owner(
         &self,
         resource: &plugin_framework::ManagedServiceRecordResource,

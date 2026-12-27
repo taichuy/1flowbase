@@ -1,3 +1,5 @@
+import { startHostRevalidation } from './host-revalidation';
+import { watchSession } from './session-recovery';
 import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react';
 
 import { WorkspaceShellSkeleton } from '../../features/auth/components/anonymous-loading/WorkspaceShellSkeleton';
@@ -66,6 +68,8 @@ export function AuthenticatedStartup({
   // (with automatic fallback to `/pages -> /tabs -> /blocks -> /code` only on error).
   useLayoutEffect(() => {
     commitPrewarmedAuthenticatedQueryClient(queryClient);
+    const stopSession = watchSession(queryClient, false);
+    const stopHost = startHostRevalidation(queryClient, stopSession);
     const stopNavigation = startAuthenticatedNavigation(queryClient, {
       shouldSkipPageTreePrefetch: isFrontstageBootstrapOwnedForState,
       onClear: clearFrontstageStartupHydrationState
@@ -73,6 +77,8 @@ export function AuthenticatedStartup({
     const stopFrontstagePrefetch = startFrontstageStartupPrefetch(queryClient);
     return () => {
       stopFrontstagePrefetch();
+      stopHost();
+      stopSession();
       stopNavigation();
     };
   }, [queryClient]);
@@ -107,9 +113,7 @@ export function AuthenticatedStartup({
     >
       {runtimeReady ? (
         <>
-          <RuntimeCommitMarker
-            onCommit={() => setHasCommittedRuntime(true)}
-          />
+          <RuntimeCommitMarker onCommit={() => setHasCommittedRuntime(true)} />
           <ActiveRuntime queryClient={queryClient} />
         </>
       ) : (

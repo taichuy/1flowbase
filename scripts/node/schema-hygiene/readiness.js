@@ -1,3 +1,17 @@
+const { ownedTableFindings } = require('./ownership.js');
+
+const specializedProfiles = new Map([
+  ['flow_run_owned_table', { key: 'flow_run_id', source: 'flow_run_id -> flow_runs.id',
+    reason: 'run ownership, primary key, and run lookup index checks passed' }],
+  ['workspace_settings_table', { key: 'workspace_id', source: 'workspace_id -> workspaces.id',
+    reason: 'workspace singleton key, cascading owner and settings object checks passed' }],
+  ['retired_archive_table', { reason: 'retired archive record shape checks passed' }],
+]);
+
+function isSpecializedProfile(profile) {
+  return specializedProfiles.has(profile);
+}
+
 const EXPANSION_SCOPE_COLUMN = 'scope_id';
 const EXPANSION_TIME_COLUMN = 'created_at';
 const EXPANSION_TIE_BREAKER_COLUMN = 'id';
@@ -61,6 +75,26 @@ function hasFlowRunOwnerIndex(table) {
 }
 
 function profileFindingsForTable(table, profile) {
+  if (profile === 'workspace_settings_table') {
+    const findings = ownedTableFindings(table, {
+      primaryKey: ['workspace_id'],
+      foreignKeys: [{ columns: ['workspace_id'], table: 'workspaces', references: ['id'], onDelete: 'cascade' }],
+    });
+    const settings = findColumn(table, 'settings');
+    // Inline CHECKs live on the column; table constraints have separate definitions.
+    const definitions = [settings?.rawDefinition, ...table.checks.map(check => check.definition)];
+    const objectCheck = /\bcheck\s*\(\s*jsonb_typeof\s*\(\s*settings\s*\)\s*=\s*'([^']*)'\s*\)/iu;
+    if (settings?.type !== 'jsonb' || settings.nullable
+      || !definitions.some(sql => objectCheck.exec(sql)?.[1] === 'object')) {
+      findings.push({
+        rule: 'workspace-settings-object',
+        column: 'settings',
+        message: 'workspace_settings_table requires non-null jsonb settings constrained to an object',
+      });
+    }
+    return findings;
+  }
+
   if (profile === 'flow_run_owned_table') {
     const findings = [];
     if (!hasFlowRunOwnerReference(table)) {
@@ -351,7 +385,8 @@ function platformReadinessForTable({ table, profile, config, tableFindings }) {
         : 'declared composite owner routing, lifecycle and lookup contracts passed',
     };
   }
-  if (profile === 'flow_run_owned_table' || profile === 'retired_archive_table') {
+  const specialized = specializedProfiles.get(profile);
+  if (specialized) {
     const invalid = tableFindings.some((item) => item.severity === 'error');
     const flowRunOwned = profile === 'flow_run_owned_table';
     return {
@@ -363,9 +398,9 @@ function platformReadinessForTable({ table, profile, config, tableFindings }) {
         .filter((item) => item.severity === 'error')
         .map((item) => item.column || item.rule),
       requiredScopeId: false,
-      routingKeyStatus: flowRunOwned ? 'flow_run_id' : 'not_applicable',
-      scopeGenerationSource: flowRunOwned
-        ? { status: invalid ? 'needs_owner_review' : 'derived', source: invalid ? null : 'flow_run_id -> flow_runs.id' }
+      routingKeyStatus: specialized.key || 'not_applicable',
+      scopeGenerationSource: specialized.key
+        ? { status: invalid ? 'needs_owner_review' : 'derived', source: invalid ? null : specialized.source }
         : { status: 'not_required', source: 'retired archive data is not runtime-owned' },
       backfillSource: null,
       writePathSource: declaredSource(declaration.writePathSource),
@@ -375,9 +410,7 @@ function platformReadinessForTable({ table, profile, config, tableFindings }) {
       severity: invalid ? 'error' : 'ok',
       reason: invalid
         ? 'specialized table ownership contract requires repair'
-        : flowRunOwned
-          ? 'run ownership, primary key, and run lookup index checks passed'
-          : 'retired archive record shape checks passed',
+        : specialized.reason,
     };
   }
 
@@ -421,6 +454,7 @@ module.exports = {
   hasScopeTimeIndex,
   hasFlowRunOwnerIndex,
   platformReadinessForTable,
+  isSpecializedProfile,
   profileFindingsForTable,
   profileForTable,
 };

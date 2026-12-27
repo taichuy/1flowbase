@@ -1,6 +1,5 @@
 use crate::_tests::support::{
-    create_member, create_role, get_json, login_and_capture_cookie, read_first_sse_frame,
-    replace_member_roles, test_app,
+    create_member, create_role, get_json, login_and_capture_cookie, replace_member_roles, test_app,
 };
 use axum::{
     body::{to_bytes, Body},
@@ -389,21 +388,6 @@ async fn notification_http_crud_send_inbox_and_operations_are_authorized() {
     )
     .await;
     assert_eq!(status, StatusCode::CONFLICT, "{unavailable}");
-    let response = app
-        .clone()
-        .oneshot(
-            Request::builder()
-                .uri("/api/console/notifications/events")
-                .header("cookie", &first_cookie)
-                .body(Body::empty())
-                .unwrap(),
-        )
-        .await
-        .unwrap();
-    assert_eq!(response.status(), StatusCode::OK);
-    assert!(read_first_sse_frame(response)
-        .await
-        .contains("event: notification.changed"));
     let (status, deleted) = request(
         &app,
         &root_cookie,

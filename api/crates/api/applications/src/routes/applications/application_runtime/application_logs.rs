@@ -99,27 +99,6 @@ pub fn input_cache_hit_rate_for_response(
     Some(((input_cache_hit_tokens as f64 / input_tokens as f64) * 10_000.0).round() / 10_000.0)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn input_cache_hit_rate_for_response_uses_input_tokens() {
-        assert_eq!(
-            input_cache_hit_rate_for_response(Some(49_901), Some(49_063)),
-            Some(0.9832)
-        );
-    }
-
-    #[test]
-    fn input_cache_hit_rate_for_response_ignores_empty_input() {
-        assert_eq!(
-            input_cache_hit_rate_for_response(Some(0), Some(49_063)),
-            None
-        );
-    }
-}
-
 #[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 pub struct ApplicationRunTypedDetailResponse {
     pub kind: String,
@@ -148,4 +127,25 @@ pub fn format_time(value: OffsetDateTime) -> String {
 
 pub fn format_optional_time(value: Option<OffsetDateTime>) -> Option<String> {
     value.map(format_time)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn input_cache_hit_rate_for_response_uses_input_tokens() {
+        assert_eq!(
+            input_cache_hit_rate_for_response(Some(49_901), Some(49_063)),
+            Some(0.9832)
+        );
+    }
+
+    #[test]
+    fn input_cache_hit_rate_for_response_ignores_empty_input() {
+        assert_eq!(
+            input_cache_hit_rate_for_response(Some(0), Some(49_063)),
+            None
+        );
+    }
 }

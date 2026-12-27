@@ -477,6 +477,18 @@ describe('AC-009/012 plugin settings published page', () => {
       screen.getByTestId('plugin-settings-page').shadowRoot?.textContent
     ).not.toContain('Old route');
   });
+  test('cold navigation and a failed read can recover without reloading the console', async () => {
+    let fail!: () => void;
+    api.fetchConsolePluginSettingsPage.mockImplementationOnce(() =>
+      new Promise((_, reject) => { fail = () => reject(new TypeError('disconnected')); })
+    ).mockResolvedValue(page);
+    await renderPage();
+    expect(await screen.findByText('Loading plugin settings…')).toBeInTheDocument();
+    await act(async () => fail());
+    await click(await screen.findByRole('button', { name: 'Reload plugin settings' }));
+    await waitFor(() => expect(screen.getByTestId('plugin-settings-page').shadowRoot?.textContent).toContain('Published preferences'));
+    expect(api.fetchConsolePluginSettingsPage).toHaveBeenCalledTimes(2);
+  });
   test('reports invalid published source as an error rather than exposing source or diagnostics', async () => {
     api.fetchConsolePluginSettingsPage.mockResolvedValue({
       ...page,
@@ -578,6 +590,7 @@ describe('AC-012/014 template editor and formal activation entry', () => {
       managed: [template]
     });
     api.listConsoleInstalledExtensions.mockResolvedValue({
+      active_tasks: {},
       entries: [installed],
       total_entries: 1,
       limit: 20,
@@ -776,6 +789,7 @@ describe('AC-012/014 template editor and formal activation entry', () => {
         updated_at: ''
       };
       api.listConsoleInstalledExtensions.mockResolvedValue({
+      active_tasks: {},
         entries: [installed],
         total_entries: 1,
         limit: 20,
@@ -786,6 +800,7 @@ describe('AC-012/014 template editor and formal activation entry', () => {
           if (installationId !== 'installation-2')
             throw new Error('Unexpected target installation');
           api.listConsoleInstalledExtensions.mockResolvedValue({
+      active_tasks: {},
             entries: [
               {
                 ...installed,
@@ -860,6 +875,7 @@ describe('AC-012/014 template editor and formal activation entry', () => {
     async (locale, runtime_status, label) => {
       await i18n.changeLanguage(locale);
       api.listConsoleInstalledExtensions.mockResolvedValue({
+      active_tasks: {},
         entries: [
           {
             id: 'installation-1',
@@ -923,6 +939,7 @@ describe('AC-012/014 template editor and formal activation entry', () => {
       updated_at: ''
     };
     api.listConsoleInstalledExtensions.mockResolvedValue({
+      active_tasks: {},
       entries: [installed],
       total_entries: 1,
       limit: 20,
@@ -936,6 +953,7 @@ describe('AC-012/014 template editor and formal activation entry', () => {
         availability_status: 'pending_restart'
       };
       api.listConsoleInstalledExtensions.mockResolvedValue({
+      active_tasks: {},
         entries: [pending],
         total_entries: 1,
         limit: 20,

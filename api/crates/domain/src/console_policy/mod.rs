@@ -43,6 +43,14 @@ impl ConsolePolicyGroupId {
     }
 }
 
+impl std::str::FromStr for ConsolePolicyGroupId {
+    type Err = ConsolePolicyIdentifierError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
+    }
+}
+
 impl TryFrom<&str> for ConsolePolicyGroupId {
     type Error = ConsolePolicyIdentifierError;
 
@@ -68,6 +76,14 @@ pub struct ConsoleOperationId(String);
 impl ConsoleOperationId {
     pub fn as_str(&self) -> &str {
         &self.0
+    }
+}
+
+impl std::str::FromStr for ConsoleOperationId {
+    type Err = ConsolePolicyIdentifierError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
     }
 }
 

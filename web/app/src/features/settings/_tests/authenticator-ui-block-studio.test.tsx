@@ -130,6 +130,18 @@ vi.mock('@monaco-editor/react', async () => {
   };
 });
 
+// The textarea mounts before Monaco finishes registering source declarations.
+async function waitForStudioDeclarations() {
+  await waitFor(
+    () =>
+      expect(monacoHook.addExtraLib).toHaveBeenCalledWith(
+        expect.stringContaining('declare namespace JSX'),
+        'file:///1flowbase/native-react-jsx.d.ts'
+      ),
+    { timeout: 5000 }
+  );
+}
+
 describe('LoginEntryUiBlockStudio', () => {
   beforeAll(async () => {
     await loadApplicationI18nResources();
@@ -204,14 +216,7 @@ describe('LoginEntryUiBlockStudio', () => {
         ),
       { timeout: 5000 }
     );
-    await waitFor(
-      () =>
-        expect(monacoHook.addExtraLib).toHaveBeenCalledWith(
-          expect.stringContaining('declare namespace JSX'),
-          'file:///1flowbase/native-react-jsx.d.ts'
-        ),
-      { timeout: 5000 }
-    );
+    await waitForStudioDeclarations();
     expect(monacoHook.addExtraLib).toHaveBeenCalledWith(
       expect.stringContaining('interface NativeReactBlockContext'),
       'file:///1flowbase/native-react-context.d.ts'
@@ -257,6 +262,7 @@ describe('LoginEntryUiBlockStudio', () => {
       />
     );
 
+    await waitForStudioDeclarations();
     fireEvent.click(await screen.findByRole('button', { name: '变量' }));
     expect(resourcePanelHook.render).toHaveBeenCalledWith(
       expect.objectContaining({ contextVariables: undefined })
@@ -286,6 +292,7 @@ describe('LoginEntryUiBlockStudio', () => {
       />
     );
 
+    await waitForStudioDeclarations();
     fireEvent.click(await screen.findByRole('button', { name: '区块设置' }));
     expect(
       screen

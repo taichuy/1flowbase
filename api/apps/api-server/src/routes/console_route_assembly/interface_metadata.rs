@@ -325,6 +325,7 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "model_definitions.list" => Some("List model definitions"),
         "plugin_settings_module_asset" => Some("Plugin settings module asset"),
         "redeem_invitation" => Some("Redeem invitation"),
+        "set_application_sharing" => Some("Set application sharing"),
         "stop_application_deletion" => Some("Stop application deletion"),
         "resume_application_deletion" => Some("Resume application deletion"),
         "events.api_operations.list" => Some("List API event operations"),
@@ -383,7 +384,6 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "notifications.messages.unread_count" => Some("Count my unread notifications"),
         "notifications.messages.read" => Some("Mark my notification read"),
         "notifications.messages.read_all" => Some("Mark all my notifications read"),
-        "notifications.events.subscribe" => Some("Subscribe to notification refresh signals"),
 
         "files.access_links.create" => Some("Create a temporary public file link"),
         "applications.logs.otlp.export" => Some("OTLP JSON file"),
@@ -603,6 +603,8 @@ pub(super) fn compile_console_interface_metadata(
             }
         };
         let summary = match interface_id.as_str() {
+            "get_mobile_navigation" => "Read visible mobile navigation".to_owned(),
+            "system.mobile_navigation.save" => "Save workspace mobile navigation".to_owned(),
             "system.branding.get" => "Read system settings".to_owned(),
             "system.branding.save" => "Save system settings".to_owned(),
             "system.theme.list" => "List system theme presets".to_owned(),
@@ -613,6 +615,8 @@ pub(super) fn compile_console_interface_metadata(
             _ => static_english_interface_summary(&interface_id),
         };
         let description = match interface_id.as_str() {
+            "get_mobile_navigation" => "Read visible mobile shortcuts and the default home page for this workspace.".to_owned(),
+            "system.mobile_navigation.save" => "Replace the mobile home page, home icon and ordered shortcut references in the current workspace.".to_owned(),
             "patch_me" => "Update the signed-in user's profile and preferred locale. Requires the independent personal profile operation; does not change passwords or sign-in methods.".to_owned(),
             "patch_me_meta" => "Merge personal preferences into the signed-in user's metadata. Requires the independent personal preference operation.".to_owned(),
             "assistant_update_settings" => "Update the signed-in user's assistant target and model preferences. Requires the independent assistant preference operation.".to_owned(),
@@ -670,7 +674,6 @@ pub(super) fn compile_console_interface_metadata(
             "notifications.messages.unread_count" => "Count only unread messages owned by the authenticated recipient in the current workspace.".to_owned(),
             "notifications.messages.read" => "Mark only the authenticated recipient message read, preserving the original read timestamp on repeated calls.".to_owned(),
             "notifications.messages.read_all" => "Mark all unread messages of the authenticated recipient in the current workspace read.".to_owned(),
-            "notifications.events.subscribe" => "Open an authenticated recipient-scoped protocol stream carrying only inbox refresh signals; reconnect readers load database facts.".to_owned(),
 
             "files.access_links.create" => "Check the current caller file record read permission and create an ephemeral, time-limited link usable without login. Does not modify the stored stable access path.".to_owned(),
             "get_current_run_context" => "Resolve client-declared MCP thread and turn metadata against readable log applications in the current workspace. Return explicit missing, invalid, conflicting, absent or ambiguous states without guessing a run identity.".to_owned(),

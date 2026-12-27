@@ -52,6 +52,7 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
         rules: vec![ReplaceRoleApplicationKindScopeRule {
             kind: WorkflowSchedule,
             mode,
+            include_shared: false,
             application_ids: ids,
         }],
     };
@@ -105,6 +106,7 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
     let query = RoleApplicationScopePageQuery {
         kind: WorkflowSchedule,
         q: None,
+        include_shared: None,
         selected_only: None,
         page: None,
         page_size: None,
@@ -207,7 +209,7 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
             .unwrap(),
         vec![(
             policy.clone(),
-            RoleApplicationScope([(WorkflowSchedule, Rule::Allowlist([app].into()))].into())
+            RoleApplicationScope::new([(WorkflowSchedule, Rule::Allowlist([app].into()))].into())
         )]
     );
 
@@ -246,7 +248,9 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
             .unwrap(),
         vec![(
             policy,
-            RoleApplicationScope([(WorkflowSchedule, Rule::Allowlist(Default::default()))].into())
+            RoleApplicationScope::new(
+                [(WorkflowSchedule, Rule::Allowlist(Default::default()))].into()
+            )
         )]
     );
 
@@ -285,6 +289,7 @@ async fn paired_role_reader_never_combines_a_revoked_role_with_a_later_scope() {
             rules: vec![ReplaceRoleApplicationKindScopeRule {
                 kind: WorkflowSchedule,
                 mode: Mode::Allowlist,
+                include_shared: false,
                 application_ids: vec![],
             }],
         })
@@ -299,7 +304,7 @@ async fn paired_role_reader_never_combines_a_revoked_role_with_a_later_scope() {
     assert_eq!(before[0].0.role_id(), role);
     assert_eq!(
         before[0].1,
-        RoleApplicationScope([(WorkflowSchedule, Rule::Allowlist(Default::default()))].into())
+        RoleApplicationScope::new([(WorkflowSchedule, Rule::Allowlist(Default::default()))].into())
     );
 
     // Block the console-grants read after role selection. Release it together
@@ -430,6 +435,7 @@ async fn role_application_scope_schema_supports_natural_key_upserts_without_audi
             &RoleApplicationScopePageQuery {
                 kind: WorkflowSchedule,
                 q: None,
+                include_shared: None,
                 selected_only: Some(true),
                 page: None,
                 page_size: None,
@@ -445,7 +451,7 @@ async fn role_application_scope_schema_supports_natural_key_upserts_without_audi
         crate::role_repository::role_application_scope_by_id(store.pool(), scope, role)
             .await
             .unwrap(),
-        RoleApplicationScope([(WorkflowSchedule, Rule::Allowlist([valid].into()))].into())
+        RoleApplicationScope::new([(WorkflowSchedule, Rule::Allowlist([valid].into()))].into())
     );
     sqlx::query("delete from roles where id=$1")
         .bind(role)

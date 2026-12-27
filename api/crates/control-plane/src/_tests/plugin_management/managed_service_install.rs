@@ -52,7 +52,7 @@ async fn managed_upgrade_and_enable_replace_the_active_owner_without_preactivati
             source_kind: source.into(),
         };
         let target = service
-            .install_extension_node_plugin(command("0.1.0", "official_registry"))
+            .stage_extension_node_for_test(command("0.1.0", "official_registry"))
             .await
             .unwrap();
         assert_eq!(
@@ -240,7 +240,7 @@ resource_exports:
 }
 
 #[tokio::test]
-async fn generic_official_system_managed_install_preserves_explicit_activation() {
+async fn generic_official_system_managed_first_install_enables_and_retry_preserves_intent() {
     use crate::plugin_management::{
         InstallResolvedOfficialPluginCommand, PluginRiskOverride, PLUGIN_RISK_SIGNATURE_MISSING,
     };
@@ -252,13 +252,13 @@ async fn generic_official_system_managed_install_preserves_explicit_activation()
     let runtime = MemoryProviderRuntime::default();
     let install_root =
         std::env::temp_dir().join(format!("generic-system-install-{}", Uuid::now_v7()));
-    // Deliberately omit managed activation preparation: an install-only entry must not invoke it.
     let service = PluginManagementService::new(
         repository.clone(),
         runtime.clone(),
         Arc::new(MemoryOfficialPluginSource::default()),
         &install_root,
-    );
+    )
+    .with_managed_activation_preparation(Arc::new(PreparedManagedFixture));
     let bytes = package("0.1.0");
     let command = || InstallResolvedOfficialPluginCommand {
         actor_user_id: repository.actor.user_id,
@@ -284,7 +284,7 @@ async fn generic_official_system_managed_install_preserves_explicit_activation()
         .unwrap();
     assert_eq!(
         first.installation.desired_state,
-        PluginDesiredState::Disabled
+        PluginDesiredState::ActiveRequested
     );
     for state in [
         PluginDesiredState::Disabled,
@@ -305,18 +305,30 @@ async fn generic_official_system_managed_install_preserves_explicit_activation()
         assert_eq!(retry.installation.id, first.installation.id);
         assert_eq!(retry.installation.desired_state, state);
     }
-    assert!(runtime.loaded_installations().await.is_empty());
+    assert_eq!(
+        runtime.loaded_installations().await,
+        vec![first.installation.id]
+    );
     assert!(repository
         .list_assigned_installation_ids()
         .await
         .unwrap()
         .is_empty());
-    assert!(repository
-        .list_tasks()
-        .await
-        .unwrap()
-        .iter()
-        .all(|task| task.task_kind == domain::PluginTaskKind::Install));
+    let tasks = repository.list_tasks().await.unwrap();
+    assert_eq!(
+        tasks
+            .iter()
+            .filter(|task| task.task_kind == domain::PluginTaskKind::Enable)
+            .count(),
+        1
+    );
+    assert_eq!(
+        tasks
+            .iter()
+            .filter(|task| task.task_kind == domain::PluginTaskKind::Install)
+            .count(),
+        3
+    );
     std::fs::remove_dir_all(install_root).unwrap();
 }
 
@@ -452,7 +464,7 @@ async fn boot_scans_system_service_without_individual_runtime_activation() {
     let mut managed_ids = Vec::new();
     for version in ["0.1.0", "0.2.0"] {
         let installed = service
-            .install_extension_node_plugin(InstallExtensionNodePluginCommand {
+            .stage_extension_node_for_test(InstallExtensionNodePluginCommand {
                 actor_user_id: repository.actor.user_id,
                 category: ExtensionCatalogCategory::RuntimeExtensions,
                 file_name: "managed.1flowbasepkg".into(),
@@ -545,7 +557,7 @@ async fn system_family_switch_selects_enabled_version_without_workspace_assignme
     for version in ["0.1.0", "0.2.0"] {
         ids.push(
             installer
-                .install_extension_node_plugin(InstallExtensionNodePluginCommand {
+                .stage_extension_node_for_test(InstallExtensionNodePluginCommand {
                     actor_user_id: repository.actor.user_id,
                     category: ExtensionCatalogCategory::RuntimeExtensions,
                     file_name: "managed.1flowbasepkg".into(),
@@ -684,7 +696,7 @@ async fn rejected_managed_enable_restores_only_its_own_selection() {
         )
         .for_extension_center_console_operation("extension_center.install.upload");
         let installation = installer
-            .install_extension_node_plugin(InstallExtensionNodePluginCommand {
+            .stage_extension_node_for_test(InstallExtensionNodePluginCommand {
                 actor_user_id: repository.actor.user_id,
                 category: ExtensionCatalogCategory::RuntimeExtensions,
                 file_name: "managed.1flowbasepkg".into(),
@@ -786,7 +798,7 @@ async fn provider_archive_install_persists_verified_schema_for_live_resource_res
         &install_root,
     );
     let receipt = service
-        .install_extension_node_plugin(InstallExtensionNodePluginCommand {
+        .stage_extension_node_for_test(InstallExtensionNodePluginCommand {
             actor_user_id: repository.actor.user_id,
             category: ExtensionCatalogCategory::RuntimeExtensions,
             file_name: "provider.1flowbasepkg".into(),
@@ -939,4 +951,58 @@ async fn binaryless_shell_surface_installs_and_toggles_as_a_managed_system_modul
     );
     assert!(artifact.local_path.is_none());
     std::fs::remove_dir_all(install_root).unwrap();
+}
+
+#[tokio::test]
+async fn registry_first_install_enables_but_disabled_family_stays_off_across_reinstall_and_update()
+{
+    use crate::plugin_management::DisablePluginCommand;
+    for source in ["official_registry", "mirror_registry"] {
+        let repository = MemoryPluginManagementRepository::new(actor_with_permissions(
+            Uuid::now_v7(),
+            &["plugin_config.configure.all"],
+        ));
+        let root = std::env::temp_dir().join(format!("managed-first-{}", Uuid::now_v7()));
+        let service = PluginManagementService::new(
+            repository.clone(),
+            MemoryProviderRuntime::default(),
+            Arc::new(MemoryOfficialPluginSource::default()),
+            &root,
+        )
+        .with_managed_activation_preparation(Arc::new(PreparedManagedFixture));
+        let command = |version| InstallExtensionNodePluginCommand {
+            actor_user_id: repository.actor.user_id,
+            category: ExtensionCatalogCategory::RuntimeExtensions,
+            file_name: "managed.1flowbasepkg".into(),
+            package_bytes: package(version),
+            source_kind: source.into(),
+        };
+        let first = service
+            .install_extension_node_plugin(command("0.1.0"))
+            .await
+            .unwrap();
+        assert_eq!(
+            first.installation.desired_state,
+            PluginDesiredState::ActiveRequested
+        );
+        assert_eq!(first.task.status, domain::PluginTaskStatus::Succeeded);
+        service
+            .disable_plugin(DisablePluginCommand {
+                actor_user_id: repository.actor.user_id,
+                installation_id: first.installation.id,
+            })
+            .await
+            .unwrap();
+        for version in ["0.1.0", "0.2.0"] {
+            let other = service
+                .install_extension_node_plugin(command(version))
+                .await
+                .unwrap();
+            assert_eq!(
+                other.installation.desired_state,
+                PluginDesiredState::Disabled
+            );
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

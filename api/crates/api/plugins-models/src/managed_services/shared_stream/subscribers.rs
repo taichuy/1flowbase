@@ -1,3 +1,4 @@
+use super::super::event_projection::OperationPolicy;
 use super::super::{
     interface::{ManagedServiceOutput, Operation},
     stream::{StreamEvent, FRAME_BYTES},
@@ -17,7 +18,6 @@ use futures_util::{stream, StreamExt};
 use interface_runtime::{
     InterfaceEventStream, InterfaceStreamPublisher, InterfaceStreamTerminal, UserPrincipal,
 };
-use plugin_framework::ManagedServiceOperation;
 use runtime_core::runtime_backend::{RuntimeManagedDuplex, RuntimeManagedDuplexEvent};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -143,8 +143,8 @@ struct Session {
     state: Arc<ApiState>,
     registration: Arc<ManagedServiceRegistration>,
     principal: UserPrincipal,
-    operation: ManagedServiceOperation,
-    source: Arc<ManagedServiceOperation>,
+    operation: Arc<OperationPolicy>,
+    source: Arc<OperationPolicy>,
     aggregate: bool,
     payload: Value,
     viewers: BTreeMap<String, Viewer>,
@@ -381,7 +381,7 @@ pub(in crate::managed_services) async fn subscribe(
     if principal.authenticated_session().is_none() {
         return Err(Error::PermissionDenied("cookie_session_required").into());
     }
-    let operation = compiled.declaration.clone();
+    let operation = compiled.event_policy.clone();
     let aggregate_id = operation
         .stream
         .as_ref()
@@ -403,7 +403,7 @@ pub(in crate::managed_services) async fn subscribe(
         registration: Arc::new(registration),
         principal,
         operation,
-        source: Arc::new(source),
+        source,
         aggregate,
         payload,
         viewers: BTreeMap::new(),
@@ -490,11 +490,9 @@ pub(in crate::managed_services) async fn subscribe(
                 .map(|output| {
                     InterfaceStreamTerminal::Completed(ManagedServiceOutput(
                         output,
-                        super::super::event_projection::OutputPolicy::BusinessResult(Arc::new(
-                            super::super::event_projection::OperationPolicy::new(
-                                &session.operation,
-                            ),
-                        )),
+                        super::super::event_projection::OutputPolicy::BusinessResult(
+                            session.operation.clone(),
+                        ),
                     ))
                 })
                 .unwrap_or(InterfaceStreamTerminal::Cancelled)

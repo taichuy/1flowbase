@@ -848,13 +848,20 @@ where
         &self,
         target: &domain::PluginInstallationRecord,
     ) -> Result<Option<domain::PluginInstallationRecord>> {
+        Ok(self.system_managed_family_state(target).await?.0)
+    }
+
+    pub(super) async fn system_managed_family_state(
+        &self,
+        target: &domain::PluginInstallationRecord,
+    ) -> Result<(Option<domain::PluginInstallationRecord>, bool)> {
         if target.contract_version != "1flowbase.extension-bus/v1"
             || is_host_extension_installation(target)
             || !is_system_managed_service(target)
         {
-            return Ok(None);
+            return Ok((None, false));
         }
-        let mut active = self
+        let family = self
             .repository
             .list_installations()
             .await?
@@ -865,15 +872,20 @@ where
                     && candidate.provider_code == target.provider_code
                     && candidate.contract_version == target.contract_version
                     && is_system_managed_service(candidate)
-                    && candidate.desired_state == domain::PluginDesiredState::ActiveRequested
             });
-        let current = active.next();
-        if active.next().is_some() {
-            return Err(
-                ControlPlaneError::Conflict("managed_active_installation_ambiguous").into(),
-            );
+        let mut current = None;
+        let mut has_sibling = false;
+        for candidate in family {
+            has_sibling |= candidate.id != target.id;
+            if candidate.desired_state == domain::PluginDesiredState::ActiveRequested
+                && current.replace(candidate).is_some()
+            {
+                return Err(
+                    ControlPlaneError::Conflict("managed_active_installation_ambiguous").into(),
+                );
+            }
         }
-        Ok(current)
+        Ok((current, has_sibling))
     }
 
     pub(super) async fn load_current_family_installation(

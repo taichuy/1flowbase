@@ -9,7 +9,7 @@ use tracing::warn;
 use uuid::Uuid;
 
 use crate::{
-    application::{authorize_application_operation, ApplicationOperation},
+    application::{authorize_application_operation, paired_access_plan, ApplicationOperation},
     auth::hash_api_key_token,
     errors::ControlPlaneError,
     ports::{
@@ -210,6 +210,7 @@ where
             .await?
             .ok_or(ControlPlaneError::NotAuthenticated)?;
         if api_key.key_kind != domain::ApiKeyKind::ApplicationApiKey
+            || api_key.scope_kind != domain::DataModelScopeKind::Workspace
             || !api_key.enabled
             || api_key
                 .expires_at
@@ -225,12 +226,16 @@ where
             .get_application_for_api_key(api_key.tenant_id, api_key.scope_id, application_id)
             .await?
             .ok_or(ControlPlaneError::NotAuthenticated)?;
-        if !matches!(
-            application.application_type,
-            domain::ApplicationType::AgentFlow | domain::ApplicationType::AgentLogs
-        ) {
+        if application.workspace_id != api_key.scope_id
+            || application.id != application_id
+            || !matches!(
+                application.application_type,
+                domain::ApplicationType::AgentFlow | domain::ApplicationType::AgentLogs
+            )
+        {
             return Err(ControlPlaneError::NotAuthenticated.into());
         }
+        self.authorize_key_holder(&api_key, &application).await?;
         self.record_api_key_used(&api_key).await;
         let actor = domain::ActorContext::scoped_in_scope(
             api_key.creator_user_id,
@@ -248,6 +253,54 @@ where
             workspace_id: application.workspace_id,
             actor,
         })
+    }
+
+    async fn authorize_key_holder(
+        &self,
+        key: &domain::ApiKeyRecord,
+        application: &domain::ApplicationRecord,
+    ) -> Result<()> {
+        let user = self
+            .repository
+            .find_user_by_id(key.creator_user_id)
+            .await?
+            .filter(|user| user.status == domain::UserStatus::Active)
+            .ok_or(ControlPlaneError::NotAuthenticated)?;
+        let roles = user.effective_roles_in_workspace(key.scope_id);
+        let is_root = roles.iter().any(|role| role.code == "root");
+        self.repository
+            .verify_workspace_access(user.id, key.tenant_id, key.scope_id, is_root)
+            .await
+            .map_err(|error| match error.downcast_ref::<ControlPlaneError>() {
+                Some(ControlPlaneError::PermissionDenied(_)) => {
+                    ControlPlaneError::NotAuthenticated.into()
+                }
+                _ => error,
+            })?;
+
+        // Only root bypasses policy. Admin still needs its own operation and scope.
+        if is_root {
+            return Ok(());
+        }
+        let codes: Vec<_> = roles.iter().map(|role| role.code.as_str()).collect();
+        if codes.is_empty() {
+            return Err(ControlPlaneError::NotAuthenticated.into());
+        }
+        let (mut policies, shared) = self
+            .repository
+            .load_personal_key_access(user.id, key.scope_id, &codes, application.id)
+            .await?;
+        let plan = paired_access_plan(
+            &mut policies,
+            &shared,
+            ApplicationOperation::CreateApplicationApiKey,
+        );
+        if application.kind().is_some_and(|kind| {
+            plan.allows_application(user.id, application.id, application.created_by, kind)
+        }) {
+            return Ok(());
+        }
+        Err(ControlPlaneError::NotAuthenticated.into())
     }
 
     async fn record_api_key_used(&self, api_key: &domain::ApiKeyRecord) {

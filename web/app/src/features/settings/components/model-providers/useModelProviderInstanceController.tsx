@@ -1,3 +1,4 @@
+import { ProviderEndpoint } from './endpoint/ProviderEndpoint';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import {
   useCallback,
@@ -467,8 +468,15 @@ export function useModelProviderInstanceController({
     () => editableConfigFields.map((field) => ['config', field.key] as const),
     [editableConfigFields]
   );
-  const primaryConfigFields = formSchema.filter((field) => !field.advanced);
-  const advancedConfigFields = formSchema.filter((field) => field.advanced);
+  const hasEndpointSwitch =
+    formSchema.some(
+      (field) => field.key === 'full_url' && field.field_type === 'boolean'
+    ) && formSchema.some((field) => field.key === 'base_url');
+  const visibleFields = hasEndpointSwitch
+    ? formSchema.filter((field) => field.key !== 'full_url')
+    : formSchema;
+  const primaryConfigFields = visibleFields.filter((field) => !field.advanced);
+  const advancedConfigFields = visibleFields.filter((field) => field.advanced);
   const buildDraftConfig = useCallback(
     (valuesConfig: Record<string, ModelProviderFormValue>) => {
       const config: Record<string, unknown> = {};
@@ -735,6 +743,19 @@ export function useModelProviderInstanceController({
   function renderConfigField(field: ModelProviderConfigField) {
     const label = field.label || buildFieldLabel(field.key);
 
+    if (field.key === 'base_url' && hasEndpointSwitch && catalogEntry) {
+      return (
+        <ProviderEndpoint
+          key={field.key}
+          label={label}
+          protocol={catalogEntry.protocol}
+          required={field.required}
+          defaultUrl={catalogEntry.default_base_url}
+          placeholder={field.placeholder}
+          normalizeChatPath={catalogEntry.provider_code === 'openai_compatible'}
+        />
+      );
+    }
     const isSecret = field.field_type === 'secret';
     const useTextArea = isTextAreaField(field.key);
     const useSelect = isSelectConfigField(field);

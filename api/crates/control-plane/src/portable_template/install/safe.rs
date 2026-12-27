@@ -390,6 +390,7 @@ impl<R: PortableTemplateInstallRepository> PortableTemplateInstallService<R> {
         let actor =
             ApplicationRepository::load_actor_context_for_user(&self.repository, actor_user_id)
                 .await?;
+        roles::authorize_roles(&actor, &package)?;
         let preview = PortableTemplateService::new(self.repository.clone())
             .preview(actor_user_id, &package)
             .await?;
@@ -532,6 +533,10 @@ impl<R: PortableTemplateInstallRepository> PortableTemplateInstallService<R> {
         self.fill_pages(actor, package, result)
             .await
             .context("page contents")?;
+        result.created.clear();
+        result.updated.clear();
+        self.install_roles(actor, package, &scope, &baselines, result)
+            .await?;
         self.install_visibility(actor, package, result)
             .await
             .context("visibility")?;
@@ -541,8 +546,6 @@ impl<R: PortableTemplateInstallRepository> PortableTemplateInstallService<R> {
             .await?;
         let current = project_template_resources(&final_target, &BTreeMap::new())?;
         let desired = themes::project_desired_resources(package, &result.id_map)?;
-        result.created.clear();
-        result.updated.clear();
         for item in plan
             .iter()
             .filter(|p| self.can_apply(&p.desired.key.kind, &p.desired.key.source_id))
@@ -555,45 +558,52 @@ impl<R: PortableTemplateInstallRepository> PortableTemplateInstallService<R> {
                 .iter()
                 .find(|r| r.key.kind == desired.key.kind && r.target_id == desired.target_id)
                 .context("portable_template_applied_resource_missing")?;
-            let intent = TemplateWriteIntent {
-                operation_id: Uuid::now_v7(),
-                target_id: desired.target_id.clone(),
-                expected_fingerprint: item.current_fingerprint.clone(),
-                desired_fingerprint: desired.fingerprint.clone(),
-            };
-            anyhow::ensure!(
-                self.repository
-                    .prepare_template_write(&scope, &desired.key, item.baseline_generation, &intent)
-                    .await?,
-                "portable_template_baseline_concurrent_change"
-            );
-            anyhow::ensure!(
-                self.repository
-                    .acknowledge_portable_template_write(
-                        &scope,
-                        &desired.key,
-                        &intent,
-                        &actual.fingerprint
-                    )
-                    .await?,
-                "portable_template_owner_receipt_failed"
-            );
-            anyhow::ensure!(
-                self.repository
-                    .finalize_template_write(&scope, &desired.key, intent.operation_id)
-                    .await?,
-                "portable_template_baseline_finalize_failed"
-            );
-            let resource = PortableTemplateCreatedResource {
-                kind: desired.key.kind.clone(),
-                source_id: desired.key.source_id.clone(),
-                target_id: desired.target_id.clone(),
-            };
-            if item.decision == TemplateMergeDecision::Initialize {
-                result.created.push(resource);
-            } else {
-                result.updated.push(resource);
-            }
+            self.record_applied(&scope, item, desired, &actual.fingerprint, result)
+                .await?;
+        }
+        Ok(())
+    }
+    pub(super) async fn record_applied(
+        &self,
+        scope: &TemplateBaselineScope,
+        item: &PlannedTemplateResource,
+        desired: &ProjectedTemplateResource,
+        actual: &str,
+        result: &mut PortableTemplateInstallResult,
+    ) -> Result<()> {
+        let intent = TemplateWriteIntent {
+            operation_id: Uuid::now_v7(),
+            target_id: desired.target_id.clone(),
+            expected_fingerprint: item.current_fingerprint.clone(),
+            desired_fingerprint: desired.fingerprint.clone(),
+        };
+        anyhow::ensure!(
+            self.repository
+                .prepare_template_write(scope, &desired.key, item.baseline_generation, &intent)
+                .await?,
+            "portable_template_baseline_concurrent_change"
+        );
+        anyhow::ensure!(
+            self.repository
+                .acknowledge_portable_template_write(scope, &desired.key, &intent, actual)
+                .await?,
+            "portable_template_owner_receipt_failed"
+        );
+        anyhow::ensure!(
+            self.repository
+                .finalize_template_write(scope, &desired.key, intent.operation_id)
+                .await?,
+            "portable_template_baseline_finalize_failed"
+        );
+        let resource = PortableTemplateCreatedResource {
+            kind: desired.key.kind.clone(),
+            source_id: desired.key.source_id.clone(),
+            target_id: desired.target_id.clone(),
+        };
+        if item.decision == TemplateMergeDecision::Initialize {
+            result.created.push(resource);
+        } else {
+            result.updated.push(resource);
         }
         Ok(())
     }

@@ -12,6 +12,7 @@ import {
 import type { ConsoleFrontstageBlockNode } from '@1flowbase/api-client';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
+import type { BlockSourceEditorProps } from '../../../../shared/code-block/BlockSourceEditor';
 import { AppProviders } from '../../../../app/AppProviders';
 import { appI18n } from '../../../../shared/i18n/app-i18n';
 import { resetAuthStore, useAuthStore } from '../../../../state/auth-store';
@@ -56,6 +57,8 @@ const blockTreeMutationsHook = vi.hoisted(() => ({
   useFrontstageBlockTreeMutations: vi.fn(() => blockTreeMutations)
 }));
 const blockTreeApi = vi.hoisted(() => ({
+  fetchFrontstageBlockNode: vi.fn(),
+  fetchFrontstageBlockNodeCode: vi.fn(),
   fetchFrontstageBlockDeleteImpact: vi.fn()
 }));
 
@@ -73,12 +76,37 @@ vi.mock(
   '../../hooks/use-frontstage-block-tree-mutations',
   () => blockTreeMutationsHook
 );
-vi.mock('../../api/block-tree', () => blockTreeApi);
-const studioLifecycle = vi.hoisted(() => ({ mounts: 0, unmounts: 0 }));
-vi.mock('../../lib/jsx-studio/studio-demand', async (importOriginal) => ({
-  ...await importOriginal<typeof import('../../lib/jsx-studio/studio-demand')>(),
-  prepareFrontstageStudio: vi.fn(async () => undefined)
+vi.mock('../../api/block-tree', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api/block-tree')>()),
+  ...blockTreeApi
 }));
+// The activation test uses the production drawer and tab controller, not Monaco.
+vi.mock('../../../../shared/code-block/BlockSourceEditor', () => ({
+  BlockSourceEditor: ({
+    value,
+    onChange,
+    path,
+    readOnly,
+    ariaLabel
+  }: BlockSourceEditorProps) => (
+    <textarea
+      aria-label={ariaLabel}
+      readOnly={readOnly}
+      value={value}
+      onChange={(event) => onChange(event.target.value, path)}
+    />
+  )
+}));
+const studioLifecycle = vi.hoisted(() => ({ mounts: 0, unmounts: 0 }));
+vi.mock('../../lib/jsx-studio/studio-demand', async (importOriginal) => {
+  const demand =
+    await importOriginal<typeof import('../../lib/jsx-studio/studio-demand')>();
+  return {
+    ...demand,
+    loadFrontstageStudio: vi.fn(demand.loadFrontstageStudio),
+    prepareFrontstageStudio: vi.fn(async () => undefined)
+  };
+});
 vi.mock('../../components/jsx-studio/FrontstageJsxStudioDrawer', () => ({
   FrontstageJsxStudioDrawer: function StudioFixture({
     open,
@@ -101,18 +129,14 @@ vi.mock('../../components/jsx-studio/FrontstageJsxStudioDrawer', () => ({
       return () => { studioLifecycle.unmounts += 1; };
     }, []);
     return open ? (
-      <dialog
-        open
-        aria-label="TSX 编辑器"
-        data-initial-section={initialSection}
-      >
+      <div data-testid="loaded-studio" data-initial-section={initialSection}>
         <input aria-label="Studio draft" value={draft} onChange={(event) => setDraft(event.target.value)} />
         <button onClick={onClose}>Close Studio</button>
         <span>workspace:{workspaceId ?? 'none'}</span>
         <span>page:{pageId ?? 'none'}</span>
         <span>block:{block?.id ?? 'none'}</span>
         <span>code:{block?.codeRef ?? 'none'}</span>
-      </dialog>
+      </div>
     ) : null;
   }
 }));
@@ -229,9 +253,12 @@ function mockFrontstageBlockCode() {
 }
 
 function renderFrontStagePage(blockIds: string[]) {
-  return render(
+  const pageContent = createPageContent();
+  const blockRoots = blockIds.map(createBlockRoot);
+  const page = (runtimeActive: boolean) => (
     <AppProviders>
       <FrontStagePage
+        runtimeActive={runtimeActive}
         workspaceId="workspace-1"
         pageId="page-1"
         initialPageTree={[
@@ -241,11 +268,16 @@ function renderFrontStagePage(blockIds: string[]) {
             kind: 'page'
           }
         ]}
-        pageContent={createPageContent()}
-        blockRoots={blockIds.map(createBlockRoot)}
+        pageContent={pageContent}
+        blockRoots={blockRoots}
       />
     </AppProviders>
   );
+  const view = render(page(true));
+  return {
+    ...view,
+    setActive: (active: boolean) => view.rerender(page(active))
+  };
 }
 
 function getBlockRow(blockId: string) {
@@ -259,11 +291,24 @@ async function clickAndFlush(element: HTMLElement) {
 }
 
 async function clickBlockToolbar(blockId: string, buttonName: string) {
-  fireEvent.click(
-    await within(screen.getByTestId(`block-slot-${blockId}`)).findByRole('button', {
-      name: buttonName
-    })
+  await clickAndFlush(
+    await within(getBlockRow(blockId)).findByRole('button', { name: buttonName })
   );
+}
+
+async function deferStudioImport() {
+  const { loadFrontstageStudio } =
+    await import('../../lib/jsx-studio/studio-demand');
+  const drawer = await import('../../components/jsx-studio/FrontstageJsxStudioDrawer');
+  let finish!: () => void;
+  const pending = new Promise<typeof drawer>((resolve) => {
+    finish = () => resolve(drawer);
+  });
+  vi.mocked(loadFrontstageStudio).mockReturnValueOnce(pending);
+  return () => act(async () => {
+    finish();
+    await pending;
+  });
 }
 
 async function confirmBlockDelete(blockId: string) {
@@ -343,7 +388,117 @@ describe('FrontStagePage block arrange actions', () => {
     expect(screen.getByText('区块保存中')).toBeInTheDocument();
   });
 
-  test('does not mount Studio on selection and retains its draft after the first close/reopen', async () => {
+  test('keeps icons and slot, starts one source read, and discards a cancelled opening', async () => {
+    const finishOpening = await deferStudioImport();
+    authenticate(['frontstage.page.design']);
+    renderFrontStagePage(['hero', 'feature']);
+    await activateDesignMode();
+    const hero = getBlockRow('hero');
+    await clickAndFlush(hero);
+    const edit = await within(hero).findByRole('button', { name: '编辑区块' });
+    const icon = edit.querySelector('svg');
+    const blockLoaders = () =>
+      [hero, getBlockRow('feature')].map((row) =>
+        within(row).queryAllByRole('status', { name: 'thinking' }).length
+      );
+    const before = blockLoaders();
+    fireEvent.click(edit);
+    fireEvent.click(edit);
+    const dialog = screen.getByRole('dialog', { name: 'TSX 编辑器' });
+    const loader = within(dialog).getByRole('status', { name: 'thinking' });
+    expect(loader).toBeVisible();
+    expect(blockLoaders()).toEqual(before);
+    expect(edit.querySelector('svg')).toBe(icon);
+    expect(blockTreeApi.fetchFrontstageBlockNodeCode).toHaveBeenCalledTimes(1);
+    await clickAndFlush(within(dialog).getByRole('button', {name:'关闭'}));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await finishOpening();
+    expect(loader).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(getBlockRow('hero')).toBe(hero);
+  });
+
+  test('retires a pending opening on deactivation and requires a fresh edit after return', async () => {
+    const finishOpening = await deferStudioImport();
+    authenticate(['frontstage.page.design']);
+    const view = renderFrontStagePage(['hero']);
+    activateDesignMode();
+    const hero = getBlockRow('hero');
+    await clickAndFlush(hero);
+    await clickBlockToolbar('hero', '编辑区块');
+    expect(screen.getByRole('dialog')).toBeVisible();
+    view.setActive(false);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await finishOpening();
+    view.setActive(true);
+    expect(getBlockRow('hero')).toBe(hero);
+    expect(screen.queryByTestId('frontstage-jsx-studio-hero')).not.toBeInTheDocument();
+
+    await clickBlockToolbar('hero', '编辑区块');
+    expect(
+      await screen.findByRole('textbox', { name: 'Studio draft' })
+    ).toBeVisible();
+    expect(blockTreeApi.fetchFrontstageBlockNodeCode).toHaveBeenCalledTimes(2);
+  });
+
+  test('restores an open Studio draft after the retained page deactivates and reopens', async () => {
+    const { loadFrontstageStudio } =
+      await import('../../lib/jsx-studio/studio-demand');
+    const drawer = await vi.importActual<
+      typeof import('../../components/jsx-studio/FrontstageJsxStudioDrawer')
+    >('../../components/jsx-studio/FrontstageJsxStudioDrawer');
+    vi.mocked(loadFrontstageStudio).mockResolvedValueOnce(drawer);
+    const fresh = 'export default function Hero() { return null; }';
+    const draft = fresh.replace('null', '<main />');
+    blockTreeApi.fetchFrontstageBlockNode.mockResolvedValueOnce(
+      createBlockRoot('hero', 0)
+    );
+    blockTreeApi.fetchFrontstageBlockNodeCode.mockResolvedValueOnce({
+      source_code: fresh,
+      source_sha256: 'hero-source'
+    });
+    authenticate(['frontstage.page.design']);
+    const view = renderFrontStagePage(['hero']);
+    activateDesignMode();
+    await clickAndFlush(getBlockRow('hero'));
+    await clickBlockToolbar('hero', '编辑区块');
+    const editor = await screen.findByDisplayValue(fresh);
+    fireEvent.change(editor, { target: { value: draft } });
+    expect(editor).toHaveValue(draft);
+    view.setActive(false);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    view.setActive(true);
+    const reopened = within(screen.getByRole('dialog'));
+    expect(await reopened.findByDisplayValue(draft)).toBeVisible();
+  });
+
+  test('keeps the window after a drawer import failure and lets the same block retry', async () => {
+    const { loadFrontstageStudio } =
+      await import('../../lib/jsx-studio/studio-demand');
+    vi.mocked(loadFrontstageStudio).mockRejectedValueOnce(new Error('offline'));
+    authenticate(['frontstage.page.design']);
+    renderFrontStagePage(['hero']);
+    await activateDesignMode();
+    await clickAndFlush(getBlockRow('hero'));
+    await clickAndFlush(
+      await within(getBlockRow('hero')).findByRole('button', {
+        name: '编辑区块'
+      })
+    );
+    const retry = await within(screen.getByRole('dialog')).findByRole('button', {
+      name: '重试'
+    });
+    expect(
+      within(screen.getByRole('dialog')).queryByRole('status', { name: 'thinking' })
+    ).not.toBeInTheDocument();
+    await clickAndFlush(retry);
+    expect(
+      await screen.findByRole('textbox', { name: 'Studio draft' })
+    ).toBeVisible();
+    expect(screen.queryByText('重试')).not.toBeInTheDocument();
+  });
+
+  test('mounts the drawer only on edit and retains its component instance across close/reopen', async () => {
     studioLifecycle.mounts = 0;
     studioLifecycle.unmounts = 0;
     authenticate(['frontstage.page.design']);
@@ -370,8 +525,9 @@ describe('FrontStagePage block arrange actions', () => {
     await clickAndFlush(getBlockRow('hero'));
     await clickBlockToolbar('hero', '编辑区块');
 
-    const dialog = await screen.findByRole('dialog', { name: 'TSX 编辑器' });
-    expect(dialog).toHaveAttribute('data-initial-section', 'code');
+    await screen.findByRole('textbox', { name: 'Studio draft' });
+    const dialog = screen.getByRole('dialog', { name: 'TSX 编辑器' });
+    expect(within(dialog).getByTestId('loaded-studio')).toHaveAttribute('data-initial-section', 'code');
     expect(
       within(dialog).getByText('workspace:workspace-1')
     ).toBeInTheDocument();
@@ -397,8 +553,9 @@ describe('FrontStagePage block arrange actions', () => {
     ).not.toBeInTheDocument();
 
     fireEvent.click(editButton);
-    const studio = await screen.findByRole('dialog', { name: 'TSX 编辑器' });
-    expect(studio).toHaveAttribute('data-initial-section', 'code');
+    await screen.findByRole('textbox', { name: 'Studio draft' });
+    const studio = screen.getByRole('dialog', { name: 'TSX 编辑器' });
+    expect(within(studio).getByTestId('loaded-studio')).toHaveAttribute('data-initial-section', 'code');
   });
 
   test('hides block editor entry outside design mode and without design permission', async () => {

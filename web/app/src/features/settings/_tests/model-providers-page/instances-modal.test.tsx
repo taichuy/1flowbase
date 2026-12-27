@@ -27,6 +27,71 @@ import {
 
 describe('ModelProvidersPage - instances modal', () => {
   test(
+    'restores full URL mode and saves a switch back to the base address',
+    { timeout: 20000 },
+    async () => {
+      authenticateAsModelProviderManager();
+      const raw = 'https://proxy.test/custom';
+      const [entry] = modelProviderCatalogEntries;
+      modelProvidersApi.fetchSettingsModelProviderCatalog.mockResolvedValue([
+        {
+          ...entry,
+          form_schema: [
+            ...entry.form_schema,
+            {
+              key: 'full_url',
+              field_type: 'boolean',
+              required: false,
+              advanced: false,
+              default_value: false
+            }
+          ]
+        }
+      ]);
+      const instances = buildSettingsModelProviderInstances();
+      modelProvidersApi.fetchSettingsModelProviderInstances.mockResolvedValue(
+        instances.map((instance) => ({
+          ...instance,
+          config_json: {
+            ...instance.config_json,
+            base_url: raw,
+            full_url: true
+          }
+        }))
+      );
+      render(
+        <AppProviders>
+          <SettingsModelProvidersSection canManage />
+        </AppProviders>
+      );
+      const modal = await openProviderInstancesModal();
+      await openSourceManagementTab(modal);
+      fireEvent.click(
+        within(modal).getByRole('button', {
+          name: '编辑 API Key OpenAI Production'
+        })
+      );
+      const toggle = await screen.findByRole('switch', { name: '完整 URL' });
+      expect(toggle).toBeChecked();
+      expect(screen.getByLabelText('API Endpoint')).toHaveValue(raw);
+      fireEvent.click(toggle);
+      await screen.findByText(raw + '/responses');
+      fireEvent.click(screen.getByRole('button', { name: /保\s*存/ }));
+      await waitFor(() =>
+        expect(
+          modelProvidersApi.updateSettingsModelProviderInstance
+        ).toHaveBeenCalledWith(
+          'provider-1',
+          expect.objectContaining({
+            config: expect.objectContaining({ base_url: raw, full_url: false })
+          }),
+          'csrf-123'
+        )
+      );
+    }
+  );
+
+  test(
     'wires preview and create submission from the model provider drawer into the settings api',
     { timeout: 20000 },
     async () => {

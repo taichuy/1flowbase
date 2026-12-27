@@ -5,7 +5,7 @@ const { isDeepStrictEqual } = require('node:util');
 const { loadRootCredentials, openTemporaryOwnerSession } = require('../page-debug/auth.js');
 
 const CONFIG_FILE = 'export.config.json';
-const SELECTION_KEYS = ['page_ids', 'application_ids', 'data_model_ids', 'mcp_instance_ids', 'i18n_keys', 'theme_preset_ids'];
+const SELECTION_KEYS = ['page_ids', 'application_ids', 'data_model_ids', 'mcp_instance_ids', 'i18n_keys', 'theme_preset_ids', 'role_codes'];
 const REQUIRED_LOCALES = ['zh_Hans', 'en_US'];
 
 function unescapeJsLiteral(raw) {
@@ -69,6 +69,7 @@ function selectionOf(value) {
   for (const key of SELECTION_KEYS) {
     const values = value[key] ?? [];
     if (!Array.isArray(values) || values.some((id) => typeof id !== 'string' || !id)) throw new Error(`invalid selection ${key}`);
+    if (key === 'role_codes' && (value[key] === null || values.some(code => !code.trim()))) throw new Error('invalid selection role_codes');
     result[key] = [...new Set(values)];
   }
   if (!Object.values(result).some((ids) => ids.length)) throw new Error('select at least one resource');
@@ -117,6 +118,7 @@ function replaceDirectory(staged, target, rename = fs.renameSync) {
 function contentWithoutExportTime(pkg) {
   const value = structuredClone(pkg);
   delete value.release;
+  if (value.roles?.length === 0) delete value.roles;
   // MCP export time is provenance, not a change to the selected definitions.
   if (value.mcp_bundle?.manifest) delete value.mcp_bundle.manifest.exported_at;
   return value;
@@ -143,7 +145,7 @@ async function exportApplicationTemplate(options, dependencies = {}) {
     if (!response.ok) throw new Error(`template export failed: HTTP ${response.status} ${(await response.text()).slice(0, 500)}`);
     const body = await response.json();
     const pkg = body.data;
-    if (!['1flowbase.portable-template/v1', '1flowbase.portable-template/v2', '1flowbase.portable-template/v3'].includes(pkg?.schema_version)) throw new Error('unexpected template export response');
+    if (!['1flowbase.portable-template/v1', '1flowbase.portable-template/v2', '1flowbase.portable-template/v3', '1flowbase.portable-template/v4'].includes(pkg?.schema_version)) throw new Error('unexpected template export response');
     validateLocalizedPageTemplate(pkg, config.selection);
     const oldContent = previous && contentWithoutExportTime(previous);
     const content = contentWithoutExportTime(pkg);

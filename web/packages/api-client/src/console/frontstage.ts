@@ -252,6 +252,11 @@ export interface DispatchFrontstageCallableInput {
   request?: FrontstageCallableRequest;
 }
 
+function querySuffix(params: URLSearchParams): string {
+  const search = params.toString();
+  return search ? `?${search}` : '';
+}
+
 export function listFrontstageInterfaceCapabilities(
   query: ConsoleFrontstageInterfaceCapabilityQuery = {},
   baseUrl?: string
@@ -265,9 +270,8 @@ export function listFrontstageInterfaceCapabilities(
   if (query.method) params.set('method', query.method);
   if (query.offset !== undefined) params.set('offset', String(query.offset));
   if (query.limit !== undefined) params.set('limit', String(query.limit));
-  const suffix = params.size > 0 ? `?${params.toString()}` : '';
   return apiFetch<ConsoleFrontstageInterfaceCapabilityPage>({
-    path: `/api/console/frontstage/interface-capabilities${suffix}`,
+    path: `/api/console/frontstage/interface-capabilities${querySuffix(params)}`,
     method: 'GET',
     baseUrl
   });
@@ -292,9 +296,8 @@ export function listFrontstageComponents(
   if (query.query) params.set('query', query.query);
   if (query.offset !== undefined) params.set('offset', String(query.offset));
   if (query.limit !== undefined) params.set('limit', String(query.limit));
-  const suffix = params.size > 0 ? `?${params.toString()}` : '';
   return apiFetch<ConsoleFrontstageComponentPage>({
-    path: `/api/console/frontstage/components${suffix}`,
+    path: `/api/console/frontstage/components${querySuffix(params)}`,
     method: 'GET',
     baseUrl
   });
@@ -493,8 +496,7 @@ function buildConsoleFrontstageBootstrapPath(
   if (query.code_limit !== undefined) {
     params.set('code_limit', String(query.code_limit));
   }
-  const suffix = params.size > 0 ? `?${params.toString()}` : '';
-  return `/api/console/frontstage/bootstrap${suffix}`;
+  return `/api/console/frontstage/bootstrap${querySuffix(params)}`;
 }
 
 export function getConsoleFrontstageBootstrap(

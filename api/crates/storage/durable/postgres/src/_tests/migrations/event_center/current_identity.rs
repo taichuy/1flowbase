@@ -97,10 +97,11 @@ async fn event_center_current_identity_migration_clears_only_new_configuration()
             .fetch_all(&pool)
             .await
             .unwrap();
-    // The full upgrade also adds the deletion lifecycle (20261211090000).
+    // The full upgrade also adds deletion state and opt-in sharing.
     // Check its defaults as well as every column that predates the event migration.
     let mut expected_apps = before_apps;
     for app in &mut expected_apps {
+        app["shared"] = json!(false);
         app["lifecycle_state"] = json!("active");
         app["deletion_requested_at"] = Value::Null;
         app["deletion_total_units"] = json!(0);

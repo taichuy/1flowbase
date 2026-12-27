@@ -1,3 +1,4 @@
+import { applicationKinds } from '../../test/fixtures/application-kinds';
 import { styleBoundaryOrganizationMembers } from './settings/organization';
 import { getStyleBoundaryOriginalFetch } from './original-fetch';
 import {
@@ -363,6 +364,7 @@ export function seedStyleBoundarySettingsFetch() {
               label: 'Workflow'
             }
           ],
+          kinds: applicationKinds,
           workflow_triggers: [
             {
               value: 'extension',

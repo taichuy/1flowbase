@@ -34,13 +34,13 @@
         },
         {
           "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
-          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-          "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
+          "sha256": "4dc23d7a778e5eee72cd3d9cbac1eaa2a37ce3e9160cbff1e57ccfd3e9a568d3",
+          "witnesses": ["2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0","643efb276880fc47061988da330e9233dc640abeb5fe256c5177b3ba492e9075"]
         },
         {
           "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
-          "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
-          "witnesses": ["0d66092499cffbf5502a766d233f42c44b2eed9591ff3a0b02ede3e1e74ae8de","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55"]
+          "sha256": "5c41ce0cfa06fe88713bd965cea41a9f4fee781ee2bbb6c6fb1579fa4253f51e",
+          "witnesses": ["46b8bc8c81ebb8df1303cf22a1f9cdd7c2b8f9697185a3862516cfb2bcd35073","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b47737e5aeaaa23c05b622ce9ab7edadf22dedb57001619db8bec95e43b017b9"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/assistant-frontstage-runtime-dom.ts",

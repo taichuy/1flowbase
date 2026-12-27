@@ -27,7 +27,6 @@
   "mark_read": "Mark as read",
   "read_all": "Mark all as read",
   "inbox_failed": "The message operation failed. Refresh and try again.",
-  "reconnecting": "Reconnecting to notifications. You can refresh messages manually.",
   "previous": "Previous",
   "next": "Next",
   "management": "Communications",

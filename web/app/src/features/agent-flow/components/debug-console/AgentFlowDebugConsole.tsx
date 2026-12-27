@@ -30,6 +30,7 @@ export function AgentFlowDebugConsole({
   logActionRunId,
   messages,
   runContext,
+  emptyDescription,
   showClearAction = true,
   showComposer = true,
   status,
@@ -62,6 +63,7 @@ export function AgentFlowDebugConsole({
   logActionRunId?: string | null;
   messages: AgentFlowDebugMessage[];
   runContext: AgentFlowRunContext;
+  emptyDescription?: ReactNode;
   showClearAction?: boolean;
   showComposer?: boolean;
   status: AgentFlowDebugSessionStatus;
@@ -74,7 +76,7 @@ export function AgentFlowDebugConsole({
     value: unknown
   ) => void;
   onClearSession: () => void;
-  onClose: () => void;
+  onClose?: () => void;
   onLoadArtifact?: (artifactRef: string) => Promise<unknown>;
   onLoadArtifacts?: RuntimeDebugArtifactBatchLoader;
   onOpenMessageLog?: (message: AgentFlowDebugMessage) => void;
@@ -133,6 +135,7 @@ export function AgentFlowDebugConsole({
         onClose={onClose}
       >
         <DebugConversationPane
+          emptyDescription={emptyDescription}
           messageFooterStart={messageFooterStart}
           userMessageActions={userMessageActions}
           userMessageMainRender={userMessageMainRender}

@@ -19,9 +19,9 @@ use uuid::Uuid;
 use super::{
     ApplicationCatalogResponse, ApplicationCollectorResponse, ApplicationDetailResponse,
     ApplicationEnvironmentVariableResponse, ApplicationJsDependencySelectionResponse,
-    ApplicationSummaryResponse, ApplicationTagCatalogResponse, ApplicationTypeDto,
-    ApplicationTypeOptionResponse, CreateApplicationBody, CreateApplicationTagBody,
-    CreateWorkflowTriggerConfigBody, PatchApplicationBody,
+    ApplicationKindOptionResponse, ApplicationSummaryResponse, ApplicationTagCatalogResponse,
+    ApplicationTypeDto, ApplicationTypeOptionResponse, CreateApplicationBody,
+    CreateApplicationTagBody, CreateWorkflowTriggerConfigBody, PatchApplicationBody,
     ReplaceApplicationEnvironmentVariablesBody, ReplaceApplicationJsDependencySelectionBody,
     WorkflowTriggerTypeDto, WorkflowTriggerTypeOptionResponse,
 };
@@ -44,9 +44,14 @@ mod openapi_contract;
 pub(crate) use openapi_contract::DECLARATIONS;
 
 pub enum ApplicationsInput {
+    SetSharing {
+        application_id: Uuid,
+        body: super::ApplicationSharing,
+    },
     List,
     Catalog {
         locale: ConsoleLocaleHints,
+        scope: Option<super::ApplicationCatalogScope>,
     },
     Create(CreateApplicationBody),
     CreateTag(CreateApplicationTagBody),
@@ -105,6 +110,7 @@ impl InterfaceContract for ApplicationsInput {
     reason = "the typed application output is projected immediately into the console response"
 )]
 pub enum ApplicationsOutput {
+    Sharing(super::ApplicationSharing),
     Applications(Vec<ApplicationSummaryResponse>),
     Catalog(ApplicationCatalogResponse),
     Application(ApplicationDetailResponse),
@@ -150,6 +156,7 @@ fn affects_event_subscriptions(input: &ApplicationsInput) -> bool {
         | ApplicationsInput::Get { .. }
         | ApplicationsInput::StopDeletion { .. }
         | ApplicationsInput::ResumeDeletion { .. }
+        | ApplicationsInput::SetSharing { .. }
         | ApplicationsInput::Patch { .. }
         | ApplicationsInput::ListEnvironmentVariables { .. }
         | ApplicationsInput::ReplaceEnvironmentVariables { .. }
@@ -186,6 +193,7 @@ impl ApplicationsAdapter {
         &self,
         principal: &UserPrincipal,
         hints: ConsoleLocaleHints,
+        scope: Option<super::ApplicationCatalogScope>,
     ) -> Result<ApplicationCatalogResponse, ApiError> {
         let preferred_locale = self
             .store
@@ -194,30 +202,31 @@ impl ApplicationsAdapter {
             .ok_or(ControlPlaneError::NotAuthenticated)?
             .preferred_locale;
         let locale = hints.resolve(preferred_locale);
-        let tags = ApplicationService::new(self.store.for_actor(principal.actor().clone()))
-            .list_application_tags(principal.actor().user_id)
-            .await?;
-        Ok(ApplicationCatalogResponse {
-            collectors: super::collectors::catalog(
+        let mut catalog = ApplicationCatalogResponse::default();
+        if scope != Some(super::ApplicationCatalogScope::Collectors) {
+            catalog.kinds = application_kind_catalog(&locale);
+            catalog.tags = ApplicationService::new(self.store.for_actor(principal.actor().clone()))
+                .list_application_tags(principal.actor().user_id)
+                .await?
+                .into_iter()
+                .map(super::to_application_tag_catalog_entry)
+                .collect();
+            catalog.types =
+                application_type_catalog(&self.store, self.bootstrap_workspace_id, &locale).await?;
+            catalog.workflow_triggers =
+                workflow_trigger_type_catalog(&self.store, self.bootstrap_workspace_id, &locale)
+                    .await?;
+        }
+        if scope != Some(super::ApplicationCatalogScope::Basic) {
+            catalog.collectors = super::collectors::catalog(
                 &self.store,
                 &self.collector,
                 principal.actor(),
                 &locale,
             )
-            .await?,
-            types: application_type_catalog(&self.store, self.bootstrap_workspace_id, &locale)
-                .await?,
-            workflow_triggers: workflow_trigger_type_catalog(
-                &self.store,
-                self.bootstrap_workspace_id,
-                &locale,
-            )
-            .await?,
-            tags: tags
-                .into_iter()
-                .map(super::to_application_tag_catalog_entry)
-                .collect(),
-        })
+            .await?;
+        }
+        Ok(catalog)
     }
 
     async fn execute_inner(
@@ -230,14 +239,14 @@ impl ApplicationsAdapter {
         match input {
             ApplicationsInput::List => Ok(ApplicationsOutput::Applications(
                 service
-                    .list_applications(actor.user_id)
+                    .list_applications_with_sharing(actor.user_id)
                     .await?
                     .into_iter()
-                    .map(super::to_application_summary)
+                    .map(|(app, shared)| super::to_application_summary(shared, app))
                     .collect::<Result<Vec<_>, _>>()?,
             )),
-            ApplicationsInput::Catalog { locale } => Ok(ApplicationsOutput::Catalog(
-                self.catalog(principal, locale).await?,
+            ApplicationsInput::Catalog { locale, scope } => Ok(ApplicationsOutput::Catalog(
+                self.catalog(principal, locale, scope).await?,
             )),
             ApplicationsInput::Create(body) => {
                 let application_type = body.application_type.into_domain();
@@ -277,6 +286,15 @@ impl ApplicationsAdapter {
                     .get_application(actor.user_id, application_id)
                     .await?;
                 project_application_detail(application)
+            }
+            ApplicationsInput::SetSharing {
+                application_id,
+                body,
+            } => {
+                service
+                    .set_application_sharing(actor.user_id, application_id, body.shared)
+                    .await?;
+                Ok(ApplicationsOutput::Sharing(body))
             }
             ApplicationsInput::Patch {
                 application_id,
@@ -433,6 +451,18 @@ pub fn compile_registry(
         port,
         event_projection::OPERATIONS,
     )
+}
+
+fn application_kind_catalog(locale: &domain::CatalogLocale) -> Vec<ApplicationKindOptionResponse> {
+    domain::ApplicationKind::CATALOG
+        .into_iter()
+        .map(|value| ApplicationKindOptionResponse {
+            value,
+            label: value.catalog_label(locale.as_str()).to_owned(),
+            application_type: value.application_type().into(),
+            workflow_trigger_type: value.workflow_trigger_type().map(Into::into),
+        })
+        .collect()
 }
 
 async fn application_type_catalog(

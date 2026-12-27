@@ -23,7 +23,7 @@
       "file": "web/app/src/features/notifications/components/NotificationInboxDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "667c40f1c52428effdcd03e6461191fd11272c6c453ed89577ad08cb3b203cea",
-      "reason": "The drawer renders a single inbox workspace: its local state handles pane geometry, while the supplied inbox controller owns queries, selection, writes, and subscription state. The integration fixture opens the real drawer through NotificationBell, verifies selection does not write, and exercises selection, paging and failed writes through the same controller. Component length alone does not expose a second data owner.",
+      "reason": "The drawer renders a single inbox workspace: its local state handles pane geometry, while the supplied inbox controller owns queries, selection, and writes. The integration fixture opens the real drawer through NotificationBell, verifies selection does not write, and exercises selection, paging and failed writes through the same controller. Component length alone does not expose a second data owner.",
       "evidenceSet": 0,
       "targets": ["a272b74f8b8e55d557c83cb7ae504f8d25b64d80618ba3a585d97a2b5e403d56"]
     }

@@ -20,8 +20,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../../state/auth-store';
 import {
-  applicationCatalogQueryKey,
-  fetchApplicationCatalog,
+  collectorCatalogQueryKey,
+  fetchCollectorCatalog,
   getApplicationsApiBaseUrl,
   installApplicationCollector
 } from '../api/applications';
@@ -48,8 +48,8 @@ export function ApplicationCollectorPage({
   const [catalogId, setCatalogId] = useState<string | null>(null);
   const [installError, setInstallError] = useState(false);
   const catalog = useQuery({
-    queryKey: applicationCatalogQueryKey,
-    queryFn: fetchApplicationCatalog,
+    queryKey: collectorCatalogQueryKey,
+    queryFn: fetchCollectorCatalog,
     retry: false
   });
   const apiBaseUrl = new URL(
@@ -89,7 +89,7 @@ export function ApplicationCollectorPage({
     onMutate: () => setInstallError(false),
     onSuccess: async (_, operation) => {
       await queryClient.invalidateQueries({
-        queryKey: applicationCatalogQueryKey
+        queryKey: collectorCatalogQueryKey
       });
       await queryClient.invalidateQueries({
         queryKey: ['settings', 'extension-center']

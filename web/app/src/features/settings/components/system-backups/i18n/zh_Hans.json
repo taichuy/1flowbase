@@ -30,7 +30,7 @@
   "detail_incompatible": "兼容性检查失败",
   "compatibility_passed": "支持此备份格式与 Schema 迁移路径。",
   "application_build": "应用构建版本",
-  "migration_head": "Schema migration head",
+  "migration_head": "架构迁移版本",
   "verification_result": "完整性验证",
   "verification_time": "最近验证时间",
   "not_verified": "尚未验证",

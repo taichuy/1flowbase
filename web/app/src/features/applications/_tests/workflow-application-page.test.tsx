@@ -1,3 +1,4 @@
+import { applicationKinds } from '../../../test/fixtures/application-kinds';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -7,10 +8,14 @@ const applicationsApi = vi.hoisted(() => ({
     'applications',
     applicationId
   ],
+  fetchApplicationCatalog: vi.fn(),
   fetchApplicationDetail: vi.fn()
 }));
 
-vi.mock('../api/applications', () => applicationsApi);
+vi.mock('../api/applications', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../api/applications')>()),
+  ...applicationsApi
+}));
 
 const publicApi = vi.hoisted(() => ({
   applicationApiMappingQueryKey: (applicationId: string) => [
@@ -45,12 +50,15 @@ vi.mock('../api/public-api', () => publicApi);
 vi.mock('../../../shared/ui/section-page-layout/SectionPageLayout', () => ({
   SectionPageLayout: ({
     children,
+    pageTitle,
     navItems
   }: {
+    pageTitle: ReactNode;
     children: ReactNode;
     navItems: Array<{ key: string; label: string }>;
   }) => (
     <main>
+      {pageTitle}
       <nav aria-label="Application sections">
         {navItems.map((item) => (
           <span key={item.key}>{item.label}</span>
@@ -173,6 +181,7 @@ function createMappingWithoutExtension() {
 describe('Workflow application page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    applicationsApi.fetchApplicationCatalog.mockResolvedValue({ kinds: applicationKinds });
     applicationsApi.fetchApplicationDetail.mockResolvedValue(
       createWorkflowApplicationDetail()
     );
@@ -220,6 +229,7 @@ describe('Workflow application page', () => {
       </AppProviders>
     );
 
+    expect(await screen.findByText('Order workflow · API 扩展')).toBeInTheDocument();
     expect(
       await screen.findByText('Workflow trigger type: extension')
     ).toBeInTheDocument();

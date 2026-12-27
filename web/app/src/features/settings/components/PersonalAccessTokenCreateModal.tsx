@@ -161,7 +161,7 @@ export function PersonalAccessTokenCreateModal({
   };
   const resultActions = createdKey && [
     <Button key="close" type={onFill ? 'default' : 'text'} onClick={close}>
-      {i18nText('settings', onFill ? 'auto.back' : 'auto.off')}
+      {i18nText('settings', onFill ? 'auto.back' : 'auto.close')}
     </Button>,
     onFill ? (
       <Button

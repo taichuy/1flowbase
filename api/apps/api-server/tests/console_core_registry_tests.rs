@@ -98,27 +98,26 @@ fn ac_003_every_console_route_is_owned_by_a_compiled_authorization_operation() {
                 expected_profile_ids.insert("core.authenticated");
             }
             ConsoleRouteOwnership::ConsoleOperation(operation_id) => {
-                // The two controls own separate routes but reuse the delete grant.
                 let profile = match operation_id.as_str() {
+                    "set_application_sharing" => access_control::APPLICATIONS_UPDATE_OPERATION_ID,
                     "stop_application_deletion" | "resume_application_deletion" => {
-                        let operation = registry
-                            .inventory()
-                            .operations
-                            .iter()
-                            .find(|op| op.operation_id == *operation_id)
-                            .expect("deletion control must own a compiled operation");
-                        assert_eq!(
-                            operation.routes.as_slice(),
-                            std::slice::from_ref(&binding.route)
-                        );
-                        assert_eq!(
-                            operation.authorization_profile_id,
-                            access_control::APPLICATIONS_DELETE_OPERATION_ID
-                        );
                         access_control::APPLICATIONS_DELETE_OPERATION_ID
                     }
                     id => id,
                 };
+                if profile != operation_id.as_str() {
+                    let operation = registry
+                        .inventory()
+                        .operations
+                        .iter()
+                        .find(|op| op.operation_id == *operation_id)
+                        .expect("shared grant must have a compiled operation");
+                    assert_eq!(
+                        operation.routes.as_slice(),
+                        std::slice::from_ref(&binding.route)
+                    );
+                    assert_eq!(operation.authorization_profile_id, profile);
+                }
                 expected_profile_ids.insert(profile);
             }
         }

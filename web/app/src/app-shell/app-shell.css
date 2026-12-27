@@ -905,3 +905,19 @@
   opacity: 1;
   visibility: visible;
 }
+
+.app-shell-offline {
+  position: fixed;
+  z-index: 1001;
+  top: calc(6px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 75vw;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--ant-color-warning-bg);
+  color: var(--ant-color-warning-text);
+  font-size: 13px;
+  pointer-events: none;
+}

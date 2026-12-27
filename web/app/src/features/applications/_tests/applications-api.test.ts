@@ -65,6 +65,7 @@ import {
   deleteApplication,
   exportApplicationArchive,
   fetchApplicationCatalog,
+  fetchCollectorCatalog,
   fetchApplicationDetail,
   fetchApplicationEnvironmentVariables,
   fetchApplications,
@@ -110,6 +111,7 @@ describe('applications api', () => {
 
     await fetchApplications();
     await fetchApplicationCatalog();
+    await fetchCollectorCatalog();
     await fetchApplicationDetail('app-1');
     await createApplication(input, 'csrf-123');
     await deleteApplication('app-1', 'csrf-123');
@@ -177,8 +179,11 @@ describe('applications api', () => {
     expect(listConsoleApplications).toHaveBeenCalledWith(
       'http://127.0.0.1:7800'
     );
-    expect(getConsoleApplicationCatalog).toHaveBeenCalledWith(
-      'http://127.0.0.1:7800'
+    expect(getConsoleApplicationCatalog).toHaveBeenNthCalledWith(
+      1, 'http://127.0.0.1:7800', 'basic'
+    );
+    expect(getConsoleApplicationCatalog).toHaveBeenNthCalledWith(
+      2, 'http://127.0.0.1:7800', 'collectors'
     );
     expect(getConsoleApplication).toHaveBeenCalledWith(
       'app-1',

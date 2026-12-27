@@ -82,7 +82,7 @@ async fn key_only_role_can_manage_keys_only_on_a_and_cannot_read_or_edit_its_flo
         .unwrap();
     assert_eq!(
         item,
-        &json!({"updated_at":item["updated_at"],"selected":true,
+        &json!({"updated_at":item["updated_at"],"selected":true,"shared":false,
             "id":a, "name":"Key A", "description":"Key A description", "kind":"agent_flow","api_enabled":false,"extension_method":null,"extension_slug":null,
             "application_type":"agent_flow", "workflow_trigger_type":null
         })

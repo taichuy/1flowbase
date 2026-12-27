@@ -39,6 +39,7 @@ fn composite(parts: &[&str]) -> String {
 fn project(bundle: &domain::McpBundlePackage) -> Result<Vec<ProjectedTemplateResource>> {
     project_template_resources(
         &PortableTemplatePackage {
+            roles: vec![],
             release: None,
             schema_version: PORTABLE_TEMPLATE_SCHEMA_VERSION.into(),
             pages: vec![],

@@ -1,7 +1,7 @@
 const { ownedTableFindings } = require('./ownership.js');
 const fs = require('node:fs');
 const path = require('node:path');
-const { EXPANSION_SCOPE_COLUMN, hasColumn, hasScopeColumn, hasScopeTimeIndex, platformReadinessForTable, profileFindingsForTable, profileForTable } = require('./readiness.js');
+const { EXPANSION_SCOPE_COLUMN, hasColumn, hasScopeColumn, hasScopeTimeIndex, isSpecializedProfile, platformReadinessForTable, profileFindingsForTable, profileForTable } = require('./readiness.js');
 const { actionForRule } = require("./finding-actions.js");
 
 const DEFAULT_CONFIG_FILE = path.join('scripts', 'node', 'schema-hygiene', 'config.json');
@@ -315,7 +315,7 @@ function evaluateSchemaHygiene({ inventory, config = {} }) {
       }));
     } else if (profile === 'dynamic_model_table') {
       tableFindings.push(...evaluateDynamicModelTable(table, exemption));
-    } else if (profile === 'flow_run_owned_table' || profile === 'retired_archive_table') {
+    } else if (isSpecializedProfile(profile)) {
       tableFindings.push(...profileFindingsForTable(table, profile).map((item) => finding({
         ...item,
         table,

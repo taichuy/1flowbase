@@ -83,7 +83,7 @@ test('translation-only selection is persisted and forwarded without changing mes
   await exportApplicationTemplate({ ...f.initial, selection }, f.dependencies);
   assert.deepEqual(f.requests[0], {
     page_ids: [], application_ids: [], data_model_ids: [], mcp_instance_ids: [],
-    i18n_keys: ['Reports', 'Daily reports'], theme_preset_ids: [],
+    i18n_keys: ['Reports', 'Daily reports'], theme_preset_ids: [], role_codes: [],
   });
   await exportApplicationTemplate({ target: f.target }, f.dependencies);
   assert.deepEqual(f.requests[1], f.requests[0]);
@@ -181,4 +181,19 @@ test('theme-only selection is saved and v3 preserves the preset definition', asy
   assert.deepEqual(f.requests[0].theme_preset_ids, [preset.id]);
   assert.equal((await exportApplicationTemplate({ target: f.target }, f.dependencies)).changed, false);
   assert.deepEqual(f.requests[1], f.requests[0]);
+});
+
+test('role-only selection persists unique codes and role changes advance the release', async t => {
+  const f = fixture(t);
+  for (const role_codes of [null, 'reader', [1], [' ']]) {
+    assert.throws(() => selectionOf({ role_codes, page_ids: ['page'] }), /role_codes/);
+  }
+  const role = { code: 'reader', name: 'Reader', introduction: '', groups: [], own_application_kinds: [] };
+  Object.assign(f.pkg, { schema_version: '1flowbase.portable-template/v4', pages: [], roles: [role] });
+  await exportApplicationTemplate({ target: f.target, selection: { role_codes: ['reader', 'reader'] } }, f.dependencies);
+  assert.deepEqual((await f.archiveTools.readPackage(f.target)).roles, [role]);
+  assert.equal((await exportApplicationTemplate({ target: f.target }, f.dependencies)).changed, false);
+  assert.deepEqual(f.requests[1].role_codes, ['reader']);
+  role.name = 'Updated';
+  assert.equal((await exportApplicationTemplate({ target: f.target }, f.dependencies)).release_version, 2);
 });

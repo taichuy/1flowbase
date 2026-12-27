@@ -41,7 +41,7 @@ async fn workflow_http_operation_runs_with_authenticated_user_api_key_principal(
             "invoke_workflow_extension",
             true,
         )]),
-        domain::RoleApplicationScope(
+        domain::RoleApplicationScope::new(
             [(
                 domain::ApplicationKind::WorkflowExtension,
                 domain::RoleApplicationKindScope::OwnPlusAllowlist(Default::default()),
@@ -165,7 +165,7 @@ async fn workflow_extension_invocation_intersects_the_dedicated_operation_with_i
         "invoke_workflow_extension",
         true,
     )]);
-    let scoped = |rule| RoleApplicationScope([(WorkflowExtension, rule)].into());
+    let scoped = |rule| RoleApplicationScope::new([(WorkflowExtension, rule)].into());
     for (policy, rule, allowed) in [
         (get_policy, Rule::Allowlist([app.id].into()), false),
         (

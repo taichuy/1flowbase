@@ -177,7 +177,7 @@ async fn log_pages_and_warm_cache_follow_replacement_on_the_same_session() {
         .unwrap();
     assert_eq!(
         item,
-        &json!({"updated_at":item["updated_at"],"selected":true,
+        &json!({"updated_at":item["updated_at"],"selected":true,"shared":false,
             "id": a, "name": "Log A", "description": "Log A description", "kind":"agent_logs","api_enabled":true,"extension_method":null,"extension_slug":null,
             "application_type": "agent_logs", "workflow_trigger_type": null
         })

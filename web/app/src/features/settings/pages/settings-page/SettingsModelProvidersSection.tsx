@@ -150,7 +150,8 @@ export function SettingsModelProvidersSection(
   const {
     familiesQuery,
     officialCatalogQuery,
-    families,
+    installedFamilies,
+    retainedFamilies,
     officialCatalogEntries,
     officialSourceMeta,
     currentCatalogEntriesByProviderCode,
@@ -202,7 +203,8 @@ export function SettingsModelProvidersSection(
             <Layout.Content className="model-provider-panel__left">
               <ModelProviderCatalogPanel
                 overviewRows={overviewRows}
-                entries={families}
+                entries={installedFamilies}
+                retained={retainedFamilies}
                 currentCatalogEntries={currentCatalogEntriesByProviderCode}
                 loading={familiesQuery.isLoading}
                 switchingProviderCode={

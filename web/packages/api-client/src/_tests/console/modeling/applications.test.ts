@@ -34,8 +34,15 @@ describe('console application management client', () => {
     });
   });
 
+  test.each(['basic', 'collectors'] as const)('requests the %s catalog independently', async (scope) => {
+    await expect(getConsoleApplicationCatalog(undefined, scope)).resolves.toMatchObject({
+      path: `/api/console/applications/catalog?scope=${scope}`
+    });
+  });
+
   test('AC-004 requests the Application type and Workflow trigger catalog', async () => {
     const fixture = {
+      kinds: [],
       types: [
         {
           value: 'workflow',

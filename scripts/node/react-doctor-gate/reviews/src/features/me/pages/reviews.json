@@ -4,23 +4,23 @@
     {
       "file": "web/app/src/features/me/pages/MePage.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "805599ac28f779ca67d9af11c910fe3161b6c2a9d179c9cba4702ee775907ff9",
+      "sourceSha256": "c228c70d622c051e15ba164472f0b044148a0af48b8847b684886f6128d30326",
       "reason": "Successful password rotation delegates to endSession: remove the me query family, clear the auth owner and navigate to sign-in, rather than refetching the ended session. Profile success separately writes the returned record to query cache and auth state. The changed witness uses the policy fingerprint and seeds profile-edit authority from the operation projection; it still verifies edit persistence, read-only denial, and sign-in navigation after password change.",
       "evidenceSet": 0,
-      "targets": ["76df71efbf36f4aa9e719e6f15996f5a5183d72561daa4e08e1bf87021aca6f2"]
+      "targets": ["7c1c4512b51a99238f70da1e0f2ebb43042dfbe176c8452125a0203a2d71a358"]
     }
   ],
   "evidenceSets": [
     [
       {
         "file": "web/app/src/features/me/_tests/me-page.test.tsx",
-        "sha256": "bdb0a509d6ecdffa189c648395a7303bac831107bc9bb6b9a34e9ff877f2968b",
-        "witnesses": ["1fb0b01c34ab7dc88e1ef8e86605b19c190c8050f64175047c85e3b9cba375c5","4a5cdc3f2e6aee91476e237c0384f29fe746aacf92adde303ab509b43621093f","6c0431600932a1c6745829f2611d634efcc7134e6ed558019967686b5368bb09","9ed368d5f0308d809070abfc97051fe6531dbd9c39aaa3c743f1bfef35817d9b","a998219e83afa86a58c6853164d3a462824828e6332e8d995c0d17da0c294803","cb8c1b0f4a2ebd77746e074630d585867cb53ad1e7f1386206ad776abf6c3d9d","eec71a6ca1074975dda2b4da83e8667fde99496b6f81d4022dc5e2338665f183"]
+        "sha256": "167677d5df17a68643c10bc99fa0d036bc2b122e891982c0819363ce39c6fa7c",
+        "witnesses": ["1fb0b01c34ab7dc88e1ef8e86605b19c190c8050f64175047c85e3b9cba375c5","6c0431600932a1c6745829f2611d634efcc7134e6ed558019967686b5368bb09","7cb66e3271429952fb3db7dba46bfef557e2e6645792efb543234db6d7b5bdbe","9ed368d5f0308d809070abfc97051fe6531dbd9c39aaa3c743f1bfef35817d9b","a998219e83afa86a58c6853164d3a462824828e6332e8d995c0d17da0c294803","cb8c1b0f4a2ebd77746e074630d585867cb53ad1e7f1386206ad776abf6c3d9d","eec71a6ca1074975dda2b4da83e8667fde99496b6f81d4022dc5e2338665f183"]
       },
       {
         "file": "web/app/src/state/auth-store.ts",
-        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
-        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+        "sha256": "3c2739978670b89e08fae8397d2c5e4bab31cb510ef0a616a4add7eedb02008a",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","bf10d545e32872c842fc1912443fd2c48e547979142c8ddccd721f1bd14d2e98","ca95db7fbcbc5959412fa9f4d37c384701066623735ee50fa03db1ee587d6208"]
       },
       {
         "file": "web/app/src/features/me/api/me.ts",

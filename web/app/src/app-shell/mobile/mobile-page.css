@@ -1,0 +1,60 @@
+.mobile-detail {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--text-primary);
+}
+.mobile-detail > header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  padding: env(safe-area-inset-top) 6px 0;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.mobile-detail > header button {
+  height: 48px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 18px;
+  background: transparent;
+  border: 0;
+}
+.mobile-detail h1 {
+  margin: 0;
+  font-size: 17px;
+  text-align: center;
+  font-weight: 600;
+}
+.mobile-choices {
+  padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+  max-width: 560px;
+  margin: auto;
+}
+.mobile-choices h2 {
+  font-size: 13px;
+  margin: 20px 12px 8px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.mobile-choices .mobile-row-group {
+  margin-bottom: 12px;
+}
+.mobile-choices .mobile-row[aria-pressed='true'] {
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-detail {
+    animation: mobile-enter 0.19s ease-out;
+  }
+  @keyframes mobile-enter {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}

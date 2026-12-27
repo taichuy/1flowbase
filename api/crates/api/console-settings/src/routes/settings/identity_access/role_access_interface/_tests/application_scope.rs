@@ -30,7 +30,10 @@ fn application_scope_inputs_preserve_the_wire_contract_and_only_writes_refresh_s
 
     let page = RoleAccessInput::ListRoleApplicationScopeApplications {
         role_code: "viewer".into(),
-        query: serde_json::from_value(json!({"kind":"agent_logs","selected_only":true})).unwrap(),
+        query: serde_json::from_value(
+            json!({"kind":"agent_logs","selected_only":true,"include_shared":true}),
+        )
+        .unwrap(),
     };
     let mut op = operation(
         "GET",
@@ -40,11 +43,10 @@ fn application_scope_inputs_preserve_the_wire_contract_and_only_writes_refresh_s
     assert!(!affects_event_subscriptions(&page));
     assert_eq!(
         page.project_document_input(&op).unwrap(),
-        json!({"path":{"id":"viewer"},"query":{"kind":"agent_logs","selected_only":true}})
+        json!({"path":{"id":"viewer"},"query":{"kind":"agent_logs","selected_only":true,"include_shared":true}})
     );
     let ids = (1..=40).map(Uuid::from_u128).collect::<Vec<_>>();
-    let body =
-        json!({"rules":[{"kind":"agent_flow","mode":"own_plus_allowlist", "application_ids":ids}]});
+    let body = json!({"rules":[{"kind":"agent_flow","mode":"own_plus_allowlist", "include_shared":true, "application_ids":ids}]});
     let write = RoleAccessInput::ReplaceRoleApplicationScope {
         role_code: "viewer".into(),
         query: serde_json::from_value(json!({"locale":"zh_Hans"})).unwrap(),
@@ -80,6 +82,7 @@ fn application_scope_output_projects_localized_tree_and_rules_without_applicatio
         rules: vec![control_plane::ports::ReplaceRoleApplicationKindScopeRule {
             kind: ApplicationKind::AgentFlow,
             mode: RoleApplicationScopeMode::OwnPlusAllowlist,
+            include_shared: true,
             application_ids: vec![flow],
         }],
     };
@@ -94,16 +97,25 @@ fn application_scope_output_projects_localized_tree_and_rules_without_applicatio
         assert_eq!(result["role_code"], "viewer");
         assert_eq!(
             result["kind_tree"][0],
-            json!({"key":"agent_flow","children":[],"kind":"agent_flow","label":"Agent 应用","application_type":"agent_flow","workflow_trigger_type":null})
+            json!({"key":"agent_flow","children":[],"kind":"agent_flow","label":"LLM 网关","application_type":"agent_flow","workflow_trigger_type":null})
         );
         assert_eq!(
             result["rules"],
-            json!([{"kind":"agent_flow","mode":"own_plus_allowlist","application_ids":[flow]}])
+            json!([{"kind":"agent_flow","mode":"own_plus_allowlist","include_shared":true,"application_ids":[flow]}])
+        );
+        assert_eq!(
+            result["kind_tree"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|n| n["label"].as_str().unwrap())
+                .collect::<Vec<_>>(),
+            ["LLM 网关", "定时任务", "事件触发", "API 扩展", "日志采集"]
         );
         assert!(result.get("applications").is_none());
     }
     let hook = output.project_for_managed_hook().unwrap();
-    assert_eq!(hook["0"]["kind_tree"], json!({"item_count":3}));
+    assert_eq!(hook["0"]["kind_tree"], json!({"item_count":5}));
 }
 
 #[test]

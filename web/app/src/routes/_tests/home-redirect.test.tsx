@@ -1,3 +1,4 @@
+import { ApiClientError } from '@1flowbase/api-client/auth';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -114,4 +115,97 @@ test('does not fetch or loop back to home without a workspace', async () => {
   renderRedirect();
   expect(await screen.findByRole('link')).toHaveAttribute('href', '/me');
   expect(fetchTree).not.toHaveBeenCalled();
+});
+
+const mobileApi = vi.hoisted(() => vi.fn());
+vi.mock('@1flowbase/api-client/auth', async (original) => ({
+  ...(await original<typeof import('@1flowbase/api-client/auth')>()),
+  apiFetch: mobileApi
+}));
+
+test.each([
+  ['chosen', '/tasks'],
+  ['removed', '/work'],
+  ['hidden', '/work']
+])(
+  'Android resolves %s home from visible pages',
+  async (home_page_id, path) => {
+    const ua = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Android FlowbaseAndroid/2');
+    try {
+      mobileApi.mockResolvedValue({ home_page_id, shortcuts: [] });
+      fetchTree.mockResolvedValue([
+        {
+          id: 'hidden',
+          kind: 'page',
+          placement: 'topbar',
+          slug: 'private',
+          is_hidden: true
+        },
+        { id: 'first', kind: 'page', placement: 'topbar', slug: 'work' },
+        { id: 'chosen', kind: 'page', placement: 'topbar', slug: 'tasks' }
+      ]);
+      renderRedirect();
+      expect(await screen.findByRole('link')).toHaveAttribute('href', path);
+    } finally {
+      ua.mockRestore();
+    }
+  }
+);
+
+function androidHome() {
+  const ua = vi
+    .spyOn(navigator, 'userAgent', 'get')
+    .mockReturnValue('Android FlowbaseAndroid/2');
+  mobileApi.mockResolvedValue({ home_page_id: null, shortcuts: [] });
+  renderRedirect();
+  return () => ua.mockRestore();
+}
+
+test('Android recovers from a temporary navigation outage without a tap', async () => {
+  fetchTree
+    .mockRejectedValueOnce(new ApiClientError({ status: 503, message: 'down' }))
+    .mockResolvedValueOnce([{ placement: 'topbar', slug: 'work' }]);
+  const restore = androidHome();
+  try {
+    expect(
+      await screen.findByRole('link', {}, { timeout: 3000 })
+    ).toHaveAttribute('href', '/work');
+    expect(fetchTree).toHaveBeenCalledTimes(2);
+  } finally {
+    restore();
+  }
+});
+
+test('Android stops automatic retries and keeps manual recovery available', async () => {
+  fetchTree.mockRejectedValue(new TypeError('Failed to fetch'));
+  const restore = androidHome();
+  try {
+    const button = await screen.findByRole(
+      'button',
+      { name: 'auto.retry' },
+      { timeout: 3000 }
+    );
+    expect(fetchTree).toHaveBeenCalledTimes(2);
+    fetchTree.mockResolvedValue([{ placement: 'topbar', slug: 'work' }]);
+    fireEvent.click(button);
+    expect(await screen.findByRole('link')).toHaveAttribute('href', '/work');
+  } finally {
+    restore();
+  }
+});
+
+test('Android permission denial leaves the session intact', async () => {
+  fetchTree.mockRejectedValue(
+    new ApiClientError({ status: 403, message: 'denied' })
+  );
+  const restore = androidHome();
+  try {
+    expect(await screen.findByText('dock.home_denied')).toBeVisible();
+    expect(useAuthStore.getState().sessionStatus).toBe('authenticated');
+    expect(fetchTree).toHaveBeenCalledTimes(1);
+  } finally {
+    restore();
+  }
 });

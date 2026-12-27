@@ -71,6 +71,14 @@ pub enum ModelDiscoveryMode {
     Hybrid,
 }
 
+impl std::str::FromStr for ModelDiscoveryMode {
+    type Err = ExtensionContractError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value)
+    }
+}
+
 impl TryFrom<&str> for ModelDiscoveryMode {
     type Error = ExtensionContractError;
 

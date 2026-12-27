@@ -33,6 +33,21 @@ describe('Extension center exact operations', () => {
     expect(extensionsApi.installSettingsExtension).not.toHaveBeenCalled();
   });
 
+  test.each([
+    ['plugins.families.switch', true],
+    ['model_provider_plugins.families.switch', false]
+  ] as const)('version switch checks the actual route grant: %s', async (operation, allowed) => {
+    grant(['extension_center.installed.view', operation]);
+    await renderSection();
+    await click(await screen.findByRole('button', { name: /查\s*看/ }));
+    const detail = await screen.findByRole('dialog');
+    await click(within(detail).getByRole('tab', { name: /安装历史/ }));
+    const previous = within(detail).getByText('0.9.0').closest('li')!;
+    const button = within(previous).getByRole('button', { name: '切换' });
+    if (allowed) expect(button).toBeEnabled();
+    else expect(button).toBeDisabled();
+  });
+
   test('one install grant leaves upload and update-check disabled', async () => {
     // Catalog inspection is a read prerequisite; install is the only write grant.
     grant(['extension_center.installed.view', 'extension_center.catalog.view', 'extension_center.catalog.detail', 'extension_center.install']);

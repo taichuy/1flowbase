@@ -20,7 +20,6 @@ use utoipa::OpenApi;
     crate::routes::notifications::mark_unread,
     crate::routes::notifications::channels,
     crate::routes::notifications::read_channel,
-    crate::routes::notifications::events::events,
 ))]
 struct Paths36;
 

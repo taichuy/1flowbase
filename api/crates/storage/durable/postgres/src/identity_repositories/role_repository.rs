@@ -49,8 +49,10 @@ use data_policy::{
     data_policy_scope_from_db, insert_default_role_data_policy, optional_data_policy_scope_from_db,
 };
 
+#[cfg(test)]
 pub(crate) use application_scope::role_application_scope_by_id;
-pub(crate) use console_policy::role_console_policy_by_id;
+pub(crate) use application_scope::role_application_scopes_by_ids;
+pub(crate) use console_policy::{role_console_policies_by_ids, role_console_policy_by_id};
 
 pub(crate) use permission_sync::{
     seed_admin_console_policy, sync_console_permission_catalog_in_transaction,

@@ -29,6 +29,8 @@ pub mod mcp_management_repository;
 pub mod mcp_result_receipt_repository;
 #[path = "identity_repositories/member_repository.rs"]
 pub mod member_repository;
+#[path = "identity_repositories/mobile_navigation.rs"]
+mod mobile_navigation;
 pub mod model_definition_repository;
 pub mod model_provider_repository;
 #[path = "extension_repositories/native_plugin_target_repository.rs"]

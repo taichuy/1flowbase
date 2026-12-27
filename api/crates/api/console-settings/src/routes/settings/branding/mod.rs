@@ -13,6 +13,7 @@ use control_plane_contracts::ports::SystemBranding;
 use interface_runtime::{InterfaceContract, UserPrincipal};
 use std::sync::Arc;
 
+pub mod mobile;
 pub mod public_interface;
 
 #[derive(serde::Serialize)]
@@ -108,17 +109,29 @@ pub fn compile_registry(
 }
 pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
     use access_control::ConsoleRouteOwnership::ConsoleOperation;
-    ConsoleRouteAssembly::new().route(
-        "/settings/system",
-        console_get(
-            get_system_settings,
-            ConsoleOperation("system.branding.get".into()),
+    ConsoleRouteAssembly::new()
+        .route(
+            "/settings/mobile-navigation",
+            console_get(
+                mobile::get_mobile_navigation,
+                access_control::ConsoleRouteOwnership::Authenticated,
+            )
+            .put(
+                mobile::save_mobile_navigation,
+                ConsoleOperation("system.mobile_navigation.save".into()),
+            ),
         )
-        .put(
-            save_system_settings,
-            ConsoleOperation("system.branding.save".into()),
-        ),
-    )
+        .route(
+            "/settings/system",
+            console_get(
+                get_system_settings,
+                ConsoleOperation("system.branding.get".into()),
+            )
+            .put(
+                save_system_settings,
+                ConsoleOperation("system.branding.save".into()),
+            ),
+        )
 }
 
 /// Read installation-wide system branding.

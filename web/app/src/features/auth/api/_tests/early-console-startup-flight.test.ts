@@ -1,3 +1,5 @@
+import { IDBFactory } from 'fake-indexeddb';
+import { saveSnapshot, snapshotKey } from '../bootstrap-snapshot';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   buildBootstrapRequestPath,
@@ -57,7 +59,15 @@ describe('early-console-startup-flight', () => {
 
   test('revalidates cached bootstrap snapshot via If-None-Match across canonical slug/page_id normalization and reuses payload on 304', async () => {
     const samplePayload = {
-      pages: [{ id: 'p1', kind: 'page', placement: 'topbar', slug: 'reports', children: [] }],
+      pages: [
+        {
+          id: 'p1',
+          kind: 'page',
+          placement: 'topbar',
+          slug: 'reports',
+          children: []
+        }
+      ],
       resolved_page_id: 'p1',
       resolved_tab_id: 't1',
       tabs: [],
@@ -109,6 +119,40 @@ describe('early-console-startup-flight', () => {
     });
   });
 
+  test('cold start uses disk only after 304, never after permission denial or a scope change', async () => {
+    vi.stubGlobal('indexedDB', new IDBFactory());
+    const options = {
+      actorId: 'a',
+      workspaceId: 'w',
+      role: 'admin',
+      scope: 'policy1',
+      locale: 'zh',
+      baseUrl: '/server',
+      query: { slug: 'example' }
+    };
+    const path = buildBootstrapRequestPath(options.query);
+    const payload = { pages: [{ id: 'p' }] };
+    await saveSnapshot(snapshotKey('/server', 'policy1', 'zh', path), {
+      e: '"v1"',
+      p: payload
+    });
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 304 }))
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(new Response(null, { status: 403 }));
+    vi.stubGlobal('fetch', request);
+    expect(await fetchWithConditionalBootstrapCache(options)).toEqual(payload);
+    expect(request.mock.calls[0][1].headers['if-none-match']).toBe('"v1"');
+    await expect(
+      fetchWithConditionalBootstrapCache({ ...options, scope: 'policy2' })
+    ).rejects.toThrow('401');
+    expect(request.mock.calls[1][1].headers).toEqual({});
+    await expect(fetchWithConditionalBootstrapCache(options)).rejects.toThrow(
+      '403'
+    );
+  });
+
   test('memoizes 404 unsupported bootstrap endpoint per origin and role', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
@@ -129,7 +173,10 @@ describe('early-console-startup-flight', () => {
     ).rejects.toThrow();
 
     expect(
-      isBootstrapEndpointMarkedUnsupported('https://legacy.example.test', 'root')
+      isBootstrapEndpointMarkedUnsupported(
+        'https://legacy.example.test',
+        'root'
+      )
     ).toBe(true);
 
     await expect(

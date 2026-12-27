@@ -42,6 +42,13 @@ pub(crate) const DECLARATIONS: &[ConsoleInterfaceDeclaration] = &[
         false,
     ),
     decl(
+        "applications.sharing.set",
+        "http.console.applications.sharing.set.v1",
+        "PUT",
+        "/api/console/applications/:id/sharing",
+        true,
+    ),
+    decl(
         "applications.update",
         "http.console.applications.update.v1",
         "PATCH",
@@ -131,6 +138,16 @@ impl crate::openapi_interface::contract::ApiInput for ApplicationsInput {
         let id_path = |id: &Uuid| serde_json::json!({"application_id": id});
         let null = serde_json::Value::Null;
         let (path_params, body) = match self {
+            Self::Catalog {
+                scope: Some(scope), ..
+            } => {
+                return Ok(request(
+                    operation,
+                    empty(),
+                    serde_json::json!({"scope": scope}),
+                    null,
+                ));
+            }
             Self::List | Self::Catalog { .. } => (empty(), null),
             Self::Create(body) => (empty(), to_value(body)?),
             Self::CreateTag(body) => (empty(), to_value(body)?),
@@ -140,6 +157,10 @@ impl crate::openapi_interface::contract::ApiInput for ApplicationsInput {
             | Self::Delete { application_id }
             | Self::ListEnvironmentVariables { application_id }
             | Self::ListJsDependencies { application_id } => (id_path(application_id), null),
+            Self::SetSharing {
+                application_id,
+                body,
+            } => (id_path(application_id), to_value(body)?),
             Self::Patch {
                 application_id,
                 body,
@@ -178,6 +199,7 @@ impl crate::openapi_interface::contract::ApiOutput for ApplicationsOutput {
             Self::JsDependencies(value) => crate::openapi_interface::contract::to_value(value),
             Self::JsDependency(value) => crate::openapi_interface::contract::to_value(value),
             Self::DeletionStatus(value) => crate::openapi_interface::contract::to_value(value),
+            Self::Sharing(value) => crate::openapi_interface::contract::to_value(value),
             Self::NoContent => Ok(serde_json::Value::Null),
         }
     }

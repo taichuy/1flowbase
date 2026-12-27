@@ -51,16 +51,16 @@
     {
       "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "d6269554f85977b6e16148583db9eeb060bf3cea0302981a671b68d0546ca299",
+      "sourceSha256": "c307eaa49e091a73feacfa65607169e242d8603ad1f5faa9cb47de44a2fd10f1",
       "reason": "Refresh pending/error state belongs to an async generation, not derived page content. On page/tab identity change the controller increments the generation and clears its old status. The page refresh regression rejects an outgoing request after moving scopes and asserts no stale error in the new scope. The changed Studio test adds selected-block removal assertions. The separate #1975 AC-004 stale refresh case is unchanged and remains pinned.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
-          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa",
-          "witnesses": ["1b029446c32575641ecc868ef709b4a8315532c9b77e44229f6fa722e69506d4","1ed3068b51f509aa1d6f23e973c059843deb8bf38cb84dc85466ff852f30e913","209c94b4d5b8fe5b477aed56339a05ce5ff2d6e15a8bb2bb4708374cab3ee920","2a89a5c126646f65319f75810a0c3cc732c34315a7e9fca259aef1c0711db28b","3df0591982aa1e4ca9e0d3dde30fbff2d3de96b9bc081f76881159e1820f64c6","416b3276e194779d4950e8cb96dd9de737f7a53b0b333bc939ff8fc24e844c14","6ba45a6424c9b80bf3a97e1be50244c6d40362b929c5077a6e6d14cae79b718b","9a1f5916f0cfa22e6bf2ffa73e6450308c0daaae455d9db085858faeef6004ba","c51e043904a3873f43db1a25c4c22ff5d76b003404015cbd877e77706308dba3","d84685e440f4d00b3d49c6478b5eb47a800da85fa7663f1a64f0a0e4df2329b2"]
+          "sha256": "f83446bfe9b7780fe7bdc07569b3c36dbce0e50824beb1a4477605a96038c4b3",
+          "witnesses": ["04044a4e184b43a959ad65782a30d021e8d4e3d84017409674ea4b00d97987ce","424c1c8255d1b7d8bfdb90100f6bab58d977a3b4fc8546581bf91971e9771ebc","4805f7e0e6d3ae86645a8e4fef342d5998274198dd026be0dfa5c44125ac5ecd","5ae0f6d7177d0135330cafe26f094b9c5d5715dd4e1659bb98fe84c21141661f","6bfcb148f20651f4428f50b663d365ac7536bddd4fad5abeafcb4599560cabc5","9a656f2cc3b441adf9439dd55a7fd329ca9541c70798a5a28e47dccdd0d63756","a4acf3416774f12c68ec25a35cd511abdc3d488f0bca8f8dcd20f6dc9a4643a4","ad2e3a0efeffc806037f5f9d4d994a349335e7d8d9496e896e034c94a0d13a6b","b464a9e0d7a7c1422cd2d86b28249f776359afc692eca6bfc5d6d8bc3ccef73c","c90593a6184b31f8badf5c295f2e994aa6be385579077cdbb7bcaf088e6be421"]
         }
       ],
-      "targets": ["5a274e2797a29e8825100f315dbff90cfff338ac1130cd9b72be8c9226968f65"]
+      "targets": ["cc4d03a85f65ed234160b10ce4fde1d16b6ffbb54a3a758f65942ee290459b3c"]
     }
   ]
 }

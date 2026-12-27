@@ -38,7 +38,7 @@ pub(super) async fn read_view<'e>(
 ) -> Result<RoleApplicationScopeView> {
     let rows = sqlx::query(
         r#"
-        select k.kind, coalesce(s.mode, 'unrestricted') as mode, array(
+        select k.kind, coalesce(s.mode, 'unrestricted') as mode, coalesce(s.include_shared, false) as include_shared, array(
             select i.application_id from role_application_scope_items i
             where i.role_id = s.role_id and i.application_kind = k.kind and s.mode <> 'unrestricted'
             order by i.application_id
@@ -62,6 +62,7 @@ pub(super) async fn read_view<'e>(
             Ok(ReplaceRoleApplicationKindScopeRule {
                 kind: stored_kind(row.try_get("kind")?)?,
                 mode: stored_mode(row.try_get("mode")?)?,
+                include_shared: row.try_get("include_shared")?,
                 application_ids: row.try_get("ids")?,
             })
         })
@@ -89,7 +90,7 @@ pub(super) async fn list_applications(
         r#"
         select page.* from roles r
         left join lateral (
-            select a.id, a.name, a.description, a.api_enabled, a.updated_at,
+            select a.id, a.name, a.description, a.api_enabled, a.updated_at, a.shared,
                    i.application_id is not null as selected,
                    p.mapping_snapshot #>> '{extension,method}' as extension_method, p.extension_slug
             from applications a
@@ -101,7 +102,8 @@ pub(super) async fn list_applications(
                 and p.application_id = a.id and p.active
             where a.lifecycle_state = 'active' and a.workspace_id = r.workspace_id and a.application_type = $4
               and a.workflow_trigger_type is not distinct from $5
-              and (not $6 or i.application_id is not null)
+              -- One application row even when both sources apply. Filter before pagination.
+              and (not $6 or i.application_id is not null or ($10 and a.shared))
               and ($7::text is null
                    or strpos(lower(a.name), lower($7)) > 0
                    or strpos(lower(a.description), lower($7)) > 0
@@ -124,6 +126,7 @@ pub(super) async fn list_applications(
     .bind(query.q.as_deref().map(str::trim).filter(|q| !q.is_empty()))
     .bind(req.lookahead_limit_i64()?)
     .bind(offset)
+    .bind(query.include_shared.unwrap_or(false))
     .fetch_all(pool)
     .await?;
     if rows.is_empty() {
@@ -145,6 +148,7 @@ pub(super) async fn list_applications(
                 extension_slug: row.try_get("extension_slug")?,
                 updated_at: row.try_get("updated_at")?,
                 selected: row.try_get("selected")?,
+                shared: row.try_get("shared")?,
             });
         }
     }
@@ -158,29 +162,50 @@ pub(super) async fn list_applications(
     })
 }
 
-/// Authorization reads IDs only, once per role, including its explicitly empty headers.
+#[cfg(test)]
 pub(crate) async fn role_application_scope_by_id<'e>(
     executor: impl Executor<'e, Database = Postgres>,
     workspace_id: Uuid,
     role_id: Uuid,
 ) -> Result<RoleApplicationScope> {
+    Ok(
+        role_application_scopes_by_ids(executor, workspace_id, &[role_id], None)
+            .await?
+            .remove(&role_id)
+            .unwrap_or_default(),
+    )
+}
+
+/// Filter items, never headers: a nonmatching allowlist must remain restrictive.
+pub(crate) async fn role_application_scopes_by_ids<'e>(
+    executor: impl Executor<'e, Database = Postgres>,
+    workspace_id: Uuid,
+    role_ids: &[Uuid],
+    target: Option<Uuid>,
+) -> Result<BTreeMap<Uuid, RoleApplicationScope>> {
     let headers = sqlx::query(
-        r#"select s.application_kind, s.mode, array(
+        r#"select s.role_id, s.application_kind, s.mode, s.include_shared, array(
         select item.application_id from role_application_scope_items item
         join applications a on a.lifecycle_state = 'active' and a.id = item.application_id and a.workspace_id = r.workspace_id
         where item.role_id = s.role_id and item.application_kind = s.application_kind
+          and ($3::uuid is null or item.application_id = $3)
         ) as ids from role_application_scopes s join roles r on r.id = s.role_id
-        where r.scope_kind = 'workspace' and r.workspace_id = $1 and r.id = $2"#,
+        where r.scope_kind = 'workspace' and r.workspace_id = $1 and r.id = any($2)"#,
     )
     .bind(workspace_id)
-    .bind(role_id)
+    .bind(role_ids)
+    .bind(target)
     .fetch_all(executor)
     .await?;
-    let mut rules = BTreeMap::new();
+    let mut scopes = BTreeMap::<Uuid, RoleApplicationScope>::new();
     for row in headers {
+        let scope = scopes.entry(row.try_get("role_id")?).or_default();
         let kind = stored_kind(row.try_get("application_kind")?)?;
+        if row.try_get("include_shared")? {
+            scope.shared_kinds.insert(kind);
+        }
         let ids = row.try_get::<Vec<Uuid>, _>("ids")?.into_iter().collect();
-        rules.insert(
+        scope.rules.insert(
             kind,
             match stored_mode(row.try_get("mode")?)? {
                 Mode::Unrestricted => RoleApplicationKindScope::Unrestricted,
@@ -189,7 +214,7 @@ pub(crate) async fn role_application_scope_by_id<'e>(
             },
         );
     }
-    Ok(RoleApplicationScope(rules))
+    Ok(scopes)
 }
 
 pub(super) async fn replace(
@@ -265,15 +290,16 @@ pub(super) async fn replace(
     for rule in restricted {
         let kind = rule.kind.as_str();
         sqlx::query(
-            r#"insert into role_application_scopes (role_id, application_kind, mode, created_by, updated_by)
-               values ($1, $2, $3, $4, $4)
+            r#"insert into role_application_scopes (role_id, application_kind, mode, created_by, updated_by, include_shared)
+               values ($1, $2, $3, $4, $4, $5)
                on conflict (role_id, application_kind) do update
-               set mode = excluded.mode, updated_by = excluded.updated_by, updated_at = now()"#,
+               set mode = excluded.mode, include_shared = excluded.include_shared, updated_by = excluded.updated_by, updated_at = now()"#,
         )
         .bind(role_id)
         .bind(kind)
         .bind(rule.mode.as_str())
         .bind(input.actor_user_id)
+        .bind(rule.include_shared)
         .execute(&mut *tx)
         .await?;
         sqlx::query(

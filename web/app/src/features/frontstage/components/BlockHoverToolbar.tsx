@@ -1,3 +1,7 @@
+import {
+  StudioWindow,
+  StudioPending
+} from '../../../shared/code-block/window/StudioWindow';
 import CodeOutlined from '@ant-design/icons/es/icons/CodeOutlined';
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
 import DragOutlined from '@ant-design/icons/es/icons/DragOutlined';
@@ -13,9 +17,13 @@ import { FrontstageNodeActionButton } from './FrontstageNodeActionButton';
 import { useBlockSettings } from '../lib/block-settings/registry-store';
 import { prewarmFrontstageStudioEditor } from '../lib/jsx-studio/studio-demand';
 
+// Deliver the window with the design action, never with the ordinary page.
+const studioShell = { StudioWindow, StudioPending };
+export type StudioShell = typeof studioShell;
+
 type BlockHoverToolbarProps = {
   blockId: string;
-  onEditCode: () => void;
+  onEditCode: (shell: StudioShell) => void;
   onDelete: () => void;
   onRefresh?: () => void;
   isVisible: boolean;
@@ -72,7 +80,7 @@ export const BlockHoverToolbar: FC<BlockHoverToolbarProps> = ({
           onPointerEnter={disabled ? undefined : prewarmFrontstageStudioEditor}
           onClick={(event) => {
             event.stopPropagation();
-            onEditCode();
+            onEditCode(studioShell);
           }}
         />
       </Tooltip>

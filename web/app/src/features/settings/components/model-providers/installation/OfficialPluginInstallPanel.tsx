@@ -174,6 +174,10 @@ function OfficialPluginTagLabel({ tag }: { tag: string }) {
     return i18nText('settings', 'auto.update_check_failed');
   }
 
+  if (tag === 'artifact_missing') {
+    return i18nText('settings', 'auto.product_missing');
+  }
+
   if (tag === 'uninstalled') {
     return i18nText('settings', 'auto.uninstalled');
   }
@@ -217,7 +221,7 @@ function getStatusTags(
 ) {
   const tags: string[] = [];
 
-  if (family) {
+  if (family && entry.install_status !== 'uninstalled') {
     tags.push(family.current_version);
     tags.push(
       family.latest_version === null
@@ -242,7 +246,7 @@ function getStatusTags(
   } else if (entry.install_status === 'installed') {
     tags.push('installed');
   } else if (entry.install_status === 'uninstalled') {
-    tags.push('uninstalled');
+    tags.push(family?.installation_status === 'assigned' ? 'artifact_missing' : 'uninstalled');
   } else if (activePluginId === entry.plugin_id && installState === 'failed') {
     tags.push('failed');
   } else {
@@ -372,7 +376,7 @@ function OfficialPluginCard({
           <Typography.Title level={5}>{entry.display_name}</Typography.Title>
         </div>
         <div className="model-provider-panel__catalog-item-tag-row">
-          {getStatusTags(entry, activeFamily, installState, activePluginId).map(
+          {getStatusTags(entry, family, installState, activePluginId).map(
             (tag) => (
               <Tag key={`${entry.plugin_id}-${tag}`} color={getTagColor(tag)}>
                 <OfficialPluginTagLabel tag={tag} />

@@ -3,13 +3,14 @@ import path from 'node:path';
 
 import { describe, expect, test } from 'vitest';
 
-const cssSource = fs.readFileSync(
-  path.resolve(
-    import.meta.dirname,
-    '../../../../shared/code-block/block-source-studio.css'
-  ),
-  'utf8'
-);
+const cssSource = ['block-source-studio.css', 'window/studio-window.css']
+  .map((file) =>
+    fs.readFileSync(
+      path.resolve(import.meta.dirname, '../../../../shared/code-block', file),
+      'utf8'
+    )
+  )
+  .join('\n');
 
 function cssBlock(selector: string): string {
   return (

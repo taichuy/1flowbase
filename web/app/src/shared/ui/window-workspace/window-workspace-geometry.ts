@@ -89,12 +89,15 @@ export function getWindowWorkspaceViewport(): WindowWorkspaceViewport {
   const topInset = document
     .querySelector<HTMLElement>('[data-window-workspace-top-inset]')
     ?.getBoundingClientRect().bottom;
+  const bottomInset = document
+    .querySelector<HTMLElement>('[data-window-workspace-bottom-inset]')
+    ?.getBoundingClientRect().top;
   const top = Math.max(0, topInset ?? 0);
   return {
     left: 0,
     top,
     width: window.innerWidth,
-    height: Math.max(0, window.innerHeight - top)
+    height: Math.max(0, (bottomInset ?? window.innerHeight) - top)
   };
 }
 

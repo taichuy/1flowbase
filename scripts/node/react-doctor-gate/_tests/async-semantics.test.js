@@ -1002,10 +1002,6 @@ const actualCompletionGuards = [
     "const catalog = await fetchFrontstageBlockCatalog();",
   ],
   [
-    "features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts",
-    "await onRefreshPage();",
-  ],
-  [
     "features/settings/components/mcp-management/McpInstancesTab/use-directory-draft.ts",
     "const saved = await replaceSettingsMcpInstanceDirectory(",
   ],

@@ -215,6 +215,7 @@ impl ManagedGenerationPublisher {
         registrations: ManagedConsoleContributions,
         snapshots: BTreeMap<Uuid, Arc<ManagedWorkspaceSnapshot>>,
     ) -> anyhow::Result<PreparedGeneration> {
+        let started = std::time::Instant::now();
         let boot = Arc::new(
             self.template
                 .extension_boot_snapshot
@@ -269,6 +270,7 @@ impl ManagedGenerationPublisher {
                 ),
         );
         state.extension_boot_snapshot = Some(boot.clone());
+        let console_ready = std::time::Instant::now();
         let managed_paths =
             crate::openapi::managed_paths(state.console_surface_registry.managed_services());
         state.api_docs = Arc::new(crate::openapi_docs::managed_docs_registry(
@@ -277,11 +279,13 @@ impl ManagedGenerationPublisher {
         )?);
         let state = Arc::new(state);
         let include_docs = self.config.env != ApiEnvironment::Production;
+        let docs_ready = std::time::Instant::now();
         let (owner, (router, mounted)) = boot.publish_complete_catalog_and_routes(
             &state,
             include_docs,
             Some(plan.route_assembly),
         )?;
+        let routes_ready = std::time::Instant::now();
         let document = crate::openapi::endpoint_catalog_document(&state, managed_paths)
             .await
             .map_err(|error| error.0)?;
@@ -291,6 +295,14 @@ impl ManagedGenerationPublisher {
                 state.console_operation_registry.inventory(),
             )?;
         let event_catalog = crate::event_center::persistence::snapshot(&state, &snapshots).await?;
+        tracing::debug!(
+            generation = %boot.generation_id(),
+            console_ms = (console_ready - started).as_millis(),
+            docs_ms = (docs_ready - console_ready).as_millis(),
+            registry_and_routes_ms = (routes_ready - docs_ready).as_millis(),
+            catalogs_ms = routes_ready.elapsed().as_millis(),
+            "prepared managed host generation"
+        );
         Ok(PreparedGeneration {
             #[cfg(feature = "test-support")]
             mounted,

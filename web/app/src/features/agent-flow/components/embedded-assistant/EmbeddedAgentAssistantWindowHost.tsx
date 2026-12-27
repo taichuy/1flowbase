@@ -22,7 +22,7 @@ const AgentFlowDockPanel = lazy(() =>
   }))
 );
 
-const EmbeddedAgentAssistantPreview = lazy(async () => {
+export const EmbeddedAgentAssistantPreview = lazy(async () => {
   const [module] = await Promise.all([
     import('./EmbeddedAgentAssistantPreview'),
     applicationI18nLoader.load(resolveAppLocale(appI18n.language), [

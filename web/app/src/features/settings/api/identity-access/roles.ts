@@ -123,6 +123,7 @@ export const settingsRoleApplicationScopeApplicationsQueryKey = (
     query.kind,
     query.q?.trim() ?? '',
     Boolean(query.selected_only),
+    Boolean(query.include_shared),
     query.page ?? 1,
     query.page_size ?? 10
   ] as const;

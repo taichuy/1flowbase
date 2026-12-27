@@ -235,6 +235,7 @@ export interface ConsoleRoleApplicationScopeKindNode {
 export interface ConsoleRoleApplicationScopeRule {
   kind: ConsoleRoleApplicationKind;
   mode: ConsoleRoleApplicationScopeMode;
+  include_shared: boolean;
   application_ids: string[];
 }
 
@@ -249,6 +250,7 @@ export interface ConsoleRoleApplicationScopeItem {
   application_type: ConsoleRoleApplicationType;
   workflow_trigger_type: ConsoleRoleWorkflowTriggerType | null;
   updated_at: string;
+  shared: boolean;
   selected: boolean;
 }
 
@@ -262,6 +264,7 @@ export interface ConsoleRoleApplicationScopeApplicationsQuery {
   kind: ConsoleRoleApplicationKind;
   q?: string;
   selected_only?: boolean;
+  include_shared?: boolean;
   page?: number;
   page_size?: number;
 }
@@ -530,6 +533,7 @@ export function fetchConsoleRoleApplicationScopeApplications(
   }
   if (query.selected_only) {
     params.set('selected_only', 'true');
+    if (query.include_shared) params.set('include_shared', 'true');
   }
   if (query.page !== undefined) {
     params.set('page', String(query.page));

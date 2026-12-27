@@ -90,6 +90,15 @@ where
         self.install_uploaded_plugin(command).await
     }
 
+    /// Fixtures for boot and rollback must start before activation, not use a public install.
+    #[cfg(test)]
+    pub(crate) async fn stage_extension_node_for_test(
+        &self,
+        command: InstallExtensionNodePluginCommand,
+    ) -> Result<InstallPluginResult> {
+        Ok(self.admit_extension_node_plugin(command).await?.0)
+    }
+
     pub async fn install_extension_node_plugin(
         &self,
         command: InstallExtensionNodePluginCommand,
@@ -187,7 +196,7 @@ where
         let intent = if command.source_kind == "uploaded" {
             InstallIntent::Upload
         } else {
-            InstallIntent::official(!is_system_managed_service(&install.installation))
+            InstallIntent::OfficialStart
         };
         Ok((install, intent, manifest))
     }
@@ -274,8 +283,7 @@ where
                 detail_json,
             )
             .await?;
-        let start = !is_system_managed_service(&install.installation)
-            && !self.is_network_egress_provider_console_operation();
+        let start = !self.is_network_egress_provider_console_operation();
         self.finish_source_install(
             command.actor_user_id,
             install,
@@ -352,8 +360,7 @@ where
                 detail_json,
             )
             .await?;
-        let start = !is_system_managed_service(&install.installation)
-            && !self.is_network_egress_provider_console_operation();
+        let start = !self.is_network_egress_provider_console_operation();
         self.finish_source_install(
             command.actor_user_id,
             install,
@@ -365,15 +372,29 @@ where
     async fn apply_source_selection(
         &self,
         actor: &domain::ActorContext,
-        target: &domain::PluginInstallationRecord,
+        install: &InstallPluginResult,
         intent: InstallIntent,
     ) -> Result<Option<domain::PluginTaskRecord>> {
+        let target = &install.installation;
         if is_host_extension_installation(target) {
             return Ok(None);
         }
-        let current = self
-            .selected_family_installation(actor.current_workspace_id, target)
-            .await?;
+        let current = if is_system_managed_service(target) {
+            let (current, has_sibling) = self.system_managed_family_state(target).await?;
+            // No active version can mean an explicitly stopped family. Only an actual
+            // first insert implies a new registry activation. Explicit uploads retain
+            // their retry/repair semantics and an active owner always uses switching.
+            if current.is_none()
+                && intent != InstallIntent::Upload
+                && (!install.created_installation || has_sibling)
+            {
+                return Ok(None);
+            }
+            current
+        } else {
+            self.selected_family_installation(actor.current_workspace_id, target)
+                .await?
+        };
         let enable = || {
             self.enable_plugin(EnablePluginCommand {
                 actor_user_id: actor.user_id,
@@ -495,7 +516,7 @@ where
     ) -> Result<InstallPluginResult> {
         let actor = load_actor_context_for_user(&self.repository, actor_user_id).await?;
         let Some(task) = self
-            .apply_source_selection(&actor, &install.installation, intent)
+            .apply_source_selection(&actor, &install, intent)
             .await?
         else {
             return Ok(install);

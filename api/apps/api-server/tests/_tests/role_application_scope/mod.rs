@@ -16,8 +16,24 @@ const TARGET: &str = "scope_subject";
 
 fn empty_view(role: &str, mode: &str) -> Value {
     let leaf = |kind: &str, ty: &str, trigger: Option<&str>, label: &str| json!({"key":kind,"kind":kind,"application_type":ty,"workflow_trigger_type":trigger,"label":label,"children":[]});
-    let tree = json!([leaf("agent_flow","agent_flow",None,"Agent Flow"),leaf("agent_logs","agent_logs",None,"Agent Logs"),{"key":"workflow","kind":null,"application_type":"workflow","workflow_trigger_type":null,"label":"Workflow","children":[leaf("workflow_extension","workflow",Some("extension"),"API Extension"),leaf("workflow_event","workflow",Some("event"),"Event"),leaf("workflow_schedule","workflow",Some("schedule"),"Schedule")]}]);
-    let rules: Vec<_> = domain::ApplicationKind::ALL.into_iter().map(|k| json!({"kind":k,"mode":if k==domain::ApplicationKind::AgentFlow {mode} else {"unrestricted"},"application_ids":[]})).collect();
+    let tree = json!([
+        leaf("agent_flow", "agent_flow", None, "LLM Gateway"),
+        leaf(
+            "workflow_schedule",
+            "workflow",
+            Some("schedule"),
+            "Scheduled Task"
+        ),
+        leaf("workflow_event", "workflow", Some("event"), "Event Trigger"),
+        leaf(
+            "workflow_extension",
+            "workflow",
+            Some("extension"),
+            "API Extension"
+        ),
+        leaf("agent_logs", "agent_logs", None, "Log Collection")
+    ]);
+    let rules: Vec<_> = domain::ApplicationKind::ALL.into_iter().map(|k| json!({"kind":k,"mode":if k==domain::ApplicationKind::AgentFlow {mode} else {"unrestricted"},"include_shared":false,"application_ids":[]})).collect();
     json!({"data":{"role_code":role,"kind_tree":tree,"rules":rules},"meta":null})
 }
 
@@ -63,7 +79,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     assert_eq!(saved["role_code"], TARGET);
     let mut expected = empty_view(TARGET, "allowlist")["data"]["rules"].clone();
     expected[0]["application_ids"] = json!([a]);
-    expected[4] = json!({"kind":"agent_logs","mode":"own_plus_allowlist","application_ids":[b]});
+    expected[4] = json!({"kind":"agent_logs","include_shared":false,"mode":"own_plus_allowlist","application_ids":[b]});
     assert_eq!(saved["rules"], expected);
     for (id, name, kind) in [(a, "Alpha", "agent_flow"), (b, "Beta", "agent_logs")] {
         let page = fixture::page(&f, TARGET, kind).await;
@@ -78,7 +94,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
         .unwrap();
         assert_eq!(
             items[0],
-            json!({"id":id,"name":name,"description":format!("{name} description"),"kind":kind,"application_type":kind,"workflow_trigger_type":null,"api_enabled":kind=="agent_logs","extension_method":null,"extension_slug":null,"selected":true})
+            json!({"id":id,"name":name,"description":format!("{name} description"),"kind":kind,"application_type":kind,"workflow_trigger_type":null,"api_enabled":kind=="agent_logs","extension_method":null,"extension_slug":null,"selected":true,"shared":false})
         );
     }
     assert_eq!(get().await, saved_envelope);
@@ -115,7 +131,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     for method in [Method::PUT, Method::GET] {
         let body = (method == Method::PUT).then(|| json!({"rules":saved["rules"]}));
         let localized = request(&f.app, method, &localized_path, root, body, StatusCode::OK).await;
-        assert_eq!(localized["data"]["kind_tree"][0]["label"], "Agent 应用");
+        assert_eq!(localized["data"]["kind_tree"][0]["label"], "LLM 网关");
         assert_eq!(localized["data"]["rules"], saved["rules"]);
     }
     // A workspace role can be non-editable without having the special system code "root".

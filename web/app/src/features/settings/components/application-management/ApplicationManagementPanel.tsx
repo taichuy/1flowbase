@@ -43,6 +43,7 @@ import {
   deleteApplication,
   exportApplicationArchive,
   fetchApplicationCatalog,
+  findApplicationKind,
   type ApplicationCatalog
 } from '../../../applications/api/applications';
 import {
@@ -77,26 +78,15 @@ import {
 import { ApplicationManagementImportButton } from './ApplicationManagementImportButton';
 import './application-management-panel.css';
 
-function triggerTypeLabel(
-  triggerType: SettingsApplicationManagementItem['workflow_trigger_type']
-) {
-  if (triggerType === 'event')
-    return i18nText('settings', 'auto.workflow_trigger_event');
-  if (triggerType === 'schedule') {
-    return i18nText('settings', 'auto.workflow_trigger_schedule');
-  }
-  if (triggerType === 'extension') {
-    return i18nText('settings', 'auto.workflow_trigger_extension');
-  }
-  return '—';
-}
-
 function managementFilter(
   state: ApplicationManagementRouteState
 ): Record<string, unknown> | undefined {
   const clauses: Array<Record<string, unknown>> = [];
   if (state.application_type) {
     clauses.push({ application_type: state.application_type });
+  }
+  if (state.workflow_trigger_type) {
+    clauses.push({ workflow_trigger_type: state.workflow_trigger_type });
   }
   if (state.publication_status) {
     clauses.push({ publication_status: state.publication_status });
@@ -524,21 +514,9 @@ export function ApplicationManagementPanel() {
         width: 120,
         render: (_, application) => (
           <Tag>
-            {catalogQuery.data?.types.find(
-              (type) => type.value === application.application_type
-            )?.label ?? '—'}
+            {findApplicationKind(catalogQuery.data, application)?.label ?? '—'}
           </Tag>
         )
-      },
-      {
-        key: 'workflow_trigger_type',
-        title: i18nText(
-          'settingsApplicationManagement',
-          'auto.application_management_trigger'
-        ),
-        width: 120,
-        render: (_, application) =>
-          triggerTypeLabel(application.workflow_trigger_type)
       },
       {
         key: 'publication_status',
@@ -803,6 +781,7 @@ export function ApplicationManagementPanel() {
     storageKey: 'settings.application_management'
   });
   const catalog: ApplicationCatalog = catalogQuery.data ?? {
+    kinds: [],
     collectors: [],
     types: [],
     workflow_triggers: [],
@@ -955,7 +934,7 @@ export function ApplicationManagementPanel() {
                 'auto.application_management_type'
               )}
             >
-              <Select<SettingsApplicationManagementItem['application_type']>
+              <Select
                 allowClear
                 aria-label={i18nText(
                   'settingsApplicationManagement',
@@ -965,14 +944,24 @@ export function ApplicationManagementPanel() {
                   'settingsApplicationManagement',
                   'auto.application_management_all_types'
                 )}
-                value={filterDraft.application_type}
-                options={catalog.types}
-                onChange={(application_type) =>
+                value={
+                  findApplicationKind(catalog, filterDraft)?.value ??
+                  catalog.types.find(
+                    (type) => type.value === filterDraft.application_type
+                  )?.label
+                }
+                options={catalog.kinds}
+                onChange={(value) => {
+                  const kind = catalog.kinds.find(
+                    (option) => option.value === value
+                  );
                   setFilterDraft((current) => ({
                     ...current,
-                    application_type
-                  }))
-                }
+                    application_type: kind?.application_type,
+                    workflow_trigger_type:
+                      kind?.workflow_trigger_type ?? undefined
+                  }));
+                }}
               />
             </DataTableFilterField>
             <DataTableFilterField
@@ -1085,7 +1074,13 @@ export function ApplicationManagementPanel() {
                       : undefined
                   }
                 >
-                  <span className={selectedApplicationIds.length ? undefined : 'application-management-panel__empty-batch'}>
+                  <span
+                    className={
+                      selectedApplicationIds.length
+                        ? undefined
+                        : 'application-management-panel__empty-batch'
+                    }
+                  >
                     <Button
                       danger
                       aria-label={i18nText(
@@ -1122,7 +1117,11 @@ export function ApplicationManagementPanel() {
                 />
               ) : null}
               <Button
-                className={selectedApplicationIds.length ? undefined : 'application-management-panel__empty-batch'}
+                className={
+                  selectedApplicationIds.length
+                    ? undefined
+                    : 'application-management-panel__empty-batch'
+                }
                 icon={<ExportOutlined />}
                 disabled={selectedApplicationIds.length === 0}
                 loading={exportMutation.isPending}

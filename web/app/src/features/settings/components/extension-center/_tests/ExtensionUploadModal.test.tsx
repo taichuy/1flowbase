@@ -37,14 +37,14 @@ beforeEach(() => {
 
 async function mount() {
   const onClose = vi.fn(),
-    onInstalled = vi.fn().mockResolvedValue(undefined);
+    refresh = vi.fn().mockResolvedValue(undefined);
   render(
     <AppI18nProvider>
       <App>
         <ExtensionUploadModal
           csrfToken="csrf"
           onClose={onClose}
-          onInstalled={onInstalled}
+          onInstalled={refresh}
         />
       </App>
     </AppI18nProvider>
@@ -53,7 +53,7 @@ async function mount() {
   const file = new File(['data'], 'ssh.1flowbasepkg');
   fireEvent.change(input, { target: { files: [file] } });
   await screen.findByText(file.name);
-  return { onClose, onInstalled, file };
+  return { onClose, refresh, file };
 }
 
 test('shows bytes/percentage, waits for install response and only then refreshes', async () => {
@@ -64,7 +64,7 @@ test('shows bytes/percentage, waits for install response and only then refreshes
         resolve = done;
       })
   );
-  const { file, onInstalled } = await mount();
+  const { file, refresh } = await mount();
   fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
   await waitFor(() => expect(api.uploadSettingsExtension).toHaveBeenCalled());
   const args = api.uploadSettingsExtension.mock.calls[0];
@@ -77,10 +77,10 @@ test('shows bytes/percentage, waits for install response and only then refreshes
   expect(screen.getByText('正在上传文件')).toBeInTheDocument();
   act(() => args[4]({ loaded: 100, total: 100, complete: true }));
   expect(screen.getByText('文件已上传，正在校验和安装')).toBeInTheDocument();
-  expect(onInstalled).not.toHaveBeenCalled();
+  expect(refresh).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: /取\s*消/ })).toBeDisabled();
   await act(async () => resolve({ installation: { id: 'installed' } }));
-  await waitFor(() => expect(onInstalled).toHaveBeenCalledOnce());
+  await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
   expect(screen.getAllByText('扩展包已安装').length).toBeGreaterThan(0);
 });
 
@@ -99,13 +99,13 @@ test('backend risk requires a second explicit action and transmits exact overrid
     .mockRejectedValueOnce(new Error('risk'))
     .mockResolvedValueOnce({});
   api.getSettingsExtensionRiskChallenge.mockReturnValue(challenge);
-  const { onInstalled } = await mount();
+  const { refresh } = await mount();
   fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
   await screen.findByText('该扩展包没有可验证的发布者签名。');
   expect(api.uploadSettingsExtension).toHaveBeenCalledOnce();
-  expect(onInstalled).not.toHaveBeenCalled();
+  expect(refresh).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: '确认风险并安装' }));
-  await waitFor(() => expect(onInstalled).toHaveBeenCalledOnce());
+  await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
   expect(api.uploadSettingsExtension.mock.calls[1][3]).toEqual({
     risk_override: {
       reason: 'user_confirmed',
@@ -139,15 +139,18 @@ test('failure permits explicit retry without reporting success', async () => {
   api.uploadSettingsExtension
     .mockRejectedValueOnce(new Error('Disconnected'))
     .mockResolvedValueOnce({});
-  const { onInstalled } = await mount();
+  const { refresh } = await mount();
   fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
   await screen.findByText('上传或安装失败');
-  expect(onInstalled).not.toHaveBeenCalled();
+  // Installation may have committed before disconnect; refresh is not success.
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(screen.queryByText('扩展包已安装')).not.toBeInTheDocument();
   // Ant Design's loading indicator exits after the failure status is rendered.
   const retry = await screen.findByRole('button', { name: '开始上传' });
   await waitFor(() => expect(retry).toBeEnabled());
   fireEvent.click(retry);
-  await waitFor(() => expect(onInstalled).toHaveBeenCalledOnce());
+  await screen.findAllByText('扩展包已安装');
+  expect(refresh).toHaveBeenCalledTimes(2);
 });
 
 test('uploads the file list sequentially and never reuploads successful rows', async () => {
@@ -160,7 +163,7 @@ test('uploads the file list sequentially and never reuploads successful rows', a
         })
     )
     .mockResolvedValue({});
-  const { onInstalled } = await mount();
+  const { refresh } = await mount();
   const second = new File(['second'], 'second.1flowbasepkg');
   fireEvent.change(document.querySelector('input[type=file]')!, {
     target: { files: [second] }
@@ -177,7 +180,7 @@ test('uploads the file list sequentially and never reuploads successful rows', a
       .every((button) => (button as HTMLButtonElement).disabled)
   ).toBe(true);
   await act(async () => firstDone({}));
-  await waitFor(() => expect(onInstalled).toHaveBeenCalledOnce());
+  await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
   expect(
     api.uploadSettingsExtension.mock.calls.map((args) => args[0].name)
   ).toEqual(['ssh.1flowbasepkg', 'second.1flowbasepkg']);
@@ -187,7 +190,7 @@ test('uploads the file list sequentially and never reuploads successful rows', a
   });
   await screen.findByText(third.name);
   fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
-  await waitFor(() => expect(onInstalled).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2));
   expect(
     api.uploadSettingsExtension.mock.calls.map((args) => args[0].name)
   ).toEqual(['ssh.1flowbasepkg', 'second.1flowbasepkg', 'third.1flowbasepkg']);
@@ -202,12 +205,13 @@ test('keeps the backend installation failure reason visible', async () => {
         'plugin runtime target linux-arm64 is incompatible with host linux-amd64'
     })
   );
-  const { onInstalled } = await mount();
+  const { refresh } = await mount();
   fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
   expect(
     await screen.findByText(
       'plugin runtime target linux-arm64 is incompatible with host linux-amd64'
     )
   ).toBeInTheDocument();
-  expect(onInstalled).not.toHaveBeenCalled();
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(screen.queryByText('扩展包已安装')).not.toBeInTheDocument();
 });

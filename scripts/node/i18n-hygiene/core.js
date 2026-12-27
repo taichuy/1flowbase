@@ -518,10 +518,50 @@ function addFrontendI18nReference({
   referencesByOwner.set(owner, references);
 }
 
+const FRONTEND_LOOKUP_TOKENS = new RegExp([
+  /\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|'(?:\\.|[^'\\\r\n])*'|"(?:\\.|[^"\\\r\n])*"|`(?:\\.|[^`\\])*`/u.source,
+  /\bconst\s*\{\s*t\s*(?:,[^}]*)?\}\s*=\s*(?:useTranslation\(\s*['"`](?<bound>\w+)['"`]\s*\)|(?<auth>useAuthTranslation)\(\s*\))/u.source,
+  /(?<![.\w$])(?:i18nText\(\s*['"`](?<namespace>\w+)['"`]\s*,|t\()\s*['"`](?<key>[\w.]+)['"`]\s*(?=\)|,)/u.source,
+].join('|'), 'gu');
+
+// Unused-key inference accepts ordinary literals (route labels, etc.). The
+// reverse check must be stricter: only calls with an unambiguous namespace
+// may block a build. Skip comments, quoted examples and dynamic templates.
+function checkStaticLookups({ content, file, namespaceOwners, ownerKeys, findings }) {
+  if (!content.includes('i18nText') && !content.includes('useTranslation') &&
+      !content.includes('useAuthTranslation')) return;
+  const bindings = new Set();
+  const calls = [];
+  for (const match of content.matchAll(FRONTEND_LOOKUP_TOKENS)) {
+    const { bound, auth, key } = match.groups;
+    if (key) calls.push(match);
+    else if (bound || auth) bindings.add(bound ?? 'auth');
+  }
+  const [bound] = bindings.size === 1 ? bindings : [];
+  for (const call of calls) {
+    // Explicit namespace overrides or intentional default copy cannot be
+    // validated against a file-level hook binding.
+    if (content[call.index + call[0].length] === ',') {
+      const options = content.slice(call.index + call[0].length);
+      if (/^,\s*\{[^}]*\b(?:ns|defaultValue)\s*[:,}]/u.test(options)) continue;
+    }
+    const namespace = call.groups.namespace ?? bound;
+    const key = call.groups.key;
+    const owner = namespaceOwners.get(namespace);
+    if (!owner || ownerKeys.get(owner)?.has(key)) continue;
+    findings.push(createFinding({
+      severity: 'error', rule: 'missing-i18n-key', file, owner, key,
+      line: lineForIndex(content, call.index),
+      message: `static i18n lookup "${namespace}:${key}" has no translation in either locale`
+    }));
+  }
+}
+
 function collectFrontendI18nReferences({
   repoRoot,
   ownerKeys,
-  sourceFiles
+  sourceFiles,
+  findings
 }) {
   const referencesByOwner = new Map();
   const modules = collectFrontendI18nModules(repoRoot);
@@ -529,6 +569,7 @@ function collectFrontendI18nReferences({
 
   for (const file of collectFrontendSourceFiles(sourceFiles)) {
     const content = modules.get(file.absolutePath) ?? fs.readFileSync(file.absolutePath, 'utf8');
+    checkStaticLookups({ content, file: file.relativePath, namespaceOwners, ownerKeys, findings });
     const stringLiterals = extractStaticStringLiterals(content);
     const inferredOwners = inferFrontendI18nOwnersForSource({
       relativePath: file.relativePath,
@@ -867,19 +908,27 @@ function collectFrontendOwnerKeyData(entries) {
   return { entriesByOwnerKey, ownerKeys };
 }
 
-function collectUnusedFrontendI18nKeyFindings({ repoRoot, entries, sourceFiles }) {
+function collectFrontendI18nKeyFindings({ repoRoot, entries, sourceFiles }) {
   const findings = [];
   const { entriesByOwnerKey, ownerKeys } = collectFrontendOwnerKeyData(entries);
 
-  if (ownerKeys.size === 0) {
-    return findings;
-  }
-
   const referencesByOwner = collectFrontendI18nReferences({
-    repoRoot,
-    ownerKeys,
-    sourceFiles
+    repoRoot, ownerKeys, sourceFiles, findings
   });
+
+  for (const { owner, locale, file, value, key: source } of entries) {
+    if (!ownerKeys.has(owner)) continue;
+    for (const [, key] of value.matchAll(/\$t\(\s*([\w.]+)\s*\)/gu)) {
+      if (!entriesByOwnerKey.get(`${owner}\0${key}`)?.some(entry => entry.locale === locale)) {
+        findings.push(createFinding({
+          severity: 'error', rule: 'missing-i18n-key', file, owner, key, locale,
+          message: `translation "${source}" references missing "${key}" in ${locale}`
+        }));
+      } else {
+        addFrontendI18nReference({ referencesByOwner, ownerKeys, owner, key });
+      }
+    }
+  }
 
   for (const [owner, keys] of ownerKeys) {
     const referencedKeys = referencesByOwner.get(owner) || new Set();
@@ -938,7 +987,7 @@ function collectI18nHygieneFindings({
     })
   );
   findings.push(
-    ...collectUnusedFrontendI18nKeyFindings({
+    ...collectFrontendI18nKeyFindings({
       repoRoot,
       entries: parsed.entries,
       sourceFiles
@@ -1014,7 +1063,7 @@ function writeReport({ repoRoot, findings }) {
 function usage(writeStdout = (text) => process.stdout.write(text)) {
   writeStdout(
     'Usage: node scripts/node/tooling.js i18n-hygiene [--max-findings <n>]\n' +
-      'Checks i18n locale file names, key naming, key alignment, duplicate JSON keys, owner-local semantic value reuse, and unused frontend keys.\n' +
+      'Checks i18n locale file names, key naming, key alignment, duplicate JSON keys, owner-local semantic value reuse, missing static references, and unused frontend keys.\n' +
       'Pass --include-cross-owner-warnings for advisory cross-owner key/value reuse findings.\n'
   );
 }

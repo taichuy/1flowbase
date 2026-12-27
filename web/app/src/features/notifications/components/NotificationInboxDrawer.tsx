@@ -36,10 +36,32 @@ export function NotificationInboxDrawer({
   onClose,
   t
 }: NotificationInboxDrawerProps) {
+  return (
+    <ResizableDrawer
+      title={t('inbox')}
+      open={open}
+      onClose={onClose}
+      defaultWidth={900}
+      minWidth={480}
+      maxWidth={1200}
+      resizeLabel={t('resize_drawer')}
+      rootClassName="notification-inbox"
+      bodyClassName="notification-inbox__body"
+    >
+      <NotificationInboxContent inbox={inbox} t={t} />
+    </ResizableDrawer>
+  );
+}
+
+export function NotificationInboxContent({
+  inbox,
+  t,
+  handset = false
+}: Pick<NotificationInboxDrawerProps, 'inbox' | 't'> & { handset?: boolean }) {
   const [workspaceWidth, setWorkspaceWidth] = useState(0);
   const [splitRatio, setSplitRatio] = useState(readInboxSplitRatio);
   const screens = Grid.useBreakpoint();
-  const compact = workspaceWidth <= 640 || screens.md === false;
+  const compact = handset || workspaceWidth <= 640 || screens.md === false;
   const channelWidth = Math.min(
     workspaceWidth - 320,
     Math.max(280, splitRatio === null ? 350 : workspaceWidth * splitRatio)
@@ -62,18 +84,7 @@ export function NotificationInboxDrawer({
     inbox.write.isError;
 
   return (
-    <ResizableDrawer
-      title={t('inbox')}
-      open={open}
-      onClose={onClose}
-      defaultWidth={900}
-      minWidth={480}
-      maxWidth={1200}
-      resizeLabel={t('resize_drawer')}
-      rootClassName="notification-inbox"
-      bodyClassName="notification-inbox__body"
-    >
-      {!inbox.connected && <Alert type="info" title={t('reconnecting')} />}
+    <>
       {failed && <Alert type="error" showIcon title={t('inbox_failed')} />}
       <div
         ref={observeWorkspace}
@@ -152,29 +163,33 @@ export function NotificationInboxDrawer({
                   ))
                 )}
               </div>
-              <Flex
-                gap="small"
-                justify="end"
-                className="notification-inbox__pagination"
-              >
-                <Button
-                  disabled={
-                    !inbox.channelsHasPrevious || inbox.channels.isFetching
-                  }
-                  onClick={inbox.previousChannels}
+              {(!handset ||
+                inbox.channelsHasPrevious ||
+                inbox.channels.data?.next_cursor) && (
+                <Flex
+                  gap="small"
+                  justify="end"
+                  className="notification-inbox__pagination"
                 >
-                  {t('previous')}
-                </Button>
-                <Button
-                  disabled={
-                    !inbox.channels.data?.next_cursor ||
-                    inbox.channels.isFetching
-                  }
-                  onClick={inbox.nextChannels}
-                >
-                  {t('next')}
-                </Button>
-              </Flex>
+                  <Button
+                    disabled={
+                      !inbox.channelsHasPrevious || inbox.channels.isFetching
+                    }
+                    onClick={inbox.previousChannels}
+                  >
+                    {t('previous')}
+                  </Button>
+                  <Button
+                    disabled={
+                      !inbox.channels.data?.next_cursor ||
+                      inbox.channels.isFetching
+                    }
+                    onClick={inbox.nextChannels}
+                  >
+                    {t('next')}
+                  </Button>
+                </Flex>
+              )}
             </aside>
           </Splitter.Panel>
           <Splitter.Panel
@@ -266,11 +281,7 @@ export function NotificationInboxDrawer({
                       <Typography.Paragraph className="notification-inbox__content">
                         {item.content}
                       </Typography.Paragraph>
-                      <Flex
-                        justify="space-between"
-                        align="center"
-                        gap="small"
-                      >
+                      <Flex justify="space-between" align="center" gap="small">
                         <Typography.Text type="secondary">
                           {formatDateTime(item.created_at)}
                         </Typography.Text>
@@ -330,6 +341,6 @@ export function NotificationInboxDrawer({
           </Splitter.Panel>
         </Splitter>
       </div>
-    </ResizableDrawer>
+    </>
   );
 }

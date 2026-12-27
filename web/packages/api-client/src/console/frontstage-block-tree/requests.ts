@@ -39,7 +39,8 @@ function withQuery(path: string, values: object): string {
   for (const [key, value] of Object.entries(values)) {
     if (value !== undefined) query.set(key, String(value));
   }
-  return query.size > 0 ? `${path}?${query.toString()}` : path;
+  const search = query.toString();
+  return search ? `${path}?${search}` : path;
 }
 
 export function listConsoleFrontstageBlockRoots(

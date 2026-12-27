@@ -6,9 +6,9 @@
 
 `notification_instances` 保存 `workspace_id`、`type_code`、`installation_id`、`display_name`、`status`、公开 `config_json` 和加密秘密配置。密码控件字段由宿主加密，查询只返回 `configured_secret_fields` 字段名。更新时省略密码字段会保留已有值。
 
-`system_notifications` 按收件用户保存独立消息及 `read_at`。发送必须指定当前工作区有效成员，所有收件人验证成功后事务提交，随后发布刷新信号。消息列表、未读数和标已读都以当前工作区、当前用户过滤。删除实例、关闭或卸载插件保留已有消息；实例不存在、停用或插件不可用时发送明确失败。
+`system_notifications` 按收件用户保存独立消息及 `read_at`。发送必须指定当前工作区有效成员，所有收件人验证成功后事务提交。消息列表、未读数和标已读都以当前工作区、当前用户过滤。删除实例、关闭或卸载插件保留已有消息；实例不存在、停用或插件不可用时发送明确失败。
 
-站内通知成功表示消息事务已提交；外部通知结果由插件对供应商的接收确认定义。成功不表示用户已读。`notification.changed` SSE 只通知客户端回读 HTTP 快照；断线重连也回读数据库。刷新信号不是持久消息，不承诺客户端收到每个事件。
+站内通知成功表示消息事务已提交；外部通知结果由插件对供应商的接收确认定义。成功不表示用户已读。客户端在页面加载、打开收件箱、回到前台、手动刷新和读状态写入成功后按需通过 HTTP 拉取通知。
 
 ## 插件描述
 
@@ -53,7 +53,7 @@ node scripts/node/plugin/cli.js package api/plugins/fixtures/acme.notification \
 
 发送输出为 `{instance_id, type_code, result}`。默认 `result` 输出变量使用选中类型的 `output_schema`；下游可选择 `result` 内的字段。已发布/恢复执行使用冻结的工作流 actor/workspace，不重新套用用户后来切换的工作区。调试单节点只发送本节点，不重放上游。
 
-HTTP owner 是 `/api/console/notifications`：types、instances CRUD、`instances/{id}/send`、messages、unread-count、read、read-all 和 events。设置操作沿独立 console operations；本人消息与类型读取使用认证入口。业务 HTTP 经 Canonical Interface/typed Handler；events 是只读刷新协议控制入口。API、工作流复用同一个 `NotificationService`。
+HTTP owner 是 `/api/console/notifications`：types、instances CRUD、`instances/{id}/send`、messages、unread-count、read、unread 和 read-all。设置操作沿独立 console operations；本人消息与类型读取使用认证入口。业务 HTTP 经 Canonical Interface/typed Handler。API、工作流复用同一个 `NotificationService`。
 
 测试以实际 package intake、PostgreSQL、独立授权与 SDK 二进制覆盖发送、schema 拒绝、秘密脱敏和不可用实例保留；测试路径与执行证据记录在当前任务的 `tmp/test-governance/`，源码或复现命令本身不代表测试已通过。
 
@@ -65,7 +65,7 @@ HTTP owner 是 `/api/console/notifications`：types、instances CRUD、`instance
 
 `channels` 只聚合当前工作区当前用户的站内消息。`read_status=all|unread|read` 先过滤，再选渠道最新消息并按最新时间排序；每渠道 unread_count 独立计算全部未读事实。cursor 分页上限 100。消息接口支持 instance_id/read_status，保留 unread_only 兼容参数；显式 read_status 优先。删除实例后 left join 保留渠道，deleted=true，display_name='Deleted notification channel'，type_code='system'（历史消息表只保存系统站内消息）。
 
-`messages/{id}/unread` 清除本人消息 read_at；`channels/{instance_id}/read-all` 只标记本人该渠道消息，包含已删除渠道历史。两个写入口都发布同一 recipient/workspace SSE 刷新信号。旧全局 read-all 保留。
+`messages/{id}/unread` 清除本人消息 read_at；`channels/{instance_id}/read-all` 只标记本人该渠道消息，包含已删除渠道历史。旧全局 read-all 保留。
 
 ## 插件声明发送日志
 

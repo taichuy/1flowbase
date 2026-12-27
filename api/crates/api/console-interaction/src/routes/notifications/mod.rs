@@ -17,7 +17,6 @@ use serde_json::Value;
 use std::sync::Arc;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
-pub mod events;
 pub mod interface;
 pub mod openapi;
 use interface::{NotificationInput as Input, NotificationOutput};
@@ -95,10 +94,6 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
         .route(
             "/notifications/messages/read-all",
             console_post(read_all, Op("notifications.messages.read_all".into())),
-        )
-        .route(
-            "/notifications/events",
-            console_get(events::events, Op("notifications.events.subscribe".into())),
         )
 }
 async fn invoke(

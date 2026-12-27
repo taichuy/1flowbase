@@ -85,7 +85,7 @@
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
-      "sourceSha256": "c727b129342cd2f5d1db4a488625412012dffa217795dd71cb90b883e3155619",
+      "sourceSha256": "7a00957f76a13912a8088cca485b7ddf61cfe8296c15a709c15e37a0b5dfdf9e",
       "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The empty state conditionally renders remote-catalog-error versus normal empty descriptions.",
       "evidence": [
         {
@@ -94,12 +94,12 @@
           "witnesses": ["0aa06bafeee552c6c414f80d30ea3fab5d57dc4d184f3df44e8d64b46515bde7","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","991f0a72aa8cd54078268ffe6d349e982751fc829768adc6cff0b9d6733a54e0","bfd294416e03989be2c199f8e7529214066e975d5d6efad1f53ea0a387a9b60b","e02c42d477ad8d07e7be6072513ce90b06ebe939131355de685c85904397e21a","e40c6e67f54a6de361ab4e475b34ad30cc836fc63e60b0609ed01298817df0e4","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
         }
       ],
-      "targets": ["5f72298d84553c96b790582f32e4faabd090e06969cb8da43a25d65fab6f0e07"]
+      "targets": ["b530b4590e806087c25d784da656724890d6246d71bb25767571b8dec37391b1"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "c727b129342cd2f5d1db4a488625412012dffa217795dd71cb90b883e3155619",
+      "sourceSha256": "7a00957f76a13912a8088cca485b7ddf61cfe8296c15a709c15e37a0b5dfdf9e",
       "reason": "This panel owns one remote pricing catalog and delegates table layout and API calls. The catalog tests distinguish metadata and row reads, importing the visible page, and syncing all official pricing independent of visible filters; the permission test keeps import and sync grants separate.",
       "evidence": [
         {
@@ -108,7 +108,7 @@
           "witnesses": ["0f52003729deb1af0a5cfcbaa345521466a3ed74e1a0c9969f161f0f18352521","175ccc4c631fc4d162a17a70583674234e58bc299d60e5216b965c7fb622d5e3","1b150a3e62181ee0d99f36abb6e451169c07e1c7a0bd2ddd510339224fa8c157","2b5ddb45afcafa83addca06508bc4ce3f0ec35224a02509e61c9f820cf9475de","3aa296022dcd8240196855a047272470fcc77b8bb344a2c7f4f4a94fc31c543e","3c842109a3f580d89bce9d1f633e8b3afbda0d52d5bff30bf4d3207f282370df","496ebb6f3f248dcac814e98153fc8d97693b3809c3c718f82ce2b56492d7b3e2","4b82ab79d181b3f58465485a7dc447484dc27247ac8e287cf218d6d22afd2d0c","523245ef4347e4ad3426f183a0696cac59c08382210d0ac89e56cf34fc954395","65cc88ed4f4ca910d99de4366efb7144d64f27f5f9e2bbe5e73b78f452c71b3c","73674e1d3e8cb169b9b06f9e476d583bb00dd8542fc48b7334bcfd9910306ab8","8c03e0895a9a8b0d21497968b47391fd61636e89a794f017508fefb6fe34c759","8d9e54cf3b8cfe8601c3cd22f9dbdf084847bdbbf3ef3ad88fa3bf43e2b3a47d","d6b8f4f5f703200a4c84e911bceac3956c4771636658179e6d4495247ce3370e","f640630ec71af7a499deeb7cf74fb018cd19b3ff4027cb88abe12e369b43c948","ff217f9a250f349e06c55b3ae99de3cd8f89a41c54f56786062c23fc3f4b2597"]
         }
       ],
-      "targets": ["5f72298d84553c96b790582f32e4faabd090e06969cb8da43a25d65fab6f0e07"]
+      "targets": ["b530b4590e806087c25d784da656724890d6246d71bb25767571b8dec37391b1"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
@@ -154,15 +154,15 @@
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "5baecec650838f4beb81d21cbe942100986e1428ec3b808d78f542e0010dfa2d",
+      "sourceSha256": "8b2fb09e8df128d6e1e006bd230bced2a50c44665cd773143ae2557e2a5ff6b9",
       "reason": "ModelProviderSettingsTabs mounts this rules table and editor as one workspace. PricingRulesPanel delegates list and write operations to the billing API. The filter test checks the page-1 list request; the edit test checks an update for rule-1 with the modified cache-write price, retained unit size and edited conditional rules. Length alone does not identify a second transaction owner.",
       "evidenceSet": 1,
-      "targets": ["219d23dc005e154a1a245fa4572f639f6313f33f9e3f76f20fe1429776e91945"]
+      "targets": ["1c0d1d9add4762c596625b59eae013125b2b98f791a6172ccafcbd71c8e86545"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "5baecec650838f4beb81d21cbe942100986e1428ec3b808d78f542e0010dfa2d",
+      "sourceSha256": "8b2fb09e8df128d6e1e006bd230bced2a50c44665cd773143ae2557e2a5ff6b9",
       "reason": "Draft filter inputs are applied to the paged query on submit; the editor independently owns the selected rule and form inputs. The filter test submits gpt-5 with page 1 and page size 20. The editor tests submit a sparse-rule update for the selected ID and reject non-array/malformed JSON in the open dialog without calling update. The hook count is not a measured render count.",
       "evidence": [
         {
@@ -171,12 +171,12 @@
           "witnesses": ["0f52003729deb1af0a5cfcbaa345521466a3ed74e1a0c9969f161f0f18352521","175ccc4c631fc4d162a17a70583674234e58bc299d60e5216b965c7fb622d5e3","1b150a3e62181ee0d99f36abb6e451169c07e1c7a0bd2ddd510339224fa8c157","2b5ddb45afcafa83addca06508bc4ce3f0ec35224a02509e61c9f820cf9475de","3aa296022dcd8240196855a047272470fcc77b8bb344a2c7f4f4a94fc31c543e","3c842109a3f580d89bce9d1f633e8b3afbda0d52d5bff30bf4d3207f282370df","496ebb6f3f248dcac814e98153fc8d97693b3809c3c718f82ce2b56492d7b3e2","4b82ab79d181b3f58465485a7dc447484dc27247ac8e287cf218d6d22afd2d0c","523245ef4347e4ad3426f183a0696cac59c08382210d0ac89e56cf34fc954395","65cc88ed4f4ca910d99de4366efb7144d64f27f5f9e2bbe5e73b78f452c71b3c","73674e1d3e8cb169b9b06f9e476d583bb00dd8542fc48b7334bcfd9910306ab8","8c03e0895a9a8b0d21497968b47391fd61636e89a794f017508fefb6fe34c759","8d9e54cf3b8cfe8601c3cd22f9dbdf084847bdbbf3ef3ad88fa3bf43e2b3a47d","d6b8f4f5f703200a4c84e911bceac3956c4771636658179e6d4495247ce3370e","f640630ec71af7a499deeb7cf74fb018cd19b3ff4027cb88abe12e369b43c948","ff217f9a250f349e06c55b3ae99de3cd8f89a41c54f56786062c23fc3f4b2597"]
         }
       ],
-      "targets": ["219d23dc005e154a1a245fa4572f639f6313f33f9e3f76f20fe1429776e91945"]
+      "targets": ["1c0d1d9add4762c596625b59eae013125b2b98f791a6172ccafcbd71c8e86545"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "c727b129342cd2f5d1db4a488625412012dffa217795dd71cb90b883e3155619",
+      "sourceSha256": "7a00957f76a13912a8088cca485b7ddf61cfe8296c15a709c15e37a0b5dfdf9e",
       "reason": "Draft provider/model input, applied filters, page position and last successful server snapshot do not advance together. The filter test verifies committed requests; the page/refresh-failure test proves a request transition does not overwrite the surviving snapshot. These tests do not measure render count.",
       "evidence": [
         {
@@ -185,12 +185,12 @@
           "witnesses": ["0f52003729deb1af0a5cfcbaa345521466a3ed74e1a0c9969f161f0f18352521","175ccc4c631fc4d162a17a70583674234e58bc299d60e5216b965c7fb622d5e3","1b150a3e62181ee0d99f36abb6e451169c07e1c7a0bd2ddd510339224fa8c157","2b5ddb45afcafa83addca06508bc4ce3f0ec35224a02509e61c9f820cf9475de","3aa296022dcd8240196855a047272470fcc77b8bb344a2c7f4f4a94fc31c543e","3c842109a3f580d89bce9d1f633e8b3afbda0d52d5bff30bf4d3207f282370df","496ebb6f3f248dcac814e98153fc8d97693b3809c3c718f82ce2b56492d7b3e2","4b82ab79d181b3f58465485a7dc447484dc27247ac8e287cf218d6d22afd2d0c","523245ef4347e4ad3426f183a0696cac59c08382210d0ac89e56cf34fc954395","65cc88ed4f4ca910d99de4366efb7144d64f27f5f9e2bbe5e73b78f452c71b3c","73674e1d3e8cb169b9b06f9e476d583bb00dd8542fc48b7334bcfd9910306ab8","8c03e0895a9a8b0d21497968b47391fd61636e89a794f017508fefb6fe34c759","8d9e54cf3b8cfe8601c3cd22f9dbdf084847bdbbf3ef3ad88fa3bf43e2b3a47d","d6b8f4f5f703200a4c84e911bceac3956c4771636658179e6d4495247ce3370e","f640630ec71af7a499deeb7cf74fb018cd19b3ff4027cb88abe12e369b43c948","ff217f9a250f349e06c55b3ae99de3cd8f89a41c54f56786062c23fc3f4b2597"]
         }
       ],
-      "targets": ["5f72298d84553c96b790582f32e4faabd090e06969cb8da43a25d65fab6f0e07"]
+      "targets": ["b530b4590e806087c25d784da656724890d6246d71bb25767571b8dec37391b1"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "c727b129342cd2f5d1db4a488625412012dffa217795dd71cb90b883e3155619",
+      "sourceSha256": "7a00957f76a13912a8088cca485b7ddf61cfe8296c15a709c15e37a0b5dfdf9e",
       "reason": "lastSuccessful includes the data and filters from a prior successful query key. The totals-and-rows test asserts page 1 remains visible while page 2 is pending and after paging/refresh failures. The current query result alone cannot derive the preceding page.",
       "evidence": [
         {
@@ -199,12 +199,12 @@
           "witnesses": ["0f52003729deb1af0a5cfcbaa345521466a3ed74e1a0c9969f161f0f18352521","175ccc4c631fc4d162a17a70583674234e58bc299d60e5216b965c7fb622d5e3","1b150a3e62181ee0d99f36abb6e451169c07e1c7a0bd2ddd510339224fa8c157","2b5ddb45afcafa83addca06508bc4ce3f0ec35224a02509e61c9f820cf9475de","3aa296022dcd8240196855a047272470fcc77b8bb344a2c7f4f4a94fc31c543e","3c842109a3f580d89bce9d1f633e8b3afbda0d52d5bff30bf4d3207f282370df","496ebb6f3f248dcac814e98153fc8d97693b3809c3c718f82ce2b56492d7b3e2","4b82ab79d181b3f58465485a7dc447484dc27247ac8e287cf218d6d22afd2d0c","523245ef4347e4ad3426f183a0696cac59c08382210d0ac89e56cf34fc954395","65cc88ed4f4ca910d99de4366efb7144d64f27f5f9e2bbe5e73b78f452c71b3c","73674e1d3e8cb169b9b06f9e476d583bb00dd8542fc48b7334bcfd9910306ab8","8c03e0895a9a8b0d21497968b47391fd61636e89a794f017508fefb6fe34c759","8d9e54cf3b8cfe8601c3cd22f9dbdf084847bdbbf3ef3ad88fa3bf43e2b3a47d","d6b8f4f5f703200a4c84e911bceac3956c4771636658179e6d4495247ce3370e","f640630ec71af7a499deeb7cf74fb018cd19b3ff4027cb88abe12e369b43c948","ff217f9a250f349e06c55b3ae99de3cd8f89a41c54f56786062c23fc3f4b2597"]
         }
       ],
-      "targets": ["5f72298d84553c96b790582f32e4faabd090e06969cb8da43a25d65fab6f0e07"]
+      "targets": ["b530b4590e806087c25d784da656724890d6246d71bb25767571b8dec37391b1"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "c727b129342cd2f5d1db4a488625412012dffa217795dd71cb90b883e3155619",
+      "sourceSha256": "7a00957f76a13912a8088cca485b7ddf61cfe8296c15a709c15e37a0b5dfdf9e",
       "reason": "Metadata enables the rows query and the snapshot effect follows the eventual successful result, not a form or pagination event. The totals-before-rows test holds queries and exercises initial success, later page rejection and refresh failure; an earlier click cannot supply the later successful data or correct fallback.",
       "evidence": [
         {
@@ -213,7 +213,7 @@
           "witnesses": ["0f52003729deb1af0a5cfcbaa345521466a3ed74e1a0c9969f161f0f18352521","175ccc4c631fc4d162a17a70583674234e58bc299d60e5216b965c7fb622d5e3","1b150a3e62181ee0d99f36abb6e451169c07e1c7a0bd2ddd510339224fa8c157","2b5ddb45afcafa83addca06508bc4ce3f0ec35224a02509e61c9f820cf9475de","3aa296022dcd8240196855a047272470fcc77b8bb344a2c7f4f4a94fc31c543e","3c842109a3f580d89bce9d1f633e8b3afbda0d52d5bff30bf4d3207f282370df","496ebb6f3f248dcac814e98153fc8d97693b3809c3c718f82ce2b56492d7b3e2","4b82ab79d181b3f58465485a7dc447484dc27247ac8e287cf218d6d22afd2d0c","523245ef4347e4ad3426f183a0696cac59c08382210d0ac89e56cf34fc954395","65cc88ed4f4ca910d99de4366efb7144d64f27f5f9e2bbe5e73b78f452c71b3c","73674e1d3e8cb169b9b06f9e476d583bb00dd8542fc48b7334bcfd9910306ab8","8c03e0895a9a8b0d21497968b47391fd61636e89a794f017508fefb6fe34c759","8d9e54cf3b8cfe8601c3cd22f9dbdf084847bdbbf3ef3ad88fa3bf43e2b3a47d","d6b8f4f5f703200a4c84e911bceac3956c4771636658179e6d4495247ce3370e","f640630ec71af7a499deeb7cf74fb018cd19b3ff4027cb88abe12e369b43c948","ff217f9a250f349e06c55b3ae99de3cd8f89a41c54f56786062c23fc3f4b2597"]
         }
       ],
-      "targets": ["5f72298d84553c96b790582f32e4faabd090e06969cb8da43a25d65fab6f0e07"]
+      "targets": ["b530b4590e806087c25d784da656724890d6246d71bb25767571b8dec37391b1"]
     }
   ]
 }

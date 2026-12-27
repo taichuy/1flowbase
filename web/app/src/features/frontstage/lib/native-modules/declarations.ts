@@ -102,6 +102,20 @@ export function createFrontendModuleExtraLib(
   moduleSource: string,
   exports: readonly string[]
 ): BlockSourceExtraLib {
+  if (moduleSource === '@1flowbase/mobile') {
+    return {
+      source: moduleSource,
+      filePath: 'file:///node_modules/@1flowbase/mobile/index.d.ts',
+      content: `declare module '@1flowbase/mobile' {
+  export const mobile: {
+    readonly supports: (method: 'share' | 'camera.capture' | 'settings.open') => boolean;
+    readonly share: (params: { text: string }) => Promise<true>;
+    readonly camera: { readonly capture: () => Promise<string> };
+    readonly settings: { readonly open: () => Promise<true> };
+  };
+}`
+    };
+  }
   if (moduleSource === '@1flowbase/block-design') {
     return {
       source: moduleSource,

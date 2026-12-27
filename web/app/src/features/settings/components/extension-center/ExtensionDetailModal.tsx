@@ -1,3 +1,5 @@
+import { ExtensionProgress } from './ExtensionProgress';
+import { useFamilyActivity } from '../../hooks/useExtensionActivity';
 import { useState, type ReactNode } from 'react';
 import {
   Button,
@@ -223,12 +225,10 @@ function DetailRuntimeStatus({
 function InstalledActivationBar({
   selected,
   name,
-  activatingInstallationId,
   onToggleActivation
 }: {
   selected: SettingsInstalledExtension;
   name: string;
-  activatingInstallationId: string | null;
   onToggleActivation: (
     installationId: string,
     enabled: boolean,
@@ -237,9 +237,11 @@ function InstalledActivationBar({
 }) {
   const can = useConsoleOperationAccess();
   const { t } = useTranslation('settings');
+  const busy = useFamilyActivity(selected.catalog_id);
   const checked =
     selected.status !== 'uninstalled' && selected.desired_state !== 'disabled';
   const disabled =
+    Boolean(busy) ||
     selected.status === 'uninstalled' ||
     !can(
       selected.desired_state === 'disabled'
@@ -253,7 +255,7 @@ function InstalledActivationBar({
       aria-label={`${name} ${t('auto.enabled')}`}
       checked={checked}
       disabled={disabled}
-      loading={activatingInstallationId === selected.id}
+      loading={busy === 'enable' || busy === 'disable'}
       onChange={(enabled) => onToggleActivation(selected.id, enabled)}
     />
   );
@@ -283,13 +285,11 @@ function InstalledActivationBar({
 function ExtensionDetailOverview({
   selected,
   name,
-  activatingInstallationId,
   onToggleActivation,
   onSetApplicationTarget
 }: {
   selected: ExtensionRow;
   name: string;
-  activatingInstallationId: string | null;
   onToggleActivation: (
     installationId: string,
     enabled: boolean,
@@ -318,7 +318,6 @@ function ExtensionDetailOverview({
         <InstalledActivationBar
           selected={selected}
           name={name}
-          activatingInstallationId={activatingInstallationId}
           onToggleActivation={onToggleActivation}
         />
       ) : null}
@@ -411,10 +410,7 @@ function ExtensionDetailOverview({
           </div>
           <ul className="structured-list__items">
             {selected.mcp_instances.map((instance) => (
-              <li
-                className="structured-list__item"
-                key={instance.instance_id}
-              >
+              <li className="structured-list__item" key={instance.instance_id}>
                 <div className="structured-list__content">
                   <Flex vertical gap={4}>
                     <Space size={8} wrap>
@@ -462,7 +458,6 @@ function ExtensionDetailOverview({
 function ExtensionInstallHistoryTab({
   selected,
   csrfToken,
-  activatingInstallationId,
   deletingVersionId,
   onClose,
   onInvalidateState,
@@ -472,7 +467,6 @@ function ExtensionInstallHistoryTab({
 }: {
   selected: SettingsInstalledExtension;
   csrfToken: string | null;
-  activatingInstallationId: string | null;
   deletingVersionId: string | null;
   onClose: () => void;
   onInvalidateState: () => Promise<void>;
@@ -487,6 +481,7 @@ function ExtensionInstallHistoryTab({
   const can = useConsoleOperationAccess();
   const { t } = useTranslation('settings');
 
+  const busy = useFamilyActivity(selected.catalog_id);
   if (selected.installed_versions.length === 0) {
     return (
       <div className="ext-history__empty">
@@ -496,10 +491,7 @@ function ExtensionInstallHistoryTab({
   }
 
   return (
-    <ul
-      className="ext-history__list"
-      aria-label={t('auto.installed_versions')}
-    >
+    <ul className="ext-history__list" aria-label={t('auto.installed_versions')}>
       {selected.installed_versions.map((installedVersion) => {
         const isCurrent = installedVersion.is_current;
         const cannotDelete = isCurrent || !installedVersion.deletable;
@@ -514,6 +506,7 @@ function ExtensionInstallHistoryTab({
               .join(', ')
           : undefined;
         const deleteDisabled =
+          Boolean(busy) ||
           cannotDelete ||
           !can('extension_center.installed.delete') ||
           (deletingVersionId !== null &&
@@ -574,10 +567,8 @@ function ExtensionInstallHistoryTab({
                   installation={selected}
                   version={installedVersion}
                   csrfToken={csrfToken}
-                  onChanged={async () => {
-                    onClose();
-                    await onInvalidateState();
-                  }}
+                  onChanged={onInvalidateState}
+                  onClose={onClose}
                 />
               ) : selected.category === 'host-extensions' ? (
                 <Tooltip title={t('auto.select_installed_plugin_version')}>
@@ -586,10 +577,10 @@ function ExtensionInstallHistoryTab({
                     size="small"
                     className="ext-history__action-btn"
                     disabled={
+                      Boolean(busy) ||
                       !can('extension_center.installed.enable') ||
                       (isCurrent && selected.desired_state !== 'disabled')
                     }
-                    loading={activatingInstallationId === installedVersion.id}
                     onClick={() =>
                       onToggleActivation(installedVersion.id, true, onClose)
                     }
@@ -695,7 +686,8 @@ function ExtensionVersionDetailModal({
           <Descriptions.Item label={t('auto.installation')}>
             {installationLabel(version.status, t)}
           </Descriptions.Item>
-          {isPluginQuarantinedState(version) && version.quarantine_reason_code ? (
+          {isPluginQuarantinedState(version) &&
+          version.quarantine_reason_code ? (
             <Descriptions.Item
               label={t('extension_market.quarantine_reason_label')}
             >
@@ -750,7 +742,6 @@ function ExtensionVersionDetailModal({
 export function ExtensionDetailModal({
   selected,
   csrfToken,
-  activatingInstallationId,
   deletingInstalledExtensionId,
   deletingVersionId,
   onClose,
@@ -762,7 +753,6 @@ export function ExtensionDetailModal({
 }: {
   selected: ExtensionRow | null;
   csrfToken: string | null;
-  activatingInstallationId: string | null;
   deletingInstalledExtensionId: string | null;
   deletingVersionId: string | null;
   onClose: () => void;
@@ -778,6 +768,7 @@ export function ExtensionDetailModal({
 }) {
   const can = useConsoleOperationAccess();
   const { t } = useTranslation('settings');
+  const activity = useFamilyActivity(selected ? extensionKey(selected) : '');
   const ownerKey = selected
     ? `${isInstalledRow(selected) ? 'installed' : 'catalog'}:${extensionKey(selected)}`
     : null;
@@ -866,6 +857,7 @@ export function ExtensionDetailModal({
                 danger
                 loading={deletingInstalledExtensionId === selected.id}
                 disabled={
+                  Boolean(activity) ||
                   !can('extension_center.installed.delete') ||
                   (deletingInstalledExtensionId !== null &&
                     deletingInstalledExtensionId !== selected.id)
@@ -878,6 +870,7 @@ export function ExtensionDetailModal({
           ) : null
         }
       >
+        {activity ? <ExtensionProgress kind={activity} /> : null}
         {selected ? (
           isInstalledRow(selected) ? (
             <Tabs
@@ -898,7 +891,6 @@ export function ExtensionDetailModal({
                     <ExtensionDetailOverview
                       selected={selected}
                       name={name}
-                      activatingInstallationId={activatingInstallationId}
                       onToggleActivation={onToggleActivation}
                       onSetApplicationTarget={onSetApplicationTarget}
                     />
@@ -918,7 +910,6 @@ export function ExtensionDetailModal({
                     <ExtensionInstallHistoryTab
                       selected={selected}
                       csrfToken={csrfToken}
-                      activatingInstallationId={activatingInstallationId}
                       deletingVersionId={deletingVersionId}
                       onClose={handleClose}
                       onInvalidateState={onInvalidateState}
@@ -938,7 +929,6 @@ export function ExtensionDetailModal({
               <ExtensionDetailOverview
                 selected={selected}
                 name={name}
-                activatingInstallationId={activatingInstallationId}
                 onToggleActivation={onToggleActivation}
                 onSetApplicationTarget={onSetApplicationTarget}
               />

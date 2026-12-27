@@ -45,7 +45,7 @@ where
             )
             .await?;
 
-        let installation_result: anyhow::Result<(domain::PluginInstallationRecord, bool)> = async {
+        let installation_result: anyhow::Result<(domain::PluginInstallationRecord, bool, Uuid)> = async {
             let manifest = load_plugin_manifest(&command.package_root)?;
             let package_kind = route_plugin_package(&manifest)?;
             let plugin_code = plugin_code_from_plugin_id(&manifest.plugin_id)?;
@@ -438,6 +438,7 @@ where
                 }
                 }
             }).await?;
+            let proposed_id = installation_input.installation.installation_id;
             let installation = super::super::managed_installation::publish_installation(
                 lease, staged_installation, staged_package, installation_input,
             ).await?;
@@ -456,12 +457,12 @@ where
                 | RoutedPluginPackageKind::ManagedContributions) {
                 audit?;
             }
-            Ok((installation, was_active_on_node))
+            Ok((installation, was_active_on_node, proposed_id))
         }
         .await;
 
         match installation_result {
-            Ok((installation, was_active_on_node)) => {
+            Ok((installation, was_active_on_node, proposed_id)) => {
                 // Explicit archive uploads activate through the source selection transition.
                 let explicit_upload = source_metadata.source_kind == "uploaded"
                     && source_metadata.package_bytes.is_some();
@@ -568,6 +569,7 @@ where
                     .await?
                     .ok_or(ControlPlaneError::NotFound("plugin_artifact_instance"))?;
                 Ok(InstallPluginResult {
+                    created_installation: installation.id == proposed_id,
                     installation,
                     local_artifact,
                     task,

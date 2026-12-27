@@ -95,8 +95,11 @@ pub use model_provider_slot::{
     ModelProviderBindingProvenance, ModelProviderSlotBinding, ModelProviderSlotResolver,
 };
 
+mod plugin_operations;
+
 #[derive(Clone)]
 pub struct ApiRuntimeServices {
+    plugin_operations: plugin_operations::PluginOperations,
     #[cfg(any(test, feature = "test-support"))]
     pub(crate) workspace_policy_fixture: Option<Arc<dyn control_plane::auth::WorkspacePolicyPort>>,
     managed_composition:
@@ -291,6 +294,7 @@ impl ApiRuntimeServices {
             #[cfg(any(test, feature = "test-support"))]
             workspace_policy_fixture: None,
             managed_composition: None,
+            plugin_operations: Default::default(),
             local_artifact_references: cfg!(test),
             runtime_backend,
             orchestration_backend,
@@ -343,6 +347,7 @@ impl ApiRuntimeServices {
             #[cfg(any(test, feature = "test-support"))]
             workspace_policy_fixture: None,
             managed_composition: None,
+            plugin_operations: Default::default(),
             local_artifact_references: true,
             runtime_backend,
             orchestration_backend,
@@ -402,6 +407,7 @@ impl ApiRuntimeServices {
             #[cfg(any(test, feature = "test-support"))]
             workspace_policy_fixture: None,
             managed_composition: None,
+            plugin_operations: Default::default(),
             local_artifact_references: cfg!(test),
             runtime_backend,
             orchestration_backend,

@@ -59,6 +59,61 @@ pub(crate) enum ExtensionCenterOutput {
 struct ExtensionCenterAdapter(ExtensionCenterDependencies);
 
 impl ExtensionCenterAdapter {
+    // The owner covers the entire mutation, not just the publication inside it. A
+    // dropped protocol waiter must not abandon an activation, rollback or task receipt.
+    async fn execute_owned(
+        &self,
+        principal: &UserPrincipal,
+        input: ExtensionCenterInput,
+    ) -> Result<ExtensionCenterOutput, ApiError> {
+        use domain::PluginTaskKind as Kind;
+        use ExtensionCenterInput as Input;
+        let family = match &input {
+            Input::InstallOfficial(body) | Input::UpdateOfficial(body) => {
+                let category = ExtensionCatalogCategory::parse(&body.category)?;
+                if !is_node_plugin_category(category) {
+                    return self.execute_inner(principal, input).await;
+                }
+                let identity = requested_installation_identity(
+                    category,
+                    &body.catalog_id,
+                    &body.version,
+                    &self.0.api_node_id,
+                )?;
+                let kind = if matches!(input, Input::UpdateOfficial(_)) {
+                    Kind::Upgrade
+                } else {
+                    Kind::Install
+                };
+                Some((identity.catalog_id(), kind))
+            }
+            Input::Enable(id) | Input::Disable(id) | Input::Select(id) | Input::Delete(id, _) => {
+                let kind = match &input {
+                    Input::Enable(_) => Kind::Enable,
+                    Input::Disable(_) => Kind::Disable,
+                    Input::Select(_) => Kind::SwitchVersion,
+                    _ => Kind::Uninstall,
+                };
+                Some((
+                    super::installed_catalog_id(&self.0.store, &self.0.api_node_id, *id).await?,
+                    kind,
+                ))
+            }
+            Input::InstallUploaded(_) => None, // identity becomes known after inspection
+            _ => return self.execute_inner(principal, input).await,
+        };
+        let guard = family
+            .map(|(id, kind)| self.0.provider_runtime.reserve_plugin_operation(id, kind))
+            .transpose()?;
+        let adapter = Self(self.0.clone());
+        let principal = principal.clone();
+        super::run_owned(&self.0.store, async move {
+            let _guard = guard;
+            adapter.execute_inner(&principal, input).await
+        })
+        .await
+    }
+
     async fn execute_inner(
         &self,
         principal: &UserPrincipal,
@@ -145,6 +200,18 @@ impl ExtensionCenterAdapter {
                 ))
             }
             ExtensionCenterInput::ListInstalled(query, hints) => {
+                let active_tasks = self.0.provider_runtime.active_plugin_tasks();
+                if query.tasks_only == Some(true) {
+                    return Ok(ExtensionCenterOutput::Installed(
+                        LocalExtensionInventoryPageResponse {
+                            active_tasks,
+                            limit: 0,
+                            total_entries: 0,
+                            next_cursor: None,
+                            entries: Vec::new(),
+                        },
+                    ));
+                }
                 enum InstalledCategoryFilter {
                     Plugins,
                     Resources,
@@ -442,6 +509,7 @@ impl ExtensionCenterAdapter {
                 }
                 Ok(ExtensionCenterOutput::Installed(
                     LocalExtensionInventoryPageResponse {
+                        active_tasks,
                         limit,
                         total_entries,
                         next_cursor,
@@ -514,28 +582,14 @@ impl ExtensionCenterAdapter {
                 ))
             }
             ExtensionCenterInput::Enable(installation_id) => {
-                // This owner spans the desired-state write, runtime publication, failure CAS
-                // and task finalization. Losing the HTTP/MCP waiter cannot skip restoration.
-                let operation = self
-                    .0
-                    .store
-                    .managed_operation_lifetime()
-                    .admit(control_plane_contracts::ports::ManagedOwnedOperation::Candidate)?;
-                let dependencies = self.0.clone();
-                let actor = actor.clone();
-                let task = tokio::spawn(async move {
-                    let _operation = operation;
-                    api_host_kernel::plugin_execution::enable_plugin(
-                        &service(&dependencies, &actor, "extension_center.installed.enable"),
-                        EnablePluginCommand {
-                            actor_user_id: actor.user_id,
-                            installation_id,
-                        },
-                    )
-                    .await
-                })
-                .await
-                .map_err(anyhow::Error::from)??;
+                let task = api_host_kernel::plugin_execution::enable_plugin(
+                    &service(&self.0, actor, "extension_center.installed.enable"),
+                    EnablePluginCommand {
+                        actor_user_id: actor.user_id,
+                        installation_id,
+                    },
+                )
+                .await?;
                 Ok(ExtensionCenterOutput::Task(to_task_response(task)?))
             }
             ExtensionCenterInput::Disable(installation_id) => {
@@ -807,7 +861,7 @@ impl ConsoleInterfacePort<ExtensionCenterInput, ExtensionCenterOutput> for Exten
         input: ExtensionCenterInput,
     ) -> ConsoleInterfaceFuture<'a, ExtensionCenterOutput> {
         Box::pin(async move {
-            self.execute_inner(principal, input)
+            self.execute_owned(principal, input)
                 .await
                 .map_err(ConsoleInterfaceTargetError)
         })
