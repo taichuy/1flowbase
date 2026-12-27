@@ -312,3 +312,12 @@ test('quality gate container-images lane rehearses full-scale native archive pac
   assert.match(imageJob, /node scripts\/node\/native-release\/package\.js[\s\S]*--platform linux --arch arm64/);
   assert.match(imageJob, /node scripts\/node\/native-release\/unpack\.js[\s\S]*1flowbase-linux-arm64/);
 });
+
+test('Android release dexing uses the runner budget instead of the Gradle default heap', () => {
+  const build = job(read('native-build.yml'), 'android');
+  const assemble = build.split('\n').find(line => line.includes(':app:assembleRelease'));
+  assert.match(assemble, /-Dorg\.gradle\.jvmargs=-Xmx\$\{heapMiB\}m/);
+  assert.match(assemble, /--max-workers[= ]"?\$workers/);
+  assert.match(build, /budget\.js memory-limits/);
+  assert.match(build, /budget\.js cpu-jobs/);
+});

@@ -47,8 +47,13 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          # Leave half the memory envelope for Kotlin, native tools and the runner.
+          workers=$(node scripts/node/testing/resources/budget.js cpu-jobs)
+          limits=$(node scripts/node/testing/resources/budget.js memory-limits)
+          read -r _ _ maxBytes <<< "$limits"
+          heapMiB=$((maxBytes / 2 / 1024 / 1024))
           cd mobile/android
-          ./gradlew --no-daemon :app:assembleRelease
+          ./gradlew --no-daemon --max-workers="$workers" "-Dorg.gradle.jvmargs=-Xmx${heapMiB}m" :app:assembleRelease
       - name: Sign both ABIs and verify release identity
         shell: bash
         env:
