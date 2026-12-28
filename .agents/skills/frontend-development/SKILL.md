@@ -11,18 +11,19 @@ description: 实现或审查 1flowbase web/ 页面、局部样式隔离、动态
 
 ## Development Pipeline
 
-1. **定视觉层与任务骨架**：按 [visual-baseline](references/visual-baseline.md) 定位 [DESIGN.md](../../../DESIGN.md) 对应章节，确定 `Brand / Product / Tool` 层级与 L1 详情模型（`Drawer` vs `Inspector`）。
-2. **选共享组件与目录落点**：查 [codebase-map](references/codebase-map.md) 优先组合既有 `shared/ui` 与 `antd` 原语，按 [placement-rules](references/placement-rules.md) 定 `features/<domain>/*` 边界。
-3. **数学定界与契约消费**：常规静态排布直接用原生 CSS Flow / Flex / Grid；复杂空间、拖拽、动效、虚拟化、配色或拆包按 [mathematical-frontend](references/mathematical-frontend.md) 建通用不变量；接口按 [consumer-contracts](references/consumer-contracts.md) 原字段消费。
-4. **先搭结构组合，再写局部隔离样式**：先跑通功能，再用同目录独立前缀 `.css` 自管页面排布并消费 `:root` 主题 CSS 变量。
+1. **定视觉层与生成式结构推导**：按 [visual-baseline](references/visual-baseline.md) 定位 [DESIGN.md](../../../DESIGN.md) 对应章节，确定 `Brand / Product / Tool` 层级与 L1 详情模型（`Drawer` vs `Inspector`），并按**问题链分层（定性 → 主任务 → 折叠溯源）× 数据形态映射载体 × 同屏单一表达（UI DRY）**推导页面/抽屉初版结构，禁止把后端 DTO 字段直接平铺成大表。
+2. **选共享组件与目录落点**：常规主界面默认复用共享表格（`DataTableLayout` + `DataTable`），仅弱网/高延迟远程发现目录采用连续滚动单层卡片并保留已加载态；抽屉优先复用共享 `ResizableDrawer`（`>= 720px`），按 [codebase-map](references/codebase-map.md) 与 [placement-rules](references/placement-rules.md) 定 `features/<domain>/*` 边界。
+3. **数学定界与契约消费**：常规静态排布直接用原生 CSS Flow / Flex / Grid 与 `@container` 容器自适应折列；复杂空间、拖拽、动效、虚拟化、配色或拆包按 [mathematical-frontend](references/mathematical-frontend.md) 建通用不变量；接口按 [consumer-contracts](references/consumer-contracts.md) 原字段消费并做展示层本地化与空协议字段裁剪。
+4. **先搭结构组合，再写局部隔离样式**：先跑通功能，再用同目录独立前缀 `.css` 自管布局（抽屉内采用贴边 `var(--bg-page)` 浅底托单层无阴影 `var(--bg-surface)` 白块）并 100% 消费 `:root` 主题 CSS 变量。
 5. **风险门禁与实渲染审稿**：跑定向测试与适用门禁，可见 UI 改动通过 `page-debug` 完成桌面与 `390×844` 移动端真图审稿并单轮修完。
 
 ## Core Invariants
 
 1. **全局主题派生 × 页面样式隔离**：全局样式仅归属动态主题设置；页面使用同目录独立前缀 `.css` 自管布局并引用 `var(--*)` 主题变量，禁写死品牌色、禁裸写 `.ant-*`，未经同意不改全局样式或为单页特例侵入共享组件。
-2. **分槽排布与零噪音**：标题、说明、状态与动作分槽并清理删减后的残余空隙；保持温润圆角与有框/无框控件权重分层，禁按钮墙、表单卡片墙、眉标、无序编号与假状态点。
-3. **可逆动效与单调过渡**：显式声明过渡属性（禁 `transition: all`），保证浮层原点可逆、`prefers-reduced-motion` 零时长安全清理及加载单调收敛。
-4. **证据诚实分级**：严格区分 `required | default | advisory` 与 `pass | fail | not_tested`，禁把未测标为 `pass`，禁为清空 `advisory` 提示强覆写第三方内部 DOM。
+2. **问题链分层、同屏去重（UI DRY）与零噪音**：首屏只放对象定性与核心任务载体，低频维护元数据默认折叠或入次级 Tab；已被控件选中态、二维对比总表或图表表达的事实禁止再用顶部摘要横幅或重复卡片复述；保持温润圆角与有框/无框控件权重分层，禁按钮墙、双层内嵌白边、眉标、无序编号与假状态点。
+3. **等比例反馈与容器自适应**：瞬态写操作结果走 `message` 轻消息（禁塞常驻 `<Alert>` 横幅），次级提示用无框内联弱文字，阻断确认统一用宿主主题受控 `Modal / Popconfirm`（严禁 `window.confirm / alert / prompt`）；多列模块绑定 `@container` 在窄抽屉与 `390×844` 自然折单列。
+4. **可逆动效与单调过渡**：显式声明过渡属性（禁 `transition: all`），保证浮层原点可逆、`prefers-reduced-motion` 零时长安全清理及加载单调收敛。
+5. **证据诚实分级**：严格区分 `required | default | advisory` 与 `pass | fail | not_tested`，禁把未测标为 `pass`，禁为清空 `advisory` 提示强覆写第三方内部 DOM。
 
 ## Read by Task
 
