@@ -70,7 +70,7 @@ describe('plugin policy catalog projections', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       '动态路由', '表-通用配置', '表-单独配置', '后台设置', '应用白名单', '插件', '其他'
     ]);
-    expect(within(settings).getAllByRole('button', { name: /排序/ })).toHaveLength(2);
+    expect(await within(settings).findAllByRole('button', { name: /排序/ })).toHaveLength(2);
     expect(within(settings).getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
     const settingsRows = within(settings).getAllByRole('row').slice(1);
     expect(settingsRows).toHaveLength(2);
