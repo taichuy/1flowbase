@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '../../../..');
 const API_BINARY = process.env.NRA_API_BINARY || path.join(ROOT, 'api/target/debug/api-server');
-const PACKAGE = process.env.NRA_PLUGIN_PACKAGE || path.join(ROOT, 'api/plugins/packages/openai/openai@0.2.71.1flowbasepkg');
+const PACKAGE = process.env.NRA_PLUGIN_PACKAGE || path.join(ROOT, 'api/plugins/packages/openai/openai@0.2.86.1flowbasepkg');
 const req = (file) => require(path.join(ROOT, 'scripts/node', file));
 const { createDatabase } = req('ai-gateway-concurrency/local-acceptance/system.js');
 const { reserveLoopbackPort, spawnOwned, waitForHealth, stopOwned } = req('ai-gateway-concurrency/gateway-fixture/process-owner.js');

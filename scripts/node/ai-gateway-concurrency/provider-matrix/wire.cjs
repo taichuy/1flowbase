@@ -45,8 +45,10 @@ function readRequest(protocol, { method, url, headers, model, body, previousId }
   const endpoint = { responses: '/responses', chat: '/chat/completions', anthropic: '/messages' };
   check(path.endsWith(endpoint[protocol]), 'endpoint');
   check(body.model === model, 'model');
-  if (ws) check(body.type === 'response.create', 'response.create');
-  else check(body.stream === true, 'stream');
+  if (ws) {
+    check(body.type === 'response.create', 'response.create');
+    check(!Object.hasOwn(body, 'stream') && !Object.hasOwn(body, 'background'), 'WS transport options');
+  } else check(body.stream === true, 'stream');
   if (protocol !== 'responses') return body.messages;
   return typeof body.input === 'string' ? [{ role: 'user', content: body.input }] : body.input;
 }

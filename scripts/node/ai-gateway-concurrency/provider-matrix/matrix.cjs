@@ -1,7 +1,7 @@
 'use strict';
 const { randomUUID } = require('node:crypto');
 const versions = {
-  openai: '0.2.85', 'chatgpt-codex': '0.1.8', deepseek: '0.1.40', openai_compatible: '0.3.56',
+  openai: '0.2.86', 'chatgpt-codex': '0.1.9', deepseek: '0.1.40', openai_compatible: '0.3.56',
   aliyun_bailian: '0.1.23', anthropic: '0.1.58', gemini: '0.1.30',
 };
 const cells = Object.keys(versions).flatMap(code =>

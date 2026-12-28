@@ -4,7 +4,7 @@ Run in the centralized QA batch against the frozen candidate API and the install
 
 ```bash
 NRA_API_BINARY=/absolute/candidate/api-server \
-NRA_PLUGIN_PACKAGE=/absolute/openai@0.2.85.1flowbasepkg \
+NRA_PLUGIN_PACKAGE=/absolute/openai@0.2.86.1flowbasepkg \
 NRA_ARTIFACT_DIR=/absolute/tmp/test-governance/native-recovery-fix-20261002/mock \
 node scripts/node/ai-gateway-concurrency/native-recovery-acceptance/run.cjs
 ```
@@ -17,7 +17,7 @@ The original pre-fix negative is retained in the gateway main worktree at tmp/te
 
 ```bash
 NRA_API_BINARY=/absolute/candidate/api-server \
-NRA_PLUGIN_PACKAGE=/absolute/openai@0.2.85.1flowbasepkg \
+NRA_PLUGIN_PACKAGE=/absolute/openai@0.2.86.1flowbasepkg \
 NRA_WEB_REPO=/absolute/repository-with-installed-web-dependencies \
 NRA_ARTIFACT_DIR=/absolute/tmp/test-governance/responses-1008/http-recovery \
 node scripts/node/ai-gateway-concurrency/native-recovery-acceptance/http-recovery.cjs

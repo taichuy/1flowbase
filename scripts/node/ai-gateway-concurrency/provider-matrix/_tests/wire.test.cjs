@@ -153,3 +153,14 @@ test('Gemini promotes JSON object tool outputs without losing fields', () => {
   reject({ ...req, tool: { ...tool, output: '{"ok":true}' } });
   reject({ ...req, url: req.url.replace('sse', 'json') });
 });
+
+test('Responses sockets reject HTTP-only options even when false', () => {
+  for (const code of ['openai', 'chatgpt-codex']) {
+    const body = { type: 'response.create', model: base.model, input: expected };
+    const req = { ...base, code, url: '/v1/responses', method: 'GET', body };
+    events(req);
+    for (const flags of [{ stream: true }, { stream: false }, { background: false }, { background: true }]) {
+      reject({ ...req, body: { ...body, ...flags } });
+    }
+  }
+});
