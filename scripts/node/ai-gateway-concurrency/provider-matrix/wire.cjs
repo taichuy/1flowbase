@@ -24,10 +24,11 @@ function parse(value, decode, field) {
 }
 
 function readRequest(protocol, { method, url, headers, model, body, previousId }) {
-  check(method === 'POST', 'method');
+  const ws = method === 'GET';
+  check(ws ? protocol === 'responses' : method === 'POST', 'method');
   const type = typeof headers?.get === 'function' ? headers.get('content-type') : Object.entries(headers ?? {})
     .find(([name]) => name.toLowerCase() === 'content-type')?.[1];
-  check(typeof type === 'string' && type.split(';')[0].trim().toLowerCase() === 'application/json', 'content-type');
+  if (!ws) check(typeof type === 'string' && type.split(';')[0].trim().toLowerCase() === 'application/json', 'content-type');
   check(url instanceof URL || (typeof url === 'string' && /^(?:https?:\/\/|\/)/.test(url)), 'url');
   const target = parse(url, value => new URL(value, 'http://wire.invalid'), 'url');
   const path = parse(target.pathname, decodeURIComponent, 'path').replace(/\/$/, '');
@@ -44,7 +45,8 @@ function readRequest(protocol, { method, url, headers, model, body, previousId }
   const endpoint = { responses: '/responses', chat: '/chat/completions', anthropic: '/messages' };
   check(path.endsWith(endpoint[protocol]), 'endpoint');
   check(body.model === model, 'model');
-  check(body.stream === true, 'stream');
+  if (ws) check(body.type === 'response.create', 'response.create');
+  else check(body.stream === true, 'stream');
   if (protocol !== 'responses') return body.messages;
   return typeof body.input === 'string' ? [{ role: 'user', content: body.input }] : body.input;
 }
@@ -154,7 +156,8 @@ function validate(protocol, items, { expected, tool, reasoning }) {
 }
 
 function serveWire(request) {
-  const protocol = protocols.get(request?.code);
+  const base = protocols.get(request?.code);
+  const protocol = base === 'responses' && request.route === 'chat/completions' ? 'chat' : base;
   check(protocol, 'provider');
   for (const field of ['model', 'reply', 'responseId']) {
     check(typeof request[field] === 'string' && request[field].length, field);

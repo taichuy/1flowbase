@@ -86,7 +86,7 @@ test('one owner, seven real fixture publication flows with separate routes and c
     assert.equal(config.base_url, upstreamBaseUrl + (prefix[code] ?? ''));
     if (code === 'openai') {
       assert.deepEqual(llm.config.llm_parameters.items.responses_transport_policy,
-        { enabled: true, value: 'force_http_sse' });
+        { enabled: true, value: 'inherit' });
     }
     if (code === 'chatgpt-codex') {
       assert.equal(config.auth_base_url, upstreamBaseUrl);

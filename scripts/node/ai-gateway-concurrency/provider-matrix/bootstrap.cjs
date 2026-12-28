@@ -76,7 +76,7 @@ async function createMatrix({ upstreamBaseUrl, artifactRoot, packages }) {
         }
         if (code === 'chatgpt-codex') await authorizeCodex(client, instance.id, config);
         const provider = { ...installation, provider_instance_id: instance.id, model: upstreamModel };
-        if (code === 'openai') provider.responses_transport_policy = 'force_http_sse';
+        if (code === 'openai') provider.responses_transport_policy = 'inherit';
         const model = `matrix-${code.replaceAll('_', '-')}`;
         const app = await createPublishedApplication(client, provider, model, 1, secrets);
         targets[code] = {

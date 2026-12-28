@@ -182,4 +182,4 @@ async function run() {
   }
 }
 if (require.main === module) run().catch(() => { console.error('Gate infrastructure failed'); process.exitCode = 1; });
-module.exports = { duration, iterate, passed };
+module.exports = { duration, iterate, passed, send };
