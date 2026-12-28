@@ -505,45 +505,18 @@ impl PgControlPlaneStore {
         response_id: &str,
         proof: &domain::orchestration::ResponsesHistoryProof,
     ) -> Result<Option<(Vec<Value>, String)>> {
-        // Publications are upserted in place. Never interpret an old input with
-        // a newer selector. Keep direct JSONB extraction for projection-only
-        // rows. A lossless original is JSON, not JSONB: each #> would parse it
-        // again, and casting to JSONB would reject escaped NULs.
-        let row = sqlx::query(r#"
-            with scoped as materialized (
-                select f.raw_json_payloads ? 'input_payload' as has_original,
-                       f.raw_json_payloads,
-                       f.input_payload as projection,
-                       p.mapping_snapshot #>> '{input,query_target}' as target
-                from flow_runs f
-                join applications a on a.id = f.application_id and a.lifecycle_state = 'active'
-                join application_publication_versions p on p.id = f.publication_version_id
-                    and p.application_id = f.application_id and p.compiled_plan_id = f.compiled_plan_id
-                    and p.created_at <= f.created_at
-                where f.id = $5 and a.workspace_id = $1 and f.application_id = $2
-                    and f.api_key_id = $3 and f.created_by = $4 and f.run_mode = 'published_api_run'
-                    and f.status in ('succeeded', 'incomplete')
-                    and f.input_payload #> '{sys,responses_input_history}' is not null
-                    and f.output_payload #>> '{responses_round,response_id}' = $6
-                    and f.output_payload #> '{responses_round,history}' = $7::jsonb
-                    and (f.import_job_id is null or exists (
-                        select 1 from run_archive_import_jobs j where j.id = f.import_job_id and j.status = 'succeeded'))
-            )
-            select case when has_original then runtime_original_json(projection, raw_json_payloads, 'input_payload')::text end as original,
-                   target,
-                   case when has_original is not true then (projection #> string_to_array(target, '.'))::json end as query,
-                   case when has_original is not true then (projection #> '{__native_model_prompt_context,messages}')::json end as messages
-            from scoped
-        "#)
-        .bind(workspace_id)
-        .bind(application_id)
-        .bind(api_key_id)
-        .bind(actor_user_id)
-        .bind(flow_run_id)
-        .bind(response_id)
-        .bind(sqlx::types::Json(proof))
-        .fetch_optional(self.pool())
-        .await?;
+        // Use the publication version that produced the input. Resolve only the
+        // two selected Merkle subtrees when possible, never both history copies.
+        let row = sqlx::query(include_str!("mapped_responses_inputs.sql"))
+            .bind(workspace_id)
+            .bind(application_id)
+            .bind(api_key_id)
+            .bind(actor_user_id)
+            .bind(flow_run_id)
+            .bind(response_id)
+            .bind(sqlx::types::Json(proof))
+            .fetch_optional(self.pool())
+            .await?;
         let Some(row) = row else { return Ok(None) };
         if let Some(original) = row.try_get::<Option<&str>, _>("original")? {
             let Some(target) = row.try_get::<Option<&str>, _>("target")? else {
