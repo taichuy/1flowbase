@@ -23,14 +23,14 @@ async function installProvider(client, archivePath, expectedProviderCode) {
   };
 }
 
-async function createProviderInstance(client, installation, upstreamBaseUrl, model, ordinal = 1) {
+async function createProviderInstance(client, installation, upstreamBaseUrl, model, ordinal = 1, apiKey) {
   const fixtureSuffix = crypto.randomBytes(5).toString('hex');
   const providerBaseUrl = installation.provider_code === 'openai'
     ? `${upstreamBaseUrl}/v1`
     : upstreamBaseUrl;
   const config = {
     base_url: providerBaseUrl,
-    api_key: `fixture-${installation.provider_code}-token`,
+    api_key: apiKey ?? `fixture-${installation.provider_code}-token`,
     validate_model: false,
   };
   if (installation.provider_code === 'openai') config.transport_mode = 'http_sse';
@@ -198,4 +198,4 @@ async function bootstrapGateway(client, options) {
   };
 }
 
-module.exports = { bootstrapGateway, configureDraft, createPublishedApplication, installProvider };
+module.exports = { bootstrapGateway, configureDraft, createProviderInstance, createPublishedApplication, installProvider };

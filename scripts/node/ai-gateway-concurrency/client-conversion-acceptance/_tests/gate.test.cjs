@@ -1,0 +1,110 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { cases, checkWire, checkStream } = require('../conversion.cjs');
+const { duration, iterate } = require('../run.cjs');
+const { createProviderInstance, configureDraft } = require('../../gateway-fixture/bootstrap.js');
+
+test('DeepSeek publication keeps alias separate and does not select OpenAI transport', async () => {
+  let body;
+  const provider = await createProviderInstance({ write: async (_, method, value) => {
+    body = value;
+    return { data: { id: 'owned' } };
+  } }, { provider_code: 'deepseek' }, 'http://127.0.0.1:1111', 'fixture', 1, 'synthetic');
+  assert.deepEqual(body.config, { api_key: 'synthetic', base_url: 'http://127.0.0.1:1111', validate_model: false });
+  const nodes = ['start', 'llm'].map(type => ({ type, config: {} }));
+  configureDraft({ graph: { nodes } }, provider, 'deepseek-4.1f');
+  assert.equal(nodes[0].config.model_list[0].id, 'deepseek-4.1f');
+  assert.equal(nodes[1].config.model_provider.model_id, 'fixture');
+  assert.equal(nodes[1].config.llm_parameters, undefined);
+});
+
+test('visible tools are exact before and after addition', () => {
+  const [before, after] = cases('seed');
+  const wire = { model: 'real', stream: true, messages: [before.body.messages[0]],
+    tools: [{ type: 'function', function: { name: 'ToolSearch' } }] };
+  checkWire(before, wire, 'real');
+  assert.throws(() => checkWire(after, wire, 'real'));
+  wire.tools.push({ type: 'function', function: { name: 'Glob' } });
+  checkWire(after, wire, 'real');
+  wire.tools.push({ type: 'function', function: { name: 'DeferredToolPlaceholder' } });
+  assert.throws(() => checkWire(after, wire, 'real'));
+});
+
+test('tool history, explicit empty reasoning, inline ids and effort cannot silently disappear', () => {
+  for (const c of cases('seed').slice(2)) {
+    const wire = structuredClone(c.body);
+    wire.model = 'real';
+    if (wire.input) {
+      const [dev, user, call, result] = wire.input;
+      for (const item of [dev, user]) assert.ok(item.id && item.content[0].type === 'input_text');
+      wire.messages = [{ role: 'system', content: dev.content[0].text }, { role: 'user', content: user.content[0].text },
+        { role: 'assistant', tool_calls: [{ type: 'function', id: call.call_id, function: { name: call.name, arguments: call.arguments } }] },
+        { role: 'tool', tool_call_id: result.call_id, content: result.output }];
+      wire.reasoning_effort = wire.reasoning.effort;
+      delete wire.input;
+      delete wire.reasoning;
+    }
+    checkWire(c, wire, 'real');
+    const tool = wire.messages.find(m => m.role === 'tool');
+    tool.tool_call_id += 'wrong';
+    assert.throws(() => checkWire(c, wire, 'real'));
+    tool.tool_call_id = tool.tool_call_id.slice(0, -5);
+    if (c.body.input) wire.reasoning_effort = 'low';
+    else delete wire.messages[1].reasoning_content;
+    assert.throws(() => checkWire(c, wire, 'real'));
+  }
+});
+
+test('stream must carry this turn and a unique successful terminal', () => {
+  const c = cases('seed').at(-1);
+  const events = [{ type: 'response.created' }, { type: 'response.output_text.delta', delta: 'ok' },
+    { type: 'response.completed', response: { status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: 'ok' }] }] } }];
+  checkStream(c, events, 'ok');
+  for (const bad of [events.slice(0,-1), [...events, events.at(-1)], [{ type: 'error' }, ...events]]) {
+    assert.throws(() => checkStream(c, bad, 'ok'));
+  }
+  assert.throws(() => checkStream(c, events, 'stale'));
+});
+
+test('positive duration, serial whole cycles and sticky failure', async () => {
+  assert.equal(duration(), 1800000);
+  for (const bad of ['0', '-1', 'NaN', 'Infinity', '']) assert.throws(() => duration(bad));
+  let now = 0, active = false;
+  const stats = {};
+  await iterate(stats, 7, async () => {
+    assert.equal(active, false);
+    active = true;
+    await Promise.resolve();
+    active = false;
+    if (++now === 1) throw new Error('synthetic failure');
+  }, () => now);
+  assert.equal(stats.cycles, 2);
+  assert.equal(stats.failed, 1);
+  assert.equal(stats.passed, 11);
+});
+
+test('aggregation rejects missing evidence, extra upstream calls and incomplete cleanup', async () => {
+  const { passed } = require('../run.cjs');
+  let clock = 0;
+  const stats = { durationMs: 1, cleanup: { owner: true, mock: true }, upstream: { requests: 6, rejected: 0 } };
+  await iterate(stats, 1, async () => clock++, () => clock);
+  assert.equal(passed(stats), true);
+  for (const patch of [{ scenarios: {} }, { interrupted: true }, { elapsedMs: 0 }, { failed: 1 },
+    { cleanup: { mock: true } }, { upstream: { requests: 7, rejected: 0 } }]) {
+    assert.equal(passed({ ...stats, ...patch }), false);
+  }
+});
+
+test('Messages and Chat require both streamed answer and protocol-specific stop', () => {
+  for (const [route, events] of [
+    ['messages', [{ type: 'message_start' }, { type: 'content_block_delta', delta: { type: 'text_delta', text: 'ok' } },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' } }, { type: 'message_stop' }]],
+    ['chat/completions', [{ choices: [{ delta: { content: 'ok' } }] },
+      { choices: [{ delta: {}, finish_reason: 'stop' }] }, { type: '[DONE]' }]],
+  ]) {
+    checkStream({ route }, events, 'ok');
+    assert.throws(() => checkStream({ route }, events.slice(0, -1), 'ok'));
+    assert.throws(() => checkStream({ route }, events, 'stale'));
+  }
+});
