@@ -1,6 +1,8 @@
 use super::*;
 #[path = "responses_context.rs"]
 mod responses_context;
+#[path = "responses_mapped_inputs.rs"]
+mod responses_mapped_inputs;
 #[path = "responses_raw_answer.rs"]
 mod responses_raw_answer;
 
@@ -504,15 +506,15 @@ impl PgControlPlaneStore {
         proof: &domain::orchestration::ResponsesHistoryProof,
     ) -> Result<Option<(Vec<Value>, String)>> {
         // Publications are upserted in place. Never interpret an old input with
-        // a newer selector. Resolve lossless originals inside PG, not in Rust:
-        // the Merkle query projection alone can omit entire message arrays.
+        // a newer selector. Keep direct JSONB extraction for projection-only
+        // rows. A lossless original is JSON, not JSONB: each #> would parse it
+        // again, and casting to JSONB would reject escaped NULs.
         let row = sqlx::query(r#"
             with scoped as materialized (
-                select case when f.raw_json_payloads ? 'input_payload'
-                           then runtime_original_json(f.input_payload, f.raw_json_payloads, 'input_payload')
-                       end as original,
+                select f.raw_json_payloads ? 'input_payload' as has_original,
+                       f.raw_json_payloads,
                        f.input_payload as projection,
-                       string_to_array(p.mapping_snapshot #>> '{input,query_target}', '.') as path
+                       p.mapping_snapshot #>> '{input,query_target}' as target
                 from flow_runs f
                 join applications a on a.id = f.application_id and a.lifecycle_state = 'active'
                 join application_publication_versions p on p.id = f.publication_version_id
@@ -527,10 +529,10 @@ impl PgControlPlaneStore {
                     and (f.import_job_id is null or exists (
                         select 1 from run_archive_import_jobs j where j.id = f.import_job_id and j.status = 'succeeded'))
             )
-            select case when original is null then (projection #> path)::json
-                        else original #> path end as query,
-                   case when original is null then (projection #> '{__native_model_prompt_context,messages}')::json
-                        else original #> '{__native_model_prompt_context,messages}' end as messages
+            select case when has_original then runtime_original_json(projection, raw_json_payloads, 'input_payload')::text end as original,
+                   target,
+                   case when has_original is not true then (projection #> string_to_array(target, '.'))::json end as query,
+                   case when has_original is not true then (projection #> '{__native_model_prompt_context,messages}')::json end as messages
             from scoped
         "#)
         .bind(workspace_id)
@@ -543,6 +545,12 @@ impl PgControlPlaneStore {
         .fetch_optional(self.pool())
         .await?;
         let Some(row) = row else { return Ok(None) };
+        if let Some(original) = row.try_get::<Option<&str>, _>("original")? {
+            let Some(target) = row.try_get::<Option<&str>, _>("target")? else {
+                return Ok(None);
+            };
+            return responses_mapped_inputs::decode(original.as_bytes(), target);
+        }
         let Some(sqlx::types::Json(query)) =
             row.try_get::<Option<sqlx::types::Json<String>>, _>("query")?
         else {
