@@ -8,10 +8,18 @@ fn partition_and_empty_set_laws() {
             let keys = if empty {
                 vec![]
             } else {
-                vec!["GET /api/users/{}", "MCP tools/call abc", "MCP tools/list"]
+                vec![
+                    "ANY /api/ex/*slug",
+                    "GET /api/users/{}",
+                    "MCP tools/call abc",
+                    "MCP tools/list",
+                ]
             };
             let policy=Policy::compile(json!({"enabled":true,"debug":false,"filter_mode":mode,"allowlist":keys,"denylist":keys})).unwrap();
             for (key, found) in [
+                ("GET /api/ex/{*slug}", true),
+                ("POST /api/ex/*slug", true),
+                ("GET /api/else/{*slug}", false),
                 ("GET /api/users/:id", true),
                 ("GET /api/users/{id}", true),
                 ("POST /api/users/:id", false),

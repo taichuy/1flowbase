@@ -43,6 +43,14 @@ struct Policy {
 fn canonical(key: &str) -> String {
     if let Some((method, path)) = key.split_once(' ') {
         if method != "MCP" {
+            // The catalog still uses *slug; Axum exposes {*slug} on the actual request.
+            let wildcard;
+            let path = if let Some((prefix, _)) = path.rsplit_once("/*") {
+                wildcard = format!("{prefix}/{{}}");
+                &wildcard
+            } else {
+                path
+            };
             if let ExternalEndpointIdentity::Http {
                 method,
                 route_template,
@@ -84,7 +92,11 @@ impl Policy {
         if self.mode == Mode::All {
             return true;
         }
-        let found = self.keys.contains(&canonical(key))
+        let normalized = canonical(key);
+        let found = self.keys.contains(&normalized)
+            || normalized.split_once(' ').is_some_and(|(method, path)| {
+                method != "MCP" && self.keys.contains(&format!("ANY {path}"))
+            })
             || (key.starts_with("MCP tools/call ") && self.keys.contains("MCP tools/call"));
         (self.mode == Mode::Allowlist) == found
     }
