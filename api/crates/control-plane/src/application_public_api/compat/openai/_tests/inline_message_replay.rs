@@ -535,3 +535,43 @@ fn codex_inline_input_ids_do_not_require_provider_storage() {
         assert_native_replay(message_request(item));
     }
 }
+
+#[test]
+fn codex_projected_reasoning_round_trips_with_its_assistant_answer() {
+    let reasoning = output_item(
+        Uuid::from_u128(2),
+        OutputKind::Reasoning,
+        Some("trace".into()),
+    );
+    let mut request = message_request(inline_message("answer"));
+    request["input"]
+        .as_array_mut()
+        .unwrap()
+        .insert(1, reasoning.clone());
+    let translated = translate_response_request(request.clone()).unwrap();
+    assert_eq!(
+        translated
+            .request
+            .metadata
+            .responses_transport_requirement(),
+        ResponsesTransportRequirement::SemanticCompatible
+    );
+    assert_eq!(translated.request.history.len(), 2);
+    assert_eq!(
+        translated.request.history[1]["content_blocks"],
+        json!([
+            {"type":"reasoning","text":"trace"},{"type":"text","text":"answer"}
+        ])
+    );
+    for (field, value) in [
+        ("encrypted_content", json!("opaque")),
+        ("summary", json!([{"type":"summary_text","text":"partial"}])),
+        ("content", json!([])),
+        ("content", json!([{"type":"unknown"}])),
+        ("extra", json!(true)),
+    ] {
+        let mut native = request.clone();
+        native["input"][1][field] = value;
+        assert_native_replay(native);
+    }
+}

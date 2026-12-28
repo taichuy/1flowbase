@@ -638,7 +638,19 @@ pub(super) fn responses_input_to_native_run_input(
     let mut query = String::new();
     let mut history: Vec<Value> = Vec::new();
     let mut system_parts = Vec::new();
+    let mut reasoning = Vec::new();
     for (index, item) in items.iter().enumerate() {
+        if let Some(parts) = item.as_object().and_then(inline_reasoning_parts) {
+            reasoning.extend(
+                parts
+                    .iter()
+                    .map(|part| json!({"type":"reasoning", "text":part["text"]})),
+            );
+            continue;
+        }
+        if !reasoning.is_empty() && item["role"] != "assistant" && item["type"] != "function_call" {
+            history.push(json!({"role":"assistant", "content":"", "content_blocks":std::mem::take(&mut reasoning)}));
+        }
         if is_v2_compaction && compaction::is_compaction_trigger_item(item) {
             continue;
         }
@@ -649,7 +661,9 @@ pub(super) fn responses_input_to_native_run_input(
                     "name": item.get("name").and_then(Value::as_str).unwrap_or_default(),
                     "arguments": item.get("arguments").map(parse_openai_tool_arguments).unwrap_or_else(|| json!({})),
                 });
-                if let Some(existing) = history.last_mut().filter(|entry| {
+                if !reasoning.is_empty() {
+                    history.push(json!({"role":"assistant", "content":"", "tool_calls":[tool_call], "content_blocks":std::mem::take(&mut reasoning)}));
+                } else if let Some(existing) = history.last_mut().filter(|entry| {
                     entry.get("role").and_then(Value::as_str) == Some("assistant")
                         && entry.get("tool_calls").is_some_and(Value::is_array)
                 }) {
@@ -712,12 +726,22 @@ pub(super) fn responses_input_to_native_run_input(
             "role": message.role,
             "content": message.content,
         });
-        if let Some(content_blocks) = message.content_blocks {
+        if !reasoning.is_empty() {
+            if let Some(Value::Array(blocks)) = message.content_blocks {
+                reasoning.extend(blocks);
+            } else if !message.content.is_empty() {
+                reasoning.push(json!({"type":"text", "text":message.content}));
+            }
+            history_entry["content_blocks"] = Value::Array(std::mem::take(&mut reasoning));
+        } else if let Some(content_blocks) = message.content_blocks {
             history_entry["content_blocks"] = content_blocks;
         }
         history.push(history_entry);
     }
 
+    if !reasoning.is_empty() {
+        history.push(json!({"role":"assistant", "content":"", "content_blocks":reasoning}));
+    }
     Ok(ResponsesInputMapping {
         query,
         history,

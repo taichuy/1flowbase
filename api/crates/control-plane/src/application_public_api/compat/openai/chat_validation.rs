@@ -734,6 +734,38 @@ pub(super) fn responses_empty_output_text_metadata(field: &str, value: &Value) -
     matches!(field, "annotations" | "logprobs") && value.as_array().is_some_and(Vec::is_empty)
 }
 
+// The gateway emits plaintext reasoning items with a delivery ID. An ID alone
+// is not a reference when every reasoning part is present and unencrypted.
+pub(super) fn inline_reasoning_parts(item: &Map<String, Value>) -> Option<&[Value]> {
+    if item.get("type")?.as_str()? != "reasoning"
+        || item.keys().any(|key| {
+            !matches!(
+                key.as_str(),
+                "type" | "id" | "content" | "summary" | "encrypted_content"
+            )
+        })
+        || item
+            .get("id")
+            .is_some_and(|id| id.as_str().is_none_or(|s| s.trim().is_empty()))
+        || item
+            .get("encrypted_content")
+            .is_some_and(|value| !value.is_null())
+        || item
+            .get("summary")
+            .is_some_and(|value| !value.as_array().is_some_and(Vec::is_empty))
+    {
+        return None;
+    }
+    let parts = item.get("content")?.as_array()?;
+    (!parts.is_empty()
+        && parts.iter().all(|part| {
+            part.as_object().is_some_and(|object| object.len() == 2)
+                && part["type"] == "reasoning_text"
+                && part["text"].is_string()
+        }))
+    .then_some(parts.as_slice())
+}
+
 pub(super) fn responses_input_item_requires_native_passthrough(item: &Value) -> bool {
     if super::is_standalone_function_output(item) {
         // Standalone notifications have a canonical external-context owner.
@@ -776,12 +808,15 @@ pub(super) fn responses_input_item_requires_native_passthrough(item: &Value) -> 
         Some("function_call_output") => item
             .keys()
             .any(|field| !matches!(field.as_str(), "type" | "call_id" | "output")),
-        Some("reasoning") => item.keys().any(|field| {
-            !matches!(
-                field.as_str(),
-                "type" | "summary" | "content" | "encrypted_content"
-            )
-        }),
+        Some("reasoning") => {
+            inline_reasoning_parts(item).is_none()
+                && item.keys().any(|field| {
+                    !matches!(
+                        field.as_str(),
+                        "type" | "summary" | "content" | "encrypted_content"
+                    )
+                })
+        }
         Some("compaction_trigger") => item.keys().any(|field| field != "type"),
         Some(_) => true,
     }
