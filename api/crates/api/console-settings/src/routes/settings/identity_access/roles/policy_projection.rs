@@ -131,17 +131,41 @@ pub(crate) fn to_console_policy_catalog_response(
     }
 }
 
-// Operation metadata is display text, not necessarily a translatable catalog key.
-async fn resolve_operation_display<R: CatalogResolutionRepository>(
-    resolver: &CatalogResolver<R>,
-    workspace: Uuid,
-    locale: &domain::CatalogLocale,
-    text: &mut String,
-) -> Result<(), ApiError> {
-    if let Ok(identity) = domain::CatalogMessageIdentity::new(text.as_str()) {
-        *text = resolver.resolve(workspace, &identity, locale).await?.value;
+#[derive(Default)]
+struct PolicyDisplayFields<'a> {
+    identities: Vec<domain::CatalogMessageIdentity>,
+    targets: Vec<&'a mut String>,
+}
+
+impl<'a> PolicyDisplayFields<'a> {
+    fn core(&mut self, text: &'a mut String) {
+        if super::super::super::core_console_i18n::dynamic_display_key(text).is_some() {
+            self.operation(text);
+        }
     }
-    Ok(())
+
+    // Operation metadata may contain literals (e.g. XML) outside the key grammar.
+    fn operation(&mut self, text: &'a mut String) {
+        if let Ok(identity) = domain::CatalogMessageIdentity::new(text.as_str()) {
+            self.identities.push(identity);
+            self.targets.push(text);
+        }
+    }
+
+    async fn resolve<R: CatalogResolutionRepository>(
+        self,
+        resolver: &CatalogResolver<R>,
+        workspace: Uuid,
+        locale: &domain::CatalogLocale,
+    ) -> Result<(), ApiError> {
+        let messages = resolver
+            .resolve_many(workspace, &self.identities, locale)
+            .await?;
+        for (key, target) in self.identities.iter().zip(self.targets) {
+            target.clone_from(&messages[key].value);
+        }
+        Ok(())
+    }
 }
 
 pub(crate) async fn resolve_console_policy_catalog_display_with(
@@ -150,100 +174,36 @@ pub(crate) async fn resolve_console_policy_catalog_display_with(
     locale: &domain::CatalogLocale,
     catalog: &mut control_plane::role::ConsolePolicyCatalog,
 ) -> Result<(), ApiError> {
-    catalog.locale = locale.as_str().to_string();
+    let mut fields = PolicyDisplayFields::default();
     for option in &mut catalog.group_strategy_options {
-        option.label = super::super::super::core_console_i18n::resolve_core_console_display_with(
-            store,
-            bootstrap_workspace_id,
-            locale,
-            &option.label,
-        )
-        .await?;
-        option.description =
-            super::super::super::core_console_i18n::resolve_core_console_display_with(
-                store,
-                bootstrap_workspace_id,
-                locale,
-                &option.description,
-            )
-            .await?;
+        fields.core(&mut option.label);
+        fields.core(&mut option.description);
     }
-    let resolver = CatalogResolver::new(store.clone(), bootstrap_workspace_id);
     for group in &mut catalog.groups {
-        group.label = super::super::super::core_console_i18n::resolve_core_console_display_with(
-            store,
-            bootstrap_workspace_id,
-            locale,
-            &group.label,
-        )
-        .await?;
-        group.description =
-            super::super::super::core_console_i18n::resolve_core_console_display_with(
-                store,
-                bootstrap_workspace_id,
-                locale,
-                &group.description,
-            )
-            .await?;
+        fields.core(&mut group.label);
+        fields.core(&mut group.description);
         for operation in &mut group.operations {
-            for text in [&mut operation.summary, &mut operation.description] {
-                resolve_operation_display(&resolver, bootstrap_workspace_id, locale, text).await?;
-            }
+            fields.operation(&mut operation.summary);
+            fields.operation(&mut operation.description);
             for option in &mut operation.allowed_row_scopes {
-                option.label =
-                    super::super::super::core_console_i18n::resolve_core_console_display_with(
-                        store,
-                        bootstrap_workspace_id,
-                        locale,
-                        &option.label,
-                    )
-                    .await?;
-                option.description =
-                    super::super::super::core_console_i18n::resolve_core_console_display_with(
-                        store,
-                        bootstrap_workspace_id,
-                        locale,
-                        &option.description,
-                    )
-                    .await?;
+                fields.core(&mut option.label);
+                fields.core(&mut option.description);
             }
         }
     }
     for resource in &mut catalog.resources {
-        resource.label = super::super::super::core_console_i18n::resolve_core_console_display_with(
-            store,
-            bootstrap_workspace_id,
-            locale,
-            &resource.label,
-        )
-        .await?;
-        resource.description =
-            super::super::super::core_console_i18n::resolve_core_console_display_with(
-                store,
-                bootstrap_workspace_id,
-                locale,
-                &resource.description,
-            )
-            .await?;
+        fields.core(&mut resource.label);
+        fields.core(&mut resource.description);
         for action in &mut resource.actions {
-            action.label =
-                super::super::super::core_console_i18n::resolve_core_console_display_with(
-                    store,
-                    bootstrap_workspace_id,
-                    locale,
-                    &action.label,
-                )
-                .await?;
-            action.description =
-                super::super::super::core_console_i18n::resolve_core_console_display_with(
-                    store,
-                    bootstrap_workspace_id,
-                    locale,
-                    &action.description,
-                )
-                .await?;
+            fields.core(&mut action.label);
+            fields.core(&mut action.description);
         }
     }
+    let resolver = CatalogResolver::new(store.clone(), bootstrap_workspace_id);
+    fields
+        .resolve(&resolver, bootstrap_workspace_id, locale)
+        .await?;
+    catalog.locale = locale.as_str().to_string();
     Ok(())
 }
 

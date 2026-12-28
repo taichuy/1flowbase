@@ -1,3 +1,4 @@
+import { deferred } from './fixtures';
 import { describe, test, expect } from 'vitest';
 import {
   createMemoryHistory,
@@ -33,16 +34,6 @@ import {
   waitFor,
   within
 } from '@testing-library/react';
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (reason: Error) => void;
-  const promise = new Promise<T>((fulfill, fail) => {
-    resolve = fulfill;
-    reject = fail;
-  });
-  return { promise, resolve, reject };
-}
 
 describe('RolePermissionPanel', () => {
   test('AC-004 renders a catalog group absent from stored policy as disabled and enables it as full', async () => {

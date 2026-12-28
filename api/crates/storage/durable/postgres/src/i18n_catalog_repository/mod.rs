@@ -551,38 +551,55 @@ impl CatalogResolutionRepository for PgControlPlaneStore {
         identity: &CatalogMessageIdentity,
         locale: &CatalogLocale,
     ) -> Result<CatalogResolutionCandidate> {
-        let row = sqlx::query(
+        self.find_catalog_resolution_candidates(
+            workspace_id,
+            std::slice::from_ref(identity),
+            locale,
+        )
+        .await?
+        .pop()
+        .ok_or_else(|| anyhow::anyhow!("missing catalog candidate row"))
+    }
+
+    async fn find_catalog_resolution_candidates(
+        &self,
+        workspace_id: Uuid,
+        identities: &[CatalogMessageIdentity],
+        locale: &CatalogLocale,
+    ) -> Result<Vec<CatalogResolutionCandidate>> {
+        if identities.is_empty() {
+            return Ok(Vec::new());
+        }
+        let keys: Vec<_> = identities.iter().map(CatalogMessageIdentity::key).collect();
+        let rows = sqlx::query(
             r#"
-            select
-              coalesce(
-                (select translation
-                 from workspace_i18n_catalog_overrides
-                 where workspace_id = $1 and key = $2 and locale = $3),
-                (select translation
-                 from workspace_i18n_catalog_custom_translations
-                 where workspace_id = $1 and key = $2 and locale = $3)
-              ) as root_override,
-              (select translation.translation
-               from workspace_i18n_catalog_states state
-               join i18n_catalog_release_messages message
-                 on message.release_id = state.active_release_id
-                and message.key = $2
-               join i18n_catalog_release_translations translation
-                 on translation.release_id = message.release_id
-                and translation.key = message.key
-                and translation.locale = $3
-               where state.workspace_id = $1) as active_official
+            select coalesce(o.translation, c.translation) as root_override,
+                   t.translation as active_official
+            from unnest($2::text[]) with ordinality as input(key, ord)
+            left join workspace_i18n_catalog_overrides o
+              on o.workspace_id = $1 and o.key = input.key and o.locale = $3
+            left join workspace_i18n_catalog_custom_translations c
+              on c.workspace_id = $1 and c.key = input.key and c.locale = $3
+            left join workspace_i18n_catalog_states s on s.workspace_id = $1
+            left join i18n_catalog_release_messages m
+              on m.release_id = s.active_release_id and m.key = input.key
+            left join i18n_catalog_release_translations t
+              on t.release_id = m.release_id and t.key = m.key and t.locale = $3
+            order by input.ord
             "#,
         )
         .bind(workspace_id)
-        .bind(identity.key())
+        .bind(keys)
         .bind(locale.as_str())
-        .fetch_one(self.pool())
+        .fetch_all(self.pool())
         .await?;
-        Ok(CatalogResolutionCandidate {
-            root_override: row.get("root_override"),
-            active_official: row.get("active_official"),
-        })
+        Ok(rows
+            .into_iter()
+            .map(|row| CatalogResolutionCandidate {
+                root_override: row.get("root_override"),
+                active_official: row.get("active_official"),
+            })
+            .collect())
     }
 }
 

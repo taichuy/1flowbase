@@ -1,3 +1,4 @@
+import { RoleDirectory } from '../../components/role-permissions/RoleDirectory';
 import { beforeEach, vi } from 'vitest';
 
 const rolesApi = vi.hoisted(() => ({
@@ -95,7 +96,7 @@ import {
 let RolePermissionPanel: typeof import('../../components/RolePermissionPanel').RolePermissionPanel;
 
 function renderPanel(canManageRoles = true) {
-  return renderRolePermissionPanel(RolePermissionPanel, canManageRoles);
+  return renderRolePermissionPanel(RolePermissionPanel, RoleDirectory, canManageRoles);
 }
 
 beforeEach(async () => {

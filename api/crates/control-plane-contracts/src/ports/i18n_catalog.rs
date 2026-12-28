@@ -39,6 +39,24 @@ pub trait CatalogResolutionRepository: Send + Sync {
         identity: &domain::CatalogMessageIdentity,
         locale: &domain::CatalogLocale,
     ) -> anyhow::Result<CatalogResolutionCandidate>;
+
+    /// One candidate per input, in order, including duplicates and misses.
+    /// Single-key adapters retain compatibility; durable stores should batch reads.
+    async fn find_catalog_resolution_candidates(
+        &self,
+        workspace_id: Uuid,
+        identities: &[domain::CatalogMessageIdentity],
+        locale: &domain::CatalogLocale,
+    ) -> anyhow::Result<Vec<CatalogResolutionCandidate>> {
+        let mut rows = Vec::with_capacity(identities.len());
+        for identity in identities {
+            rows.push(
+                self.find_catalog_resolution_candidate(workspace_id, identity, locale)
+                    .await?,
+            );
+        }
+        Ok(rows)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
