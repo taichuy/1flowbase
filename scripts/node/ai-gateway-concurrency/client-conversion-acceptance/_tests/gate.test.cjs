@@ -32,7 +32,7 @@ test('visible tools are exact before and after addition', () => {
 });
 
 test('tool history, explicit empty reasoning, inline ids and effort cannot silently disappear', () => {
-  for (const c of cases('seed').slice(2)) {
+  for (const c of cases('seed').filter(c => !c.session && !c.visible)) {
     const wire = structuredClone(c.body);
     wire.model = 'real';
     if (wire.input) {
@@ -58,7 +58,7 @@ test('tool history, explicit empty reasoning, inline ids and effort cannot silen
 });
 
 test('stream must carry this turn and a unique successful terminal', () => {
-  const c = cases('seed').at(-1);
+  const c = cases('seed').find(c => c.ws);
   const events = [{ type: 'response.created' }, { type: 'response.output_text.delta', delta: 'ok' },
     { type: 'response.completed', response: { status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: 'ok' }] }] } }];
   checkStream(c, events, 'ok');
@@ -73,26 +73,27 @@ test('positive duration, serial whole cycles and sticky failure', async () => {
   for (const bad of ['0', '-1', 'NaN', 'Infinity', '']) assert.throws(() => duration(bad));
   let now = 0, active = false;
   const stats = {};
-  await iterate(stats, 7, async () => {
+  await iterate(stats, 9, async () => {
     assert.equal(active, false);
     active = true;
     await Promise.resolve();
     active = false;
     if (++now === 1) throw new Error('synthetic failure');
+    return { id: 'resp', answer: 'reply' };
   }, () => now);
   assert.equal(stats.cycles, 2);
   assert.equal(stats.failed, 1);
-  assert.equal(stats.passed, 11);
+  assert.equal(stats.passed, 15);
 });
 
 test('aggregation rejects missing evidence, extra upstream calls and incomplete cleanup', async () => {
   const { passed } = require('../run.cjs');
   let clock = 0;
-  const stats = { durationMs: 1, cleanup: { owner: true, mock: true }, upstream: { requests: 6, rejected: 0 } };
-  await iterate(stats, 1, async () => clock++, () => clock);
+  const stats = { durationMs: 1, cleanup: { owner: true, mock: true }, upstream: { requests: 8, rejected: 0 } };
+  await iterate(stats, 1, async () => ({ id: `resp-${++clock}`, answer: 'reply' }), () => clock);
   assert.equal(passed(stats), true);
   for (const patch of [{ scenarios: {} }, { interrupted: true }, { elapsedMs: 0 }, { failed: 1 },
-    { cleanup: { mock: true } }, { upstream: { requests: 7, rejected: 0 } }]) {
+    { cleanup: { mock: true } }, { upstream: { requests: 9, rejected: 0 } }]) {
     assert.equal(passed({ ...stats, ...patch }), false);
   }
 });
@@ -119,4 +120,30 @@ test('latest client shapes cover Claude high and Codex plaintext reasoning repla
   assert.equal(codex.body.input[2].type, 'reasoning');
   assert.ok(codex.body.input[2].id);
   assert.equal(codex.body.input[2].content[0].type, 'reasoning_text');
+});
+
+test('incremental replay requires the previous user, answer, and new query in order', async () => {
+  const [start, next] = cases('abc').filter(c => c.session === 'abc');
+  assert.ok(start && next);
+  const { bindPredecessor } = require('../conversion.cjs');
+  assert.throws(() => bindPredecessor(next, undefined));
+  const reply = { id: 'resp_abc', answer: 'ack-abc' };
+  const bound = bindPredecessor(next, reply);
+  assert.equal(bound.body.previous_response_id, reply.id);
+  assert.equal(bound.body.input.length, 1);
+  const messages = [start.body.input[0], { role: 'assistant', content: reply.answer }, next.body.input[0]];
+  const wire = { model: 'real', stream: true, reasoning_effort: 'high', messages };
+  checkWire(bound, wire, 'real');
+  for (const bad of [messages.slice(1), messages.toReversed(), [messages[0], ...messages],
+    [messages[0], { role: 'assistant', content: 'stale' }, messages[2]]]) {
+    assert.throws(() => checkWire(bound, { ...wire, messages: bad }, 'real'));
+  }
+  const observed = [];
+  await iterate({}, 1, async c => {
+    if (c.session) observed.push(c);
+    return c.session ? reply : undefined;
+  }, () => observed.length);
+  assert.equal(observed.length, 2);
+  assert.equal(observed[0].body.previous_response_id, undefined);
+  assert.equal(observed[1].body.previous_response_id, reply.id);
 });

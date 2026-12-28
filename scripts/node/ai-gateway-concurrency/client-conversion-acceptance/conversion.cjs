@@ -38,17 +38,34 @@ function cases(seed) {
           { type: 'function_call', id: `fc_${seed}`, status: 'completed', call_id, ...fn },
           { type: 'function_call_output', id: `fco_${seed}`, call_id, output }],
       } })),
+    ...[false, true].map(resume => ({ name: resume ? 'responses-resume' : 'responses-start',
+      route: 'responses', session: seed, resume, first: user,
+      body: { ...common, store: false, reasoning: { effort: 'high' },
+        input: [resume ? { role: 'user', content: `recall-${seed}` } : user] } })),
   ];
 }
 
-function checkWire({ body, visible }, wire, modelId) {
+function bindPredecessor(c, previous) {
+  if (!c.resume) return c;
+  assert.ok(previous?.id && previous.answer, 'missing predecessor proof');
+  return { ...c, previous, body: { ...c.body, previous_response_id: previous.id } };
+}
+
+function checkWire({ body, visible, first, previous }, wire, modelId) {
   assert.equal(wire.model, modelId, 'provider model');
   assert.equal(wire.stream, true, 'upstream streaming');
+  assert.equal(wire.reasoning_effort, 'high', 'high effort');
   const messages = wire.messages;
+  if (first) {
+    const transcript = messages.filter(m => m.role !== 'system').map(({ role, content }) => ({ role,
+      content: Array.isArray(content) ? content.map(part => part.text).join('') : content }));
+    const expected = previous ? [first, { role: 'assistant', content: previous.answer }, body.input[0]] : [first];
+    assert.deepEqual(transcript, expected, 'exact incremental transcript');
+    return;
+  }
   const hasText = (role, text) => messages.some(m => m.role === role &&
     (typeof m.content === 'string' ? m.content.includes(text) : m.content?.some(p => p.text?.includes(text))));
   assert.ok(hasText('user', body.input?.[1].content[0].text ?? body.messages[0].content), 'user input');
-  assert.equal(wire.reasoning_effort, 'high', 'high effort');
   if (visible) {
     assert.deepEqual(wire.tools.map(t => t.function.name).sort(), [...visible].sort(), 'exact visible tools');
     return;
@@ -103,4 +120,4 @@ function checkStream({ route }, events, expected) {
       .filter(p => p.type === 'output_text').map(p => p.text).join(''), expected);
   }
 }
-module.exports = { cases, checkWire, checkStream };
+module.exports = { cases, checkWire, checkStream, bindPredecessor };

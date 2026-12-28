@@ -8,7 +8,7 @@ const { once } = require('node:events');
 const { decodeSseChunks } = require('../protocol-oracle/decoder');
 const { collectGatewayFrames } = require('../workflow-contract/gateway-websocket');
 const { createOwnedGateway } = require('../native-recovery-acceptance/gateway-owner.cjs');
-const { cases, checkWire, checkStream } = require('./conversion.cjs');
+const { cases, checkWire, checkStream, bindPredecessor } = require('./conversion.cjs');
 
 function duration(value = '1800') {
   const ms = Number(value) * 1000;
@@ -20,11 +20,13 @@ async function iterate(stats, ms, turn, now = () => performance.now(), interrupt
   Object.assign(stats, { cycles: 0, passed: 0, failed: 0, scenarios: {} });
   const start = now();
   do {
+    let previous;
     for (const c of cases(randomUUID())) {
       if (interrupted()) throw new Error('Interrupted');
       const row = stats.scenarios[c.name] ??= { passed: 0, failed: 0 };
       try {
-        await turn(c);
+        const reply = await turn(bindPredecessor(c, previous));
+        if (c.session) previous = reply;
         row.passed++;
         stats.passed++;
       } catch (error) {
@@ -79,6 +81,7 @@ async function startMock(stats) {
         checkWire(c, active.wire, model);
         stage = 'client stream';
         checkStream(c, events, active.answer);
+        if (c.session) return { id: events.at(-1).response.id, answer: active.answer };
       } catch (error) {
         // Never persist headers, response bodies, service errors or session credentials.
         if (error.stage) stage = error.stage;
@@ -97,8 +100,8 @@ async function startMock(stats) {
   };
 }
 
-async function send({ route, body, ws }, gateway) {
-  const headers = { authorization: gateway.authorization, 'session-id': randomUUID() };
+async function send({ route, body, ws, session }, gateway) {
+  const headers = { authorization: gateway.authorization, 'session-id': session ?? randomUUID() };
   if (ws) {
     const frames = await collectGatewayFrames({ url: gateway.websocket_url,
       connect_headers: { ...headers, 'openai-beta': 'responses_websockets=2026-02-06' } }, randomUUID(), {
