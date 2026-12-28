@@ -9,13 +9,12 @@ use uuid::Uuid;
 #[path = "_tests/remote_reader.rs"]
 mod tests;
 
-// The community feed combines direct vendors and resellers. Custom feeds own their scope.
+// The official feed publishes first-party pages. Custom feeds own their scope.
 const COMMUNITY_INDEX: &str = "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/index.json";
 // Match the official plugin repository's scripts/model-pricing/sync.mjs PROVIDERS.
 // None checks shard eligibility; a concrete ID must also belong to the vendor's family.
 fn native_target(code: &str, model: Option<&str>) -> bool {
     let prefixes: &[&str] = match code.to_ascii_lowercase().as_str() {
-        "zero" => return model.is_none_or(|id| id == "any"),
         "openai" => return model.is_none_or(|id| !id.to_ascii_lowercase().starts_with("ft:")),
         "anthropic" | "google" | "xai" => return true,
         "mistral" => &[
@@ -475,6 +474,19 @@ impl RemotePricingCatalogReader {
         Ok(result)
     }
 
+    // Old mixed catalogs need logical pagination. The current publisher groups only
+    // first-party models, so the index alone gives the total and the physical page.
+    fn can_browse_pages(&self) -> bool {
+        !self.native_only()
+            || (!self.index.search_shards.is_empty()
+                && self
+                    .index
+                    .search_shards
+                    .iter()
+                    .flat_map(|shard| &shard.provider_codes)
+                    .all(|code| native_target(code, None)))
+    }
+
     pub async fn count(
         &self,
         provider: Option<&str>,
@@ -482,7 +494,7 @@ impl RemotePricingCatalogReader {
     ) -> Result<usize, ApiError> {
         let provider = normalized_filter(provider);
         let model = normalized_filter(model);
-        if !self.native_only() && provider.is_none() && model.is_none() {
+        if provider.is_none() && model.is_none() && self.can_browse_pages() {
             return Ok(self.index.total_rules);
         }
         Ok(self
@@ -505,7 +517,7 @@ impl RemotePricingCatalogReader {
         let model = normalized_filter(model);
         let page_size = page_size.clamp(1, 100);
         let offset = page.max(1).saturating_sub(1).saturating_mul(page_size);
-        if !self.native_only() && provider.is_none() && model.is_none() {
+        if provider.is_none() && model.is_none() && self.can_browse_pages() {
             let end = offset.saturating_add(page_size);
             let mut start = 0usize;
             let mut selected = Vec::with_capacity(page_size);
@@ -524,6 +536,13 @@ impl RemotePricingCatalogReader {
                 if start >= end {
                     break;
                 }
+            }
+            if self.native_only()
+                && selected
+                    .iter()
+                    .any(|rule| !native_target(&rule.provider_code, Some(&rule.upstream_model_id)))
+            {
+                return Err(invalid("pricing_catalog_page"));
             }
             validate_catalog_rules(&selected)?;
             return Ok((selected, self.index.total_rules));

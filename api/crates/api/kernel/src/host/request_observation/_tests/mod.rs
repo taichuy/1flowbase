@@ -93,3 +93,27 @@ async fn mcp_invocations_are_counted_independently_and_do_not_change_response() 
     }
     assert!(rx.try_recv().is_err());
 }
+
+#[test]
+fn missing_settings_row_defaults_to_basic_capture_while_explicit_disable_stays_off() {
+    use extension_contracts::{
+        PluginDataOperationResult as ResultRow, PluginDataRow, PluginDataValue as Data,
+    };
+    use std::collections::BTreeMap;
+
+    let default_policy = sink::resolve_loaded_policy(Some(ResultRow::OptionalRow { row: None }))
+        .expect("missing settings row should enable basic capture by default");
+    assert!(!default_policy.debug);
+    assert!(default_policy.matches("GET /api/console/me"));
+
+    let disabled = sink::resolve_loaded_policy(Some(ResultRow::OptionalRow {
+        row: Some(PluginDataRow {
+            values: BTreeMap::from([(
+                "definition".into(),
+                Data::Json(json!({"enabled":false,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[]})),
+            )]),
+        }),
+    }));
+    assert!(disabled.is_none());
+    assert!(sink::resolve_loaded_policy(None).is_none());
+}

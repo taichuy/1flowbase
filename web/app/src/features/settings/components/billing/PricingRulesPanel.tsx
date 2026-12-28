@@ -1,3 +1,5 @@
+import { PricingCatalogDetail } from './PricingCatalogDetail';
+import { formatWeekdayMask } from './pricing-rate-display';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { useCallback, useMemo, useState } from 'react';
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
@@ -21,8 +23,7 @@ import {
 
 import { useAuthStore } from '../../../../state/auth-store';
 import {
-  formatDateTime,
-  getCurrentIntlLocale
+  formatDateTime
 } from '../../../../shared/i18n/format';
 import { i18nText } from '../../../../shared/i18n/text';
 import {
@@ -85,30 +86,12 @@ function pricingPriceLabel(kind: PricingKind) {
   }
 }
 
-function formatWeekdayMask(weekdayMask: number) {
-  if (weekdayMask === 0b111_1111) {
-    return i18nText('settings', 'auto.billing_every_day');
-  }
-
-  const weekdayFormatter = new Intl.DateTimeFormat(getCurrentIntlLocale(), {
-    weekday: 'short',
-    timeZone: 'UTC'
-  });
-  const monday = Date.UTC(2024, 0, 1);
-  const weekdays = Array.from({ length: 7 }, (_, index) => index)
-    .filter((index) => (weekdayMask & (1 << index)) !== 0)
-    .map((index) =>
-      weekdayFormatter.format(new Date(monday + index * 86_400_000))
-    );
-
-  return weekdays.join(', ');
-}
-
 export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
   const can = useConsoleOperationAccess();
   const queryClient = useQueryClient();
   const csrfToken = useAuthStore((state) => state.csrfToken);
   const [form] = Form.useForm();
+  const [detail, setDetail] = useState<SettingsPricingRule>();
   const [editing, setEditing] = useState<SettingsPricingRule | null>(null);
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
@@ -238,6 +221,11 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
         key: 'upstream_model_id',
         title: i18nText('settings', 'auto.billing_model_id'),
         dataIndex: 'upstream_model_id',
+        render: (_: unknown, row: SettingsPricingRule) => (
+          <Button type="link" className="pricing-rules-panel__model" onClick={() => setDetail(row)}>
+            {row.upstream_model_id}
+          </Button>
+        ),
         width: 220
       },
       {
@@ -541,6 +529,7 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
           onPageChange={setPage}
         />
       </DataTableLayout>
+      <PricingCatalogDetail row={detail} onClose={() => setDetail(undefined)} />
       <Modal
         open={open}
         title={
