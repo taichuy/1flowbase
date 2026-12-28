@@ -575,3 +575,44 @@ fn codex_projected_reasoning_round_trips_with_its_assistant_answer() {
         assert_native_replay(native);
     }
 }
+
+#[test]
+fn codex_tool_output_delivery_id_preserves_inline_result_during_compaction() {
+    let mut body = json!({"model":"deepseek-4.1f", "store":false, "input":[
+        {"role":"user", "content":"Inspect the job"},
+        {"type":"function_call", "id":"fc_1", "status":"completed", "name":"probe", "call_id":"call_1", "arguments":"{}"},
+        {"type":"function_call_output", "id":"fco_1", "call_id":"call_1", "output":"result\n"},
+        {"role":"user", "content":"Summarize our work"}
+    ]});
+    for output in ["result\n", ""] {
+        body["input"][2]["output"] = json!(output);
+        let translated = translate_response_request(body.clone()).unwrap();
+        assert_eq!(
+            translated
+                .request
+                .metadata
+                .responses_transport_requirement(),
+            ResponsesTransportRequirement::SemanticCompatible
+        );
+        assert_eq!(
+            translated.request.history[2],
+            json!({"role":"tool", "tool_call_id":"call_1", "content":output})
+        );
+        assert_eq!(translated.request.query, "Summarize our work");
+        translated.report.ensure_consistent().unwrap();
+    }
+    for extra in [
+        json!({"id":" "}),
+        json!({"id":null}),
+        json!({"status":"in_progress"}),
+        json!({"output":[{"type":"input_image","image_url":"opaque"}]}),
+        json!({"provider_extension":true}),
+    ] {
+        let mut native = body.clone();
+        native["input"][2]
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        assert_native_replay(native);
+    }
+}

@@ -685,6 +685,14 @@ pub(super) fn responses_input_requires_native_passthrough(input: &Value) -> bool
     })
 }
 
+fn complete_delivery_metadata(item: &Map<String, Value>, allow_status: bool) -> bool {
+    item.get("id")
+        .is_none_or(|id| id.as_str().is_some_and(|id| !id.trim().is_empty()))
+        && item
+            .get("status")
+            .is_none_or(|status| allow_status && status.as_str() == Some("completed"))
+}
+
 // Complete inline text owns its replay content. Delivery metadata does not imply a
 // persisted-item lookup; share this boundary with semantic message validation.
 pub(super) fn responses_complete_inline_message(item: &Map<String, Value>) -> bool {
@@ -701,12 +709,7 @@ pub(super) fn responses_complete_inline_message(item: &Map<String, Value>) -> bo
                 "type" | "role" | "content" | "id" | "status"
             )
         })
-        && item
-            .get("id")
-            .is_none_or(|id| id.as_str().is_some_and(|id| !id.trim().is_empty()))
-        && item
-            .get("status")
-            .is_none_or(|status| assistant && status.as_str() == Some("completed"))
+        && complete_delivery_metadata(item, assistant)
         && item.get("content").is_some_and(|content| match content {
             Value::String(_) => true,
             Value::Array(parts) => {
@@ -794,20 +797,26 @@ pub(super) fn responses_input_item_requires_native_passthrough(item: &Value) -> 
                     .and_then(Value::as_str)
                     .is_some_and(|value| !value.trim().is_empty())
             }) && item.get("arguments").is_some_and(Value::is_string)
-                && item
-                    .get("id")
-                    .is_none_or(|id| id.as_str().is_some_and(|id| !id.trim().is_empty()))
-                && item
-                    .get("status")
-                    .is_none_or(|status| status.as_str() == Some("completed"));
+                && complete_delivery_metadata(item, true);
             item.keys().any(|field| {
                 !matches!(field.as_str(), "type" | "call_id" | "name" | "arguments")
                     && !(complete_inline_call && matches!(field.as_str(), "id" | "status"))
             })
         }
-        Some("function_call_output") => item
-            .keys()
-            .any(|field| !matches!(field.as_str(), "type" | "call_id" | "output")),
+        Some("function_call_output") => {
+            // Codex includes the output item's delivery ID on compact replay.
+            // Only a complete text result can be paired by call_id alone.
+            let inline = item
+                .get("call_id")
+                .and_then(Value::as_str)
+                .is_some_and(|id| !id.trim().is_empty())
+                && item.get("output").is_some_and(Value::is_string)
+                && complete_delivery_metadata(item, true);
+            item.keys().any(|field| {
+                !matches!(field.as_str(), "type" | "call_id" | "output")
+                    && !(inline && matches!(field.as_str(), "id" | "status"))
+            })
+        }
         Some("reasoning") => {
             inline_reasoning_parts(item).is_none()
                 && item.keys().any(|field| {
