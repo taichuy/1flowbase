@@ -322,9 +322,10 @@ impl ProviderInvocationInput {
                 .insert(ProviderGenerateTranslationDecision::OmittedEndUserReference);
         }
 
-        super::protocol_context::validate_source_tool_projection(
+        super::protocol_context::project_source_tools(
             invocation.client_protocol_envelope.as_ref(),
             &declared_capabilities,
+            &mut invocation.tools,
         )
         .map_err(|message| ProviderGenerateProjectionError::InvalidContract { message })?;
 

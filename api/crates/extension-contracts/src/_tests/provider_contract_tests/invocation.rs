@@ -1251,3 +1251,59 @@ fn false_defer_loading_allows_existing_canonical_cross_protocol_projection() {
         .decisions
         .contains(&ProviderGenerateTranslationDecision::OmittedProtocolContextProfileMismatch));
 }
+
+#[test]
+fn anthropic_dynamic_tools_project_current_visibility_without_creating_tools() {
+    let eager = json!({"type":"function","function":{"name":"ToolSearch"}});
+    let hidden = json!({"type":"function","function":{"name":"DeferredToolPlaceholder"}});
+    let glob = json!({"type":"function","function":{"name":"Glob"}});
+    let local = json!({"name":"Local"});
+    for (additions, expected) in [
+        (vec![], vec![eager.clone(), local.clone()]),
+        (
+            vec!["Glob", "Glob"],
+            vec![eager.clone(), glob.clone(), local.clone()],
+        ),
+    ] {
+        let blocks = additions
+            .into_iter()
+            .map(|name| {
+                json!({
+                    "type":"tool_addition", "tool":{"type":"tool_reference", "name":name}
+                })
+            })
+            .collect::<Vec<_>>();
+        let input = ProviderInvocationInput {
+            tools: vec![eager.clone(), hidden.clone(), glob.clone(), local.clone()],
+            client_protocol_envelope: Some(serde_json::from_value(json!({
+                "source_protocol":"anthropic_messages",
+                "source_request":{"body":{
+                    "tools":[
+                        {"name":"ToolSearch","input_schema":{"type":"object"}},
+                        {"name":"DeferredToolPlaceholder","defer_loading":true,"input_schema":{"type":"object"}},
+                        {"name":"Glob","defer_loading":true,"input_schema":{"type":"object"}}
+                    ],
+                    "messages":[{"role":"user","content":"inspect"},{"role":"system","content":blocks}]
+                }}
+            })).unwrap()),
+            ..ProviderInvocationInput::default()
+        };
+        let mapped = input
+            .project_current_provider_generate(&[])
+            .unwrap()
+            .provider_bound_input;
+        assert_eq!(mapped.tools, expected);
+        assert!(mapped.client_protocol_envelope.is_none());
+        let native = input
+            .project_current_provider_generate(&[
+                "protocol_context.restore.anthropic_messages.v2".to_string()
+            ])
+            .unwrap()
+            .provider_bound_input;
+        assert_eq!(native.tools, input.tools);
+        assert_eq!(
+            native.client_protocol_envelope,
+            input.client_protocol_envelope
+        );
+    }
+}

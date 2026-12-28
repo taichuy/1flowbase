@@ -20,52 +20,74 @@ pub(super) fn project_protocol_context_envelope(
     true
 }
 
-// Dynamic tool discovery changes which tools are visible. Unlike transport hints,
-// it cannot degrade to the canonical tool list when the source profile is absent.
-pub(super) fn validate_source_tool_projection(
+// A source-restoring provider owns discovery. Other providers receive the current
+// visible subset of the already-authorized tools, never definitions from the envelope.
+pub(super) fn project_source_tools(
     envelope: Option<&ProtocolContextEnvelope>,
     declared_capabilities: &BTreeSet<&str>,
+    tools: &mut Vec<Value>,
 ) -> Result<(), String> {
-    let Some(envelope) =
-        envelope.filter(|envelope| envelope.source_protocol == "anthropic_messages")
-    else {
-        return Ok(());
-    };
     let Some(body) = envelope
-        .source_request
-        .as_ref()
+        .filter(|envelope| envelope.source_protocol == "anthropic_messages")
+        .and_then(|envelope| envelope.source_request.as_ref())
         .and_then(|source| source.body.as_ref())
     else {
         return Ok(());
     };
-    let deferred = body
-        .get("tools")
-        .and_then(Value::as_array)
-        .is_some_and(|tools| {
-            tools
-                .iter()
-                .any(|tool| tool.get("defer_loading").and_then(Value::as_bool) == Some(true))
-        });
-    let additions = body
-        .get("messages")
-        .and_then(Value::as_array)
-        .is_some_and(|messages| {
-            messages.iter().any(|message| {
-                message
-                    .get("content")
-                    .and_then(Value::as_array)
-                    .is_some_and(|blocks| {
-                        blocks.iter().any(|block| {
-                            block.get("type").and_then(Value::as_str) == Some("tool_addition")
-                        })
-                    })
-            })
-        });
-    if (deferred || additions)
-        && !declared_capabilities
-            .contains(PROVIDER_PROTOCOL_CONTEXT_RESTORE_ANTHROPIC_MESSAGES_V2_CAPABILITY)
+    if declared_capabilities
+        .contains(PROVIDER_PROTOCOL_CONTEXT_RESTORE_ANTHROPIC_MESSAGES_V2_CAPABILITY)
     {
-        return Err("Anthropic dynamic tool semantics require protocol_context.restore.anthropic_messages.v2; source tool_addition/defer_loading cannot be omitted".to_string());
+        return Ok(());
+    }
+
+    let unresolved = || {
+        "Unresolved Anthropic dynamic tool semantics require protocol_context.restore.anthropic_messages.v2".to_string()
+    };
+    let mut hidden = BTreeSet::new();
+    for tool in body["tools"].as_array().into_iter().flatten() {
+        if tool["defer_loading"] == true {
+            let name = tool["name"]
+                .as_str()
+                .map(str::trim)
+                .filter(|name| !name.is_empty())
+                .ok_or_else(unresolved)?;
+            if !tool["input_schema"].is_object() {
+                return Err(unresolved());
+            }
+            hidden.insert(name);
+        }
+    }
+    let mut added = BTreeSet::new();
+    for message in body["messages"].as_array().into_iter().flatten() {
+        for block in message["content"].as_array().into_iter().flatten() {
+            if block["type"] == "tool_addition" {
+                let name = block["tool"]["name"]
+                    .as_str()
+                    .map(str::trim)
+                    .ok_or_else(unresolved)?;
+                if block["tool"]["type"] != "tool_reference" || name.is_empty() {
+                    return Err(unresolved());
+                }
+                added.insert(name);
+                hidden.remove(name);
+            }
+        }
+    }
+    if hidden.is_empty() && added.is_empty() {
+        return Ok(());
+    }
+    tools.retain(|tool| {
+        let Some(name) = tool["function"]["name"]
+            .as_str()
+            .or_else(|| tool["name"].as_str())
+        else {
+            return true;
+        };
+        added.remove(name);
+        !hidden.contains(name)
+    });
+    if !added.is_empty() {
+        return Err(unresolved());
     }
     Ok(())
 }
