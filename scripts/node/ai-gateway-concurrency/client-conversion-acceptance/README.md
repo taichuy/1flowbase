@@ -14,9 +14,9 @@ NRA_PLUGIN_PACKAGE="$PWD/api/plugins/packages/deepseek/deepseek@0.1.40.1flowbase
 select a compatible installed model if needed. The public alias stays `deepseek-4.1f`.
 No external credentials or upstream URL are needed.
 
-Eight serial requests per cycle go through the published gateway and installed plugin.
+Nine serial requests per cycle go through the published gateway and installed plugin.
 The fixture checks the actual Chat wire payload at a private loopback listener and a
-unique streamed reply on Messages, Chat and Responses (SSE and WS). Tool continuity
+unique reply on Messages (SSE and blocking JSON retry), Chat and Responses (SSE and WS). Tool continuity
 uses complete inline call/result history with separate delivery IDs. A second pair
 uses the actual previous response ID and a shared session, verifying the exact ordered
 transcript on the provider wire without injecting the missing history from the client. SIGINT/SIGTERM

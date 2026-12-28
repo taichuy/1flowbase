@@ -73,7 +73,7 @@ test('positive duration, serial whole cycles and sticky failure', async () => {
   for (const bad of ['0', '-1', 'NaN', 'Infinity', '']) assert.throws(() => duration(bad));
   let now = 0, active = false;
   const stats = {};
-  await iterate(stats, 9, async () => {
+  await iterate(stats, 10, async () => {
     assert.equal(active, false);
     active = true;
     await Promise.resolve();
@@ -83,17 +83,17 @@ test('positive duration, serial whole cycles and sticky failure', async () => {
   }, () => now);
   assert.equal(stats.cycles, 2);
   assert.equal(stats.failed, 1);
-  assert.equal(stats.passed, 15);
+  assert.equal(stats.passed, 17);
 });
 
 test('aggregation rejects missing evidence, extra upstream calls and incomplete cleanup', async () => {
   const { passed } = require('../run.cjs');
   let clock = 0;
-  const stats = { durationMs: 1, cleanup: { owner: true, mock: true }, upstream: { requests: 8, rejected: 0 } };
+  const stats = { durationMs: 1, cleanup: { owner: true, mock: true }, upstream: { requests: 9, rejected: 0 } };
   await iterate(stats, 1, async () => ({ id: `resp-${++clock}`, answer: 'reply' }), () => clock);
   assert.equal(passed(stats), true);
   for (const patch of [{ scenarios: {} }, { interrupted: true }, { elapsedMs: 0 }, { failed: 1 },
-    { cleanup: { mock: true } }, { upstream: { requests: 9, rejected: 0 } }]) {
+    { cleanup: { mock: true } }, { upstream: { requests: 10, rejected: 0 } }]) {
     assert.equal(passed({ ...stats, ...patch }), false);
   }
 });
@@ -146,4 +146,17 @@ test('incremental replay requires the previous user, answer, and new query in or
   assert.equal(observed.length, 2);
   assert.equal(observed[0].body.previous_response_id, undefined);
   assert.equal(observed[1].body.previous_response_id, reply.id);
+});
+
+test('Claude non-stream retry requires a complete Messages JSON answer for this turn', () => {
+  const c = cases('seed').find(c => c.route === 'messages' && c.body.stream === false);
+  assert.ok(c);
+  const { checkReply } = require('../conversion.cjs');
+  const reply = { type: 'message', role: 'assistant', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' };
+  checkReply(c, reply, 'ok');
+  for (const bad of [[reply], { ...reply, stop_reason: null }, { ...reply, role: 'user' },
+    { ...reply, content: [{ type: 'thinking', thinking: 'ok' }] }]) {
+    assert.throws(() => checkReply(c, bad, 'ok'));
+  }
+  assert.throws(() => checkReply(c, reply, 'stale'));
 });

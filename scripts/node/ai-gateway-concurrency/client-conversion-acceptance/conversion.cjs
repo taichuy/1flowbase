@@ -12,7 +12,7 @@ function cases(seed) {
   const output = `found-${seed}`;
   const inline = (role, text) => ({ type: 'message', id: `msg_${role}_${seed}`, role,
     content: [{ type: 'input_text', text }] });
-  return [
+  const turns = [
     ...[false, true].map(added => ({ name: added ? 'messages-added' : 'messages-eager', route: 'messages',
       visible: added ? ['ToolSearch', 'Glob'] : ['ToolSearch'], body: {
         ...common, model: `${model}[1m]`, max_tokens: 512, thinking: { type: 'adaptive' }, output_config: { effort: 'high' },
@@ -43,6 +43,9 @@ function cases(seed) {
       body: { ...common, store: false, reasoning: { effort: 'high' },
         input: [resume ? { role: 'user', content: `recall-${seed}` } : user] } })),
   ];
+  // Claude may retry a failed SSE turn with the same payload in blocking mode.
+  const eager = turns[0];
+  return [...turns, { ...eager, name: 'messages-blocking', body: { ...eager.body, stream: false } }];
 }
 
 function bindPredecessor(c, previous) {
@@ -120,4 +123,12 @@ function checkStream({ route }, events, expected) {
       .filter(p => p.type === 'output_text').map(p => p.text).join(''), expected);
   }
 }
-module.exports = { cases, checkWire, checkStream, bindPredecessor };
+function checkReply(c, reply, expected) {
+  if (c.body.stream) return checkStream(c, reply, expected);
+  assert.equal(c.route, 'messages');
+  assert.equal(reply.type, 'message');
+  assert.equal(reply.role, 'assistant');
+  assert.equal(reply.stop_reason, 'end_turn');
+  assert.equal(reply.content.filter(b => b.type === 'text').map(b => b.text).join(''), expected);
+}
+module.exports = { cases, checkWire, checkStream, checkReply, bindPredecessor };

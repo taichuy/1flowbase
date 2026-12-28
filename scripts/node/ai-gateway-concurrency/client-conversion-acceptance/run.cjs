@@ -8,7 +8,7 @@ const { once } = require('node:events');
 const { decodeSseChunks } = require('../protocol-oracle/decoder');
 const { collectGatewayFrames } = require('../workflow-contract/gateway-websocket');
 const { createOwnedGateway } = require('../native-recovery-acceptance/gateway-owner.cjs');
-const { cases, checkWire, checkStream, bindPredecessor } = require('./conversion.cjs');
+const { cases, checkWire, checkReply, bindPredecessor } = require('./conversion.cjs');
 
 function duration(value = '1800') {
   const ms = Number(value) * 1000;
@@ -79,8 +79,8 @@ async function startMock(stats) {
         if (active.count !== 1 || !active.wire) throw new Error(stage);
         stage = 'provider projection';
         checkWire(c, active.wire, model);
-        stage = 'client stream';
-        checkStream(c, events, active.answer);
+        stage = 'client response';
+        checkReply(c, events, active.answer);
         if (c.session) return { id: events.at(-1).response.id, answer: active.answer };
       } catch (error) {
         // Never persist headers, response bodies, service errors or session credentials.
@@ -116,9 +116,14 @@ async function send({ route, body, ws, session }, gateway) {
   }
   const res = await fetch(`${gateway.base_url}/v1/${route}`, {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(60000),
-    headers: { ...headers, 'content-type': 'application/json', accept: 'text/event-stream' },
+    headers: { ...headers, 'content-type': 'application/json', accept: body.stream ? 'text/event-stream' : 'application/json' },
     body: JSON.stringify(body),
   });
+  if (!body.stream) {
+    if (res.status === 200 && /^application\/json\b/i.test(res.headers.get('content-type'))) return res.json();
+    await res.body?.cancel();
+    throw Object.assign(new Error('Expected JSON'), { stage: `HTTP ${res.status} not JSON` });
+  }
   if (res.status !== 200 || !/^text\/event-stream\b/i.test(res.headers.get('content-type'))) {
     await res.body?.cancel();
     throw Object.assign(new Error('Expected SSE'), { stage: `HTTP ${res.status} not SSE` });
