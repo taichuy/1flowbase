@@ -16,20 +16,26 @@ const { installProvider, createProviderInstance, createPublishedApplication } = 
 const { openTemporaryOwnerSession } = req('page-debug/auth.js');
 const { persistServiceLogs } = req('ai-gateway-concurrency/gateway-fixture/service-logs.js');
 
-async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
-  upstreamApiKey = 'fixture-openai-token', pluginPackage = PACKAGE,
-  deepseekModel, additionalPluginPackages = [], responsesTransportPolicy = 'force_websocket' }) {
+function loopbackUpstream(upstreamBaseUrl) {
   const upstream = new URL(upstreamBaseUrl);
   if (upstream.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(upstream.hostname)
       || upstream.username || upstream.password || upstream.search || upstream.hash || upstream.pathname !== '/') {
     throw new Error('upstreamBaseUrl must be a plain HTTP loopback mock origin');
   }
+  return upstream;
+}
+
+async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
+  upstreamApiKey = 'fixture-openai-token', pluginPackage = PACKAGE,
+  deepseekModel, additionalPluginPackages = [], bootstrapTargets, responsesTransportPolicy = 'force_websocket' }) {
+  const upstream = loopbackUpstream(upstreamBaseUrl);
   if (!path.isAbsolute(artifactRoot)) throw new Error('artifactRoot must be absolute');
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'native409-repro-'));
   const account = `native409_${crypto.randomBytes(8).toString('hex')}`;
   const password = `Fixture-${crypto.randomBytes(20).toString('base64url')}`;
   const masterKey = crypto.randomBytes(32).toString('base64url');
   let database, service, session, published;
+  const bootstrapSecrets = [];
   let closed = false;
   const close = async () => {
     if (closed) return;
@@ -40,7 +46,7 @@ async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
     try {
       persistServiceLogs({ artifactRoot, services: { 'api-server': service },
         secrets: [password, masterKey, database?.url, session?.cookie, session?.csrfToken,
-          published?.api_key, upstreamApiKey].filter(Boolean) });
+          published?.api_key, upstreamApiKey, ...bootstrapSecrets].filter(Boolean) });
     } catch (error) { errors.push(error); }
     try { await stopOwned(service); } catch (error) { errors.push(error); }
     if (service?.child?.exitCode === null && service.child.signalCode === null) {
@@ -79,6 +85,10 @@ async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
     session = await openTemporaryOwnerSession({ apiBaseUrl: baseUrl, account, password });
     const client = new OwnerHttpClient(baseUrl);
     client.attachSession(session.cookie, session.csrfToken);
+    if (bootstrapTargets) {
+      const targets = await bootstrapTargets(client, baseUrl, upstream.origin, bootstrapSecrets);
+      return { targets, gatewayPid: service.child.pid, databaseName: database.name, close };
+    }
     const model = deepseekModel ? 'deepseek-4.1f' : 'gpt-6-luna';
     if (deepseekModel) {
       const installation = await installProvider(client, pluginPackage, 'deepseek');
@@ -140,4 +150,4 @@ async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
   }
 }
 
-module.exports = { createOwnedGateway };
+module.exports = { createOwnedGateway, loopbackUpstream };

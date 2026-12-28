@@ -24,7 +24,6 @@ async function installProvider(client, archivePath, expectedProviderCode) {
 }
 
 async function createProviderInstance(client, installation, upstreamBaseUrl, model, ordinal = 1, apiKey) {
-  const fixtureSuffix = crypto.randomBytes(5).toString('hex');
   const providerBaseUrl = installation.provider_code === 'openai'
     ? `${upstreamBaseUrl}/v1`
     : upstreamBaseUrl;
@@ -34,6 +33,12 @@ async function createProviderInstance(client, installation, upstreamBaseUrl, mod
     validate_model: false,
   };
   if (installation.provider_code === 'openai') config.transport_mode = 'http_sse';
+  const data = await createConfiguredInstance(client, installation, model, config, ordinal);
+  return { ...installation, provider_instance_id: data.id, model };
+}
+
+async function createConfiguredInstance(client, installation, model, config, ordinal = 1) {
+  const fixtureSuffix = crypto.randomBytes(5).toString('hex');
   const { data } = await client.write(
     '/api/console/settings/model-providers/instances',
     'POST',
@@ -53,7 +58,7 @@ async function createProviderInstance(client, installation, upstreamBaseUrl, mod
     }
   );
   if (typeof data?.id !== 'string') throw new Error('provider instance response omitted id');
-  return { ...installation, provider_instance_id: data.id, model };
+  return data;
 }
 
 function configureDraft(document, provider, publicModel) {
@@ -97,7 +102,7 @@ function configureDraft(document, provider, publicModel) {
   return document;
 }
 
-async function createPublishedApplication(client, provider, publicModel, ordinal = 1) {
+async function createPublishedApplication(client, provider, publicModel, ordinal = 1, secrets) {
   const suffix = crypto.randomBytes(5).toString('hex');
   const created = await client.write('/api/console/applications', 'POST', {
     application_type: 'agent_flow',
@@ -120,6 +125,7 @@ async function createPublishedApplication(client, provider, publicModel, ordinal
     throw new Error('application API key response omitted id or token');
   }
 
+  secrets?.push(key.data.token);
   const orchestration = await client.read(`/api/console/applications/${applicationId}/orchestration`);
   const document = configureDraft(orchestration.data?.draft?.document, provider, publicModel);
   await client.write(`/api/console/applications/${applicationId}/orchestration/draft`, 'PUT', {
@@ -198,4 +204,4 @@ async function bootstrapGateway(client, options) {
   };
 }
 
-module.exports = { bootstrapGateway, configureDraft, createProviderInstance, createPublishedApplication, installProvider };
+module.exports = { bootstrapGateway, configureDraft, createConfiguredInstance, createProviderInstance, createPublishedApplication, installProvider };
