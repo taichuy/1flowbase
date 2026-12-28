@@ -1128,6 +1128,17 @@ async fn file_routes_reject_upload_and_read_without_persisted_scope_grant() {
         .to_string();
 
     revoke_model_grant(&database_url, &file_model_id, &workspace_id).await;
+    assert_eq!(
+        upload_links::mint(
+            &app,
+            &root_cookie,
+            &root_csrf,
+            json!({"file_table_id":file_table_id})
+        )
+        .await
+        .status(),
+        StatusCode::FORBIDDEN
+    );
     let blocked_upload_boundary = "----1flowbase-file-upload-blocked";
     let blocked_upload = app
         .clone()
@@ -1210,3 +1221,6 @@ async fn file_upload_requires_workspace_session_context() {
 
 #[path = "file_management_routes/storage_settings.rs"]
 mod storage_settings;
+
+#[path = "file_management_routes/upload_links.rs"]
+mod upload_links;

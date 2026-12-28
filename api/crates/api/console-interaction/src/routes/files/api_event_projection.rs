@@ -40,6 +40,13 @@ impl ApiInput for BusinessFilesInput {
             } => {
                 json!({"body":event::to_value(&ImportEvent { file_table_id, file:RemoteFileEvent { file_id:&file.file_id, mime_type:&file.mime_type, file_name:&file.file_name } })?})
             }
+            Self::CreateUploadLink {
+                file_table_id,
+                expires_in_seconds,
+                ..
+            } => {
+                json!({"body":{"file_table_id":file_table_id,"expires_in_seconds":expires_in_seconds}})
+            }
             Self::CreateShareLink {
                 file_table_id,
                 record_id,
@@ -59,8 +66,11 @@ impl ApiInput for BusinessFilesInput {
 }
 impl ApiOutput for BusinessFilesOutput {
     fn document_output_schema(operation: &ApiOperationContext) -> Option<Value> {
-        (operation.interface_id == "files.access_links.create")
-            .then(event::schema::<ShareLinkEvent<'static>>)
+        matches!(
+            operation.interface_id.as_str(),
+            "files.access_links.create" | "files.upload_links.create"
+        )
+        .then(event::schema::<ShareLinkEvent<'static>>)
     }
     fn document_output_unavailable(
         operation: &ApiOperationContext,
@@ -72,6 +82,9 @@ impl ApiOutput for BusinessFilesOutput {
         match self {
             Self::Uploaded(value) => event::to_value(value),
             Self::Content(_) => Err(Arc::from("owned file stream is not a JSON event result")),
+            Self::UploadLink(value) => event::to_value(&ShareLinkEvent {
+                expires_at: &value.expires_at,
+            }),
             Self::ShareLink(value) => event::to_value(&ShareLinkEvent {
                 expires_at: &value.expires_at,
             }),

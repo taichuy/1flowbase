@@ -385,6 +385,7 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "notifications.messages.read" => Some("Mark my notification read"),
         "notifications.messages.read_all" => Some("Mark all my notifications read"),
 
+        "files.upload_links.create" => Some("Create a single-use file upload link"),
         "files.access_links.create" => Some("Create a temporary public file link"),
         "applications.logs.otlp.export" => Some("OTLP JSON file"),
         "applications.logs.otlp.import" => Some("OTLP JSON facts"),
@@ -675,6 +676,7 @@ pub(super) fn compile_console_interface_metadata(
             "notifications.messages.read" => "Mark only the authenticated recipient message read, preserving the original read timestamp on repeated calls.".to_owned(),
             "notifications.messages.read_all" => "Mark all unread messages of the authenticated recipient in the current workspace read.".to_owned(),
 
+            "files.upload_links.create" => "Authorize one multipart file upload to the selected or default file table using the caller's current create permission.".to_owned(),
             "files.access_links.create" => "Check the current caller file record read permission and create an ephemeral, time-limited link usable without login. Does not modify the stored stable access path.".to_owned(),
             "get_current_run_context" => "Resolve client-declared MCP thread and turn metadata against readable log applications in the current workspace. Return explicit missing, invalid, conflicting, absent or ambiguous states without guessing a run identity.".to_owned(),
             "applications.runtime.record.conversation.messages.list" | "list_record_conversation_messages" => "Read the latest five main-session turns initially. Normalize child anchors to their canonical main conversation. Page older or newer main turns with before/after cursors bound to this authorized conversation; child and foreign cursors are rejected. Return projected user and final assistant messages, native system context when available, and each real record trajectory locator. Imported turns include recorded system, developer and context messages in event order only when instruction access is granted. Subagent events are available through the canonical conversation timeline with their original provenance.".to_owned(),

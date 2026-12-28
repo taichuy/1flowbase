@@ -27,7 +27,7 @@ impl FileAccessKey {
     }
 }
 
-fn hex_digest(token: &str) -> String {
+pub(super) fn hex_digest(token: &str) -> String {
     format!(
         "{:x}",
         base16ct::HexDisplay(&Sha256::digest(token.as_bytes()))

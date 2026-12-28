@@ -1,4 +1,4 @@
-//! Client-declared correlation only; authentication and log visibility remain independent.
+//! Client-declared correlation and explicit endpoint origin; authentication and log visibility remain independent.
 use std::future::Future;
 
 use axum::http::HeaderMap;
@@ -6,6 +6,7 @@ use serde_json::Value;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct McpClientContext {
+    pub explicit_origin: Option<String>,
     pub thread_id: Option<String>,
     pub turn_id: Option<String>,
     pub session_id: Option<String>,
@@ -54,7 +55,7 @@ fn parse(meta: Option<&Value>, headers: &HeaderMap) -> Result<McpClientContext, 
         thread_id: identity(&["threadId", "thread_id"])?,
         turn_id: identity(&["turnId", "turn_id"])?,
         session_id: identity(&["sessionId", "session_id"])?,
-        error: None,
+        ..Default::default()
     })
 }
 

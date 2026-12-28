@@ -876,6 +876,7 @@ pub(crate) fn production_interface_contributions(
             "api-server.console-business-files",
             &[
                 "files.upload",
+                "files.upload_links.create",
                 "files.import_remote",
                 "files.content.download",
                 "files.access_links.create",
@@ -891,7 +892,10 @@ pub(crate) fn production_interface_contributions(
         ),
         InterfaceRegistryContribution::new(
             "api-server.temporary-files",
-            &["public.files.temporary.read"],
+            &[
+                "public.files.temporary.read",
+                "public.files.temporary.upload",
+            ],
             &["api-server.temporary-files"],
             crate::routes::files::public::compile_registry(state)?,
         ),

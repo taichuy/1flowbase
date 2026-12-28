@@ -852,3 +852,6 @@ async fn generic_oauth_client_authorizes_with_api_key_and_invokes_mcp() {
         StatusCode::OK
     );
 }
+
+#[path = "mcp_oauth_routes/upload_links.rs"]
+mod upload_links;
