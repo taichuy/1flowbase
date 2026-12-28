@@ -987,6 +987,7 @@ async fn load_previous_response_context_for_actor(
             ))
         })?;
     Ok(Some(LoadedOpenAiPreviousResponseContext {
+        status: context.status,
         flow_run_id: context.flow_run_id,
         session_identity: provider_continuation
             .as_ref()
@@ -1017,6 +1018,7 @@ fn ensure_previous_response_is_usable(
 }
 
 struct LoadedOpenAiPreviousResponseContext {
+    status: domain::FlowRunStatus,
     flow_run_id: Uuid,
     session_identity: Option<String>,
     translation: OpenAiPreviousResponseContext,

@@ -208,6 +208,37 @@ async fn semantic_cursor_producer_persists_discoverable_tool_round() {
         .history
         .clone()
         .expect("full producer persisted compact proof");
+    let mapped = |key, user, proof| {
+        store.load_mapped_responses_inputs(
+            seeded.workspace_id,
+            seeded.application_id,
+            key,
+            user,
+            first_run.id,
+            &first_id,
+            proof,
+        )
+    };
+    assert_eq!(
+        mapped(key, seeded.actor_user_id, &original_proof)
+            .await
+            .unwrap(),
+        Some((vec![], "first".to_owned()))
+    );
+    assert!(mapped(Uuid::nil(), seeded.actor_user_id, &original_proof)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(mapped(key, Uuid::nil(), &original_proof)
+        .await
+        .unwrap()
+        .is_none());
+    let mut stale = original_proof.clone();
+    stale.item_count += 1;
+    assert!(mapped(key, seeded.actor_user_id, &stale)
+        .await
+        .unwrap()
+        .is_none());
     let second = translate_response_request_with_context_and_previous(
         json!({"model":"1flowbase","previous_response_id":first_id,"input":[{"role":"user","content":"use child"}],"tools":tools}),
         OpenAiResponsesRequestContext::responses(),

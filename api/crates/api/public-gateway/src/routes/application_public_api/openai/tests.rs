@@ -809,3 +809,60 @@ fn d2_ac_004_openai_blocking_terminal_status_matrix() {
 }
 #[path = "tests/blocking_projection.rs"]
 mod blocking_projection;
+
+#[test]
+fn mapped_incremental_response_keeps_prior_inputs_before_answer_and_current_history() {
+    let id = response_id_from_run_id(Uuid::now_v7());
+    let mut next = translate_response_request_with_context_and_previous(
+        json!({"model":"mapped", "previous_response_id":id, "input":[
+            {"role":"user","content":"extra"}, {"role":"user","content":"which key?"}
+        ]}),
+        OpenAiResponsesRequestContext::responses(),
+        Some(OpenAiPreviousResponseContext {
+            response_id: id,
+            provider_continuation: None,
+            external_user: None,
+            external_conversation_id: None,
+            history: Some(domain::orchestration::ResponsesHistoryProof {
+                version: 3,
+                item_count: 4,
+                digest: "a".repeat(64),
+            }),
+            answer: Some("noted".into()),
+        }),
+    )
+    .unwrap()
+    .request;
+    assert!(next.metadata.take_provider_transport_payload().is_none());
+    let older = vec![
+        json!({"role":"user","content":"hello"}),
+        json!({"role":"assistant","content":"hi"}),
+    ];
+    let mut expected = older.clone();
+    expected.extend([
+        json!({"role":"user","content":"key: 123"}),
+        json!({"role":"assistant","content":"noted"}),
+        json!({"role":"user","content":"extra"}),
+    ]);
+    response_dispatch::prepend_mapped_inputs(&mut next.history, older, "key: 123".into());
+    assert_eq!(next.history, expected);
+    assert_eq!(next.query, "which key?");
+    use control_plane::application_public_api::{
+        mapping::ApplicationApiMappingConfig, native::NativeInputMapper,
+    };
+    let mapped =
+        NativeInputMapper::map(&next, &ApplicationApiMappingConfig::default_native()).unwrap();
+    assert_eq!(
+        mapped.node_input_payload["node-start"]["history"],
+        json!(expected)
+    );
+}
+
+#[test]
+fn mapped_query_already_in_content_blocks_is_not_repeated() {
+    let rich =
+        json!({"role":"user","content":"key", "content_blocks":[{"type":"text","text":"key"}]});
+    let mut history = vec![];
+    response_dispatch::prepend_mapped_inputs(&mut history, vec![rich.clone()], "key".into());
+    assert_eq!(history, vec![rich]);
+}
