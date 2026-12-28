@@ -37,6 +37,7 @@ test('tool history, explicit empty reasoning, inline ids and effort cannot silen
     wire.model = 'real';
     if (wire.input) {
       const [dev, user, trace, call, result] = wire.input;
+      assert.ok(result.id && result.id !== result.call_id, "tool result delivery ID must exercise compact replay");
       for (const item of [dev, user]) assert.ok(item.id && item.content[0].type === 'input_text');
       wire.messages = [{ role: 'system', content: dev.content[0].text }, { role: 'user', content: user.content[0].text },
         { role: 'assistant', reasoning_content: trace.content[0].text, tool_calls: [{ type: 'function', id: call.call_id, function: { name: call.name, arguments: call.arguments } }] },

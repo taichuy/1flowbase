@@ -36,7 +36,7 @@ function cases(seed) {
           { type: 'reasoning', id: `rs_${seed}`, summary: [], encrypted_content: null,
             content: [{ type: 'reasoning_text', text: `trace-${seed}` }] },
           { type: 'function_call', id: `fc_${seed}`, status: 'completed', call_id, ...fn },
-          { type: 'function_call_output', call_id, output }],
+          { type: 'function_call_output', id: `fco_${seed}`, call_id, output }],
       } })),
   ];
 }
