@@ -142,6 +142,7 @@ pub(crate) async fn runtime_internal_tool_invoker_factory(
                 state.infrastructure.cache_store(),
                 state.provider_secret_master_key.clone(),
             )
+            .with_observation(state.extension_boot_snapshot.as_ref())
             .with_console_workspace_gate(
                 state.bootstrap_workspace_id,
                 state.console_operation_registry.inventory(),
@@ -578,11 +579,11 @@ fn configured_ingress(
         openapi_document,
     )
     .expect("external endpoint catalog must publish before router construction");
-    configured_http_router(router, config)
+    configured_http_router(router, config, state)
 }
 
-fn configured_http_router(router: Router, config: &ApiConfig) -> Router {
-    router
+fn configured_http_router(router: Router, config: &ApiConfig, state: &Arc<ApiState>) -> Router {
+    api_host_kernel::request_observation::attach(router, state, "taichuy", "request-logger")
         .layer(axum_middleware::from_fn(
             api_host_kernel::middleware::response_compression::compress_bounded_http_response,
         ))

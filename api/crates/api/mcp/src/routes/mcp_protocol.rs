@@ -97,6 +97,9 @@ async fn handle_mcp_request(
     headers: HeaderMap,
     request: Result<Json<JsonRpcRequest>, JsonRejection>,
 ) -> Result<(StatusCode, Json<JsonRpcResponse>), ApiError> {
+    if let Ok(Json(r)) = &request {
+        api_host_kernel::request_observation::identify_mcp(&r.method, &r.params);
+    }
     let mut origins = url::form_urlencoded::parse(uri.query().unwrap_or_default().as_bytes())
         .filter(|(name, _)| name == "origin");
     let explicit = origins
@@ -484,8 +487,19 @@ fn bounded_jsonrpc_response(
 ) -> (StatusCode, Json<JsonRpcResponse>) {
     if response_envelope_bytes(&response).is_some_and(|bytes| bytes <= JSON_RPC_RESPONSE_MAX_BYTES)
     {
+        if response.error.is_some()
+            || response
+                .result
+                .as_ref()
+                .and_then(|r| r.get("isError"))
+                .and_then(Value::as_bool)
+                == Some(true)
+        {
+            api_host_kernel::request_observation::fail_mcp();
+        }
         return (status, Json(response));
     }
+    api_host_kernel::request_observation::fail_mcp();
     (
         StatusCode::OK,
         Json(JsonRpcResponse {

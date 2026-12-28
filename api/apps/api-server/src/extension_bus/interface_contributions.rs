@@ -278,6 +278,7 @@ pub(crate) fn production_interface_contributions(
             state.infrastructure.cache_store(),
             state.provider_secret_master_key.clone(),
         )
+        .with_observation(state.extension_boot_snapshot.as_ref())
         .with_console_workspace_gate(
             state.bootstrap_workspace_id,
             state.console_operation_registry.inventory(),
