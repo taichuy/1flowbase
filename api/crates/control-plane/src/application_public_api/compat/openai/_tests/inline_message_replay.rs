@@ -497,3 +497,41 @@ fn native_request_or_sibling_keeps_complete_inline_messages_byte_equivalent() {
         json!({"type": "unknown_native_item", "id": "opaque-sibling", "provider_extension": {"retain": true}}));
     assert_native_replay(body);
 }
+
+#[test]
+fn codex_inline_input_ids_do_not_require_provider_storage() {
+    for role in ["developer", "user", "system"] {
+        let mut item = json!({"type":"message","id":"msg_client","role":role,
+            "content":[{"type":"input_text","text":"inline"}]});
+        let mut with_id = translate_response_request(message_request(item.clone())).unwrap();
+        assert_eq!(
+            with_id.request.metadata.responses_transport_requirement(),
+            ResponsesTransportRequirement::SemanticCompatible
+        );
+        assert!(with_id
+            .request
+            .metadata
+            .take_provider_transport_payload()
+            .is_none());
+        assert!(with_id
+            .report
+            .has_decision("$.input[1].id", TranslationDecisionKind::Dropped));
+        item.as_object_mut().unwrap().remove("id");
+        let plain = translate_response_request(message_request(item)).unwrap();
+        assert_eq!(with_id.request.history, plain.request.history);
+        assert_eq!(with_id.request.query, plain.request.query);
+        assert_eq!(with_id.request.system, plain.request.system);
+    }
+    for extra in [
+        json!({"id":""}),
+        json!({"id":"ref","status":"in_progress"}),
+        json!({"id":"ref","content":[]}),
+        json!({"id":"ref","provider_extension":true}),
+    ] {
+        let mut item = json!({"type":"message","role":"developer","content":[{"type":"input_text","text":"inline"}]});
+        item.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        assert_native_replay(message_request(item));
+    }
+}

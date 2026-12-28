@@ -402,7 +402,7 @@ fn validate_responses_items(
                 TranslationSafeRepresentation::Present,
             );
         }
-        let complete_inline_message = responses_complete_inline_assistant_message(object);
+        let complete_inline_message = responses_complete_inline_message(object);
         let unknown_fields = object
             .keys()
             .filter(|field| {
@@ -430,7 +430,7 @@ fn validate_responses_items(
                         &format!("{item_path}.{field}"),
                         None,
                         TranslationDecisionKind::Dropped,
-                        Some("complete inline assistant delivery metadata has no Native message semantic"),
+                        Some("complete inline message delivery metadata has no Native message semantic"),
                         TranslationSafeRepresentation::Redacted,
                     );
                 }

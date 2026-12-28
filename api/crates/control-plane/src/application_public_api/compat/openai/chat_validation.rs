@@ -687,10 +687,14 @@ pub(super) fn responses_input_requires_native_passthrough(input: &Value) -> bool
 
 // Complete inline text owns its replay content. Delivery metadata does not imply a
 // persisted-item lookup; share this boundary with semantic message validation.
-pub(super) fn responses_complete_inline_assistant_message(item: &Map<String, Value>) -> bool {
+pub(super) fn responses_complete_inline_message(item: &Map<String, Value>) -> bool {
+    let assistant = match item.get("role").and_then(Value::as_str) {
+        Some("assistant") => true,
+        Some("user" | "developer" | "system") => false,
+        _ => return false,
+    };
     item.get("type")
         .is_none_or(|kind| kind.as_str() == Some("message"))
-        && item.get("role").and_then(Value::as_str) == Some("assistant")
         && item.keys().all(|field| {
             matches!(
                 field.as_str(),
@@ -702,7 +706,7 @@ pub(super) fn responses_complete_inline_assistant_message(item: &Map<String, Val
             .is_none_or(|id| id.as_str().is_some_and(|id| !id.trim().is_empty()))
         && item
             .get("status")
-            .is_none_or(|status| status.as_str() == Some("completed"))
+            .is_none_or(|status| assistant && status.as_str() == Some("completed"))
         && item.get("content").is_some_and(|content| match content {
             Value::String(_) => true,
             Value::Array(parts) => {
@@ -712,7 +716,8 @@ pub(super) fn responses_complete_inline_assistant_message(item: &Map<String, Val
                             return false;
                         };
                         let kind = part.get("type").and_then(Value::as_str);
-                        matches!(kind, Some("text" | "input_text" | "output_text"))
+                        (matches!(kind, Some("text" | "input_text"))
+                            || (assistant && kind == Some("output_text")))
                             && part.get("text").is_some_and(Value::is_string)
                             && part.iter().all(|(field, value)| {
                                 matches!(field.as_str(), "type" | "text")
@@ -739,7 +744,7 @@ pub(super) fn responses_input_item_requires_native_passthrough(item: &Value) -> 
     };
     match item.get("type").and_then(Value::as_str) {
         None | Some("message") => {
-            let complete_inline_message = responses_complete_inline_assistant_message(item);
+            let complete_inline_message = responses_complete_inline_message(item);
             item.keys().any(|field| {
                 !matches!(field.as_str(), "type" | "role" | "content")
                     && !(complete_inline_message && matches!(field.as_str(), "id" | "status"))
