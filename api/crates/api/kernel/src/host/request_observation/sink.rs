@@ -108,15 +108,7 @@ impl Destination {
                 filters: vec![filter(Cmp::Equal, "settings")],
             }])
             .await?;
-        Ok(match rows.pop() {
-            Some(ResultRow::OptionalRow { row: Some(mut row) }) => {
-                match row.values.remove("definition") {
-                    Some(Data::Json(v)) => Policy::compile(v),
-                    _ => None,
-                }
-            }
-            _ => None,
-        })
+        Ok(resolve_loaded_policy(rows.pop()))
     }
     async fn publish(
         &mut self,
@@ -287,4 +279,23 @@ pub(super) async fn run(
         }
     }
     shared.replace(None);
+}
+
+pub(super) fn resolve_loaded_policy(row: Option<ResultRow>) -> Option<Policy> {
+    match row {
+        Some(ResultRow::OptionalRow { row: Some(mut row) }) => {
+            match row.values.remove("definition") {
+                Some(Data::Json(v)) => Policy::compile(v),
+                _ => None,
+            }
+        }
+        Some(ResultRow::OptionalRow { row: None }) => Policy::compile(serde_json::json!({
+            "enabled": true,
+            "debug": false,
+            "filter_mode": "all",
+            "allowlist": [],
+            "denylist": []
+        })),
+        _ => None,
+    }
 }

@@ -481,3 +481,7 @@ async function waitForBundle(promise: Promise<unknown>) {
   await promise;
   await Promise.resolve();
 }
+
+test('loads the pricing drawer dictionary on direct model pricing entry', () => {
+  expect(applicationNamespacesForPath('/settings/model-providers/pricing')).toContain('settingsBilling');
+});
