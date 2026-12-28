@@ -10,12 +10,12 @@ function cases(seed) {
   const fn = { name: 'probe', arguments: JSON.stringify({ key: seed }) };
   const tool = { name: fn.name, description: 'Synthetic lookup', parameters: schema };
   const output = `found-${seed}`;
-  const inline = (role, text) => ({ type: 'message', id: `msg_${role}_${seed}`, status: 'completed', role,
+  const inline = (role, text) => ({ type: 'message', id: `msg_${role}_${seed}`, role,
     content: [{ type: 'input_text', text }] });
   return [
     ...[false, true].map(added => ({ name: added ? 'messages-added' : 'messages-eager', route: 'messages',
       visible: added ? ['ToolSearch', 'Glob'] : ['ToolSearch'], body: {
-        ...common, model: `${model}[1m]`, max_tokens: 512,
+        ...common, model: `${model}[1m]`, max_tokens: 512, thinking: { type: 'adaptive' }, output_config: { effort: 'high' },
         tools: [{ name: 'ToolSearch', input_schema: schema },
           ...['DeferredToolPlaceholder', 'Glob'].map(name => ({ name, defer_loading: true, input_schema: schema }))],
         messages: [user, ...added ? [{ role: 'system', content: [
@@ -33,6 +33,8 @@ function cases(seed) {
     ...[false, true].map(ws => ({ name: ws ? 'responses-ws' : 'responses-sse', route: 'responses', ws,
       body: { ...common, store: false, reasoning: { effort: 'high' }, tools: [{ type: 'function', ...tool }],
         input: [inline('developer', `policy-${seed}`), inline('user', user.content),
+          { type: 'reasoning', id: `rs_${seed}`, summary: [], encrypted_content: null,
+            content: [{ type: 'reasoning_text', text: `trace-${seed}` }] },
           { type: 'function_call', id: `fc_${seed}`, status: 'completed', call_id, ...fn },
           { type: 'function_call_output', call_id, output }],
       } })),
@@ -46,12 +48,12 @@ function checkWire({ body, visible }, wire, modelId) {
   const hasText = (role, text) => messages.some(m => m.role === role &&
     (typeof m.content === 'string' ? m.content.includes(text) : m.content?.some(p => p.text?.includes(text))));
   assert.ok(hasText('user', body.input?.[1].content[0].text ?? body.messages[0].content), 'user input');
+  assert.equal(wire.reasoning_effort, 'high', 'high effort');
   if (visible) {
     assert.deepEqual(wire.tools.map(t => t.function.name).sort(), [...visible].sort(), 'exact visible tools');
     return;
   }
-  assert.equal(wire.reasoning_effort, 'high', 'high effort');
-  const call = body.input?.[2] ?? body.messages[1].tool_calls[0];
+  const call = body.input?.[3] ?? body.messages[1].tool_calls[0];
   const id = call.call_id ?? call.id;
   const index = messages.findIndex(m => m.role === 'assistant' && m.tool_calls?.some(t => t.id === id));
   assert.ok(index >= 0, 'assistant tool call');
@@ -62,8 +64,9 @@ function checkWire({ body, visible }, wire, modelId) {
   const result = messages[index + 1];
   assert.equal(result?.role, 'tool', 'adjacent tool result');
   assert.equal(result.tool_call_id, id, 'tool identity');
-  assert.equal(result.content, body.input?.[3].output ?? body.messages[2].content, 'tool output');
+  assert.equal(result.content, body.input?.[4].output ?? body.messages[2].content, 'tool output');
   if (body.input) {
+    assert.equal(assistant.reasoning_content, body.input[2].content[0].text, 'plaintext reasoning belongs to call');
     assert.ok(hasText('system', body.input[0].content[0].text), 'developer policy');
   } else {
     const reason = body.messages[1].reasoning_content;

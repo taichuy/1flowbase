@@ -146,7 +146,7 @@ async function run() {
   try {
     stats.durationMs = duration(process.env.GATE_DURATION_SECONDS);
     const pluginPackage = path.resolve(process.env.NRA_PLUGIN_PACKAGE ||
-      path.join(root, 'api/plugins/packages/deepseek/deepseek@0.1.39.1flowbasepkg'));
+      path.join(root, 'api/plugins/packages/deepseek/deepseek@0.1.40.1flowbasepkg'));
     fs.accessSync(pluginPackage, fs.constants.R_OK);
     stage = 'mock startup';
     mock = await startMock(stats);

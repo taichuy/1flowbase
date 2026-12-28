@@ -21,7 +21,7 @@ test('DeepSeek publication keeps alias separate and does not select OpenAI trans
 
 test('visible tools are exact before and after addition', () => {
   const [before, after] = cases('seed');
-  const wire = { model: 'real', stream: true, messages: [before.body.messages[0]],
+  const wire = { model: 'real', stream: true, reasoning_effort: 'high', messages: [before.body.messages[0]],
     tools: [{ type: 'function', function: { name: 'ToolSearch' } }] };
   checkWire(before, wire, 'real');
   assert.throws(() => checkWire(after, wire, 'real'));
@@ -36,10 +36,10 @@ test('tool history, explicit empty reasoning, inline ids and effort cannot silen
     const wire = structuredClone(c.body);
     wire.model = 'real';
     if (wire.input) {
-      const [dev, user, call, result] = wire.input;
+      const [dev, user, trace, call, result] = wire.input;
       for (const item of [dev, user]) assert.ok(item.id && item.content[0].type === 'input_text');
       wire.messages = [{ role: 'system', content: dev.content[0].text }, { role: 'user', content: user.content[0].text },
-        { role: 'assistant', tool_calls: [{ type: 'function', id: call.call_id, function: { name: call.name, arguments: call.arguments } }] },
+        { role: 'assistant', reasoning_content: trace.content[0].text, tool_calls: [{ type: 'function', id: call.call_id, function: { name: call.name, arguments: call.arguments } }] },
         { role: 'tool', tool_call_id: result.call_id, content: result.output }];
       wire.reasoning_effort = wire.reasoning.effort;
       delete wire.input;
@@ -107,4 +107,15 @@ test('Messages and Chat require both streamed answer and protocol-specific stop'
     assert.throws(() => checkStream({ route }, events.slice(0, -1), 'ok'));
     assert.throws(() => checkStream({ route }, events, 'stale'));
   }
+});
+
+test('latest client shapes cover Claude high and Codex plaintext reasoning replay', () => {
+  const [claude, , , , codex] = cases('seed');
+  assert.equal(claude.body.output_config?.effort, 'high');
+  assert.equal(claude.body.thinking?.type, 'adaptive');
+  assert.equal(claude.body.tools.at(-1).defer_loading, true);
+  assert.equal(codex.body.input[0].status, undefined);
+  assert.equal(codex.body.input[2].type, 'reasoning');
+  assert.ok(codex.body.input[2].id);
+  assert.equal(codex.body.input[2].content[0].type, 'reasoning_text');
 });

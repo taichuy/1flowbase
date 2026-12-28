@@ -5,7 +5,7 @@ Root/QA only, from the assembled checkout with the existing owned-gateway DB fix
 
 ```sh
 NRA_API_BINARY="$PWD/api/target/debug/api-server" \
-NRA_PLUGIN_PACKAGE=/home/taichuy/git/1flowbase/api/plugins/packages/deepseek/deepseek@0.1.39.1flowbasepkg \
+NRA_PLUGIN_PACKAGE="$PWD/api/plugins/packages/deepseek/deepseek@0.1.40.1flowbasepkg" \
   node scripts/node/ai-gateway-concurrency/client-conversion-acceptance/run.cjs
 ```
 
