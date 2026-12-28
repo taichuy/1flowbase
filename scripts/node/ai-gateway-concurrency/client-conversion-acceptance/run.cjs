@@ -100,12 +100,17 @@ async function startMock(stats) {
   };
 }
 
+// HTTP retries reuse the same fixture; transport-only flags are not WS event fields.
+function websocketCreate({ stream, background, ...request }) {
+  return { ...request, type: 'response.create' };
+}
+
 async function send({ route, body, ws, session }, gateway) {
   const headers = { authorization: gateway.authorization, 'session-id': session ?? randomUUID() };
   if (ws) {
     const frames = await collectGatewayFrames({ url: gateway.websocket_url,
       connect_headers: { ...headers, 'openai-beta': 'responses_websockets=2026-02-06' } }, randomUUID(), {
-      timeoutMs: 60000, probe: { payload: JSON.stringify({ ...body, type: 'response.create' }) },
+      timeoutMs: 60000, probe: { payload: JSON.stringify(websocketCreate(body)) },
     });
     return frames.map(frame => JSON.parse(Buffer.concat(frame).toString()));
   }
@@ -182,4 +187,4 @@ async function run() {
   }
 }
 if (require.main === module) run().catch(() => { console.error('Gate infrastructure failed'); process.exitCode = 1; });
-module.exports = { duration, iterate, passed, send };
+module.exports = { duration, iterate, passed, send, websocketCreate };

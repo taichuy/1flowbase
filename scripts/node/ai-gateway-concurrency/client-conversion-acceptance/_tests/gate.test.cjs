@@ -160,3 +160,13 @@ test('Claude non-stream retry requires a complete Messages JSON answer for this 
   }
   assert.throws(() => checkReply(c, reply, 'stale'));
 });
+
+test('Responses WebSocket creation uses only the delta, without HTTP flags or mutating SSE retry', () => {
+  const { websocketCreate } = require('../run.cjs');
+  const input = [{ role: 'user', content: 'What is the next number?' }];
+  const body = Object.freeze({ model: 'fixture', stream: true, background: false,
+    store: false, previous_response_id: 'resp_first', input });
+  assert.deepEqual(websocketCreate(body), { type: 'response.create', model: 'fixture',
+    store: false, previous_response_id: 'resp_first', input });
+  assert.equal(body.stream, true);
+});
