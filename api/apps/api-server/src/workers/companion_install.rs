@@ -2,7 +2,7 @@ use anyhow::Result;
 use control_plane::{
     application::{
         ApplicationArchiveApplication, ApplicationArchiveEntry, ApplicationArchiveService,
-        ImportApplicationArchiveCommand,
+        ImportApplicationArchiveCommand, PreviewApplicationArchiveCommand,
     },
     application_public_api::{
         mapping::ApplicationApiMappingConfig,
@@ -33,15 +33,21 @@ pub(super) async fn provision(
         "companion requires a root workspace installer"
     );
     let store = store.for_actor(actor);
-    let imported = ApplicationArchiveService::new(store.clone())
-        .import_archive(archive_command(actor_user_id, app))
+    let service = ApplicationArchiveService::new(store.clone());
+    let command = archive_command(actor_user_id, app);
+    let preview = service
+        .preview_archive(PreviewApplicationArchiveCommand {
+            actor_user_id,
+            entry: command.entry.clone(),
+            resources: command.resources.clone(),
+        })
         .await?;
     // Unlike editable archive imports, signed companions cannot publish placeholders.
     anyhow::ensure!(
-        imported.preview.unresolved_nodes.is_empty(),
+        preview.unresolved_nodes.is_empty(),
         "unresolved companion workflow nodes"
     );
-    let application_id = imported.application.id;
+    let application_id = service.import_archive(command).await?.application.id;
     let (publish, schedule) =
         activation_commands(actor_user_id, application_id, &app.cron, &app.input_payload);
     ApplicationPublicationService::new(store.clone())

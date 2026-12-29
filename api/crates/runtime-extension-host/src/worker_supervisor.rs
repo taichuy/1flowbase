@@ -114,11 +114,7 @@ pub(crate) fn spawn_worker(spec: WorkerSpawnSpec<'_>) -> io::Result<Worker> {
     let temp = WorkerTemp::create()?;
     let mut command = Command::new(spec.executable);
     command.env_clear();
-    for key in ["LANG", "LC_ALL", "TZ", "SSL_CERT_FILE", "SSL_CERT_DIR"] {
-        if let Some(value) = env::var_os(key) {
-            command.env(key, value);
-        }
-    }
+    configure_environment(&mut command, &temp, |key| env::var_os(key))?;
     command
         .env("TMPDIR", &temp.0)
         .env("1FLOWBASE_WORKER_PROTOCOL", spec.protocol)
@@ -156,4 +152,110 @@ pub(crate) fn spawn_worker(spec: WorkerSpawnSpec<'_>) -> io::Result<Worker> {
         child: command.spawn()?,
         _temp: temp,
     })
+}
+
+#[cfg(test)]
+#[test]
+fn worker_env_is_private_and_proxy_policy_is_explicit() {
+    let temp = WorkerTemp::create().unwrap();
+    let second = WorkerTemp::create().unwrap();
+    for (policy, expected) in [
+        ("inherit", Some("http://proxy")),
+        ("off", None),
+        ("override", Some("http://override")),
+    ] {
+        let mut cmd = Command::new("unused");
+        cmd.env_clear();
+        configure_environment(&mut cmd, &temp, |key| match key {
+            "API_WORKER_PROXY_POLICY" => Some(policy.into()),
+            "HTTP_PROXY" | "https_proxy" => Some("http://proxy".into()),
+            "API_WORKER_HTTP_PROXY" if policy == "override" => Some("http://override".into()),
+            "HOME" | "PATH" | "API_DATABASE_URL" | "API_MASTER_KEY" | "TOKEN" => {
+                Some("secret".into())
+            }
+            _ => None,
+        })
+        .unwrap();
+        let values: std::collections::BTreeMap<_, _> = cmd
+            .as_std()
+            .get_envs()
+            .filter_map(|(k, v)| Some((k.to_str()?, v?.to_str()?)))
+            .collect();
+        assert_eq!(values.get("HTTP_PROXY").copied(), expected);
+        assert!(!values.values().any(|v| *v == "secret"));
+        assert_eq!(Path::new(values["HOME"]), temp.0.join("home"));
+        assert!(temp.0.join("home").is_dir());
+        assert_ne!(temp.0, second.0);
+        assert!(env::split_paths(values["PATH"]).any(|p| p.is_absolute() && p.is_dir()));
+    }
+}
+
+fn configure_environment(
+    command: &mut Command,
+    temp: &WorkerTemp,
+    lookup: impl Fn(&str) -> Option<std::ffi::OsString>,
+) -> io::Result<()> {
+    let home = temp.0.join("home");
+    fs::create_dir_all(&home)?;
+    command.env("HOME", &home);
+    for key in ["LANG", "LC_ALL", "TZ", "SSL_CERT_FILE", "SSL_CERT_DIR"] {
+        if let Some(value) = lookup(key) {
+            command.env(key, value);
+        }
+    }
+    // Explicit policy: inherit only network proxy keys (default), override only
+    // from API_WORKER_* or disable. Unknown policy values fail closed.
+    let policy = lookup("API_WORKER_PROXY_POLICY");
+    let mode = policy
+        .as_deref()
+        .map(|s| s.to_str().unwrap_or("off"))
+        .unwrap_or("inherit");
+    if matches!(mode, "inherit" | "override") {
+        for key in ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"] {
+            let replacement = lookup(&format!("API_WORKER_{key}"));
+            for spelling in [key.to_owned(), key.to_ascii_lowercase()] {
+                let value = if mode == "inherit" {
+                    lookup(&spelling)
+                } else {
+                    replacement.clone()
+                };
+                if let Some(value) = value.filter(|v| !v.is_empty()) {
+                    command.env(spelling, value);
+                }
+            }
+        }
+    }
+    // Never import the interactive PATH. Only administrator-selected absolute
+    // tool directories may supplement OS-owned locations (e.g. a Node runtime).
+    #[cfg(windows)]
+    let mut dirs = {
+        let root = PathBuf::from(
+            env::var_os("SystemRoot").ok_or_else(|| io::Error::other("missing SystemRoot"))?,
+        );
+        if !root.is_absolute() {
+            return Err(io::Error::other("invalid SystemRoot"));
+        }
+        command.env("SystemRoot", &root).env("USERPROFILE", &home);
+        vec![root.join("System32"), root]
+    };
+    #[cfg(not(windows))]
+    let mut dirs = vec![
+        PathBuf::from("/usr/bin"),
+        PathBuf::from("/bin"),
+        PathBuf::from("/usr/sbin"),
+        PathBuf::from("/sbin"),
+        PathBuf::from("/usr/local/bin"),
+    ];
+    #[cfg(target_os = "macos")]
+    dirs.push(PathBuf::from("/opt/homebrew/bin"));
+    if let Some(paths) = lookup("API_WORKER_TOOL_DIRS") {
+        for dir in env::split_paths(&paths) {
+            if !dir.is_absolute() {
+                return Err(io::Error::other("worker tool directories must be absolute"));
+            }
+            dirs.push(dir);
+        }
+    }
+    command.env("PATH", env::join_paths(dirs).map_err(io::Error::other)?);
+    Ok(())
 }

@@ -123,6 +123,11 @@ pub(super) fn build_configured_model_parameters(config: &Value) -> BTreeMap<Stri
         "frequency_penalty",
         "max_output_tokens",
         "seed",
+        "reasoning_effort",
+        "reasoning",
+        "transport_preference",
+        "responses_transport_policy",
+        "use_responses_websocket",
     ]
     .into_iter()
     .filter_map(|key| {

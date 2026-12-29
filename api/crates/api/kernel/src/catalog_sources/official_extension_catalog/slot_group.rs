@@ -41,6 +41,17 @@ pub fn plugin_slot_group<'a>(
     })
 }
 
+/// Presentation-only fallback for manifests predating capability declarations.
+pub fn legacy_permission_capability(permission: &str) -> Option<&'static str> {
+    matches!(
+        permission,
+        extension_contracts::PRIVACY_POLICY_SYNC_PERMISSION
+            | extension_contracts::PRIVACY_SUBJECTS_READ_PERMISSION
+            | extension_contracts::PRIVACY_LOGS_READ_PERMISSION
+    )
+    .then_some("privacy_masking")
+}
+
 pub fn catalog_slot_group(
     category: &str,
     slots: &[String],
@@ -60,7 +71,14 @@ pub fn catalog_slot_group(
         .into_iter()
         .flatten()
         .filter_map(serde_json::Value::as_str);
-    plugin_slot_group(category, slots, kind, capabilities)
+    let legacy = metadata
+        .get("required_permissions")
+        .filter(|_| !metadata.contains_key("runtime_capabilities"))
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+        .filter_map(|v| legacy_permission_capability(v.as_str()?));
+    plugin_slot_group(category, slots, kind, capabilities.chain(legacy))
 }
 
 pub fn matches_slot_group(

@@ -863,6 +863,11 @@ fn pricing_mirror_scope_is_configured_independently_of_location() {
     let read = |entries: &[(&str, &str)]| {
         ApiConfig::from_env_map(entries).map(|c| c.official_model_pricing_catalog)
     };
+    let mut official = env.clone();
+    official.last_mut().unwrap().1="https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/index.json";
+    assert!(read(&official).unwrap().native_only);
+    official.push(("API_OFFICIAL_MODEL_PRICING_CATALOG_NATIVE_ONLY", "false"));
+    assert!(!read(&official).unwrap().native_only);
     let custom = read(&env).unwrap();
     assert!(!custom.native_only);
     let flag = "API_OFFICIAL_MODEL_PRICING_CATALOG_NATIVE_ONLY";

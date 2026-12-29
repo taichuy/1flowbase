@@ -480,7 +480,7 @@ async fn slot_group_projects_declared_runtime_capabilities_and_filters_the_same_
         ),
     ] {
         let current = sample_extension_record(code, None, json!({}));
-        let plugin = sample_plugin_record(
+        let mut plugin = sample_plugin_record(
             current.id,
             code,
             json!({
@@ -505,5 +505,16 @@ async fn slot_group_projects_declared_runtime_capabilities_and_filters_the_same_
         assert!(row.slot_codes.is_empty());
         assert!(super::installed_entry_matches_slot(&row, group));
         assert!(!super::installed_entry_matches_slot(&row, excluded));
+        plugin.metadata_json["managed"]["execution_bindings"][0]["runtime"] = json!({});
+        populate_installed_entry_metadata(
+            &mut row,
+            &current,
+            Some(&plugin),
+            None,
+            None,
+            runtime_profile::FALLBACK_LOCALE,
+        )
+        .await;
+        assert_eq!(row.slot_group.as_deref(), Some("gateway_network"));
     }
 }

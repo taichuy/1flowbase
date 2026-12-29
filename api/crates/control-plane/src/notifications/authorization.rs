@@ -407,14 +407,39 @@ fn public_contains_credentials_with_receipt(
             }
             // Only the declared cached value may be displayed. A rotated secret must
             // still be checked against the previous patch generation separately.
-            if let Some(cache_key) = descriptor
-                .authorization
-                .as_ref()
-                .and_then(|auth| auth.display_challenge.get(key))
+            let Some(auth) = descriptor.authorization.as_ref() else {
+                return reflects(&projected, secret);
+            };
+            let legacy = auth.display_challenge.is_empty()
+                && matches!(key.as_str(), "qr_code_url" | "qr_credential")
+                && auth.actions.iter().any(|a| {
+                    a.kind == extension_contracts::NotificationAuthorizationActionKind::QrCode
+                })
+                && ["qr_code_url", "qr_credential"]
+                    .iter()
+                    .all(|k| auth.managed_secret_keys.iter().any(|s| s == k))
+                && patch.get(key).or_else(|| managed.get(key)) == Some(secret);
+            if let Some(cache_key) = auth
+                .display_challenge
+                .get(key)
+                .map(String::as_str)
+                .or(legacy.then_some("qr_code_url"))
             {
                 let cached = patch.get(cache_key).or_else(|| managed.get(cache_key));
                 if let Some(cached) = cached.and_then(Value::as_str) {
                     for path in ["/user_action", "/authorization/user_action"] {
+                        if legacy {
+                            let parent = if path == "/user_action" {
+                                &projected
+                            } else {
+                                &projected["authorization"]
+                            };
+                            if parent["status"] != "pending"
+                                || parent["user_action"]["kind"] != "qr_code"
+                            {
+                                continue;
+                            }
+                        }
                         let Some(action) =
                             projected.pointer_mut(path).and_then(Value::as_object_mut)
                         else {

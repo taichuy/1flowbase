@@ -430,3 +430,29 @@ fn declared_device_code_is_never_a_global_secret_exemption() {
     pending["user_action"]["verification_uri"] = json!("https://example.test/private-token");
     assert!(leaked(&pending));
 }
+
+#[test]
+fn legacy_scan_is_limited_to_the_pending_qr_uri_and_current_cache() {
+    let mut d = system_notification_descriptor();
+    d.authorization=Some(serde_json::from_value(json!({"actions":[{"code":"scan","label":"Scan","kind":"qr_code"}],"managed_secret_keys":["qr_code_url","qr_credential","bot_token"]})).unwrap());
+    let url = "https://example.com/qr?t=challenge";
+    let mut patch = BTreeMap::from([
+        ("qr_code_url".into(), json!(url)),
+        ("qr_credential".into(), json!("challenge")),
+    ]);
+    let pending = json!({"status":"pending","user_action":{"kind":"qr_code","uri":url,"poll_interval_seconds":2}});
+    let reflected = |v: &Value, p: &BTreeMap<String, Value>| {
+        public_contains_credentials(v, &d, &json!({}), &BTreeMap::new(), p)
+    };
+    assert!(!reflected(&pending, &patch));
+    for bad in [
+        json!({"status":"pending","user_action":{"kind":"external_link","url":url}}),
+        json!({"status":"authorized","user_action":{"kind":"qr_code","uri":url}}),
+        json!({"authorization":pending,"other":"challenge"}),
+        json!({"status":"pending","user_action":{"kind":"qr_code","uri":"https://else/qr?t=challenge"}}),
+    ] {
+        assert!(reflected(&bad, &patch));
+    }
+    patch.insert("bot_token".into(), json!("challenge"));
+    assert!(reflected(&pending, &patch));
+}

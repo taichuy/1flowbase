@@ -80,3 +80,18 @@ test('repo-hygiene blocks worker bypass in the production source scan', () => {
   const findings = scanSourceFile({ relativePath: other, content: spawn });
   assert.ok(findings.some(item => item.rule === 'plugin-worker-spawn' && item.severity === 'error'));
 });
+
+test('worker policy accepts the audited environment but not additional keys or host PATH', () => {
+  const source = require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../../../..', owner), 'utf8');
+  assert.deepEqual(inspect(owner, source), []);
+  for (const change of [
+    source.replace('"ALL_PROXY", "NO_PROXY"', '"ALL_PROXY", "API_DATABASE_URL"'),
+    source.replace('lookup(&spelling)', 'lookup("API_MASTER_KEY")'),
+    source.replace('command.env("HOME", &home)', 'command.env("HOME", env::var_os("HOME").unwrap())'),
+    source.replace('lookup("API_WORKER_TOOL_DIRS")', 'lookup("PATH")'),
+    source.replace('command.env_clear();', ''),
+  ]) {
+    assert.notEqual(change, source);
+    assert.ok(inspect(owner, change).some(hit => hit.rule === 'plugin-worker-env'));
+  }
+});

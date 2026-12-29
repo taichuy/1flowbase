@@ -1009,12 +1009,86 @@ fn current_provider_wire_input(
         ));
     }
 
-    let (wire_value, translation_receipt) = input
+    let (mut wire_value, translation_receipt) = input
         .to_current_provider_generate_wire_value(&loaded.package.manifest.runtime.capabilities)?;
+    project_installed_intent(
+        &mut wire_value,
+        &loaded.package.provider.provider_code,
+        &loaded.package.manifest.runtime.capabilities,
+    );
     Ok(PreparedProviderGenerateWire {
         wire_value,
         translation_receipt,
     })
+}
+
+// provider/v2 predates both intents. Negotiate independently at the outbound
+// boundary; never mutate the neutral invocation, fallback candidate or replay.
+fn project_installed_intent(wire: &mut Value, provider: &str, capabilities: &[String]) {
+    let Some(p) = wire
+        .get_mut("model_parameters")
+        .and_then(Value::as_object_mut)
+    else {
+        return;
+    };
+    let supports = |key: &str| {
+        capabilities
+            .iter()
+            .any(|c| c == key || c == "model_intent.v1")
+    };
+    if !supports("transport_preference") {
+        if let Some(pref) = p.get("transport_preference").cloned() {
+            p.insert(
+                "use_responses_websocket".into(),
+                Value::Bool(pref == "force_websocket"),
+            );
+            p.insert("responses_transport_policy".into(), pref);
+        }
+    }
+    if supports("reasoning_intent") || supports("reasoning") {
+        return;
+    }
+    let Some(r) = p.get("reasoning").and_then(Value::as_object) else {
+        return;
+    };
+    let enabled = r.get("mode").and_then(Value::as_str) != Some("disabled");
+    let effort = r.get("effort").cloned();
+    match provider {
+        // Earlier Responses accepts the nested owner OR the scalar, never both.
+        "openai" => {
+            p.get_mut("reasoning")
+                .and_then(Value::as_object_mut)
+                .unwrap()
+                .remove("budget_tokens");
+        }
+        "gemini" => {
+            if let Some(budget) = if enabled {
+                r.get("budget_tokens").cloned()
+            } else {
+                Some(0.into())
+            } {
+                p.entry("thinking_budget").or_insert(budget);
+            }
+        }
+        "aliyun_bailian" | "bailian" => {
+            if *p.entry("enable_thinking").or_insert(enabled.into()) == true && enabled {
+                if let Some(e) = effort {
+                    p.entry("reasoning_effort").or_insert(e);
+                }
+            }
+        }
+        "deepseek" => {
+            let mode = r.get("mode").cloned();
+            if let Some(mode) = mode.filter(|v| v == "disabled" || v == "enabled") {
+                p.entry("thinking_type").or_insert(mode);
+            }
+            if let Some(e) = effort {
+                p.entry("reasoning_effort").or_insert(e);
+            }
+        }
+        // Anthropic and Chat v2 already consumed the nested reasoning object.
+        _ => {}
+    }
 }
 
 fn build_host_call_context(

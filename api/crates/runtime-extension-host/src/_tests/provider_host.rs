@@ -947,3 +947,43 @@ mod session_workers;
 mod invocation_dispatch;
 #[path = "provider_host/shared_workers.rs"]
 mod shared_workers;
+
+#[test]
+fn legacy_generate_projection_is_capability_gated_and_preserves_explicit_native_values() {
+    let base = json!({"model_parameters":{"transport_preference":"force_websocket","reasoning":{"mode":"enabled","budget_tokens":512,"effort":"high"}}});
+    for provider in [
+        "openai",
+        "gemini",
+        "aliyun_bailian",
+        "anthropic",
+        "deepseek",
+    ] {
+        let mut wire = base.clone();
+        project_installed_intent(&mut wire, provider, &[]);
+        let p = &wire["model_parameters"];
+        assert_eq!(p["responses_transport_policy"], "force_websocket");
+        assert_eq!(p["use_responses_websocket"], true);
+        match provider {
+            "openai" => {
+                assert_eq!(p["reasoning"]["effort"], "high");
+                assert!(p["reasoning"]["budget_tokens"].is_null());
+                assert!(p["reasoning_effort"].is_null())
+            }
+            "gemini" => assert_eq!(p["thinking_budget"], 512),
+            "aliyun_bailian" => assert_eq!(p["enable_thinking"], true),
+            "deepseek" => assert_eq!(p["thinking_type"], "enabled"),
+            _ => assert_eq!(p["reasoning"]["budget_tokens"], 512),
+        }
+        let mut modern = base.clone();
+        project_installed_intent(
+            &mut modern,
+            provider,
+            &["transport_preference".into(), "reasoning_intent".into()],
+        );
+        assert_eq!(modern, base);
+    }
+    let mut wire =
+        json!({"model_parameters":{"thinking_budget":17,"reasoning":{"mode":"disabled"}}});
+    project_installed_intent(&mut wire, "gemini", &[]);
+    assert_eq!(wire["model_parameters"]["thinking_budget"], 17);
+}

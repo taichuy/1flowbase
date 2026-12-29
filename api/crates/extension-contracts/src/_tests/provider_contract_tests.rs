@@ -89,3 +89,30 @@ fn model_intent_projection_is_idempotent_and_invalid_input_is_not_consumed() {
     assert!(ReasoningIntent::project(&mut parameters, None).is_err());
     assert_eq!(parameters, before);
 }
+
+#[test]
+fn legacy_effort_and_budget_normalize_before_strict_validation() {
+    use extension_contracts::ReasoningIntent;
+    for (raw, expected) in [
+        (" high ", json!({"effort":"high"})),
+        ("  ", json!({})),
+        (" none ", json!({"mode":"disabled"})),
+    ] {
+        let mut p = BTreeMap::from([
+            ("reasoning_effort".into(), json!(raw)),
+            ("reasoning".into(), json!({"budget_tokens":0})),
+        ]);
+        ReasoningIntent::project(&mut p, None).unwrap();
+        assert_eq!(p.get("reasoning").cloned().unwrap_or(json!({})), expected);
+        assert!(!p.contains_key("reasoning_effort"));
+    }
+    for v in [
+        json!({"budget_tokens":-1}),
+        json!({"budget_tokens":"0"}),
+        json!({"unknown":1}),
+        json!({"effort":false}),
+    ] {
+        let mut p = BTreeMap::from([("reasoning".into(), v)]);
+        assert!(ReasoningIntent::project(&mut p, None).is_err());
+    }
+}

@@ -505,35 +505,60 @@ fn verify_official_release_signature(
         });
     }
     validate_release_identity(&release, manifest)?;
-    validate_runtime_core(
-        release.runtime_core.as_ref(),
-        &manifest.permissions.bundled_allowlist,
-    )?;
-
-    let trusted_key = match policy
-        .trusted_public_keys
-        .iter()
-        .find(|candidate| candidate.key_id == release.signing_key_id)
-    {
+    let entries = &manifest.permissions.bundled_allowlist;
+    // Only the pre-allowlist official releases carried this signed receipt with
+    // subprocess=deny. A caller-supplied trust mode cannot grant this exception.
+    let legacy = match validate_runtime_core(release.runtime_core.as_ref(), entries) {
+        Ok(()) => None,
+        Err(error) => {
+            let Some(core) = release.runtime_core.as_ref() else {
+                return Err(error);
+            };
+            // Finite, historical release inventory, not a publisher trust exemption.
+            const RETIRED_RECEIPTS: &[(&str, &str, &str)] = &[
+                ("1flowbase", "clash-proxy", "0.3.0"),
+                ("1flowbase", "clash-proxy", "0.3.1"),
+                ("1flowbase", "clash-proxy", "0.3.2"),
+            ];
+            let identity = (
+                manifest.publisher_namespace.as_str(),
+                manifest.plugin_code()?,
+                manifest.version.as_str(),
+            );
+            if !RETIRED_RECEIPTS.contains(&identity)
+                || manifest.contract_version != "1flowbase.network_egress_provider/v1"
+                || manifest.permissions.subprocess != "deny"
+                || !entries.is_empty()
+                || release.signature_algorithm != "ed25519"
+            {
+                return Err(error);
+            }
+            let entry = BundledSubprocess {
+                path: core.artifact_path.clone(),
+                sha256: core.artifact_sha256.clone(),
+            };
+            validate_runtime_core(Some(core), std::slice::from_ref(&entry))?;
+            Some(entry)
+        }
+    };
+    let trusted_key = match policy.trusted_public_keys.iter().find(|key| {
+        key.key_id == release.signing_key_id && key.algorithm == release.signature_algorithm
+    }) {
         Some(key) => key,
+        None if legacy.is_some() => {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "legacy runtime_core requires trusted signing key",
+            ))
+        }
         None => {
             return Ok(SignatureVerificationResult {
-                status: "unknown_key".to_string(),
+                status: "unknown_key".into(),
                 artifact_sha256,
                 signature_algorithm: Some(release.signature_algorithm),
                 signing_key_id: Some(release.signing_key_id),
             })
         }
     };
-    if trusted_key.algorithm != release.signature_algorithm {
-        return Ok(SignatureVerificationResult {
-            status: "unknown_key".to_string(),
-            artifact_sha256,
-            signature_algorithm: Some(release.signature_algorithm),
-            signing_key_id: Some(release.signing_key_id),
-        });
-    }
-
     let verifying_key =
         VerifyingKey::from_public_key_pem(&trusted_key.public_key_pem).map_err(|error| {
             PluginFrameworkError::invalid_provider_package(format!(
@@ -545,6 +570,7 @@ fn verify_official_release_signature(
         .map_err(|error| PluginFrameworkError::io(Some(&signature_path), error.to_string()))?;
     let signature = match parse_signature(&signature_bytes) {
         Ok(signature) => signature,
+        Err(error) if legacy.is_some() => return Err(error),
         Err(_) => {
             return Ok(SignatureVerificationResult {
                 status: "malformed_signature".to_string(),
@@ -560,6 +586,19 @@ fn verify_official_release_signature(
         "invalid"
     };
 
+    if let Some(mut entry) = legacy {
+        if status != "verified" {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "unverified legacy runtime_core receipt",
+            ));
+        }
+        // Reuse component-by-component link rejection and streaming digest check.
+        // This temporary verification list never changes deny into an execution grant.
+        entry.sha256 = format!("sha256:{}", normalize_sha256(&entry.sha256)?);
+        let mut verification = manifest.permissions.clone();
+        verification.bundled_allowlist.push(entry);
+        verification.verify_bundled_subprocesses(extracted_root)?;
+    }
     Ok(SignatureVerificationResult {
         status: status.to_string(),
         artifact_sha256,

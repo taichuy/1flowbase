@@ -235,11 +235,26 @@ pub(super) async fn populate_installed_entry_metadata(
         }
     }
 
-    let capabilities = plugin
+    let bindings = plugin
         .and_then(|p| p.metadata_json.pointer("/managed/execution_bindings"))
         .and_then(serde_json::Value::as_array)
         .into_iter()
+        .flatten();
+    let declared = bindings
+        .clone()
+        .any(|binding| binding.pointer("/runtime/capabilities").is_some());
+    let fallback = plugin
+        .filter(|_| !declared)
+        .and_then(|p| p.metadata_json.pointer("/managed/module/contributions"))
+        .and_then(|v| v.as_array())
+        .into_iter()
         .flatten()
+        .filter_map(|c| c["required_permissions"].as_array())
+        .flatten()
+        .filter_map(|v| {
+            crate::official_extension_catalog::legacy_permission_capability(v.as_str()?)
+        });
+    let capabilities = bindings
         .filter_map(|binding| binding.pointer("/runtime/capabilities")?.as_array())
         .flatten()
         .filter_map(serde_json::Value::as_str);
@@ -247,7 +262,7 @@ pub(super) async fn populate_installed_entry_metadata(
         &response.category,
         &response.slot_codes,
         response.plugin_type.as_deref(),
-        capabilities,
+        capabilities.chain(fallback),
     )
     .map(str::to_owned);
 

@@ -49,6 +49,17 @@ async fn archive_provision_binds_editor_flow_and_keeps_root_schedule_disabled() 
     let mut tx = state.store.begin_portable_template_transaction().await?;
     let store = &tx.repository;
     assert!(provision(&state, Uuid::nil(), &app, store).await.is_err());
+    let mut unresolved = app.clone();
+    unresolved.name = "unresolved companion".into();
+    unresolved.flow_document["graph"]["nodes"][0]["type"] = json!("missing_builtin");
+    let err = provision(&state, actor, &unresolved, store)
+        .await
+        .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("unresolved companion workflow nodes"),
+        "{err}"
+    );
     let id = provision(&state, actor, &app, store).await?;
     let published = store
         .load_active_application_publication(id)

@@ -19,6 +19,13 @@ fn declared_capabilities_classify_without_artifact_names_or_synthetic_slots() {
     );
     assert_eq!(
         catalog_slot_group(category, &[], &source, &[]),
+        Some("gateway_network")
+    );
+    source
+        .metadata
+        .insert("runtime_capabilities".into(), serde_json::json!([]));
+    assert_eq!(
+        catalog_slot_group(category, &[], &source, &[]),
         Some("managed_service")
     );
     source.metadata.insert(

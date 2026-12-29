@@ -1049,7 +1049,9 @@ fn artifact_download_budget(entry: &OfficialExtensionCatalogEntry) -> Result<usi
 mod catalog_validation;
 #[path = "official_extension_catalog/slot_group.rs"]
 mod slot_group;
-pub use slot_group::{catalog_slot_group, matches_slot_group, plugin_slot_group};
+pub use slot_group::{
+    catalog_slot_group, legacy_permission_capability, matches_slot_group, plugin_slot_group,
+};
 #[cfg(test)]
 #[path = "official_extension_catalog/_tests/slot_group.rs"]
 mod slot_group_tests;

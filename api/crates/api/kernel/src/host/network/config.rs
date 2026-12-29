@@ -226,7 +226,7 @@ impl ApiConfig {
         let custom_index = map.get("API_OFFICIAL_MODEL_PRICING_CATALOG_INDEX_URL");
         let native_flag = "API_OFFICIAL_MODEL_PRICING_CATALOG_NATIVE_ONLY";
         let official_model_pricing_catalog = crate::model_pricing_catalog::PricingCatalogSource {
-            native_only: parse_bool_flag(native_flag, map.get(native_flag), custom_index.is_none())?,
+            native_only: parse_bool_flag(native_flag, map.get(native_flag), custom_index.is_none_or(|url|url=="https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/index.json"))?,
             index_url: custom_index.cloned().unwrap_or_else(|| {
                 format!(
                     "https://raw.githubusercontent.com/{official_plugin_repository}/main/model-pricing/catalog/v1/index.json"

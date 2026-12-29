@@ -31,31 +31,50 @@ impl ReasoningIntent {
         external: Option<&Value>,
     ) -> Result<(), &'static str> {
         let configured = parameters.get("reasoning");
-        let explicit_effort = parameters.get("reasoning_effort");
+        let explicit_effort = parameters
+            .get("reasoning_effort")
+            .map(|v| v.as_str().ok_or("invalid reasoning_effort"))
+            .transpose()?
+            .map(str::trim)
+            .filter(|v| !v.is_empty());
         let source = configured.or(external).filter(|value| !value.is_null());
         if source.is_none() && explicit_effort.is_none() {
+            parameters.remove("reasoning_effort");
             return Ok(());
         }
         let mut intent = match source {
-            Some(value) => serde_json::from_value::<Self>(value.clone())
-                .map_err(|_| "invalid reasoning intent")?,
+            Some(value) => {
+                let mut value = value.clone();
+                // Zero was an unset node budget. Disabled is represented only by mode.
+                if let Some(fields) = value.as_object_mut() {
+                    if fields.get("budget_tokens").and_then(Value::as_u64) == Some(0) {
+                        fields.remove("budget_tokens");
+                    }
+                }
+                serde_json::from_value::<Self>(value).map_err(|_| "invalid reasoning intent")?
+            }
             None => Self::default(),
         };
-        if let Some(value) = explicit_effort {
-            let effort = value.as_str().ok_or("invalid reasoning_effort")?;
+        if let Some(effort) = explicit_effort {
             // A node's explicit effort takes precedence over an inherited disable.
             if configured.is_none() && intent.mode == Some(ReasoningMode::Disabled) {
                 intent.mode = Some(ReasoningMode::Enabled);
             }
             intent.effort = Some(effort.to_owned());
         }
-        if let Some(effort) = intent.effort.as_deref() {
-            if effort.is_empty() || effort.trim() != effort {
-                return Err("invalid reasoning effort");
-            }
-            if effort == "none" {
-                intent.mode = Some(ReasoningMode::Disabled);
-            }
+        intent.effort = intent
+            .effort
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
+        if intent.effort.as_deref() == Some("none") {
+            intent.mode = Some(ReasoningMode::Disabled);
+        }
+        if intent == Self::default() {
+            parameters.remove("reasoning_effort");
+            parameters.remove("reasoning");
+            return Ok(());
         }
         if intent.mode == Some(ReasoningMode::Disabled) {
             intent.effort = None;

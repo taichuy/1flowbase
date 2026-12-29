@@ -33,7 +33,7 @@ function productionText(source, rust) {
   });
 }
 
-function checkWorker(file, code, report) {
+function checkWorker(file, code, report, sourceText) {
   for (const match of code.matchAll(/\bCommand\s*::\s*new\s*\(/gu)) {
     if (file !== supervisor) {
       report('plugin-worker-spawn', match.index);
@@ -48,8 +48,16 @@ function checkWorker(file, code, report) {
   }
   // Only the audited ambient allowlist and supervisor-owned values can enter a worker.
   if (file === supervisor) {
-    code = code.replace(/for\s+key\s+in\s*\[\s*(?:"(?:LANG|LC_ALL|TZ|SSL_CERT_FILE|SSL_CERT_DIR)"\s*,?\s*)+\]\s*\{\s*if\s+let\s+Some\(value\)\s*=\s*env::var_os\(key\)\s*\{\s*\w+\.env\(key,\s*value\);\s*\}\s*\}/gu, blank)
-      .replace(/\.env\(\s*(?:"(?:TMPDIR|TMP|TEMP)",\s*&temp\.0|"1FLOWBASE_WORKER_PROTOCOL",\s*spec\.protocol)\s*\)/gu, blank);
+    // The injected lookup is itself an ambient read. Check the complete proxy
+    // loop so neither side of a mapping can be widened to arbitrary secrets.
+    code = code
+      .replace(/configure_environment\(&mut command, &temp, \|key\| env::var_os\(key\)\)/gu, blank)
+      .replace(/for\s+key\s+in\s*\[\s*(?:"(?:LANG|LC_ALL|TZ|SSL_CERT_FILE|SSL_CERT_DIR)"\s*,?\s*)+\]\s*\{\s*if\s+let\s+Some\(value\)\s*=\s*(?:env::var_os|lookup)\(key\)\s*\{\s*\w+\.env\(key,\s*value\);\s*\}\s*\}/gu, blank)
+      .replace(/for key in \["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"\] \{\s*let replacement = lookup\(&format!\("\s*"\)\);\s*for spelling in \[key\.to_owned\(\), key\.to_ascii_lowercase\(\)\] \{\s*let value = if mode == "inherit" \{\s*lookup\(&spelling\)\s*\} else \{\s*replacement\.clone\(\)\s*\};\s*if let Some\(value\) = value\.filter\(\|v\| !v\.is_empty\(\)\) \{\s*command\.env\(spelling, value\);\s*\}\s*\}\s*\}/gu,
+        (loop, offset) => sourceText.slice(offset, offset + loop.length).includes('format!("API_WORKER_{key}")') ? blank(loop) : loop)
+      .replace(/lookup\("API_WORKER_(?:PROXY_POLICY|TOOL_DIRS)"\)|env::var_os\("SystemRoot"\)/gu, blank)
+      .replace(/\.env\(\s*(?:"(?:TMPDIR|TMP|TEMP)",\s*&temp\.0|"1FLOWBASE_WORKER_PROTOCOL",\s*spec\.protocol|"(?:USERPROFILE|HOME)", &home|"SystemRoot", &root|"PATH", env::join_paths\(dirs\)\.map_err\(io::Error::other\)\?)\s*\)/gu, blank);
+    for (const hit of code.matchAll(/\blookup\s*\(/gu)) report('plugin-worker-env', hit.index);
   }
   for (const hit of code.matchAll(/\b(?:env\s*::\s*vars?(?:_os)?|envs?)\s*\(/gu)) report('plugin-worker-env', hit.index);
 }
@@ -80,7 +88,7 @@ function inspect(file, source) {
   for (const pattern of [privateCollection, privatePath, installedJoin, /["'`]request_logs["'`]/gu]) {
     for (const hit of code.matchAll(pattern)) report('plugin-private-data', hit.index);
   }
-  if (worker) checkWorker(file, code, report);
+  if (worker) checkWorker(file, code, report, source);
   return hits;
 }
 
