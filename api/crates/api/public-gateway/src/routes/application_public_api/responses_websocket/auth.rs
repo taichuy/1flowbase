@@ -1,4 +1,5 @@
 use axum::http::{HeaderMap, StatusCode};
+use control_plane::application_public_api::compat::correlation;
 
 use crate::routes::application_public_api::native::NativeApiError;
 
@@ -29,10 +30,12 @@ pub(super) fn require_responses_websocket_beta(headers: &HeaderMap) -> Result<()
 pub(super) fn responses_handshake_headers(headers: &HeaderMap) -> HeaderMap {
     let mut captured = HeaderMap::new();
     for name in [
-        "session-id",
-        "thread-id",
+        correlation::SESSION,
+        correlation::THREAD,
+        correlation::CHAT_SESSION,
+        correlation::THREAD_ID,
         "x-codex-turn-state",
-        "x-codex-turn-metadata",
+        correlation::TURN,
         "openai-beta",
         "user-agent",
         "originator",
@@ -41,9 +44,9 @@ pub(super) fn responses_handshake_headers(headers: &HeaderMap) -> HeaderMap {
             captured.append(name, value.clone());
         }
     }
-    if !captured.contains_key("session-id") {
+    if !captured.contains_key(correlation::CHAT_SESSION) {
         captured.insert(
-            "session-id",
+            correlation::CHAT_SESSION,
             uuid::Uuid::now_v7()
                 .to_string()
                 .parse()

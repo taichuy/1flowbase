@@ -1,4 +1,5 @@
 use super::client_observer::{self, CaptureGuard};
+use control_plane::application_public_api::compat::correlation;
 use control_plane::client_trajectory::{
     ClientTrajectoryFrameKind, ClientTrajectoryRecorder, ClientTrajectoryTransport,
 };
@@ -189,8 +190,8 @@ async fn dispatch_chat_completion(
             return Err(error.into());
         }
     };
-    super::provider_session::session_header(&headers, "session-id")?;
-    super::provider_session::session_header(&headers, "thread-id")?;
+    super::provider_session::session_header(&headers, correlation::CHAT_SESSION)?;
+    super::provider_session::session_header(&headers, correlation::THREAD_ID)?;
     let value = match parse_openai_json_body(body, TranslationProtocol::OpenAiChat) {
         Ok(value) => value,
         Err(error) => {

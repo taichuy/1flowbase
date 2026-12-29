@@ -258,21 +258,27 @@ pub(super) async fn populate_installed_entry_metadata(
     .map(str::to_owned);
 
     // Translate only the bundled manifest copy, not custom text or another installation.
-    if locale == "zh_Hans"
-        && current.is_system_reserved
+    if current.is_system_reserved
         && current.source_kind == "builtin"
         && current.identity.category == domain::ExtensionCategory::CapabilityPlugins
         && current.identity.organization == "1flowbase"
         && current.identity.artifact_id == "1flowbase"
     {
-        if response.display_name.as_deref() == Some("1flowbase Built-in Frontstage Block") {
-            response.display_name = Some("1flowbase 内置前台区块".into());
-        }
-        if response.description.as_deref()
-            == Some("System-owned generic Native React block type available in every workspace.")
-        {
-            response.description =
-                Some("系统内置的通用原生 React 区块类型，可在所有工作区使用。".into());
+        static COPY: std::sync::LazyLock<serde_json::Value> = std::sync::LazyLock::new(|| {
+            serde_json::json!({
+                "en_US": serde_json::from_str::<serde_json::Value>(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../plugins/capability-plugins/1flowbase/i18n/en_US.json"))).expect("builtin en_US catalog"),
+                "zh_Hans": serde_json::from_str::<serde_json::Value>(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../plugins/capability-plugins/1flowbase/i18n/zh_Hans.json"))).expect("builtin zh_Hans catalog"),
+            })
+        });
+        for (field, value) in [
+            ("display_name", &mut response.display_name),
+            ("description", &mut response.description),
+        ] {
+            if value.as_deref() == COPY["en_US"][field].as_str() {
+                if let Some(localized) = COPY[locale][field].as_str() {
+                    *value = Some(localized.to_owned());
+                }
+            }
         }
     }
 }

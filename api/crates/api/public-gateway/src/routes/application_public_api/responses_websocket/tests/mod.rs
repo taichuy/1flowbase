@@ -275,6 +275,8 @@ fn handshake_freezes_safe_context_and_allocates_distinct_missing_session_ids() {
         ("cookie", "fixture"),
         ("x-api-key", "fixture"),
         ("x-1flowbase-session-id", "spoof"),
+        ("x-1flowbase-client-session", "a"),
+        ("x-1flowbase-client-thread", "b"),
         ("session-id", "client-session"),
         ("thread-id", "thread"),
         ("x-codex-turn-state", "opaque-state"),
@@ -284,6 +286,8 @@ fn handshake_freezes_safe_context_and_allocates_distinct_missing_session_ids() {
         headers.insert(name, value.parse().unwrap());
     }
     let captured = super::auth::responses_handshake_headers(&headers);
+    assert_eq!(captured["x-1flowbase-client-session"], "a");
+    assert_eq!(captured["x-1flowbase-client-thread"], "b");
     assert_eq!(captured["session-id"], "client-session");
     assert_eq!(captured["x-codex-turn-state"], "opaque-state");
     assert_eq!(captured["x-codex-turn-metadata"], "{}");

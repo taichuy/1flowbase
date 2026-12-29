@@ -5,6 +5,7 @@ import zh from '../../i18n/zh_Hans.json';
 import {
   authText,
   externalAuthErrorKey,
+  externalAuthErrorText,
   useAuthTranslation
 } from '../auth-i18n';
 import { writeLocalePreferenceToStorage } from '../../../../shared/user-preferences/locale-preference';
@@ -81,4 +82,19 @@ test.each([
     expect(message).toMatch(/\S/);
     expect(authText(key, {}, locale)).toBe(message);
   }
+});
+
+test('only an unambiguous discovered external entry labels a callback error', () => {
+  history.replaceState({}, '', '/sign-in?provider=spoof');
+  const entry = { entry_action: 'external_login', title: 'Example' } as const;
+  const message = externalAuthErrorText('cancelled', [entry], 'en_US');
+  expect(message).toContain('Example');
+  expect(message).not.toContain('spoof');
+  expect(
+    externalAuthErrorText(
+      'cancelled',
+      [entry, { ...entry, title: 'Other' }],
+      'en_US'
+    )
+  ).toBe(en.external_auth.cancelled);
 });

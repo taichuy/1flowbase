@@ -46,6 +46,7 @@ fn authorizable_package() -> Vec<u8> {
         json!("stdio_json_multiplex_v1");
     manifest["notification_types"][0]["authorization"] = json!({
         "actions":[{"code":"qr","label":"Scan QR code","kind":"qr_code"}],
+        "display_challenge":{"qr_code_url":"qr_code_url","qr_credential":"qr_code_url"},
         "managed_secret_keys":["qr_credential","qr_code_url","bot_token","bound_user_id","context_token","cursor"]
     });
     manifest["notification_types"][0]["i18n"] = notification_i18n();

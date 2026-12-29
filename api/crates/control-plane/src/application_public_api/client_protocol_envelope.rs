@@ -1,3 +1,4 @@
+use super::compat::correlation;
 use std::collections::{BTreeMap, BTreeSet};
 
 use plugin_framework::provider_contract::{
@@ -373,7 +374,17 @@ fn sanitized_protocol_context_value(value: &Value) -> Value {
     }
 }
 
+/// Remove host-only declarations before fingerprinting or staging provider input.
+pub fn provider_envelope(mut envelope: ProtocolContextEnvelope) -> Option<ProtocolContextEnvelope> {
+    envelope.headers.remove(correlation::SESSION);
+    envelope.headers.remove(correlation::THREAD);
+    non_empty_protocol_context(envelope)
+}
+
 fn blocked_header(policy: ClientProtocolIngressPolicy, name: &str) -> bool {
+    if matches!(name, correlation::SESSION | correlation::THREAD) {
+        return false;
+    }
     !protocol_context_field_is_safe(name)
         || matches!(
             name,
@@ -383,7 +394,7 @@ fn blocked_header(policy: ClientProtocolIngressPolicy, name: &str) -> bool {
             (policy, name),
             (
                 ClientProtocolIngressPolicy::OpenAiResponses,
-                "x-codex-turn-metadata"
+                correlation::TURN
             )
         )
 }

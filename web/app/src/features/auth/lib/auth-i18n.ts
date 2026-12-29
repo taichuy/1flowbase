@@ -1,3 +1,4 @@
+import type { PublicLoginEntry } from '../api/session';
 import { useCallback, useSyncExternalStore } from 'react';
 import { en_US, zh_Hans } from 'virtual:1flowbase-auth-translations';
 import { getInitialAppLocale } from '../../../shared/i18n/initial-locale';
@@ -37,6 +38,19 @@ export function externalAuthErrorKey(code: string): string {
   return code !== 'other_methods' && Object.hasOwn(en_US.external_auth, code)
     ? `external_auth.${code}`
     : 'external_auth.failed';
+}
+// A callback may not identify the entry. Never treat query text as a provider name.
+export function externalAuthErrorText(
+  code: string,
+  entries: readonly Pick<PublicLoginEntry, 'entry_action' | 'title'>[],
+  locale: AppLocale
+): string {
+  const providers = entries.filter(
+    (entry) => entry.entry_action === 'external_login'
+  );
+  const title = providers.length === 1 ? providers[0]?.title.trim() : undefined;
+  const message = authText(externalAuthErrorKey(code), {}, locale);
+  return title ? `${title} · ${message}` : message;
 }
 function lookup(locale: AppLocale, key: string): string | undefined {
   let value: unknown = resources[locale];
@@ -80,5 +94,5 @@ export function useAuthTranslation() {
     (key: string, options?: Options) => authText(key, options, locale),
     [locale]
   );
-  return { t };
+  return { t, locale };
 }

@@ -45,8 +45,9 @@ fn notification_openapi_matches_real_public_instance_and_authorization_serializa
         }),
         status: NotificationAuthorizationStatus::Pending,
         user_action: Some(NotificationAuthorizationUserAction {
-            kind: NotificationAuthorizationActionKind::QrCode,
-            qr_code_url: "https://example.test/qr".into(),
+            challenge: extension_contracts::AuthChallenge::QrCode {
+                uri: "https://example.test/qr".into(),
+            },
             poll_interval_seconds: 3,
             expires_at: Some("2030-01-01T00:00:00Z".into()),
         }),
@@ -139,6 +140,7 @@ fn notification_openapi_matches_real_descriptor_forms_locales_and_receive_metada
             kind: NotificationAuthorizationActionKind::QrCode,
         }],
         managed_secret_keys: vec!["managed_token".into(), "account_identity".into()],
+        display_challenge: Default::default(),
         managed_identity_keys: vec!["account_identity".into()],
         supports_delivery_window: true,
     });
@@ -265,4 +267,16 @@ fn notification_success_counts_and_null_delete_are_declared_as_their_actual_wire
     );
     validate::<super::super::UnreadNotificationCount>(&json!({"unread_count":2}));
     validate::<super::super::UpdatedNotificationCount>(&json!({"updated_count":3}));
+}
+
+#[test]
+fn openapi_supports_device_and_link_challenges() {
+    for action in [
+        json!({"kind":"external_link","url":"https://example.org","poll_interval_seconds":2}),
+        json!({"kind":"user_code","verification_uri":"https://example.org","code":"ABC","poll_interval_seconds":2}),
+    ] {
+        validate::<NotificationAuthorizationViewSchema>(
+            &json!({"status":"pending","user_action":action}),
+        );
+    }
 }

@@ -7,7 +7,7 @@ import {
   useRef,
   useState
 } from 'react';
-import { externalAuthErrorKey, useAuthTranslation } from '../lib/auth-i18n';
+import { externalAuthErrorText, useAuthTranslation } from '../lib/auth-i18n';
 
 import {
   navigatePublicRoute,
@@ -61,7 +61,7 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
   const { data: metadata } = usePublicSystemMetadata();
   const navigate = navigatePublicRoute;
   const location = usePublicLocation();
-  const { t } = useAuthTranslation();
+  const { t, locale } = useAuthTranslation();
   const locationUrl = new URL(location, window.location.origin);
   const externalError = locationUrl.searchParams.get('auth_error');
   const urlInviteToken =
@@ -115,6 +115,7 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
     selectedLoginEntry,
     effectiveLoginEntry
   } = useLoginEntrySelection(loginEntryId, Boolean(effectiveInviteToken));
+  const errorEntries = effectiveLoginEntry?.entry_action === 'external_login' ? [effectiveLoginEntry] : loginEntries;
   const choices =
     effectiveLoginEntry?.entry_action === 'external_login'
       ? [effectiveLoginEntry]
@@ -243,10 +244,10 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
             </output>
           ) : null}
           {externalError ? (
-            <AuthError>{t(externalAuthErrorKey(externalError))}</AuthError>
+            <AuthError>{externalAuthErrorText(externalError, errorEntries, locale)}</AuthError>
           ) : null}
           {startFailed ? (
-            <AuthError>{t('external_auth.failed')}</AuthError>
+            <AuthError>{externalAuthErrorText('failed', errorEntries, locale)}</AuthError>
           ) : null}
           {loading ? <LoadingState compact /> : null}
           {!loading && choices.length > 0 ? (

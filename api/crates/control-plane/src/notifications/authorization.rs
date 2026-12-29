@@ -192,7 +192,7 @@ where
         else {
             return Err(Error::UpstreamUnavailable("notification_authorization_failed").into());
         };
-        // Neither QR display nor any optional public field may reflect stored/new credentials.
+        // Neither challenge display nor any optional public field may reflect stored/new credentials.
         let public = serde_json::to_value(&authorization)?;
         if public_contains_credentials(
             &public,
@@ -405,22 +405,32 @@ fn public_contains_credentials_with_receipt(
                     }
                 }
             }
-            if key != "qr_code_url" && key != "qr_credential" {
-                return reflects(&projected, secret);
-            }
-            // A QR URL intentionally encodes its challenge. Only the exact cached URL
-            // in the authorization display field may reveal qr_credential/qr_code_url;
-            // bot tokens and every other secret remain protected even inside that URL.
-            let display_url = patch
-                .get("qr_code_url")
-                .or_else(|| managed.get("qr_code_url"));
-            for action in ["/user_action", "/authorization/user_action"] {
-                if let Some(action) = projected.pointer_mut(action) {
-                    if display_url.is_some() && action.get("qr_code_url") == display_url {
-                        action
-                            .as_object_mut()
-                            .expect("QR action object")
-                            .remove("qr_code_url");
+            // Only the declared cached value may be displayed. A rotated secret must
+            // still be checked against the previous patch generation separately.
+            if let Some(cache_key) = descriptor
+                .authorization
+                .as_ref()
+                .and_then(|auth| auth.display_challenge.get(key))
+            {
+                let cached = patch.get(cache_key).or_else(|| managed.get(cache_key));
+                if let Some(cached) = cached.and_then(Value::as_str) {
+                    for path in ["/user_action", "/authorization/user_action"] {
+                        let Some(action) =
+                            projected.pointer_mut(path).and_then(Value::as_object_mut)
+                        else {
+                            continue;
+                        };
+                        let fields: &[&str] = match action.get("kind").and_then(Value::as_str) {
+                            Some("qr_code") => &["uri"],
+                            Some("external_link") => &["url"],
+                            Some("user_code") => &["code", "verification_uri"],
+                            _ => continue,
+                        };
+                        for &field in fields {
+                            if action.get(field).and_then(Value::as_str) == Some(cached) {
+                                action.remove(field);
+                            }
+                        }
                     }
                 }
             }

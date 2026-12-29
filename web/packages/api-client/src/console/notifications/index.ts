@@ -1,9 +1,15 @@
 import type { ConsolePluginFormSchema } from '../modeling/model-providers';
 import { apiFetch, apiFetchVoid } from '../../transport';
 
+export type AuthChallenge =
+  | { kind: 'qr_code'; uri: string }
+  | { kind: 'external_link'; url: string }
+  | { kind: 'user_code'; code: string; verification_uri: string };
+
 export interface NotificationAuthorizationDescriptor {
+  display_challenge?: Record<string, string>;
   supports_delivery_window?: boolean;
-  actions: Array<{ code: string; label: string; kind: 'qr_code' }>;
+  actions: Array<{ code: string; label: string; kind: AuthChallenge['kind'] }>;
   managed_secret_keys: string[];
   managed_identity_keys?: string[];
 }
@@ -15,9 +21,7 @@ export interface NotificationDeliveryWindowView {
 export interface NotificationAuthorizationView {
   delivery_window?: NotificationDeliveryWindowView;
   status: 'unauthorized' | 'pending' | 'authorized' | 'invalid';
-  user_action?: {
-    kind: 'qr_code';
-    qr_code_url: string;
+  user_action?: AuthChallenge & {
     poll_interval_seconds: number;
     expires_at?: string;
   };
@@ -66,7 +70,11 @@ export interface NotificationType {
   input_form: ConsolePluginFormSchema;
   output_schema: Record<string, unknown>;
   log?: NotificationLogDescriptor | null;
-  receive?: { default_system_prompt: string; mcp_tools: unknown; mcp_instance_id?: string | null } | null;
+  receive?: {
+    default_system_prompt: string;
+    mcp_tools: unknown;
+    mcp_instance_id?: string | null;
+  } | null;
   authorization?: NotificationAuthorizationDescriptor | null;
   i18n?: Partial<Record<'zh_Hans' | 'en_US', NotificationTypeLocale>>;
   contribution_id: string;

@@ -147,9 +147,7 @@ export function NotificationAuthorization({
     [scope]
   );
 
-  const firstActionCode = descriptor.actions.find(
-    (action) => action.kind === 'qr_code'
-  )?.code;
+  const firstActionCode = descriptor.actions[0]?.code;
   const autoStarted = useRef(false);
   useEffect(() => {
     if (
@@ -232,28 +230,30 @@ export function NotificationAuthorization({
                 {t('delivery_window_refresh')}
               </Button>
             )}
-            {descriptor.actions.flatMap((action) => action.kind === 'qr_code' ? [
-                <Button
-                  key={action.code}
-                  type={authorized ? 'text' : 'default'}
-                  shape="round"
-                  icon={<QrcodeOutlined />}
-                  disabled={!canAuthorize || !!busy}
-                  loading={busy === 'begin'}
-                  aria-label={
-                    view.status === 'invalid' || authorized
-                      ? t('authorization_reauthorize', { action: action.label })
-                      : action.label
-                  }
-                  onClick={() =>
-                    void command({ type: 'begin', action: action.code })
-                  }
-                >
-                  {view.status === 'invalid' || authorized
-                    ? t('reauthorize')
-                    : action.label}
-                </Button>
-              ] : [])}
+            {descriptor.actions.map((action) => (
+              <Button
+                key={action.code}
+                type={authorized ? 'text' : 'default'}
+                shape="round"
+                icon={
+                  action.kind === 'qr_code' ? <QrcodeOutlined /> : undefined
+                }
+                disabled={!canAuthorize || !!busy}
+                loading={busy === 'begin'}
+                aria-label={
+                  view.status === 'invalid' || authorized
+                    ? t('authorization_reauthorize', { action: action.label })
+                    : action.label
+                }
+                onClick={() =>
+                  void command({ type: 'begin', action: action.code })
+                }
+              >
+                {view.status === 'invalid' || authorized
+                  ? t('reauthorize')
+                  : action.label}
+              </Button>
+            ))}
           </div>
         )}
       </div>
@@ -278,10 +278,35 @@ export function NotificationAuthorization({
         {view.delivery_window && (
           <NotificationDeliveryWindow delivery_window={view.delivery_window} />
         )}
-        {view.status === 'pending' && view.user_action?.kind === 'qr_code' && (
+        {view.status === 'pending' && view.user_action && (
           <div className="notification-authorization__qr">
-            <QRCode value={view.user_action.qr_code_url} />
-            <Typography.Text>{t('authorization_waiting')}</Typography.Text>
+            {view.user_action.kind === 'qr_code' ? (
+              <>
+                <QRCode value={view.user_action.uri} />
+                <Typography.Text>{t('authorization_waiting')}</Typography.Text>
+              </>
+            ) : (
+              <>
+                {view.user_action.kind === 'user_code' && (
+                  <Typography.Text code>
+                    {view.user_action.code}
+                  </Typography.Text>
+                )}
+                <Typography.Link
+                  href={
+                    view.user_action.kind === 'user_code'
+                      ? view.user_action.verification_uri
+                      : view.user_action.url
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {view.user_action.kind === 'user_code'
+                    ? t('authorization_verify_code')
+                    : t('authorization_open_link')}
+                </Typography.Link>
+              </>
+            )}
             <Typography.Text type="secondary">
               {t('authorization_not_delivery')}
             </Typography.Text>
@@ -294,7 +319,10 @@ export function NotificationAuthorization({
                 {t('authorization_cancel')}
               </Button>
               {failed && (
-                <Button disabled={!canAuthorize} onClick={() => void command({ type: 'poll' })}>
+                <Button
+                  disabled={!canAuthorize}
+                  onClick={() => void command({ type: 'poll' })}
+                >
                   {t('refresh')}
                 </Button>
               )}

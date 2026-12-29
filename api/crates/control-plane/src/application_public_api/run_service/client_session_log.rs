@@ -1,3 +1,4 @@
+use super::super::compat::correlation;
 use super::{NativeRunRequest, TranslationProtocol};
 use control_plane_contracts::ports::{resolve_client_log_identity, ApplicationRunLogContext};
 
@@ -7,26 +8,17 @@ pub(super) fn capture(
     request: &NativeRunRequest,
     protocol: TranslationProtocol,
 ) -> Option<ApplicationRunLogContext> {
-    let session_headers: &[&str] = match protocol {
-        TranslationProtocol::AnthropicMessages => &[
-            "x-claude-code-session-id",
-            "x-deepseek-harness-session-id",
-            "x-opencode-session",
-            "x-session-id",
-        ],
-        TranslationProtocol::OpenAiChat => &[
-            "x-deepseek-harness-session-id",
-            "x-opencode-session",
-            "x-session-id",
-            "session-id",
-        ],
-        TranslationProtocol::Native | TranslationProtocol::OpenAiResponses => return None,
-    };
+    if matches!(
+        protocol,
+        TranslationProtocol::Native | TranslationProtocol::OpenAiResponses
+    ) {
+        return None;
+    }
+    let session_headers = correlation::session_names(protocol);
     let mut sources = Vec::new();
     let mut sessions = Vec::new();
     if protocol == TranslationProtocol::AnthropicMessages {
-        // The Messages mapper already resolves Claude Code's metadata.user_id
-        // and metadata.session_id, including the gateway's header fallback.
+        // Messages has already resolved its metadata and ingress fallback.
         if let Some(id) = request.conversation.get("id").and_then(|v| v.as_str()) {
             sources.push("conversation.id".into());
             sessions.push(Some(id));
@@ -35,11 +27,11 @@ pub(super) fn capture(
     let mut threads = Vec::new();
     let mut compaction = false;
     if let Some(envelope) = &request.client_protocol_envelope {
-        // DSH declares purpose independently of its optional session ID.
+        // Compaction is independent of the optional session ID.
         // It is not an instruction to change the Native execution operation.
         compaction = envelope
             .headers
-            .get("x-deepseek-harness-compact")
+            .get(correlation::COMPACT)
             .is_some_and(|values| matches!(values.as_slice(), [value] if value == "1"));
         for &name in session_headers {
             if let Some(values) = envelope.headers.get(name) {
@@ -47,9 +39,9 @@ pub(super) fn capture(
                 sessions.extend(values.iter().map(|v| Some(v.as_str())));
             }
         }
-        if protocol == TranslationProtocol::OpenAiChat {
-            if let Some(values) = envelope.headers.get("thread-id") {
-                sources.push("header.thread-id".into());
+        for &name in correlation::thread_names(protocol) {
+            if let Some(values) = envelope.headers.get(name) {
+                sources.push(format!("header.{name}"));
                 threads.extend(values.iter().map(|v| Some(v.as_str())));
             }
         }

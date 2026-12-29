@@ -428,7 +428,9 @@ impl CompatibilityBlockingPort for CompatibilityExecutionAdapter {
             };
             let transport_connection_scope = request.metadata.take_transport_connection_scope();
             let observation_context = request.metadata.take_observation_context();
-            let protocol_context = request.client_protocol_envelope.clone();
+            let protocol_context = request.client_protocol_envelope.clone().and_then(
+                control_plane::application_public_api::client_protocol_envelope::provider_envelope,
+            );
             let operation = provider_transport
                 .as_ref()
                 .map(|transport| transport.operation);
@@ -501,7 +503,7 @@ impl CompatibilityBlockingPort for CompatibilityExecutionAdapter {
                 } => {
                     let transport_connection_scope = request.metadata.take_transport_connection_scope();
                     let observation_context = request.metadata.take_observation_context();
-                    let protocol_context = request.client_protocol_envelope.clone();
+                    let protocol_context = request.client_protocol_envelope.clone().and_then(control_plane::application_public_api::client_protocol_envelope::provider_envelope);
                     let operation = provider_transport
                         .as_ref()
                         .map(|transport| transport.operation);
