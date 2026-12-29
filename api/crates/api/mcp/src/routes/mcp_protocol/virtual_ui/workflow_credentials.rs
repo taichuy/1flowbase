@@ -143,7 +143,6 @@ impl ApiMcpRuntimeToolInvoker {
                 context,
                 api_host_kernel::request_observation::observe_workflow(
                     self.dependencies.observation.upgrade().as_deref(),
-
                     self.interface_dispatch.execute_workflow_http(request),
                 ),
             ),
