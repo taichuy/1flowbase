@@ -360,20 +360,13 @@ export function fetchConsoleRolePermissions(
   });
 }
 
-function buildConsoleRoleConsolePolicyCatalogPath(
-  locale: ConsolePolicyCatalogLocale
-) {
-  const params = new URLSearchParams();
-  params.set('locale', locale);
-  return `/api/console/settings/roles/console-policy-catalog?${params.toString()}`;
-}
-
 export function fetchConsoleRoleConsolePolicyCatalog(
   locale: ConsolePolicyCatalogLocale,
   baseUrl?: string
 ): Promise<ConsolePolicyCatalog> {
   return apiFetch<ConsolePolicyCatalog>({
-    path: buildConsoleRoleConsolePolicyCatalogPath(locale),
+    path: '/api/console/settings/roles/console-policy-catalog',
+    headers: { 'x-1flowbase-locale': locale },
     baseUrl
   });
 }
@@ -384,10 +377,9 @@ export function replaceConsoleSettingsOrder(
   locale: ConsolePolicyCatalogLocale,
   baseUrl?: string
 ): Promise<ConsolePolicyCatalog> {
-  const params = new URLSearchParams();
-  params.set('locale', locale);
   return apiFetch<ConsolePolicyCatalog>({
-    path: `/api/console/settings/roles/console-policy-catalog/order?${params.toString()}`,
+    path: '/api/console/settings/roles/console-policy-catalog/order',
+    headers: { 'x-1flowbase-locale': locale },
     method: 'PUT',
     body: input,
     csrfToken,
