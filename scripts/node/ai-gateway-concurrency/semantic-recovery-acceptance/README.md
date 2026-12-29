@@ -28,8 +28,9 @@ the first delta and requires failure without a third send.
 
 Three additional cases cover a second tool using the recovered provider cursor,
 a full new user turn without the intervening answer, and a concurrent SSE
-submission flushed while recovery is pending. The last case permits an active
-conflict or reuse of the same answer and forbids any additional provider send.
+submission flushed while recovery is pending. The last case requires the
+same successful response ID and answer without another provider send. This
+barrier observes the client write and does not measure server admission time.
 
 The double-close case interrupts both the cursor and the first complete retry.
 A changed tool result must fail before any new upstream send. The same receipt
