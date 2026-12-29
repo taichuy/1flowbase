@@ -193,3 +193,41 @@ fn document_identity_and_generation_distinguish_applications_and_same_uuid_repub
     assert_ne!(original.target_identity, other.target_identity);
     assert_eq!(original.binding_id, other.binding_id);
 }
+
+#[test]
+fn workflow_codec_omits_absent_explicit_optional_fields_from_event_document() {
+    let mut publication = sample_operation(WorkflowExtensionResponseMode::Sync).publication;
+    publication.document_snapshot["graph"]["nodes"][0]["config"]["input_fields"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"key":"optional_tag","source":"body","valueType":"string","required":false}));
+    let operation = PublishedWorkflowOperation::from_publication(publication).unwrap();
+    let descriptor =
+        descriptor_for_operation(&operation, &operation.snapshot_generation()).unwrap();
+    let input = WorkflowExtensionInput {
+        request_path: "orders/actual-order".into(),
+        method: WorkflowExtensionHttpMethod::Post,
+        parameters: WorkflowExtensionRequestParameters {
+            path: std::collections::BTreeMap::new(),
+            query: serde_json::from_value(json!({"count":"7"})).unwrap(),
+            form: Map::new(),
+            body: json!({"message":"actual-message"}),
+        },
+    };
+    let prepared = operation
+        .prepare_input(&input.parameters, &input.request_path)
+        .unwrap();
+    assert_eq!(prepared["start"]["optional_tag"], Value::Null);
+
+    let codec = Codec(Arc::new(operation));
+    let projected = codec.project_input(&input).unwrap();
+    assert_eq!(
+        projected,
+        json!({"path":{"order_id":"actual-order"},"query":{"count":7.0,"enabled":true},"body":{"message":"actual-message"}})
+    );
+    assert!(
+        jsonschema::validator_for(descriptor.schemas.request.as_ref().unwrap())
+            .unwrap()
+            .is_valid(&projected)
+    );
+}
