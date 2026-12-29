@@ -4,11 +4,18 @@ mod _tests;
 mod capture;
 mod mcp;
 mod queue;
+mod service;
 mod sink;
+pub use service::TapService;
+mod metadata;
+mod predicate;
 use crate::{app_state::ApiState, external_endpoint_catalog::ExternalEndpointIdentity};
+use extension_contracts::protocol_tap::ProtocolTapSubscription;
+pub use metadata::SensitivePayload;
+use predicate::CompiledTapPredicate;
 
 pub use mcp::{fail_mcp, identify_mcp, ModelCall};
-use serde::Deserialize;
+
 use serde_json::Value;
 use std::{
     collections::HashSet,
@@ -20,31 +27,9 @@ use std::{
 };
 
 use extension_contracts::protocol_tap::{TapMode as Mode, TapProtocol};
-#[derive(Default, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-enum RequestType {
-    #[default]
-    All,
-    Http,
-    Mcp,
-}
-
-#[derive(Deserialize)]
-struct Configuration {
-    #[serde(default)]
-    source_types: HashSet<String>,
-    #[serde(default)]
-    source_ids: HashSet<String>,
-    #[serde(default)]
-    request_type: RequestType,
-    enabled: bool,
-    debug: bool,
-    filter_mode: Mode,
-    allowlist: Vec<String>,
-    denylist: Vec<String>,
-}
 #[derive(PartialEq, Eq)]
 struct Policy {
+    exclude_self: bool,
     protocols: std::collections::BTreeSet<TapProtocol>,
     debug: bool,
     mode: Mode,
@@ -74,27 +59,6 @@ fn canonical(key: &str) -> String {
     key.to_owned()
 }
 impl Policy {
-    fn compile(value: Value) -> Option<Self> {
-        let c: Configuration = serde_json::from_value(value).ok()?;
-        if !c.enabled || !c.source_types.is_empty() || !c.source_ids.is_empty() {
-            return None;
-        }
-        let list = match c.filter_mode {
-            Mode::All => vec![],
-            Mode::Allowlist => c.allowlist,
-            Mode::Denylist => c.denylist,
-        };
-        Some(Self {
-            protocols: match c.request_type {
-                RequestType::All => [TapProtocol::Http, TapProtocol::Mcp].into(),
-                RequestType::Http => [TapProtocol::Http].into(),
-                RequestType::Mcp => [TapProtocol::Mcp].into(),
-            },
-            debug: c.debug,
-            mode: c.filter_mode,
-            keys: list.iter().map(|s| canonical(s)).collect(),
-        })
-    }
     fn accepts_type(&self, is_mcp: bool) -> bool {
         self.protocols.contains(&if is_mcp {
             TapProtocol::Mcp
@@ -127,15 +91,18 @@ impl Policy {
 #[derive(Default)]
 struct Shared {
     enabled: AtomicBool,
-    current: RwLock<Option<Arc<Policy>>>,
+    current: RwLock<Arc<CompiledTapPredicate>>,
+    refresh: tokio::sync::Mutex<()>,
+    targets: std::collections::HashMap<String, uuid::Uuid>,
     lost: AtomicU64,
 }
 impl Shared {
-    fn replace(&self, next: Option<Policy>) {
+    fn publish(&self, next: CompiledTapPredicate) {
         let mut slot = self.current.write().unwrap_or_else(|p| p.into_inner());
-        if slot.as_deref() != next.as_ref() {
-            *slot = next.map(Arc::new);
-            self.enabled.store(slot.is_some(), Ordering::Release);
+        if **slot != next {
+            *slot = Arc::new(next);
+            self.enabled
+                .store(!slot.subscribers.is_empty(), Ordering::Release);
         }
     }
 }
@@ -145,17 +112,18 @@ pub struct Observer {
     send: queue::Sender,
 }
 impl Observer {
-    fn policy(&self) -> Option<Arc<Policy>> {
+    fn policy(&self) -> Option<Arc<CompiledTapPredicate>> {
         if !self.shared.enabled.load(Ordering::Acquire) || self.send.is_closed() {
             return None;
         }
-        self.shared.current.try_read().ok()?.clone()
+        Some(self.shared.current.try_read().ok()?.clone())
     }
-    fn submit(&self, policy: &Arc<Policy>, record: Value) {
+    fn submit(&self, policy: &Arc<CompiledTapPredicate>, record: Value) {
         if !self
             .policy()
             .is_some_and(|active| Arc::ptr_eq(&active, policy))
         {
+            self.shared.lost.fetch_add(1, Ordering::Relaxed);
             return;
         }
         if !self.send.try_send(policy, record) {
@@ -166,41 +134,38 @@ impl Observer {
 
 /// The host chooses authorized sinks at composition time; an uploaded manifest cannot
 /// grant itself access to traffic merely by declaring a collection or a hook.
-pub fn attach(
-    router: axum::Router,
-    state: &Arc<ApiState>,
-    publisher: &str,
-    code: &str,
-) -> axum::Router {
+pub fn attach(router: axum::Router, state: &Arc<ApiState>) -> axum::Router {
     let Some(boot) = state.extension_boot_snapshot.as_ref() else {
-        return router;
-    };
-    let Some(service) = state
-        .console_surface_registry
-        .managed_services()
-        .iter()
-        .find(|s| {
-            s.publisher_namespace == publisher && s.plugin_code == code && s.root_workspace_only
-        })
-    else {
-        return router;
-    };
-    let Some(catalog) = boot.external_endpoint_catalog() else {
         return router;
     };
     let Ok(runtime) = tokio::runtime::Handle::try_current() else {
         return router;
     };
+    let services = state.console_surface_registry.managed_services();
+    if !services.iter().any(|s| s.root_workspace_only) {
+        return router;
+    }
     let observer = boot.request_observer.get_or_init(|| {
-        let (send, recv) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
-        let shared = Arc::new(Shared::default());
-        let state = Arc::downgrade(state);
-        let catalog = catalog.clone();
-        let service = service.clone();
-        let worker = shared.clone();
-        runtime.spawn(async move {
-            sink::run(state, service, catalog, worker, recv).await;
+        let targets = services
+            .iter()
+            .flat_map(|s| {
+                s.declaration.operations.iter().map(move |op| {
+                    (
+                        canonical(&format!("{} {}", op.method, op.path)),
+                        s.installation_id,
+                    )
+                })
+            })
+            .collect();
+        let shared = Arc::new(Shared {
+            targets,
+            ..Default::default()
         });
+        let (send, recv) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
+        let weak = Arc::downgrade(state);
+        state.infrastructure.protocol_tap.bind(weak.clone());
+        runtime.spawn(sink::run(weak.clone(), shared.clone(), recv));
+        runtime.spawn(service::listen(weak, Arc::downgrade(&shared)));
         Observer { shared, send }
     });
     router.layer(axum::middleware::from_fn_with_state(

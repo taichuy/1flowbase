@@ -19,9 +19,7 @@ tokio::task_local! {static ACTIVE:ActiveProtocolSpan;}
 pub(super) fn active() -> bool {
     ACTIVE.try_with(|_| ()).is_ok()
 }
-pub(super) async fn scope_protocol<F: Future>(
-    future: F,
-) -> (F::Output, Option<McpIdentity>) {
+pub(super) async fn scope_protocol<F: Future>(future: F) -> (F::Output, Option<McpIdentity>) {
     ACTIVE
         .scope(Default::default(), async move {
             let output = future.await;
@@ -77,7 +75,7 @@ pub fn fail_mcp() {
 /// invocation here, not the downstream services or virtual HTTP dispatch.
 pub struct ModelCall {
     observer: Observer,
-    policy: Arc<Policy>,
+    policy: Arc<CompiledTapPredicate>,
     start: Instant,
     record: Value,
 }
@@ -106,9 +104,7 @@ impl ModelCall {
         name: &str,
         arguments: &Value,
     ) -> Option<Self> {
-        let policy = observer
-            .policy()
-            .filter(|p| p.accepts_type(true))?;
+        let policy = observer.policy()?;
         let tool = tool_name(name, arguments);
         let path = format!("/api/mcp/{instance}");
         let tool = if capture::safe_tool(tool) {
@@ -116,17 +112,22 @@ impl ModelCall {
         } else {
             "<invalid>"
         };
-        if !policy.matches_mcp(&path, &format!("MCP tools/call {tool}")) {
-            return None;
-        }
+        let debug = policy
+            .subscribers
+            .values()
+            .filter(|p| {
+                p.accepts_type(true) && p.matches_mcp(&path, &format!("MCP tools/call {tool}"))
+            })
+            .map(|p| p.debug)
+            .max()?;
         let mut record = json!({
             "request_type":"mcp", "path":path, "route_template":"/api/mcp/{instance_id}",
             "mcp_method":"tools/call", "mcp_tool":tool,
-            "capture_mode":if policy.debug {"debug"} else {"basic"},
+            "capture_mode":if debug {"debug"} else {"basic"},
             "requested_at":OffsetDateTime::now_utc().format(&Rfc3339).ok()?,
             "capture_metadata":{"origin":"model"}
         });
-        if policy.debug {
+        if debug {
             sample(&mut record, "request", arguments);
         }
         Some(Self {
@@ -137,7 +138,7 @@ impl ModelCall {
         })
     }
     pub fn finish(mut self, content: Option<&Value>, failed: bool) {
-        if self.policy.debug {
+        if self.record["capture_mode"] == "debug" {
             if let Some(content) = content {
                 sample(&mut self.record, "response", content);
             }

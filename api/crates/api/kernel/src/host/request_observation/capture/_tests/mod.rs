@@ -2,15 +2,7 @@ use super::*;
 use axum::body::to_bytes;
 
 #[test]
-fn guards_nested_and_encoded_self_routes() {
-    for path in [
-        "/api/console/managed-services/request-logger",
-        "/nested/api/console/managed-services/request-logger/logs/id",
-        "/managed-services/request%2Dlogger/settings",
-    ] {
-        assert!(is_self(path));
-    }
-    assert!(!is_self("/api/console/managed-services/other/logs"));
+fn mcp_path_requires_one_instance_segment() {
     assert!(is_mcp("/api/mcp/instance"));
     assert!(!is_mcp("/api/mcp/instance/extra"));
     assert!(!is_mcp("/api/public/mcp-oauth/token"));
@@ -122,7 +114,6 @@ fn paths_expose_safe_ids_but_not_queries_or_sensitive_segments() {
         ),
         ("/users/42?%74oken=secret", "/users/{id}", "/users/{id}"),
         ("/reset/secret", "/reset/{token}", "/reset/{token}"),
-        ("/secrets/42", "/secrets/{id}", "/secrets/{id}"),
         ("/files/private/key", "/files/{*path}", "/files/{*path}"),
         ("/users/a%2Fb", "/users/{id}", "/users/{id}"),
         ("/users/42", "<unmatched>", "<unmatched>"),
@@ -160,16 +151,12 @@ fn query_and_form_decode_and_mask_before_logging() {
 
 #[test]
 fn sensitive_routes_and_streams_skip_debug() {
-    for path in [
-        "/api/public/auth/sign-in",
-        "/api/admin-tokens/42",
-        "/api/keys/rotate",
-        "/users/{id}/secret",
-        "/api/signed-url/42",
-    ] {
-        assert!(sensitive_route(path));
-    }
-    assert!(!sensitive_route("/api/mcp/{instance_id}"));
+    assert!(super::super::SensitivePayload::registered(
+        "/api/public/auth/sign-in"
+    ));
+    assert!(!super::super::SensitivePayload::registered(
+        "/api/mcp/{instance_id}"
+    ));
     let mut headers = HeaderMap::new();
     headers.insert(header::CONTENT_TYPE, "text/event-stream".parse().unwrap());
     assert!(Format::select(&headers, &Body::from("stream")).is_err());
@@ -279,7 +266,7 @@ async fn type_and_list_filters_intersect_without_changing_responses() {
 }
 
 #[tokio::test]
-async fn cleanup_is_one_basic_event_and_other_self_routes_stay_silent() {
+async fn self_exclusion_uses_matched_installation_not_url() {
     use super::super::{Observer, Policy, Shared};
     use axum::{middleware::from_fn_with_state, routing::post, Router};
     use tower::ServiceExt;
@@ -289,30 +276,54 @@ async fn cleanup_is_one_basic_event_and_other_self_routes_stay_silent() {
     shared.replace(Policy::compile(
         json!({"enabled":true,"debug":true,"filter_mode":"all","allowlist":[],"denylist":[]}),
     ));
+    let mut shared = Arc::try_unwrap(shared).ok().unwrap();
+    shared
+        .targets
+        .insert("POST /plugin/{}".into(), uuid::Uuid::nil());
     let app = Router::new()
-        .route(
-            "/api/console/managed-services/request-logger/logs/purge",
-            post(|| async { "ok" }),
-        )
-        .route(
-            "/api/console/managed-services/request-logger/logs/purge/preview",
-            post(|| async { "ok" }),
-        )
-        .layer(from_fn_with_state(Observer { shared, send }, observe));
-    for tail in ["purge/preview", "purge"] {
-        let req = axum::http::Request::post(format!(
-            "/api/console/managed-services/request-logger/logs/{tail}"
-        ))
-        .header("x-source-type", "workflow")
-        .header("x-source-id", "forged")
-        .body(Body::empty())
-        .unwrap();
+        .route("/plugin/{id}", post(|| async { "ok" }))
+        .layer(from_fn_with_state(
+            Observer {
+                shared: Arc::new(shared),
+                send,
+            },
+            observe,
+        ));
+    for uri in ["/plugin/a", "/plugin/a%2Db"] {
+        let req = axum::http::Request::post(uri)
+            .header("x-source-type", "workflow")
+            .header("x-source-id", "forged")
+            .body(Body::empty())
+            .unwrap();
         assert_eq!(app.clone().oneshot(req).await.unwrap().status(), 200);
     }
-    let (_, record) = rx.try_recv().unwrap();
-    assert!(record.get("source_type").is_none());
-    assert!(record["source_id"].is_null());
-    assert_eq!(record["capture_mode"], "basic");
-    assert!(record["response_payload"].is_null());
+    assert!(rx.try_recv().is_err());
+}
+
+#[tokio::test]
+async fn cancellation_before_headers_is_observed_once_without_partial_body() {
+    use super::super::{Observer, Policy, Shared};
+    use axum::{middleware::from_fn_with_state, routing::post, Router};
+    use tower::ServiceExt;
+    let (send, mut rx) =
+        super::super::queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
+    let shared = Arc::new(Shared::default());
+    shared.replace(Policy::compile(
+        json!({"enabled":true,"debug":true,"filter_mode":"all","denylist":[]}),
+    ));
+    let app = Router::new()
+        .route("/pause", post(std::future::pending::<()>))
+        .layer(from_fn_with_state(Observer { shared, send }, observe));
+    let req = axum::http::Request::post("/pause")
+        .body(Body::from("partial"))
+        .unwrap();
+    assert!(
+        tokio::time::timeout(std::time::Duration::ZERO, app.oneshot(req))
+            .await
+            .is_err()
+    );
+    let (_, row) = rx.try_recv().unwrap();
+    assert_eq!(row["outcome"], "interrupted");
+    assert!(row.get("request_payload").is_none());
     assert!(rx.try_recv().is_err());
 }

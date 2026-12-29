@@ -745,6 +745,7 @@ async fn authority_installations(
                    select jsonb_object_agg(key, value) from (values
                        ('plugin_dependencies', metadata_json->'plugin_dependencies'),
                        ('resource_imports', metadata_json->'resource_imports'),
+                       ('resource_bindings', metadata_json->'resource_bindings'),
                        ('resource_exports', metadata_json->'resource_exports'),
                        ('data_models', metadata_json->'data_models'),
                        ('binding_targets', metadata_json->'binding_targets'),

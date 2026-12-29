@@ -881,6 +881,8 @@ fn managed_host_extension_points() -> Result<Vec<ExtensionPointDescriptor>> {
         lifecycle: LifecycleSemantics::Invocation,
         allowed_permissions: [
             "service.execute",
+            extension_contracts::protocol_tap::PROTOCOL_TAP_READ,
+            extension_contracts::protocol_tap::PROTOCOL_TAP_PAYLOAD,
             "plugin_data.owned.read",
             "plugin_data.owned.write",
             "credential.manage",

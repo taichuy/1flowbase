@@ -95,32 +95,6 @@ async fn mcp_invocations_are_counted_independently_and_do_not_change_response() 
 }
 
 #[test]
-fn missing_settings_row_defaults_to_basic_capture_while_explicit_disable_stays_off() {
-    use extension_contracts::{
-        PluginDataOperationResult as ResultRow, PluginDataRow, PluginDataValue as Data,
-    };
-    use std::collections::BTreeMap;
-
-    let default_policy = sink::resolve_loaded_policy(Some(ResultRow::OptionalRow { row: None }))
-        .expect("missing settings row should enable basic capture by default");
-    assert!(!default_policy.debug);
-    assert!(default_policy.matches("GET /api/console/me"));
-
-    let disabled = sink::resolve_loaded_policy(Some(ResultRow::OptionalRow {
-        row: Some(PluginDataRow {
-            values: BTreeMap::from([(
-                "definition".into(),
-                Data::Json(
-                    json!({"enabled":false,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[]}),
-                ),
-            )]),
-        }),
-    }));
-    assert!(disabled.is_none());
-    assert!(sink::resolve_loaded_policy(None).is_none());
-}
-
-#[test]
 fn model_calls_respect_type_even_for_allowlisted_parent() {
     let (send, mut rx) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
     let observer = Observer {
@@ -155,18 +129,15 @@ async fn delegated_workflow_is_consumed_once() {
     };
     let path = "/api/console/fixture";
     let router = workflow_router(Router::new().route(path, post(|| async { "done" })));
-    for (protocol, accepted) in [("http",true),("mcp",false)] {
+    for (protocol, accepted) in [("http", true), ("mcp", false)] {
         observer.shared.replace(Policy::compile(json!({"enabled":true,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[],"request_type":protocol})));
         WORKFLOW
-            .scope(
-                std::cell::RefCell::new(Some(observer.clone())),
-                async {
-                    for _ in 0..3 {
-                        let req = Request::post(path).body(Body::empty()).unwrap();
-                        assert_eq!(router.clone().oneshot(req).await.unwrap().status(), 200);
-                    }
-                },
-            )
+            .scope(std::cell::RefCell::new(Some(observer.clone())), async {
+                for _ in 0..3 {
+                    let req = Request::post(path).body(Body::empty()).unwrap();
+                    assert_eq!(router.clone().oneshot(req).await.unwrap().status(), 200);
+                }
+            })
             .await;
         if accepted {
             let record = rx.try_recv().unwrap().1;
@@ -276,3 +247,73 @@ fn byte_budget_is_inclusive_and_recovered_after_dequeue() {
     assert_eq!(observer.shared.lost.load(Ordering::Relaxed), 2);
 }
 
+#[test]
+fn subscription_union_preserves_installation_and_debug_boundaries() {
+    let a = uuid::Uuid::from_u128(1);
+    let b = uuid::Uuid::from_u128(2);
+    let mut predicate = CompiledTapPredicate::default();
+    for (owner, debug) in [(a, true), (b, false)] {
+        predicate.subscribers.insert(
+            owner,
+            Policy::from(ProtocolTapSubscription {
+                protocols: [TapProtocol::Http].into(),
+                mode: Mode::All,
+                route_keys: Default::default(),
+                capture_payload: debug,
+                exclude_self: true,
+            }),
+        );
+    }
+    assert_eq!(predicate.capture(false, "GET /", None), Some(true));
+    assert_eq!(predicate.capture(false, "GET /", Some(a)), Some(false));
+    assert_eq!(predicate.capture(true, "", None), None);
+    assert!(predicate
+        .recipients(
+            &json!({"request_type":"http","method":"GET","route_template":"/"}),
+            Some(a)
+        )
+        .eq([(b, false)]));
+}
+
+impl Shared {
+    pub(super) fn replace(&self, policy: Option<Policy>) {
+        let mut p = CompiledTapPredicate::default();
+        if let Some(policy) = policy {
+            p.subscribers.insert(uuid::Uuid::nil(), policy);
+        }
+        self.publish(p)
+    }
+}
+impl Policy {
+    pub(super) fn compile(v: Value) -> Option<Self> {
+        if !v["enabled"].as_bool()? {
+            return None;
+        }
+        let mode: Mode = serde_json::from_value(v["filter_mode"].clone()).ok()?;
+        let protocols = match v["request_type"].as_str() {
+            Some("http") => [TapProtocol::Http].into(),
+            Some("mcp") => [TapProtocol::Mcp].into(),
+            Some("all") | None => [TapProtocol::Mcp, TapProtocol::Http].into(),
+            _ => return None,
+        };
+        Some(
+            ProtocolTapSubscription {
+                protocols,
+                mode,
+                capture_payload: v["debug"].as_bool()?,
+                exclude_self: true,
+                route_keys: serde_json::from_value(
+                    v[if mode == Mode::Allowlist {
+                        "allowlist"
+                    } else {
+                        "denylist"
+                    }]
+                    .clone(),
+                )
+                .ok()?,
+            }
+            .into(),
+        )
+    }
+}
+mod load;

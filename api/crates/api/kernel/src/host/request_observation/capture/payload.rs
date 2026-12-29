@@ -66,7 +66,7 @@ impl Format {
     }
 }
 
-fn sensitive_key(name: &str) -> bool {
+pub(super) fn sensitive_key(name: &str) -> bool {
     let normalized: String = name
         .bytes()
         .filter(u8::is_ascii_alphanumeric)
