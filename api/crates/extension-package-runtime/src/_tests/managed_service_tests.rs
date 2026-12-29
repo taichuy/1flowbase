@@ -863,3 +863,46 @@ fn record_create_is_an_explicit_non_grantable_insert_classification() {
 
 #[path = "managed_service_resource_tests.rs"]
 mod resource_declarations;
+
+#[test]
+fn compact_operations_lower_to_identical_v2_and_fail_closed() {
+    let explicit = fixture();
+    let mut compact = explicit.clone();
+    compact["managed"]["module"]["contributions"] = json!([]);
+    compact["managed"]["execution_bindings"] = json!([]);
+    compact["permission_profiles"] = json!({"read":["service.execute"]});
+    compact["schema_keys"] = json!([["type", "additionalProperties", "properties"]]);
+    compact["schema_fragments"] = json!([[{"$s":0}], [{"$k":[0,"object",false,{}]}]]);
+    let op = &mut compact["managed_service"]["operations"][0];
+    op.as_object_mut().unwrap().remove("contribution_id");
+    op["handler"] = json!("list");
+    op["permission_profile"] = json!("read");
+    op["path"] = json!("/items");
+    op["input_schema"] = json!({"$s":0});
+    assert_eq!(parse(&compact).unwrap(), parse(&explicit).unwrap());
+    for (pointer, bad) in [
+        ("/manifest_version", json!(1)),
+        ("/permission_profiles/read", json!([])),
+        (
+            "/permission_profiles/read",
+            json!(["service.execute", "service.execute"]),
+        ),
+        (
+            "/managed_service/operations/0/permission_profile",
+            json!("missing"),
+        ),
+        ("/managed_service/operations/0/handler", json!("")),
+        (
+            "/managed_service/operations/0/input_schema",
+            json!({"$s":1}),
+        ),
+        ("/schema_fragments", json!([[{"$s":0}], [{"$s":0}]])),
+        ("/schema_keys", json!([["type", "type", "properties"]])),
+        ("/schema_keys", json!([["type"]])),
+        ("/managed", explicit["managed"].clone()),
+    ] {
+        let mut invalid = compact.clone();
+        *invalid.pointer_mut(pointer).unwrap() = bad;
+        assert!(parse(&invalid).is_err(), "{pointer}");
+    }
+}

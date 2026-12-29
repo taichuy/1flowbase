@@ -365,9 +365,12 @@ fn parse_plugin_manifest_with_contract_policy(
     raw: &str,
     contract_policy: ManifestContractPolicy,
 ) -> FrameworkResult<PluginManifestV1> {
-    let mut manifest: PluginManifestV1 = serde_yaml::from_str(raw)
-        .or_else(|error| binaryless::parse_with_declarative_defaults(raw, error))
-        .map_err(|error| PluginFrameworkError::invalid_provider_package(error.to_string()))?;
+    let mut manifest: PluginManifestV1 = match serde_yaml::from_str(raw) {
+        Ok(manifest) => manifest,
+        Err(_) if raw.contains("permission_profiles") => compact::parse(raw)?,
+        Err(error) => binaryless::parse_with_declarative_defaults(raw, error)
+            .map_err(|error| PluginFrameworkError::invalid_provider_package(error.to_string()))?,
+    };
     // Mounting is itself a host-governed capability, independent of the audience's
     // operation permissions. A plain shell declaration must enter normal grant/revoke.
     if let Some(managed) = &mut manifest.managed {
@@ -1238,6 +1241,7 @@ fn validate_required_auth(required_auth: &[String]) -> FrameworkResult<()> {
 }
 
 mod binaryless;
+mod compact;
 mod subprocess;
 pub use subprocess::BundledSubprocess;
 mod shell_surfaces;

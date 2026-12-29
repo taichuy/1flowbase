@@ -8,6 +8,7 @@ const {
   ensurePluginScaffoldExists,
   removeDirIfExists,
 } = require('./fs.js');
+const { expandCompactManifest } = require('./compact.js');
 const { readManifestField, readPluginCode } = require('./manifest.js');
 const {
   payloadSha256,
@@ -327,6 +328,9 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
       const stagedRuntimeEntry = runtimeEntryForTarget(runtimeEntry, target);
       if (!fs.existsSync(runtimeBinaryFile)) throw new Error(`runtime binary 不存在：${runtimeBinaryFile}`);
       if (stagedRuntimeEntry !== runtimeEntry) writeStagedRuntimeEntry(manifestPath, stagedRuntimeEntry);
+      const source = fs.readFileSync(manifestPath, 'utf8');
+      const expanded = expandCompactManifest(source);
+      if (expanded !== source) fs.writeFileSync(manifestPath, expanded);
       const stagedBinaryPath = path.join(stagedRoot, ...stagedRuntimeEntry.split('/'));
       fs.mkdirSync(path.dirname(stagedBinaryPath), { recursive: true });
       fs.copyFileSync(runtimeBinaryFile, stagedBinaryPath);
