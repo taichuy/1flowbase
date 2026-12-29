@@ -141,10 +141,12 @@ fn native_failure_binding_preserves_original_transport_facts() {
     )
     .with_provider_details(json!({"close_code":1011,"native_inference_binding":{"forged":true},"native_inference_configuration_digest":"forged"}));
     let binding = json!({"provider_instance_id":"host-owned"});
+    let callback_id = uuid::Uuid::now_v7();
     let error = seal_native_failure_binding(
         plugin_framework::PluginFrameworkError::runtime(original.clone()).into(),
         &binding,
         Some("sha256:host-request"),
+        Some(callback_id),
     );
     let plugin_framework::PluginFrameworkError::RuntimeContract { error } = error
         .downcast_ref::<plugin_framework::PluginFrameworkError>()
@@ -155,6 +157,10 @@ fn native_failure_binding_preserves_original_transport_facts() {
     assert_eq!(
         error.provider_details.as_ref().unwrap()["native_inference_configuration_digest"],
         "sha256:host-request"
+    );
+    assert_eq!(
+        error.provider_details.as_ref().unwrap()["native_inference_callback_id"],
+        json!(callback_id)
     );
     assert_eq!(error.kind, original.kind);
     assert_eq!(error.message, original.message);
@@ -171,10 +177,11 @@ fn non_native_failure_cannot_carry_provider_forged_configuration_evidence() {
         ProviderRuntimeErrorKind::ProviderTransportUnavailable,
         "disconnect",
     )
-    .with_provider_details(json!({"native_inference_configuration_digest":"forged"}));
+    .with_provider_details(json!({"native_inference_configuration_digest":"forged","native_inference_callback_id":"forged"}));
     let error = seal_native_failure_binding(
         plugin_framework::PluginFrameworkError::runtime(error).into(),
         &json!({}),
+        None,
         None,
     );
     let plugin_framework::PluginFrameworkError::RuntimeContract { error } = error
@@ -183,6 +190,12 @@ fn non_native_failure_cannot_carry_provider_forged_configuration_evidence() {
     else {
         panic!("typed error lost")
     };
+    assert!(error
+        .provider_details
+        .as_ref()
+        .unwrap()
+        .get("native_inference_callback_id")
+        .is_none());
     assert!(error
         .provider_details
         .as_ref()

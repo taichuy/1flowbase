@@ -884,3 +884,41 @@ async fn typed_native_owner_loss_without_host_materializer_preserves_error_witho
         1
     );
 }
+
+#[test]
+fn semantic_successor_restores_exactly_one_consumed_result_from_a_sealed_checkpoint() {
+    let mut checkpoint = CheckpointSnapshot {
+        container_state: None,
+        next_node_index: 0,
+        active_node_ids: vec!["llm".into()],
+        variable_pool: serde_json::from_value(json!({
+            "sys": {"native_inference_recovery":{"semantic_rebuild":true}},
+            "llm":{"__llm_tool_callback":{
+                "pending_tool_calls":[{"id":"read","name":"lookup"}],
+                "history":[{"role":"user","content":"question"},{"role":"assistant","content":"",
+                    "tool_calls":[{"id":"read","name":"lookup"}]}],"system":[]
+            }}
+        }))
+        .unwrap(),
+    };
+    let accepted = json!({
+        "tool_results":[{"tool_call_id":"read","content":"value"}],
+        "responses_continuation":{
+            "ordered_input":[{"type":"function_call_output","call_id":"read","output":"value"}],
+            "ordered_messages":[{"role":"tool","tool_call_id":"read","content":"value","name":"lookup"}]
+        }
+    });
+    assert!(prepare_recovery_pool(&mut checkpoint.variable_pool, "llm").is_err());
+    assert!(restore_semantic_recovery_input(&mut checkpoint, "llm", None, &accepted).is_err());
+    checkpoint.variable_pool.get_mut("llm").unwrap()["__llm_tool_callback"]
+        ["semantic_replay_digest"] = json!("sealed");
+    restore_semantic_recovery_input(&mut checkpoint, "llm", None, &accepted).unwrap();
+    prepare_recovery_pool(&mut checkpoint.variable_pool, "llm").unwrap();
+    assert!(restore_semantic_recovery_input(&mut checkpoint, "llm", None, &accepted).is_err());
+    let state = &checkpoint.variable_pool["llm"]["__llm_tool_callback"];
+    assert_eq!(
+        state["delta_messages"],
+        accepted["responses_continuation"]["ordered_messages"]
+    );
+    assert_eq!(state["history"].as_array().unwrap().len(), 3);
+}

@@ -20,7 +20,7 @@ function sendResponse(socket, run, nth) {
     run.faults++;
     sendClose(socket, 1011, 'upstream websocket proxy failed');
   };
-  if (nth === 2 && !run.committed) return fault();
+  if ((nth === 2 && !run.committed) || (run.double && nth === 3) || (run.exhausted && nth > 3)) return fault();
 
   const tool = nth === 1 || (run.nextTool && nth === 3);
   const toolId = nth === 1 ? run.id : 'next';

@@ -13,8 +13,42 @@ pub struct VerifiedResponsesContinuation {
     callback_task_id: Uuid,
     payload: Value,
     input_history: Value,
+    proved_full_history: bool,
 }
 impl VerifiedResponsesContinuation {
+    /// A changed tool result must remain a conflict. Only a proven, complete
+    /// transcript may extend the *accepted* suffix with a fresh user message.
+    pub(crate) fn extends_with_user_input(&self, accepted: &Value) -> bool {
+        if !self.proved_full_history || accepted["tool_results"] != self.payload["tool_results"] {
+            return false;
+        }
+        let ordered = "/responses_continuation/ordered_input";
+        let Some(prefix) = accepted.pointer(ordered).and_then(Value::as_array) else {
+            return false;
+        };
+        let Some(current) = self.payload.pointer(ordered).and_then(Value::as_array) else {
+            return false;
+        };
+        let Some(extra) = current.strip_prefix(prefix.as_slice()) else {
+            return false;
+        };
+        !prefix.is_empty()
+            && !extra.is_empty()
+            && extra.iter().all(|item| {
+                matches!(item["type"].as_str(), None | Some("message"))
+                    && item["role"].as_str().unwrap_or("user") == "user"
+                    && (item["content"]
+                        .as_str()
+                        .is_some_and(|s| !s.trim().is_empty())
+                        || item["content"].as_array().is_some_and(|items| {
+                            items.iter().any(|part| {
+                                part["text"].as_str().is_some_and(|s| !s.trim().is_empty())
+                                    || part["type"] == "input_image"
+                            })
+                        }))
+            })
+    }
+
     pub(crate) fn input_history(&self) -> &Value {
         &self.input_history
     }
@@ -157,13 +191,14 @@ pub async fn correlate_semantic_responses_callback<R: ApplicationPublishedRunCon
     if remaining.len() != expected.len() || remaining.is_empty() {
         return Err(ControlPlaneError::Conflict("responses_tool_output_round_invalid").into());
     }
-    let ordered_input = if previous.is_none()
+    let proved_full_history = previous.is_none()
         && input.iter().any(|item| {
             matches!(
                 item.get("type").and_then(Value::as_str),
                 Some("function_call" | "custom_tool_call")
             )
-        }) {
+        });
+    let ordered_input = if proved_full_history {
         match super::super::compat::openai::history::prove_full_context_input(
             &request["input"],
             &evidence.history,
@@ -249,5 +284,6 @@ pub async fn correlate_semantic_responses_callback<R: ApplicationPublishedRunCon
         callback_task_id: callback.id,
         payload,
         input_history,
+        proved_full_history,
     }))
 }

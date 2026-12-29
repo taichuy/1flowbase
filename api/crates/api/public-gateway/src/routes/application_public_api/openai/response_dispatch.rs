@@ -342,10 +342,11 @@ async fn prepare_response(
             }
         }
     }
-    let translated = match translate_response_envelope_with_decision_and_previous(
+    let translated = match translate_recovery_envelope(
         responses_envelope,
         operation_decision,
         previous_translation_context,
+        inference_recovery.as_ref(),
     ) {
         Ok(translated) => translated,
         Err(error) => {

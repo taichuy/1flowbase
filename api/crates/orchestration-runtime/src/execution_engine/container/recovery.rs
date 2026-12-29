@@ -545,7 +545,10 @@ where
             round.deadline_owner_execution_id.get_or_insert(*frame_id);
         }
     }
-    round.variable_pool.remove(node_id);
+    super::super::native_inference_recovery::prepare_recovery_pool(
+        &mut round.variable_pool,
+        node_id,
+    )?;
     round
         .nodes
         .get_mut(node_id)

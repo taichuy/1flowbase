@@ -65,3 +65,17 @@ test('a subsequent tool uses only the recovered cursor, while a new user turn us
   assert.throws(() => assertAttempts(newUser, [...attempts, { ...fresh, previous_response_id: 'resp_delta_ws_3' }]));
   assert.throws(() => assertAttempts(newUser, [...attempts, { ...fresh, input: [fresh.input.at(-1)] }]));
 });
+
+test('a successor spends only the remaining attempts on the same ordered input', () => {
+  const double = { ...row, double: true };
+  const success = [...attempts, attempts[2]];
+  assertAttempts(double, success);
+  const exhausted = { ...double, exhausted: true };
+  const all = [...success, attempts[2]];
+  assertAttempts(exhausted, all);
+  assert.throws(() => assertAttempts(exhausted, success));
+  assert.throws(() => assertAttempts(double, all));
+  assert.throws(() => assertAttempts(exhausted, [...all, attempts[2]]));
+  assert.throws(() => assertAttempts(double, [...attempts, attempts[1]]));
+  assert.throws(() => assertAttempts(double, [...attempts, { ...attempts[2], input: [result] }]));
+});

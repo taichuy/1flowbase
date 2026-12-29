@@ -13,6 +13,8 @@ const cases = [
   { id: 'new_user', newUser: true },
   { id: 'parallel', parallel: true },
   { id: 'committed', committed: true },
+  { id: 'double_close', double: true },
+  { id: 'exhausted', double: true, exhausted: true },
 ];
 
 function assertInventory(rows) {
@@ -20,8 +22,8 @@ function assertInventory(rows) {
   assert.deepEqual(rows.map(({ id, verdict }) => [id, verdict]), cases.map(({ id }) => [id, 'PASS']));
 }
 
-function assertAttempts({ id, developer, committed, nextTool, newUser }, attempts) {
-  const count = committed ? 2 : (nextTool || newUser) ? 4 : 3;
+function assertAttempts({ id, developer, committed, nextTool, newUser, double, exhausted }, attempts) {
+  const count = committed ? 2 : exhausted ? 5 : (double || nextTool || newUser) ? 4 : 3;
   assert.equal(attempts.length, count, 'physical response.create count including tool seed');
   const [seed, delta, retry, followup] = attempts;
   const user = { role: 'user', content: 'fixture ' + id };
@@ -49,6 +51,7 @@ function assertAttempts({ id, developer, committed, nextTool, newUser }, attempt
   }
   if (developer) assert.deepEqual(delta.input, full);
   if (!committed) assert.deepEqual(retry.input, full);
+  if (double) for (const attempt of attempts.slice(3)) assert.deepEqual(attempt.input, full);
   if (newUser) assert.deepEqual(followup.input, [...full, { role: 'user', content: 'please continue' }]);
 }
 

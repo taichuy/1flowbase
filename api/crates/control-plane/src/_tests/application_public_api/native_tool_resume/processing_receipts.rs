@@ -559,6 +559,29 @@ async fn semantic_owned_round_verifies_full_delta_and_rejects_crossed_or_modifie
     .unwrap()
     .unwrap();
     assert_eq!(grant.payload(), full_grant.payload());
+    // Only complete history can distinguish an appended user turn from
+    // conflicting edits to an already consumed receipt.
+    let mut accepted = grant.payload().clone();
+    accepted["responses_continuation"]["ordered_input"]
+        .as_array_mut()
+        .unwrap()
+        .pop();
+    accepted["responses_continuation"]["ordered_messages"]
+        .as_array_mut()
+        .unwrap()
+        .pop();
+    assert!(full_grant.extends_with_user_input(&accepted));
+    assert!(!grant.extends_with_user_input(&accepted));
+    assert!(!full_grant.extends_with_user_input(grant.payload()));
+    let mut changed = accepted.clone();
+    changed["tool_results"][0]["content"] = json!("different");
+    assert!(!full_grant.extends_with_user_input(&changed));
+    let mut reordered = accepted;
+    reordered["responses_continuation"]["ordered_input"]
+        .as_array_mut()
+        .unwrap()
+        .reverse();
+    assert!(!full_grant.extends_with_user_input(&reordered));
     let mut compact_full = full.clone();
     compact_full["input"]
         .as_array_mut()

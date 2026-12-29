@@ -70,7 +70,7 @@ mod llm_error_payloads;
 pub(crate) mod llm_final_content;
 mod native_inference_recovery;
 pub use native_inference_recovery::{
-    recover_native_inference_with_runtime_context_and_lifecycle,
+    recover_native_inference_with_runtime_context_and_lifecycle, restore_semantic_recovery_input,
     validate_native_inference_recovery_scope,
 };
 #[path = "execution_engine/llm_operations/llm_invocation.rs"]

@@ -85,9 +85,26 @@ async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
     session = await openTemporaryOwnerSession({ apiBaseUrl: baseUrl, account, password });
     const client = new OwnerHttpClient(baseUrl);
     client.attachSession(session.cookie, session.csrfToken);
+    const lifecycle = {
+      async restart() {
+        if (closed) throw new Error('Cannot restart a closed owned gateway');
+        const priorSessionSecrets = [session?.cookie, session?.csrfToken].filter(Boolean);
+        await session?.dispose();
+        session = undefined;
+        persistServiceLogs({ artifactRoot: path.join(artifactRoot, 'before-restart'), services: { 'api-server': service },
+          secrets: [password, masterKey, database.url, published?.api_key, upstreamApiKey, ...bootstrapSecrets, ...priorSessionSecrets].filter(Boolean) });
+        await stopOwned(service);
+        if (service.child.exitCode === null && service.child.signalCode === null) {
+          await new Promise(resolve => service.child.once('exit', resolve));
+        }
+        service = startService();
+        await waitForHealth(baseUrl, 'api-server', { processHandle: service, timeoutMs: 60000 });
+        session = await openTemporaryOwnerSession({ apiBaseUrl: baseUrl, account, password });
+        client.attachSession(session.cookie, session.csrfToken);
+      } };
     if (bootstrapTargets) {
       const targets = await bootstrapTargets(client, baseUrl, upstream.origin, bootstrapSecrets);
-      return { targets, gatewayPid: service.child.pid, databaseName: database.name, close };
+      return { targets, get gatewayPid() { return service.child.pid; }, databaseName: database.name, close, restart: lifecycle.restart };
     }
     const model = deepseekModel ? 'deepseek-4.1f' : 'gpt-6-luna';
     if (deepseekModel) {
@@ -126,22 +143,7 @@ async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
     };
     return { baseUrl, target, targets: { [published.provider_code]: target }, ownerClient: client,
       get gatewayPid() { return service.child.pid; }, databaseName: database.name, close,
-      async restart() {
-        if (closed) throw new Error('Cannot restart a closed owned gateway');
-        const priorSessionSecrets = [session?.cookie, session?.csrfToken].filter(Boolean);
-        await session?.dispose();
-        session = undefined;
-        persistServiceLogs({ artifactRoot: path.join(artifactRoot, 'before-restart'), services: { 'api-server': service },
-          secrets: [password, masterKey, database.url, published.api_key, upstreamApiKey, ...priorSessionSecrets].filter(Boolean) });
-        await stopOwned(service);
-        if (service.child.exitCode === null && service.child.signalCode === null) {
-          await new Promise(resolve => service.child.once('exit', resolve));
-        }
-        service = startService();
-        await waitForHealth(baseUrl, 'api-server', { processHandle: service, timeoutMs: 60000 });
-        session = await openTemporaryOwnerSession({ apiBaseUrl: baseUrl, account, password });
-        client.attachSession(session.cookie, session.csrfToken);
-      } };
+      restart: lifecycle.restart };
   } catch (error) {
     try { await close(); } catch (cleanupError) {
       throw new Error(`${error.message}; ${cleanupError.message}`);

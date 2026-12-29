@@ -145,7 +145,8 @@ pub use compaction::{
     OpenAiResponsesOperationDecision, OpenAiResponsesRequestContext,
 };
 pub use request_translation::{
-    translate_chat_completion_request, translate_response_envelope_with_context_and_previous,
+    translate_chat_completion_request, translate_recovery_envelope,
+    translate_response_envelope_with_context_and_previous,
     translate_response_envelope_with_decision_and_previous, translate_response_request,
     translate_response_request_with_context, translate_response_request_with_context_and_previous,
 };

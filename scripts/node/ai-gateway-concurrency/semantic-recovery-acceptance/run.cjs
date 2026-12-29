@@ -11,7 +11,35 @@ const { collectGatewayFrames } = require('../workflow-contract/gateway-websocket
 const { assertAttempts, assertCompletion, assertInventory, cases, model, terminal } = require('./oracle');
 const { startMock } = require('./mock');
 
+// Each case injects a precommit fault. Isolate the real provider retry
+// partitions so earlier cases cannot consume a later case's retry budget.
 async function publish(client, baseUrl, installation, origin, secrets) {
+  const targets = {};
+  for (const row of cases) {
+    targets[row.id] = await publishCase(client, baseUrl, installation, origin, secrets);
+  }
+  // Fixed-model routing resolves the main instance at invocation time.
+  // source_instance_id in the draft alone does not pin the retry partition.
+  const route = '/api/console/settings/model-providers/providers/openai/main-instance';
+  const ids = Object.values(targets).map((target) => target.instance);
+  for (const target of Object.values(targets)) {
+    target.select = async () => {
+      const { data } = await client.read(route);
+      const other = data.model_routing_policies.filter((policy) => policy.model_id !== model);
+      await client.write(route, 'PUT', {
+        auto_include_new_instances: data.auto_include_new_instances,
+        expected_revision: data.revision,
+        model_routing_policies: [...other, {
+          model_id: model, distribution_rule: 'none', provider_instance_ids: ids,
+          excluded_provider_instance_ids: ids.filter((id) => id !== target.instance),
+        }],
+      });
+    };
+  }
+  return targets;
+}
+
+async function publishCase(client, baseUrl, installation, origin, secrets) {
   const instance = await createConfiguredInstance(client, installation, model, {
     base_url: origin + '/v1', api_key: 'fixture-openai-token',
     validate_model: false, transport_mode: 'responses_websocket',
@@ -19,7 +47,7 @@ async function publish(client, baseUrl, installation, origin, secrets) {
   const app = await createPublishedApplication(client, {
     ...installation, model, provider_instance_id: instance.id, responses_transport_policy: 'inherit',
   }, model, 1, secrets);
-  return { endpoint: baseUrl + '/v1/responses', authorization: 'Bearer ' + app.api_key };
+  return { instance: instance.id, endpoint: baseUrl + '/v1/responses', authorization: 'Bearer ' + app.api_key };
 }
 
 async function exercise(target, run) {
@@ -54,7 +82,6 @@ async function exercise(target, run) {
       assert.match(text, /callback_resume_payload_conflict/u);
       return;
     }
-    if (onFlush && res.statusCode === 409) return null;
     assert.equal(res.statusCode, 200);
     assert.match(res.headers['content-type'], /^text\/event-stream/u);
     return text.split(/\r?\n/u).filter((line) => /^data:\s*\{/u.test(line))
@@ -83,8 +110,24 @@ async function exercise(target, run) {
     };
   }
   const events = await send(payload, run.sse);
-  if (!run.newUser && !run.nextTool) assertAttempts(run, run.attempts);
-  if (run.committed) {
+  if (!run.double && !run.newUser && !run.nextTool) assertAttempts(run, run.attempts);
+  if (run.double) {
+    terminal(events, 'response.failed');
+    assertAttempts({ id: run.id }, run.attempts);
+    if (target.restart && !run.exhausted) {
+      await target.restart();
+      run.restarted = true;
+    }
+    await send({ ...payload, input: [{ ...result, output: 'changed' }] }, true, { conflict: true });
+    assert.equal(run.attempts.length, 3);
+    const successor = await send(payload, true);
+    const repeated = await send(payload, false);
+    if (run.exhausted) {
+      assert.equal(terminal(successor, 'response.failed').id, terminal(repeated, 'response.failed').id);
+    } else {
+      assert.equal(assertCompletion(successor).id, assertCompletion(repeated).id);
+    }
+  } else if (run.committed) {
     terminal(events, 'response.failed');
     assert.equal(events.filter((event) => event.type === 'response.output_text.delta')
       .map((event) => event.delta).join(''), 'VISIBLE');
@@ -101,7 +144,7 @@ async function exercise(target, run) {
     if (run.parallel) {
       assert.ok(duplicate);
       const concurrent = await duplicate;
-      if (concurrent) assert.equal(assertCompletion(concurrent).id, answer.id);
+      assert.equal(assertCompletion(concurrent).id, answer.id);
     }
     if (run.newUser) {
       const continued = await send({ ...base, input: [
@@ -116,7 +159,7 @@ async function exercise(target, run) {
     }
   }
   if (run.error) throw run.error;
-  assert.equal(run.faults, 1);
+  assert.equal(run.faults, run.exhausted ? 4 : run.double ? 2 : 1);
   assert.equal(run.http, 0);
   assertAttempts(run, run.attempts);
 }
@@ -124,18 +167,21 @@ async function exercise(target, run) {
 async function verifySemanticRecovery(bootstrap) {
   const mock = await startMock();
   try {
-    const target = await bootstrap(mock.origin, publish);
+    const targets = await bootstrap(mock.origin, publish);
     const rows = [];
     for (const row of cases) {
+      const target = targets[row.id];
       const run = mock.begin(row);
       const evidence = { id: row.id, client: row.sse ? 'sse' : 'ws' };
       try {
+        await target.select();
         await exercise(target, run);
         evidence.verdict = 'PASS';
       } catch (error) {
         evidence.verdict = 'FAIL';
         evidence.message = publicError(error, [target.authorization.slice('Bearer '.length)]).message;
       }
+      if (run.restarted) evidence.restarted = true;
       evidence.close_1011 = run.faults;
       evidence.http_attempts = run.http;
       evidence.attempts = run.attempts.map((request) => ({
@@ -166,6 +212,11 @@ async function main() {
           const installation = await installProvider(client, archive, 'openai');
           return publish(client, baseUrl, installation, origin, secrets);
         } });
+      owner.targets.double_close.restart = async () => {
+        const before = owner.gatewayPid;
+        await owner.restart();
+        assert.notEqual(owner.gatewayPid, before);
+      };
       return owner.targets;
     });
     fs.writeFileSync(path.join(artifactRoot, 'semantic-recovery.json'), JSON.stringify(rows, null, 2));

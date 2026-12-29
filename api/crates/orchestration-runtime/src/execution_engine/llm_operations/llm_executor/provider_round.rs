@@ -603,6 +603,9 @@ where
             && (semantic_successor
                 || rebuild_attempted
                 || selected.invocation.input.previous_response_id.is_some());
+        // Only an actual cursorless resend has proved this transformation.
+        // A normal full request may exhaust its automatic retry slot as well.
+        let semantic_cursor_rebuilt = cursor_round && rebuild_attempted;
         let replay_selected_snapshot = selected.clone();
         let SelectedLlmInvocation {
             mut invocation,
@@ -816,6 +819,9 @@ where
                 );
                 attach_ai_native_recovery_receipt(&mut attempt, &recovery_receipt);
                 error_payload["ai_native_recovery"] = json!(recovery_receipt);
+                if semantic_cursor_rebuilt {
+                    error_payload["semantic_cursor_rebuilt"] = json!(true);
+                }
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
                 let billing_allows_retry = fee_details
@@ -1109,6 +1115,9 @@ where
             attach_ai_native_recovery_receipt(&mut attempt, receipt);
             if let Some(payload) = error_payload.as_mut() {
                 payload["ai_native_recovery"] = json!(receipt);
+                if semantic_cursor_rebuilt {
+                    payload["semantic_cursor_rebuilt"] = json!(true);
+                }
             }
         }
         attempt_metrics.push(attempt.clone());

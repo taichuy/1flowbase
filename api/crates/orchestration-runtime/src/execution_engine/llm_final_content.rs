@@ -420,19 +420,18 @@ pub(crate) fn build_provider_error_payload(
         }
     }
     recovery_diagnostics::attach(&mut payload, error.provider_details.as_ref());
-    if let Some(binding) = error
-        .provider_details
-        .as_ref()
-        .and_then(|details| details.get("native_inference_binding"))
-    {
-        payload["native_inference_binding"] = binding.clone();
-    }
-    if let Some(digest) = error
-        .provider_details
-        .as_ref()
-        .and_then(|details| details.get("native_inference_configuration_digest"))
-    {
-        payload["native_inference_configuration_digest"] = digest.clone();
+    for key in [
+        "native_inference_binding",
+        "native_inference_configuration_digest",
+        "native_inference_callback_id",
+    ] {
+        if let Some(value) = error
+            .provider_details
+            .as_ref()
+            .and_then(|details| details.get(key))
+        {
+            payload[key] = value.clone();
+        }
     }
     if error.kind == ProviderRuntimeErrorKind::SemanticCapabilityUnsupported {
         if let Some(details) = error.provider_details.as_ref().and_then(Value::as_object) {

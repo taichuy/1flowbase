@@ -1249,7 +1249,7 @@ where
             })
             .filter(|value| value.is_object())
             .cloned();
-        if selected_native_transport {
+        if selected_native_transport || native_inference_binding["protocol"] == "openai_responses" {
             if let Some(error) = invocation_error.take() {
                 let configuration_digest = self
                     .provider_transport_payload
@@ -1260,6 +1260,7 @@ where
                     error,
                     &native_inference_binding,
                     configuration_digest.as_deref(),
+                    self.response_round_id,
                 ));
             }
         }

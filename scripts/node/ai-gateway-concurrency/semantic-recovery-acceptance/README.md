@@ -1,7 +1,9 @@
 # Semantic Responses recovery
 
 The blocking workflow check uses its existing official OpenAI installation and
-a dedicated application pointing to an ephemeral loopback WebSocket upstream.
+dedicated applications pointing to a loopback WebSocket upstream. Each case
+selects an isolated provider instance through the fixture's main model routing
+policy so retry token consumption cannot leak between cases.
 The standalone command reuses the local native recovery fixture, including its
 temporary owner session and isolated database in docker-db-1.
 
@@ -28,3 +30,11 @@ Three additional cases cover a second tool using the recovered provider cursor,
 a full new user turn without the intervening answer, and a concurrent SSE
 submission flushed while recovery is pending. The last case permits an active
 conflict or reuse of the same answer and forbids any additional provider send.
+
+The double-close case interrupts both the cursor and the first complete retry.
+A changed tool result must fail before any new upstream send. The same receipt
+can then recover once through SSE, and WS redelivery must return the same answer.
+The standalone run restarts its own API process before recovery. The shared
+workflow gate keeps its fixture running. The exhaustion case forces the same
+failure until the total attempt budget is spent and checks that a duplicate
+cannot open another successor. Physical counts include the initial tool seed.

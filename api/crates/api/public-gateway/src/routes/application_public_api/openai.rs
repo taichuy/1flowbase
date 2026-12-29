@@ -22,9 +22,9 @@ use control_plane::application_public_api::{
     },
     compat::openai::{
         classify_response_envelope_operation, response_id_from_run_id, run_id_from_response_id,
-        translate_chat_completion_request, translate_response_envelope_with_decision_and_previous,
-        OpenAiCompatError, OpenAiCompatibleModel, OpenAiPreviousResponseContext,
-        OpenAiResponsesEndpoint, OpenAiResponsesEnvelope,
+        translate_chat_completion_request, translate_recovery_envelope, OpenAiCompatError,
+        OpenAiCompatibleModel, OpenAiPreviousResponseContext, OpenAiResponsesEndpoint,
+        OpenAiResponsesEnvelope,
     },
     native::{NativeRunResult, NativeRunStatus, NativeRunValidationError},
     protocol_translation::{

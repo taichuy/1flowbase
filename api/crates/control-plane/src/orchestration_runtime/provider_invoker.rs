@@ -83,6 +83,7 @@ fn seal_native_failure_binding(
     error: anyhow::Error,
     binding: &Value,
     configuration_digest: Option<&str>,
+    callback_id: Option<Uuid>,
 ) -> anyhow::Error {
     if let Some(plugin_framework::PluginFrameworkError::RuntimeContract { error: original }) =
         error.downcast_ref::<plugin_framework::PluginFrameworkError>()
@@ -99,6 +100,10 @@ fn seal_native_failure_binding(
         // This is the failed invocation's request, which may differ from the preceding
         // successful callback round after a legitimate full-context configuration change.
         // Never trust a provider-supplied value for host admission evidence.
+        details.remove("native_inference_callback_id");
+        if let Some(id) = callback_id {
+            details.insert("native_inference_callback_id".into(), json!(id));
+        }
         details.remove("native_inference_configuration_digest");
         if let Some(digest) = configuration_digest {
             details.insert(
