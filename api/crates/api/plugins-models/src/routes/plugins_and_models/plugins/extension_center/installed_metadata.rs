@@ -235,25 +235,19 @@ pub(super) async fn populate_installed_entry_metadata(
         }
     }
 
-    let masks_content = plugin
-        .and_then(|p| p.metadata_json.pointer("/managed/module/contributions"))
+    let capabilities = plugin
+        .and_then(|p| p.metadata_json.pointer("/managed/execution_bindings"))
         .and_then(serde_json::Value::as_array)
-        .is_some_and(|contributions| {
-            contributions.iter().any(|item| {
-                item.get("required_permissions")
-                    .and_then(serde_json::Value::as_array)
-                    .is_some_and(|permissions| {
-                        permissions.iter().any(|permission| {
-                            permission == extension_contracts::PRIVACY_POLICY_SYNC_PERMISSION
-                        })
-                    })
-            })
-        });
+        .into_iter()
+        .flatten()
+        .filter_map(|binding| binding.pointer("/runtime/capabilities")?.as_array())
+        .flatten()
+        .filter_map(serde_json::Value::as_str);
     response.slot_group = crate::official_extension_catalog::plugin_slot_group(
         &response.category,
         &response.slot_codes,
         response.plugin_type.as_deref(),
-        masks_content,
+        capabilities,
     )
     .map(str::to_owned);
 

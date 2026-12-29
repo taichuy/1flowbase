@@ -19,13 +19,21 @@ fn declared_capabilities_classify_without_artifact_names_or_synthetic_slots() {
     );
     assert_eq!(
         catalog_slot_group(category, &[], &source, &[]),
+        Some("managed_service")
+    );
+    source.metadata.insert(
+        "runtime_capabilities".into(),
+        serde_json::json!(["privacy_masking"]),
+    );
+    assert_eq!(
+        catalog_slot_group(category, &[], &source, &[]),
         Some("gateway_network")
     );
     source.metadata.clear();
     let legacy = ["privacy".into(), "masking".into()];
     assert_eq!(
         catalog_slot_group(category, &[], &source, &legacy),
-        Some("gateway_network")
+        Some("managed_service")
     );
     assert_eq!(
         catalog_slot_group(category, &["model_provider".into()], &source, &legacy),
@@ -33,7 +41,12 @@ fn declared_capabilities_classify_without_artifact_names_or_synthetic_slots() {
     );
     assert_eq!(catalog_slot_group("mcp", &[], &source, &legacy), None);
     assert_eq!(
-        plugin_slot_group(category, &["managed_service".into()], None, true),
+        plugin_slot_group(
+            category,
+            &["managed_service".into()],
+            None,
+            ["privacy_masking"]
+        ),
         Some("gateway_network")
     );
     assert!(!matches_slot_group(
