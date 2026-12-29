@@ -36,12 +36,21 @@ function cases(seed) {
           { type: 'reasoning', id: `rs_${seed}`, summary: [], encrypted_content: null,
             content: [{ type: 'reasoning_text', text: `trace-${seed}` }] },
           { type: 'function_call', id: `fc_${seed}`, status: 'completed', call_id, ...fn },
-          { type: 'function_call_output', id: `fco_${seed}`, call_id, output }],
+          { type: 'function_call_output', id: `fco_${seed}`, call_id, output },
+          inline('developer', `<command_sessions>running ${seed}</command_sessions>`)],
       } })),
     ...[false, true].map(resume => ({ name: resume ? 'responses-resume' : 'responses-start',
       route: 'responses', session: seed, resume, first: user,
       body: { ...common, store: false, reasoning: { effort: 'high' },
         input: [resume ? { role: 'user', content: `recall-${seed}` } : user] } })),
+    ...['sse', 'ws'].flatMap(transport => [false, true].map(resume => ({
+      name: `responses-tool-${transport}-${resume ? 'resume' : 'start'}`,
+      ws: transport === 'ws', route: 'responses', session: `${seed}-${transport}`, resume,
+      toolRound: { id: `call_${transport}_${seed}`, fn, user, output,
+        update: inline('developer', `<command_sessions>running ${seed}</command_sessions>`) },
+      body: { ...common, store: false, reasoning: { effort: 'high' },
+        tools: [{ type: 'function', ...tool }], input: [user] },
+    }))),
   ];
   // Claude may retry a failed SSE turn with the same payload in blocking mode.
   const eager = turns[0];
@@ -50,15 +59,41 @@ function cases(seed) {
 
 function bindPredecessor(c, previous) {
   if (!c.resume) return c;
+  if (c.toolRound) {
+    const { id, output, update } = c.toolRound;
+    assert.ok(previous?.id && previous.call?.call_id === id, 'missing tool predecessor');
+    const delta = [{ type: 'function_call_output', call_id: id, output }, update];
+    // Exercise both recovery forms. Use the actual returned call, including delivery metadata.
+    return { ...c, body: c.ws
+      ? { ...c.body, input: [...c.body.input, ...previous.output, ...delta] }
+      : { ...c.body, previous_response_id: previous.id, input: delta } };
+  }
   assert.ok(previous?.id && previous.answer, 'missing predecessor proof');
   return { ...c, previous, body: { ...c.body, previous_response_id: previous.id } };
 }
 
-function checkWire({ body, visible, first, previous }, wire, modelId) {
+function checkWire({ body, visible, first, previous, toolRound, resume }, wire, modelId) {
   assert.equal(wire.model, modelId, 'provider model');
   assert.equal(wire.stream, true, 'upstream streaming');
   assert.equal(wire.reasoning_effort, 'high', 'high effort');
   const messages = wire.messages;
+  if (toolRound) {
+    const { user, id, fn, output, update } = toolRound;
+    const start = messages.findIndex(m => m.role === 'user' && m.content === user.content);
+    assert.ok(start >= 0, 'missing tool request');
+    if (!resume) return;
+    const [assistant, result, instruction] = messages.slice(start + 1);
+    assert.equal(assistant?.role, 'assistant');
+    assert.equal(assistant.tool_calls?.[0].id, id);
+    assert.equal(assistant.tool_calls[0].function.name, fn.name);
+    assert.equal(result?.role, 'tool');
+    assert.equal(result.tool_call_id, id);
+    assert.equal(result.content, output);
+    assert.equal(instruction?.role, 'system', 'resumed instruction role');
+    assert.equal(instruction.content, update.content[0].text, 'resumed instruction position');
+    assert.equal(messages.filter(m => m.content === instruction.content).length, 1);
+    return;
+  }
   if (first) {
     const transcript = messages.filter(m => m.role !== 'system').map(({ role, content }) => ({ role,
       content: Array.isArray(content) ? content.map(part => part.text).join('') : content }));
@@ -87,7 +122,12 @@ function checkWire({ body, visible, first, previous }, wire, modelId) {
   assert.equal(result.content, body.input?.[4].output ?? body.messages[2].content, 'tool output');
   if (body.input) {
     assert.equal(assistant.reasoning_content, body.input[2].content[0].text, 'plaintext reasoning belongs to call');
-    assert.ok(hasText('system', body.input[0].content[0].text), 'developer policy');
+    const prefix = body.input[0].content[0].text;
+    const update = body.input[5].content[0].text;
+    assert.ok(messages.slice(0, index).some(m => m.role === 'system' && m.content.includes(prefix)), 'developer policy');
+    assert.equal(messages[index + 2]?.role, 'system', 'in-band instruction role');
+    assert.equal(messages[index + 2].content, update, 'in-band instruction after tool result');
+    assert.equal(messages.filter(m => JSON.stringify(m.content)?.includes(update)).length, 1, 'instruction duplicated');
   } else {
     const reason = body.messages[1].reasoning_content;
     assert.equal(assistant.reasoning_content, reason, 'explicit reasoning including empty');

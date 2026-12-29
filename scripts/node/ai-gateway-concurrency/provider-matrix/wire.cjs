@@ -71,7 +71,7 @@ function geminiOutput(output) {
   return { content: output };
 }
 
-function validate(protocol, items, { expected, tool, reasoning }) {
+function validate(protocol, items, { expected, tool, reasoning, instruction }) {
   check(Array.isArray(items) && Array.isArray(expected) && expected.at(-1)?.role === 'user', 'dialogue');
   const dialogue = [];
   // One optional adjacent pair. The call may share an assistant message with
@@ -150,6 +150,14 @@ function validate(protocol, items, { expected, tool, reasoning }) {
     }
   }
   check(!tool || paired, 'missing tool pair');
+  if (instruction !== undefined) {
+    const update = items[callIndex + 2];
+    check(update?.role === (protocol === 'responses' ? 'developer' : 'system'), 'instruction role');
+    check(text(update.content, protocol === 'responses' ? ['input_text'] : ['text']) === instruction,
+      'instruction content');
+    check(items.filter(item => JSON.stringify(item.content)?.includes(instruction)).length === 1,
+      'duplicate instruction');
+  }
   if (reasoning !== undefined) {
     check(typeof reasoning === 'string' && isDeepStrictEqual(thoughts, [reasoning]), 'reasoning_content');
   }

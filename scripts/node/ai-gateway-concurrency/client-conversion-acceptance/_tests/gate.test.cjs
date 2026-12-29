@@ -36,17 +36,28 @@ test('tool history, explicit empty reasoning, inline ids and effort cannot silen
     const wire = structuredClone(c.body);
     wire.model = 'real';
     if (wire.input) {
-      const [dev, user, trace, call, result] = wire.input;
+      const [dev, user, trace, call, result, update] = wire.input;
       assert.ok(result.id && result.id !== result.call_id, "tool result delivery ID must exercise compact replay");
       for (const item of [dev, user]) assert.ok(item.id && item.content[0].type === 'input_text');
       wire.messages = [{ role: 'system', content: dev.content[0].text }, { role: 'user', content: user.content[0].text },
         { role: 'assistant', reasoning_content: trace.content[0].text, tool_calls: [{ type: 'function', id: call.call_id, function: { name: call.name, arguments: call.arguments } }] },
-        { role: 'tool', tool_call_id: result.call_id, content: result.output }];
+        { role: 'tool', tool_call_id: result.call_id, content: result.output },
+        { role: 'system', content: update.content[0].text }];
       wire.reasoning_effort = wire.reasoning.effort;
       delete wire.input;
       delete wire.reasoning;
     }
     checkWire(c, wire, 'real');
+    if (c.body.input) {
+      const changed = structuredClone(wire);
+      changed.messages.at(-1).role = 'user';
+      assert.throws(() => checkWire(c, changed, 'real'), /instruction role/);
+      changed.messages.unshift(wire.messages.at(-1));
+      changed.messages.pop();
+      assert.throws(() => checkWire(c, changed, 'real'), /instruction role/);
+      changed.messages = [...wire.messages, wire.messages.at(-1)];
+      assert.throws(() => checkWire(c, changed, 'real'), /duplicated/);
+    }
     const tool = wire.messages.find(m => m.role === 'tool');
     tool.tool_call_id += 'wrong';
     assert.throws(() => checkWire(c, wire, 'real'));
@@ -68,29 +79,46 @@ test('stream must carry this turn and a unique successful terminal', () => {
   assert.throws(() => checkStream(c, events, 'stale'));
 });
 
+function predecessor(c) {
+  const call = { type: 'function_call', call_id: c.toolRound?.id };
+  return { id: 'resp', answer: 'reply', call, output: [call] };
+}
+
+test('tool recovery binds the actual call and keeps instructions after its result', () => {
+  const { bindPredecessor } = require('../conversion.cjs');
+  for (const c of cases('seed').filter(c => c.toolRound && c.resume)) {
+    assert.throws(() => bindPredecessor(c, { id: 'resp', call: { call_id: 'unowned' } }));
+    const { body } = bindPredecessor(c, predecessor(c));
+    assert.equal(body.previous_response_id, c.ws ? undefined : 'resp');
+    assert.equal(body.input.length, c.ws ? 4 : 2);
+    assert.equal(body.input.at(-2).call_id, c.toolRound.id);
+    assert.equal(body.input.at(-1).role, 'developer');
+  }
+});
+
 test('positive duration, serial whole cycles and sticky failure', async () => {
   assert.equal(duration(), 1800000);
   for (const bad of ['0', '-1', 'NaN', 'Infinity', '']) assert.throws(() => duration(bad));
   let now = 0, active = false;
   const stats = {};
-  await iterate(stats, 10, async () => {
+  await iterate(stats, cases("seed").length + 1, async c => {
     assert.equal(active, false);
     active = true;
     await Promise.resolve();
     active = false;
     if (++now === 1) throw new Error('synthetic failure');
-    return { id: 'resp', answer: 'reply' };
+    return predecessor(c);
   }, () => now);
   assert.equal(stats.cycles, 2);
   assert.equal(stats.failed, 1);
-  assert.equal(stats.passed, 17);
+  assert.equal(stats.passed, 2 * cases("seed").length - 1);
 });
 
 test('aggregation rejects missing evidence, extra upstream calls and incomplete cleanup', async () => {
   const { passed } = require('../run.cjs');
   let clock = 0;
-  const stats = { durationMs: 1, cleanup: { owner: true, mock: true }, upstream: { requests: 9, rejected: 0 } };
-  await iterate(stats, 1, async () => ({ id: `resp-${++clock}`, answer: 'reply' }), () => clock);
+  const stats = { durationMs: 1, cleanup: { owner: true, mock: true }, upstream: { requests: cases("seed").length, rejected: 0 } };
+  await iterate(stats, 1, async c => ({ ...predecessor(c), id: `resp-${++clock}` }), () => clock);
   assert.equal(passed(stats), true);
   for (const patch of [{ scenarios: {} }, { interrupted: true }, { elapsedMs: 0 }, { failed: 1 },
     { cleanup: { mock: true } }, { upstream: { requests: 10, rejected: 0 } }]) {
@@ -140,6 +168,7 @@ test('incremental replay requires the previous user, answer, and new query in or
   }
   const observed = [];
   await iterate({}, 1, async c => {
+    if (c.toolRound) return predecessor(c);
     if (c.session) observed.push(c);
     return c.session ? reply : undefined;
   }, () => observed.length);

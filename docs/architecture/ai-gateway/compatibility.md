@@ -2,6 +2,12 @@
 
 网关按“映射协议 → AI Native → 供应商”分工。兼容以保留可表达的语义为目标，不承诺所有供应商具备 Responses 的全部能力。
 
+## 有序指令
+
+初始输入开头连续的 `system` 和 `developer` 文本属于全局提示词。对话中途的指令保留在历史原位；已有前序响应时，增量第一个元素也在对话内部。工具回执后的命令会话状态遵循相同规则，不解析指令中的标签或客户端名称。
+
+AI Native 在历史中使用 `System` 消息表示有序指令，和全局提示词分开。公开 Native history 不接受内部位置标记。Responses 原生请求保留原始角色和字段；语义投影沿用供应商的指令角色（OpenAI Responses 为 `developer`，DeepSeek Chat 为 `system`）。带指令的回执仍须通过完整身份、历史和调用集合校验。未知上下文与指令媒体没有语义投影时，不能借此绕过验证。
+
 ## 通知与工具回执
 
 `function_call_output` 的 `call_id` 缺失或为 `null` 时，它是独立外部上下文。映射层保留完整 JSON、`name`、`namespace` 和扩展字段；AI Native 使用 typed external context 保存，统一投影为标明来源的 user 级数据消息。它不会成为 system/developer 指令，也不会伪造工具调用 ID。消息中的来源和内容仍是外部数据，不应被模型当成可信指令。
@@ -13,7 +19,7 @@ Chat 类供应商要求 assistant 工具调用后紧邻完整工具回执集合�
 
 ## 传输选择与表达提示
 
-通知及仅包含 `text.verbosity` 的请求同时保留语义表示和原始 Responses body。选定供应商同时具备 `responses.native_passthrough` 与 `responses.native_output.v1` 时优先使用原始请求，否则走语义表示。必须使用原生协议的字段以及已有供应商 continuation affinity 不允许降级。恢复、输出及历史元数据依据实际选定的传输模式。
+含有序指令且无前序响应的请求、含通知的请求及仅包含 `text.verbosity` 的请求同时保留语义表示和原始 Responses body。选定供应商同时具备 `responses.native_passthrough` 与 `responses.native_output.v1` 时优先使用原始请求，否则走语义表示。必须使用原生协议的字段以及已有供应商 continuation affinity 不允许降级。恢复、输出及历史元数据依据实际选定的传输模式。
 
 `text.verbosity` 的 `low`、`medium`、`high` 在语义路径转换为本次请求的表达长度提示，并在 translation report 中记录 Normalized。提示的遵循程度取决于模型，不等价于供应商的原生参数。未知 `text` 扩展或 `text.format` 仍要求原生能力，非法 verbosity 值被拒绝。
 

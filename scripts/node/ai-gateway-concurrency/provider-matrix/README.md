@@ -19,6 +19,9 @@ runs the following serially, with one active inference at a time:
   provider cursor and delta on native Responses, but a complete ordered
   transcript on mapped providers. OpenAI and ChatGPT Codex must negotiate
   WebSocket upstream for the WS cells. Tool calls are fixtures, never executed.
+  Responses replay to Responses and Chat providers also checks that a mid-turn
+  instruction occurs once at its original position after the tool receipt, with
+  the target protocol's instruction role.
 * Verify exactly one request, stream content and terminal, then reconcile the
   actual app, provider instance, version, model, counts and retry status in PG.
 
