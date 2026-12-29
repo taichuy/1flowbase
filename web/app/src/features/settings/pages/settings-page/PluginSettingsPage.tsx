@@ -2,12 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   fetchConsolePluginSettingsModuleAsset,
-  grantConsolePluginSettingsOrigin,
   type ConsolePluginSettingsPage
 } from '@1flowbase/api-client';
 import { createFetchedNativeReactModuleRegistry } from '../../../../shared/code-block/fetched-modules/registry';
 import type { NativeTrustedBlockPreparePlan } from '@1flowbase/page-runtime/browser';
-import { Alert, Button, Flex, Modal } from 'antd';
+import { Alert, Button, Flex } from 'antd';
 import LoadingOutlined from '@ant-design/icons/es/icons/LoadingOutlined';
 import { useTranslation } from 'react-i18next';
 
@@ -81,84 +80,11 @@ function PluginPageFailure({ retry }: { retry: () => void }) {
   );
 }
 
-function RestrictedPluginSettingsPage({
-  page,
-  retry
-}: {
-  page: ConsolePluginSettingsPage;
-  retry: () => void;
-}) {
-  const { t } = useTranslation('settings');
-  const csrfToken = useAuthStore((state) => state.csrfToken);
-  const [reviewing, setReviewing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const target = page.render_mode === 'restricted' ? page.origin_grant : null;
-  const approve = async () => {
-    if (!target || !csrfToken || saving) return;
-    setSaving(true);
-    setFailed(false);
-    try {
-      await grantConsolePluginSettingsOrigin(target, page.feature_id, csrfToken);
-      // The grant response is not a render decision. Re-read the scoped page.
-      retry();
-    } catch {
-      setFailed(true);
-    } finally {
-      setSaving(false);
-    }
-  };
-  return (
-    <>
-      <Alert
-        type="warning"
-        showIcon
-        title={t('extension_market.origin_blocked')}
-        description={t('extension_market.origin_required')}
-        action={
-          <Flex gap="small">
-            {target && csrfToken && (
-              <Button onClick={() => setReviewing(true)}>
-                {t('extension_market.origin_review')}
-              </Button>
-            )}
-            <Button onClick={retry}>{t('extension_market.reload_settings')}</Button>
-          </Flex>
-        }
-      />
-      {target && csrfToken && (
-        <Modal
-          open={reviewing}
-          title={t('extension_market.origin_review')}
-          okText={t('extension_market.origin_allow')}
-          okButtonProps={{ danger: true }}
-          confirmLoading={saving}
-          onCancel={() => setReviewing(false)}
-          onOk={approve}
-        >
-          <p>{page.provider_code} · {page.applied_plugin_version} · {page.feature_id}</p>
-          <p>{target.resource_scope === 'system'
-            ? t('extension_market.origin_system')
-            : t('extension_market.origin_workspace')}</p>
-          <p>{t('extension_market.origin_warning')}</p>
-          {failed && <Alert type="error" title={t('extension_market.origin_failed')} />}
-        </Modal>
-      )}
-    </>
-  );
-}
-
 export function PluginSettingsPage({ route_id }: { route_id: string }) {
   const [retrying, setRetrying] = useState(false);
   const scope = useAuthStore(selectNavigationQueryScope);
-  // A compiled artifact can be reused; a prior mount's authorization cannot.
-  const query = useQuery({
-    ...pluginSettingsPageQueryOptions(route_id, scope),
-    refetchOnMount: 'always'
-  });
-  const cacheKey = query.data?.render_mode === 'native_trusted'
-    ? preparationKey(query.data, scope)
-    : null;
+  const query = useQuery(pluginSettingsPageQueryOptions(route_id, scope));
+  const cacheKey = query.data ? preparationKey(query.data, scope) : null;
   const retry = () => {
     if (cacheKey) preparedPages.delete(cacheKey);
     setRetrying(true);
@@ -166,16 +92,10 @@ export function PluginSettingsPage({ route_id }: { route_id: string }) {
   };
   return (
     <SettingsSectionSurface heightMode="fill">
-      {retrying || (!query.isFetchedAfterMount && !query.isError) ? (
+      {retrying ? (
         <PluginPageLoading />
       ) : query.isError ? (
         <PluginPageFailure retry={retry} />
-      ) : query.data && query.data.render_mode !== 'native_trusted' ? (
-        <RestrictedPluginSettingsPage
-          key={JSON.stringify([scope, pageRenderEpoch(query.data), query.data.origin_grant])}
-          page={query.data}
-          retry={retry}
-        />
       ) : query.data && cacheKey !== null ? (
         <PublishedPluginSettingsPage
           key={cacheKey}

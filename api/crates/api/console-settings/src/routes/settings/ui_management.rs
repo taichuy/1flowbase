@@ -81,39 +81,8 @@ pub struct PluginSettingsAccessScope {
     pub policy_fingerprint: String,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum PluginSettingsRenderMode {
-    NativeTrusted,
-    Restricted,
-}
-
-impl PluginSettingsRenderMode {
-    pub(super) fn from_authority(
-        signature: domain::ExtensionSignatureStatus,
-        approved: bool,
-    ) -> Self {
-        // Install normalizes host `builtin` and `verified` to Verified. Never infer
-        // signature validity from publisher, source_kind, checksum or trust_level.
-        if signature == domain::ExtensionSignatureStatus::Verified || approved {
-            Self::NativeTrusted
-        } else {
-            Self::Restricted
-        }
-    }
-}
-
-#[derive(Debug, Serialize, ToSchema)]
-pub struct PluginSettingsOriginGrant {
-    pub installation_id: uuid::Uuid,
-    pub resource_scope: String,
-}
-
 #[derive(Debug, Serialize, ToSchema)]
 pub struct PluginSettingsPageResponse {
-    pub render_mode: PluginSettingsRenderMode,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub origin_grant: Option<PluginSettingsOriginGrant>,
     #[serde(flatten)]
     pub document: PluginSettingsPageDocument,
     pub access_scope: PluginSettingsAccessScope,
@@ -123,22 +92,13 @@ pub struct PluginSettingsPageResponse {
 
 impl PluginSettingsPageResponse {
     pub(super) fn for_actor(
-        mut document: PluginSettingsPageDocument,
-        render_mode: PluginSettingsRenderMode,
-        origin_grant: Option<PluginSettingsOriginGrant>,
+        document: PluginSettingsPageDocument,
         actor: &domain::ActorContext,
     ) -> Self {
-        if render_mode == PluginSettingsRenderMode::Restricted {
-            document.source.clear();
-            document.code_modules.clear();
-        }
         let mut permissions: Vec<_> = actor.permissions.iter().cloned().collect();
         permissions.sort_unstable();
         Self {
             document,
-            render_mode,
-            origin_grant: origin_grant
-                .filter(|_| actor.is_root && render_mode == PluginSettingsRenderMode::Restricted),
             access_scope: PluginSettingsAccessScope {
                 user_id: actor.user_id,
                 current_workspace_id: actor.current_workspace_id,

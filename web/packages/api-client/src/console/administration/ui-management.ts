@@ -35,13 +35,7 @@ export interface ConsolePluginSettingsCodeModule {
   }[];
   type_declarations: string;
 }
-export interface ConsolePluginSettingsOriginGrant {
-  installation_id: string;
-  resource_scope: 'system' | 'workspace';
-}
 export interface ConsolePluginSettingsPage {
-  render_mode: 'native_trusted' | 'restricted';
-  origin_grant?: ConsolePluginSettingsOriginGrant;
   route_id: string;
   feature_id: string;
   template_id: string;
@@ -272,26 +266,6 @@ export const fetchConsolePluginSettingsPage = (
   apiFetch<ConsolePluginSettingsPage>({
     path: `${root}/plugin-settings-page?route_id=${encodeURIComponent(route_id)}`,
     signal,
-    baseUrl
-  });
-
-export const grantConsolePluginSettingsOrigin = (
-  target: ConsolePluginSettingsOriginGrant,
-  feature_id: string,
-  csrfToken: string,
-  baseUrl?: string
-) =>
-  apiFetch<unknown>({
-    path: `/api/console/settings/extension-center/installed/${encodeURIComponent(target.installation_id)}/contribution-authorizations`,
-    method: 'POST',
-    body: {
-      contribution_id: feature_id,
-      permission: 'settings.same_origin',
-      resource_scope: { kind: target.resource_scope },
-      permission_contract_id: 'plugin-settings',
-      permission_contract_version: '1'
-    },
-    csrfToken,
     baseUrl
   });
 

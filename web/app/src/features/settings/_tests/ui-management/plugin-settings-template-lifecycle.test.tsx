@@ -30,7 +30,6 @@ vi.mock('../../../auth/api/session', async (original) => ({
 }));
 const api = vi.hoisted(() => ({
   fetchConsolePluginSettingsPage: vi.fn(),
-  grantConsolePluginSettingsOrigin: vi.fn(),
   fetchConsoleUiTemplates: vi.fn(),
   updateConsoleUiTemplate: vi.fn(),
   listConsoleInstalledExtensions: vi.fn(),
@@ -147,7 +146,6 @@ const rootMe = {
   policy_fingerprint: rootScope.policy_fingerprint
 };
 const page = {
-  render_mode: 'native_trusted',
   access_scope: rootScope,
   permissions: [],
   route_id: 'plugin.acme.preferences',
@@ -202,38 +200,6 @@ describe('AC-009/012 plugin settings published page', () => {
     });
   });
   afterEach(cleanupSurface);
-  test.each(['restricted', undefined, 'unknown'])('refuses %s before preparation even for Root', async (render_mode) => {
-    api.fetchConsolePluginSettingsPage.mockResolvedValue({ ...page, render_mode });
-    await renderPage();
-    expect(await screen.findByText(/Same-origin execution blocked/)).toBeTruthy();
-    expect(compile).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('plugin-settings-page')).toBeNull();
-    expect(api.grantConsolePluginSettingsOrigin).not.toHaveBeenCalled();
-  });
-  test('a successful grant alone never upgrades a restricted response', async () => {
-    const origin_grant = { installation_id: 'installation', resource_scope: 'workspace' };
-    api.fetchConsolePluginSettingsPage.mockResolvedValue({ ...page, render_mode: 'restricted', origin_grant });
-    api.grantConsolePluginSettingsOrigin.mockResolvedValue(undefined);
-    await renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'Review access' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Allow same-origin execution' }));
-    await waitFor(() => expect(api.fetchConsolePluginSettingsPage).toHaveBeenCalledTimes(2));
-    expect(await screen.findByText(/Same-origin execution blocked/)).toBeTruthy();
-    expect(compile).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('plugin-settings-page')).toBeNull();
-  });
-  test('only mounts after explicit confirmation and a fresh trusted response', async () => {
-    const origin_grant = { installation_id: 'installation', resource_scope: 'system' };
-    api.fetchConsolePluginSettingsPage.mockResolvedValueOnce({ ...page, render_mode: 'restricted', origin_grant }).mockResolvedValue(page);
-    api.grantConsolePluginSettingsOrigin.mockResolvedValue(undefined);
-    await renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'Review access' }));
-    expect(api.grantConsolePluginSettingsOrigin).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByRole('button', { name: 'Allow same-origin execution' }));
-    await screen.findByTestId('plugin-settings-page');
-    expect(api.grantConsolePluginSettingsOrigin).toHaveBeenCalledWith(origin_grant, page.feature_id, 'csrf-123');
-    expect(api.fetchConsolePluginSettingsPage).toHaveBeenCalledTimes(2);
-  });
   test('mounts the plugin settings container in viewport fill mode so overflow scrolls inside the surface body', async () => {
     api.fetchConsolePluginSettingsPage.mockResolvedValue(page);
     await renderPage();
@@ -241,20 +207,7 @@ describe('AC-009/012 plugin settings published page', () => {
       'settings-section-surface--fill'
     );
   });
-  test('does not execute a cached trusted page after revocation', async () => {
-    const client = new QueryClient();
-    const options = pluginSettingsPageQueryOptions(
-      page.route_id,
-      selectNavigationQueryScope(useAuthStore.getState())
-    );
-    client.setQueryData(options.queryKey, page);
-    api.fetchConsolePluginSettingsPage.mockResolvedValue({ ...page, render_mode: 'restricted' });
-    await renderSurface(<PluginSettingsPage route_id={page.route_id} />, client);
-    expect(await screen.findByText(/Same-origin execution blocked/)).toBeTruthy();
-    expect(compile).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('plugin-settings-page')).toBeNull();
-  });
-  test('revalidates before reusing an already prepared epoch and recompiles new revisions and versions', async () => {
+  test('mounts an already prepared epoch synchronously and recompiles new revisions and versions', async () => {
     const current = { ...page, route_id: 'plugin.acme.prepared-cache' };
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, staleTime: Infinity } }
@@ -282,7 +235,7 @@ describe('AC-009/012 plugin settings published page', () => {
 
     const { container, unmount: unmountSecond } = mount();
     expect(container.querySelector('.ant-spin')).toBeNull();
-    await waitFor(() => expect(contents()).toContain('Published preferences'));
+    expect(contents()).toContain('Published preferences');
     expect(compile).toHaveBeenCalledTimes(1);
     unmountSecond();
 

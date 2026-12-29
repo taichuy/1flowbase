@@ -27,43 +27,6 @@ pub const CONTRIBUTION_AUTHORIZATION_REVOKE: &str =
 pub const CONTRIBUTION_AUTHORIZATION_VIEW: &str =
     "extension_center.contribution_authorizations.view";
 
-// Host-only feature grant. Never add this to the package permission ceiling:
-// activation derives grants from that ceiling, whereas same-origin requires a separate Root action.
-const SETTINGS_ORIGIN_POINT: &str = "1flowbase.settings-page";
-const SETTINGS_ORIGIN_PERMISSION: &str = "settings.same_origin";
-const SETTINGS_ORIGIN_CONTRACT: &str = "plugin-settings";
-
-fn settings_scope(scope_id: Uuid) -> ContributionResourceScope {
-    if scope_id == domain::SYSTEM_SCOPE_ID {
-        ContributionResourceScope::System
-    } else {
-        ContributionResourceScope::Workspace
-    }
-}
-
-pub fn settings_origin_approved(
-    snapshot: &PluginContributionAuthoritySnapshot,
-    installation_id: Uuid,
-    scope_id: Uuid,
-    feature_id: &str,
-) -> bool {
-    snapshot.installation_id == installation_id
-        && snapshot.workspace_id == scope_id
-        && snapshot.authorizations.iter().any(|grant| {
-            grant.installation_id == installation_id
-                && grant.workspace_id == scope_id
-                && grant.point_id == SETTINGS_ORIGIN_POINT
-                && grant.contribution_id == feature_id
-                && grant.permission == SETTINGS_ORIGIN_PERMISSION
-                && grant.permission_contract_id == SETTINGS_ORIGIN_CONTRACT
-                && grant.permission_contract_version == "1"
-                && grant.resource_scope == settings_scope(scope_id)
-                && grant.status == domain::ContributionAuthorizationStatus::Active
-                && grant.revoked_at.is_none()
-                && grant.revoked_by.is_none()
-        })
-}
-
 #[derive(Debug, Clone)]
 pub struct GrantContributionPermission {
     pub contribution_id: String,
@@ -425,12 +388,6 @@ where
         installation_id: Uuid,
         request: GrantContributionPermission,
     ) -> Result<PluginContributionAuthoritySnapshot> {
-        let settings_origin = request.permission == SETTINGS_ORIGIN_PERMISSION;
-        if settings_origin && !actor.is_root {
-            return Err(
-                ControlPlaneError::PermissionDenied("settings_origin_root_required").into(),
-            );
-        }
         self.ensure_operation(actor, CONTRIBUTION_AUTHORIZATION_GRANT)
             .await?;
         let installation = self.managed_installation(installation_id).await?;
@@ -447,45 +404,25 @@ where
                 ControlPlaneError::Conflict("managed_contribution_identity_mismatch").into(),
             );
         }
-        let point_id = if settings_origin {
-            if request.permission_contract_id != SETTINGS_ORIGIN_CONTRACT
-                || request.permission_contract_version != "1"
-                || request.resource_scope != settings_scope(scope_id)
-                || installation
-                    .metadata_json
-                    .pointer("/managed_service/feature/feature_id")
-                    .and_then(serde_json::Value::as_str)
-                    != Some(request.contribution_id.as_str())
-            {
-                return Err(
-                    ControlPlaneError::PermissionDenied("settings_origin_target_mismatch").into(),
-                );
-            }
-            SETTINGS_ORIGIN_POINT
-        } else {
-            let contribution = managed
-                .module
-                .contributions
+        let contribution = managed
+            .module
+            .contributions
+            .iter()
+            .find(|contribution| contribution.contribution_id.as_str() == request.contribution_id)
+            .ok_or(ControlPlaneError::NotFound("managed_contribution"))?;
+        if !self
+            .host_policy
+            .admits(&installation, contribution, &request)
+            || !contribution
+                .required_permissions
                 .iter()
-                .find(|contribution| {
-                    contribution.contribution_id.as_str() == request.contribution_id
-                })
-                .ok_or(ControlPlaneError::NotFound("managed_contribution"))?;
-            if !self
-                .host_policy
-                .admits(&installation, contribution, &request)
-                || !contribution
-                    .required_permissions
-                    .iter()
-                    .any(|permission| permission.as_str() == request.permission)
-            {
-                return Err(ControlPlaneError::PermissionDenied(
-                    "contribution_permission_not_delegable",
-                )
-                .into());
-            }
-            contribution.point_id.as_str()
-        };
+                .any(|permission| permission.as_str() == request.permission)
+        {
+            return Err(ControlPlaneError::PermissionDenied(
+                "contribution_permission_not_delegable",
+            )
+            .into());
+        }
         let event = audit_log(
             Some(actor.current_workspace_id),
             Some(actor.user_id),
@@ -493,7 +430,7 @@ where
             Some(installation_id),
             "plugin.contribution_authorization.granted",
             json!({
-                "contribution_id": request.contribution_id, "point_id": point_id,
+                "contribution_id": request.contribution_id, "point_id": contribution.point_id,
                 "permission": request.permission, "resource_scope": request.resource_scope,
                 "permission_contract_id": request.permission_contract_id, "permission_contract_version": request.permission_contract_version,
             }),
@@ -505,7 +442,7 @@ where
                 installation_id,
                 workspace_id: scope_id,
                 contribution_id: request.contribution_id,
-                point_id: point_id.to_string(),
+                point_id: contribution.point_id.as_str().to_string(),
                 permission: request.permission,
                 resource_scope: request.resource_scope,
                 permission_contract_id: request.permission_contract_id,

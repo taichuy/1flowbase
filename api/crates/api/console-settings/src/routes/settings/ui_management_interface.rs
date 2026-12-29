@@ -22,7 +22,6 @@ use super::ui_management::{
     CatalogPageResponse, CatalogSearchEntryResponse, CatalogSearchQuery, CatalogSearchResponse,
     CatalogSyncResponse, CatalogUpdateStatusResponse, ComponentRecordResponse,
     ComponentUpstreamBody, CreateComponentBody, ManagedTemplateResponse, OfficialTemplateResponse,
-    PluginSettingsOriginGrant, PluginSettingsPageResponse, PluginSettingsRenderMode,
     PublishTemplateBody, ResetDefaultTemplateBody, TemplateBody, TemplateListResponse,
     TemplateRevisionResponse, UpdateComponentBody, UpdateTemplateBody,
 };
@@ -184,7 +183,7 @@ impl UiManagementAdapter {
         &self,
         actor: &domain::ActorContext,
         route_id: String,
-    ) -> Result<PluginSettingsPageResponse, ApiError> {
+    ) -> Result<super::ui_management::PluginSettingsPageDocument, ApiError> {
         let page = self.0.surfaces.page(&route_id).ok_or(
             control_plane::errors::ControlPlaneError::NotFound("plugin_settings_page"),
         )?;
@@ -201,20 +200,14 @@ impl UiManagementAdapter {
             )
             .into());
         }
-        use control_plane_contracts::ports::{
-            ExtensionInstallationRepository, PluginContributionAuthorityRepository,
-            PluginRepository,
-        };
-        use domain::ExtensionSignatureStatus;
-        let mut origin_grant = None;
-        let mut approved = false;
-        let signature = if let Some(service) =
-            self.0.surfaces.managed_services().iter().find(|service| {
-                service.plugin_code == page.plugin_code
-                    && service.declaration.feature.as_ref().is_some_and(|feature| {
-                        feature.feature_id == page.feature_id && feature.route_id == route_id
-                    })
-            }) {
+        if let Some(service) = self
+            .0
+            .surfaces
+            .managed_services()
+            .iter()
+            .find(|service| service.plugin_code == page.plugin_code)
+        {
+            use control_plane_contracts::ports::PluginRepository;
             let current = self
                 .0
                 .store
@@ -225,76 +218,13 @@ impl UiManagementAdapter {
                 ))?;
             if current.desired_state != domain::PluginDesiredState::ActiveRequested
                 || current.plugin_version != page.plugin_version
-                || current.provider_code != page.plugin_code
-                || current.organization != service.publisher_namespace
             {
                 return Err(control_plane::errors::ControlPlaneError::PermissionDenied(
                     "managed_service_inactive",
                 )
                 .into());
             }
-            if current.signature_status != ExtensionSignatureStatus::Verified {
-                let scope =
-                    domain::managed_installation_scope(&current, actor.current_workspace_id);
-                approved = match self
-                    .0
-                    .store
-                    .lock_installation_resource_authority(current.id, scope)
-                    .await
-                {
-                    Ok(lease) => {
-                        let permitted = control_plane::plugin_management::settings_origin_approved(
-                            lease.snapshot(),
-                            current.id,
-                            scope,
-                            &page.feature_id,
-                        );
-                        lease.release().await?;
-                        permitted
-                    }
-                    Err(error)
-                        if matches!(
-                            error.downcast_ref::<control_plane::errors::ControlPlaneError>(),
-                            Some(control_plane::errors::ControlPlaneError::PermissionDenied(
-                                "authentication_authority_not_initialized"
-                                    | "contribution_workspace_history_required"
-                            ))
-                        ) =>
-                    {
-                        false
-                    }
-                    Err(error) => return Err(error.into()),
-                };
-                origin_grant = Some(PluginSettingsOriginGrant {
-                    installation_id: current.id,
-                    resource_scope: if scope == domain::SYSTEM_SCOPE_ID {
-                        "system"
-                    } else {
-                        "workspace"
-                    }
-                    .into(),
-                });
-            }
-            current.signature_status
-        } else if let Some(target) = self.0.surfaces.target_for_feature(&page.feature_id) {
-            self.0
-                .store
-                .find_extension_installation_by_id(&self.0.api_node_id, target.installation_id)
-                .await?
-                .filter(|record| {
-                    target.enabled
-                        && record.identity.artifact_id == page.plugin_code
-                        && record.identity.organization == target.organization
-                        && record.identity.category == target.category
-                        && record.identity.version == page.plugin_version
-                })
-                .map_or(ExtensionSignatureStatus::Missing, |record| {
-                    record.signature_status
-                })
-        } else {
-            ExtensionSignatureStatus::Missing
-        };
-        let render_mode = PluginSettingsRenderMode::from_authority(signature, approved);
+        }
         let template = self
             .management_service()
             .plugin_settings_template(&page.plugin_code, &page.contribution_code)
@@ -310,7 +240,7 @@ impl UiManagementAdapter {
         let revision = template
             .published_revision
             .expect("published plugin settings template");
-        let document = super::ui_management::PluginSettingsPageDocument {
+        Ok(super::ui_management::PluginSettingsPageDocument {
             route_id,
             feature_id: page.feature_id.clone(),
             template_id: template.id.to_string(),
@@ -322,13 +252,7 @@ impl UiManagementAdapter {
             applied_plugin_version: page.plugin_version.clone(),
             overwrite_on_plugin_upgrade: true,
             code_modules: page.code_modules.clone(),
-        };
-        Ok(PluginSettingsPageResponse::for_actor(
-            document,
-            render_mode,
-            origin_grant,
-            actor,
-        ))
+        })
     }
 
     test_support_item! { , [
@@ -348,10 +272,6 @@ impl UiManagementAdapter {
                     sha256,
                 } => {
                     let page = self.plugin_settings_page(principal.actor(), route_id).await?;
-                    if page.render_mode != PluginSettingsRenderMode::NativeTrusted {
-                        return Err(control_plane::errors::ControlPlaneError::PermissionDenied("settings_origin_restricted").into());
-                    }
-                    let page = page.document;
                     if page.applied_plugin_version != applied_plugin_version {
                         return Err(control_plane::errors::ControlPlaneError::Conflict(
                             "native_plugin_version_mismatch",
@@ -394,7 +314,9 @@ impl UiManagementAdapter {
                 }
                 UiManagementInput::PluginSettingsPage { route_id } => {
                     let page = self.plugin_settings_page(principal.actor(), route_id).await?;
-                    Ok(UiManagementOutput::PluginSettingsPage(page))
+                    Ok(UiManagementOutput::PluginSettingsPage(
+                        super::ui_management::PluginSettingsPageResponse::for_actor(page, principal.actor()),
+                    ))
                 }
                 UiManagementInput::ListTemplates => {
                     let templates = self.management_service().list_templates().await?;
