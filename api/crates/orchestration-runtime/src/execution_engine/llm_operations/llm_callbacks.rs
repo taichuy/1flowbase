@@ -31,6 +31,10 @@ pub(super) fn llm_tool_prompt_transcript(
                     })
                 {
                     message["__communication_session"] = Value::Bool(true);
+                } else if message["role"] == "system" {
+                    // Global prompts live in invocation.system, never in the
+                    // provider's ordered transcript. Preserve this distinction.
+                    message["__ordered_instruction"] = Value::Bool(true);
                 }
             }
             messages
@@ -967,11 +971,24 @@ mod tests {
     fn semantic_callback_receipt_preserves_context_before_between_and_after_results() {
         let predecessor = json!([{"role":"user","content":"original"}, {"role":"assistant","content":"","tool_calls":[{"id":"a"},{"id":"b"}]}]);
         let mut pool = json!({"llm":{"__llm_tool_callback":{"pending_tool_calls":[{"id":"a","name":"first"},{"id":"b","name":"second"}],"history":predecessor,"system":[]}}}).as_object().unwrap().clone();
-        let ordered = json!([{"role":"user","content":"before"},{"role":"tool","tool_call_id":"b","content":"B","name":"second"},{"role":"user","content":"between"},{"role":"tool","tool_call_id":"a","content":"A","name":"first"},{"role":"user","content":"after"}]);
+        let ordered = json!([{"role":"user","content":"before"},{"role":"tool","tool_call_id":"b","content":"B","name":"second"},{"role":"user","content":"between"},{"role":"tool","tool_call_id":"a","content":"A","name":"first"},{"role":"system","content":"after","__ordered_instruction":true}]);
         append_llm_tool_result_messages(&mut pool, "llm", &json!({"tool_results":[{"tool_call_id":"a","content":"A"},{"tool_call_id":"b","content":"B"}],
-            "responses_continuation":{"ordered_input":[{"role":"user","content":"before"},{"type":"function_call_output","call_id":"b","output":"B"},{"role":"user","content":"between"},{"type":"function_call_output","call_id":"a","output":"A"},{"role":"user","content":"after"}],"ordered_messages":ordered}})).unwrap();
+            "responses_continuation":{"ordered_input":[{"role":"user","content":"before"},{"type":"function_call_output","call_id":"b","output":"B"},{"role":"user","content":"between"},{"type":"function_call_output","call_id":"a","output":"A"},{"role":"developer","content":"after"}],"ordered_messages":ordered}})).unwrap();
         let state = pending_llm_tool_callback_state(&pool, "llm").unwrap();
         assert_eq!(state["delta_messages"], ordered);
+        let context =
+            provider_context_from_prompt_messages(state["history"].as_array().unwrap().clone())
+                .unwrap();
+        assert!(context.system.is_empty());
+        let tail = context.messages.last().unwrap();
+        assert_eq!(tail.role, ProviderMessageRole::System);
+        assert_eq!(tail.content, "after");
+        assert_eq!(
+            context.messages[context.messages.len() - 2]
+                .tool_call_id
+                .as_deref(),
+            Some("a")
+        );
         assert_eq!(
             state["history"].as_array().unwrap(),
             &predecessor
