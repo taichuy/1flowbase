@@ -22,6 +22,15 @@ use uuid::Uuid;
 
 include!("runtime_fixture.rs");
 
+impl RuntimeFixture {
+    #[cfg_attr(test, api_test_selection::group(contracts))]
+    pub(super) fn with_create_interface(state: &crate::app_state::ApiState) -> Self {
+        let runtime = Self::new(state);
+        super::managed_activation_tests::attach_create_interface(&runtime.composition);
+        runtime
+    }
+}
+
 fn mixed_package() -> Vec<u8> {
     let mut a = manifest("a");
     let original: serde_json::Value = serde_yaml::from_str(include_str!(
@@ -131,7 +140,7 @@ async fn root_2007_ac_008_snapshot_restart() {
         .await
         .unwrap();
     let workspace = actor.current_workspace_id;
-    let runtime = RuntimeFixture::new(&state);
+    let runtime = RuntimeFixture::with_create_interface(&state);
     let management = PluginManagementService::new(
         runtime.store.clone(),
         ApiProviderRuntime::new(runtime.services.clone()),
@@ -501,7 +510,7 @@ async fn root_2007_ac_008_snapshot_restart() {
     drop(runtime);
 
     // Real reconstruction: only persisted installation/grants/artifacts are reused, no Arc graph.
-    let restarted = RuntimeFixture::new(&state);
+    let restarted = RuntimeFixture::with_create_interface(&state);
     restarted
         .composition
         .rebuild_installation(installations[0].installation.id)
@@ -560,7 +569,7 @@ async fn root_2007_ac_008_snapshot_restart() {
 
     // A further restart with the old artifact missing cannot reconstruct from another version.
     std::fs::rename(&event_path, &saved).unwrap();
-    let missing = RuntimeFixture::new(&state);
+    let missing = RuntimeFixture::with_create_interface(&state);
     let rebuilt = missing
         .composition
         .rebuild_installation(installations[0].installation.id)

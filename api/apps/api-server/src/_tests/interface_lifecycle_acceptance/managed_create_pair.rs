@@ -119,6 +119,10 @@ fn package() -> Vec<u8> {
     for phase in PHASES {
         manifest.push_str(&format!("    - contribution_id: acme.composition-a.{phase}\n      execution_mode: process_per_call\n      runtime:\n        protocol: stdio_json\n        entry: bin/worker.py\n      handler: trace.{phase}\n      interface_protocol: reference-v2\n"));
     }
+    archive_with_worker(&manifest)
+}
+
+fn archive_with_worker(manifest: &str) -> Vec<u8> {
     let mut archive = tar::Builder::new(flate2::write::GzEncoder::new(
         Vec::new(),
         flate2::Compression::default(),
@@ -857,4 +861,54 @@ async fn cancelled_and_observer_receipt(fixture: &Fixture) {
             );
         }
     }
+}
+
+#[tokio::test]
+async fn legacy_create_before_veto_prevents_model_write() {
+    let base = include_str!("../../../../../plugins/fixtures/acme.composition-a/manifest.yaml");
+    let mut manifest = base.split_once("data_models:\n").unwrap().0.to_owned();
+    manifest.push_str(
+        r#"managed:
+  module:
+    bus_version: v1
+    module_id: acme.composition-a
+    module_version: 1.0.0
+    module_kind: runtime
+    contributions:
+      - contribution_id: acme.composition-a.before
+        contributor_module_id: acme.composition-a
+        point_id: 1flowbase.model-definitions.create.before
+        contract_version: 1
+        required_permissions: [hook.model_definitions.create.before]
+        mode: append
+  execution_bindings:
+    - contribution_id: acme.composition-a.before
+      execution_mode: process_per_call
+      runtime:
+        protocol: stdio_json
+        entry: bin/worker.py
+      handler: veto.before
+"#,
+    );
+    let fixture = Fixture::new_with_package(
+        archive_with_worker(&manifest),
+        vec![GrantContributionPermission {
+            permission: "hook.model_definitions.create.before".into(),
+            permission_contract_id: "managed-hook".into(),
+            ..grant("before")
+        }],
+    )
+    .await;
+    let code = "legacy_veto_model";
+    assert_eq!(fixture.model_count(code).await, 0);
+    let (status, response) = fixture.call(false, body(code)).await;
+    assert_eq!(status, 403, "{response}");
+    let frame: extension_contracts::ManagedHookHostFrame =
+        serde_json::from_slice(&std::fs::read(fixture.worker.with_extension("trace")).unwrap())
+            .unwrap();
+    assert_eq!(frame.handler, "veto.before");
+    assert!(
+        matches!(frame.input, extension_contracts::ManagedCreateHookInput::Before { create } if create.code == code)
+    );
+    assert_eq!(fixture.model_count(code).await, 0);
 }

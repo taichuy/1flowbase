@@ -12,6 +12,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     match protocol["protocol"].as_str() {
         Some(extension_contracts::MANAGED_INTERFACE_PROTOCOL_V1) => serve_interface(&raw),
         Some(extension_contracts::MANAGED_INTERFACE_PROTOCOL_V2) => serve_reference(&raw),
+        Some(extension_contracts::MANAGED_HOOK_PROTOCOL_V1) => serve_legacy_veto(&raw),
         _ => Err("unsupported explicit fixture protocol".into()),
     }
 }
@@ -243,5 +244,30 @@ fn serve_reference(raw: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
             }
         },
     )?;
+    Ok(())
+}
+
+fn serve_legacy_veto(raw: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
+    use extension_contracts::{
+        ManagedCreateHookInput, ManagedHookHostFrame, ManagedHookWorkerFrame,
+    };
+    let request: ManagedHookHostFrame = serde_json::from_slice(raw)?;
+    request.validate()?;
+    if request.handler != "veto.before"
+        || !matches!(request.input, ManagedCreateHookInput::Before { .. })
+    {
+        return Err("expected legacy Before invocation".into());
+    }
+    let response = ManagedHookWorkerFrame {
+        protocol: request.protocol.clone(),
+        call_id: request.call_id.clone(),
+        phase: request.input.phase(),
+        outcome: ManagedHookOutcome::Deny {
+            classification: "fixture.legacy_veto".into(),
+        },
+    };
+    response.validate_for(&request)?;
+    std::fs::write(std::env::current_exe()?.with_extension("trace"), raw)?;
+    serde_json::to_writer(std::io::stdout().lock(), &response)?;
     Ok(())
 }

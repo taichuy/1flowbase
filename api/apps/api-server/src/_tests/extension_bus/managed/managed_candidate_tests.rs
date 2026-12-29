@@ -53,7 +53,7 @@ impl Fixture {
             }]})).await;
         assert_eq!(status, axum::http::StatusCode::NO_CONTENT, "{body}");
         let switch_actor = Uuid::parse_str(&member).unwrap();
-        let runtime = RuntimeFixture::new(&state);
+        let runtime = RuntimeFixture::with_create_interface(&state);
         let management = Arc::new(
             PluginManagementService::new(
                 runtime.store.clone(),

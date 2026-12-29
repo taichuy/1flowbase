@@ -100,6 +100,17 @@ pub(super) fn hook_invocation(
     }
 }
 
+pub(super) fn attach_create_interface(
+    composition: &crate::extension_bus::ManagedExtensionComposition,
+) {
+    // This headless fixture has no Router boot to publish the host interface inventory.
+    composition
+        .attach_interface_module(
+            compile_managed_interface_module(["model_definitions.create"]).unwrap(),
+        )
+        .unwrap();
+}
+
 fn grant(contribution: &str) -> GrantContributionPermission {
     let data = contribution == "data";
     GrantContributionPermission {
@@ -175,6 +186,7 @@ async fn root_2007_ac_001_002_package_activation() {
         state.api_node_id.clone(),
         assembly.module_descriptors().to_vec(),
     );
+    attach_create_interface(&composition);
     let services = Arc::new(services);
     let management = Arc::new(
         PluginManagementService::new(
