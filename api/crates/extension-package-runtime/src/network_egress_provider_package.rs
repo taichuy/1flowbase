@@ -127,10 +127,9 @@ fn validate_manifest(manifest: &PluginManifestV1) -> FrameworkResult<()> {
         )));
     }
     if manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker
-        || manifest.runtime.protocol != "stdio_json_worker"
     {
         return Err(PluginFrameworkError::invalid_provider_package(
-            "network egress provider package must declare execution_mode=stateful_runtime_worker with runtime.protocol=stdio_json_worker",
+            "network egress provider package must declare execution_mode=stateful_runtime_worker",
         ));
     }
     Ok(())

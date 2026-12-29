@@ -14,12 +14,83 @@ use tokio::sync::Mutex;
 
 use crate::{
     package_loader::{verify_package_activation, LoadedProviderDistributionPackage, PackageLoader},
-    stdio_runtime::{ProviderHostCallContext, ProviderWorker},
+    stdio_runtime::{
+        multiplex_response_value, MultiplexProviderWorker, ProviderHostCallContext, ProviderWorker,
+        ProviderWorkerCleanupReason, ProviderWorkerLifecycleState, StreamingCallContext,
+    },
 };
 
 struct LoadedRule {
     package: LoadedProviderDistributionPackage,
-    worker: Mutex<ProviderWorker>,
+    worker: DistributionWorker,
+}
+
+enum DistributionWorker {
+    Serial(Box<Mutex<ProviderWorker>>),
+    Multiplex(Mutex<Option<Arc<MultiplexProviderWorker>>>),
+}
+
+impl LoadedRule {
+    async fn call(
+        &self,
+        request: &ProviderStdioRequest,
+        host_calls: Option<ProviderHostCallContext>,
+    ) -> FrameworkResult<serde_json::Value> {
+        let limits = &self.package.manifest.runtime.limits;
+        let slot = match &self.worker {
+            DistributionWorker::Serial(worker) => {
+                return worker
+                    .lock()
+                    .await
+                    .call_with_host_calls(request, limits, host_calls)
+                    .await
+            }
+            DistributionWorker::Multiplex(slot) => slot,
+        };
+        // Serialize activation only. Never replay a failed call: it may already have written affinity.
+        let worker = {
+            let mut current = slot.lock().await;
+            match current.as_ref() {
+                Some(worker) if !worker.is_failed() => worker.clone(),
+                _ => {
+                    let worker = Arc::new(MultiplexProviderWorker::activate(
+                        self.package.runtime_executable.clone(),
+                        limits.clone(),
+                        1,
+                    )?);
+                    *current = Some(worker.clone());
+                    worker
+                }
+            }
+        };
+        let context = StreamingCallContext {
+            required_live_events: None,
+            diagnostic_live_events: None,
+            protocol_observation: None,
+            event_observer: None,
+            host_calls,
+        };
+        let (response, _) = worker.call(request, limits, Some(context), None).await?;
+        multiplex_response_value(
+            serde_json::from_value(response)
+                .map_err(|error| PluginFrameworkError::serialization(None, error.to_string()))?,
+        )
+    }
+}
+
+impl Drop for LoadedRule {
+    fn drop(&mut self) {
+        // Synchronous package replacement can bypass explicit unload.
+        if let DistributionWorker::Multiplex(slot) = &mut self.worker {
+            if let (Some(worker), Ok(runtime)) =
+                (slot.get_mut().take(), tokio::runtime::Handle::try_current())
+            {
+                runtime.spawn(async move {
+                    worker.process_control().terminate().await;
+                });
+            }
+        }
+    }
 }
 
 #[derive(Default)]
@@ -43,23 +114,41 @@ impl ProviderDistributionHost {
             expected_fingerprint,
         )?;
         let identity = package.identity.clone();
-        let worker = ProviderWorker::new(
-            package.runtime_executable.clone(),
-            package.manifest.runtime.limits.clone(),
-        );
-        self.loaded.insert(
-            plugin_id,
-            Arc::new(LoadedRule {
-                package,
-                worker: Mutex::new(worker),
-            }),
-        );
+        let worker =
+            if package.manifest.runtime.protocol == extension_contracts::STDIO_JSON_MULTIPLEX_V1 {
+                DistributionWorker::Multiplex(Mutex::new(None))
+            } else {
+                DistributionWorker::Serial(Box::new(Mutex::new(ProviderWorker::new(
+                    package.runtime_executable.clone(),
+                    package.manifest.runtime.limits.clone(),
+                ))))
+            };
+        self.loaded
+            .insert(plugin_id, Arc::new(LoadedRule { package, worker }));
         Ok(identity)
     }
 
     pub(crate) async fn unload(&mut self, plugin_id: &str) -> FrameworkResult<()> {
         if let Some(loaded) = self.loaded.remove(plugin_id) {
-            loaded.worker.lock().await.stop().await;
+            match &loaded.worker {
+                DistributionWorker::Serial(worker) => {
+                    worker.lock().await.stop().await;
+                }
+                DistributionWorker::Multiplex(slot) => {
+                    let mut current = slot.lock().await;
+                    if let Some(worker) = current.as_ref() {
+                        worker
+                            .stop(
+                                1,
+                                ProviderWorkerCleanupReason::Drained,
+                                ProviderWorkerLifecycleState::Inactive,
+                                None,
+                            )
+                            .await;
+                        *current = None;
+                    }
+                }
+            }
         }
         Ok(())
     }
@@ -87,16 +176,7 @@ impl ProviderDistributionHost {
         };
         let host_calls =
             distribution_host_calls(&loaded.package, &invocation, principal, plugin_data)?;
-        let value = loaded
-            .worker
-            .lock()
-            .await
-            .call_with_host_calls(
-                &request,
-                &loaded.package.manifest.runtime.limits,
-                host_calls,
-            )
-            .await?;
+        let value = loaded.call(&request, host_calls).await?;
         let decision: ProviderDistributionDecision =
             serde_json::from_value(value).map_err(|error| {
                 PluginFrameworkError::invalid_provider_package(format!(
@@ -197,3 +277,7 @@ fn distribution_host_calls(
 #[cfg(test)]
 #[path = "_tests/distribution/mod.rs"]
 mod tests;
+
+#[cfg(all(test, unix))]
+#[path = "provider_distribution_host/_tests/transport.rs"]
+mod transport_tests;

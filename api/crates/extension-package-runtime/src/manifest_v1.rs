@@ -723,22 +723,21 @@ fn validate_execution_runtime_pair(manifest: &PluginManifestV1) -> FrameworkResu
         }
         return Ok(());
     }
-    if manifest.execution_mode == PluginExecutionMode::StatefulProviderWorker
-        && manifest.runtime.protocol != "stdio_json_worker"
-        && manifest.runtime.protocol != extension_contracts::STDIO_JSON_MULTIPLEX_V1
+    let worker = matches!(
+        manifest.execution_mode,
+        PluginExecutionMode::StatefulProviderWorker | PluginExecutionMode::StatefulRuntimeWorker
+    );
+    if worker
+        && !matches!(
+            manifest.runtime.protocol.as_str(),
+            "stdio_json_worker" | extension_contracts::STDIO_JSON_MULTIPLEX_V1
+        )
     {
-        return Err(PluginFrameworkError::invalid_provider_package(
-            "stateful_provider_worker requires stdio_json_worker or stdio_json_multiplex_v1",
-        ));
+        return Err(PluginFrameworkError::invalid_provider_package(format!(
+            "{} requires stdio_json_worker or stdio_json_multiplex_v1",
+            manifest.execution_mode.as_str()
+        )));
     }
-    if manifest.execution_mode == PluginExecutionMode::StatefulRuntimeWorker
-        && manifest.runtime.protocol != "stdio_json_worker"
-    {
-        return Err(PluginFrameworkError::invalid_provider_package(
-            "stateful_runtime_worker execution_mode requires runtime.protocol=stdio_json_worker",
-        ));
-    }
-
     if manifest.runtime.protocol == "stdio_json_worker"
         && !matches!(
             manifest.execution_mode,
@@ -752,7 +751,7 @@ fn validate_execution_runtime_pair(manifest: &PluginManifestV1) -> FrameworkResu
     }
 
     if manifest.runtime.protocol == extension_contracts::STDIO_JSON_MULTIPLEX_V1
-        && manifest.execution_mode != PluginExecutionMode::StatefulProviderWorker
+        && !worker
         && !((manifest.managed_service.is_some()
             || !manifest.notification_types.is_empty()
             || !manifest.authentication_providers.is_empty()
@@ -1076,11 +1075,9 @@ fn validate_network_egress_provider_manifest(manifest: &PluginManifestV1) -> Fra
             crate::NETWORK_EGRESS_PROVIDER_CONTRACT
         )));
     }
-    if manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker
-        || manifest.runtime.protocol != "stdio_json_worker"
-    {
+    if manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker {
         return Err(PluginFrameworkError::invalid_provider_package(
-            "network_egress_provider must declare execution_mode=stateful_runtime_worker with runtime.protocol=stdio_json_worker",
+            "network_egress_provider must declare execution_mode=stateful_runtime_worker",
         ));
     }
 
@@ -1105,11 +1102,10 @@ fn validate_provider_distribution_rule_manifest(
     if manifest.consumption_kind != PluginConsumptionKind::RuntimeExtension
         || manifest.slot_codes.as_slice() != [extension_contracts::PROVIDER_DISTRIBUTION_RULE_SLOT]
         || manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker
-        || manifest.runtime.protocol != "stdio_json_worker"
         || manifest.provider_distribution_rules.len() != 1
     {
         return Err(PluginFrameworkError::invalid_provider_package(
-            "provider_distribution_rule requires one contribution and an exclusive stateful_runtime_worker stdio_json_worker slot",
+            "provider_distribution_rule requires one contribution and an exclusive stateful_runtime_worker slot",
         ));
     }
     Ok(())

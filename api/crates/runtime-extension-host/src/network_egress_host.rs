@@ -146,6 +146,7 @@ impl NetworkEgressHost {
         )?;
         let mut worker = NetworkEgressWorker::start(
             package.runtime_entry(),
+            &package.manifest.runtime.protocol,
             package.manifest.runtime.limits,
             config,
         )?;
@@ -205,6 +206,7 @@ impl NetworkEgressHost {
 
         let worker = NetworkEgressWorker::start(
             package.runtime_entry(),
+            &package.manifest.runtime.protocol,
             package.manifest.runtime.limits,
             config,
         )
@@ -318,6 +320,9 @@ impl NetworkEgressHost {
             network_runtime_error("network egress lease worker generation is unavailable")
         })?;
         if !worker.release_lease(&owner.worker_lease_id).await {
+            if matches!(worker.transport, EgressTransport::Failed) {
+                self.retire_failed_generation(&owner.generation_id).await;
+            }
             return Err(network_runtime_error(
                 "network egress lease release did not return a matching receipt",
             ));
@@ -443,11 +448,18 @@ impl NetworkEgressHost {
     }
 }
 
+enum EgressTransport {
+    Legacy,
+    Multiplex { last_id: u64 },
+    Failed,
+}
+
 struct NetworkEgressWorker {
     executable_path: PathBuf,
     limits: PluginRuntimeLimits,
     process_group_id: u32,
     child: crate::worker_supervisor::Worker,
+    transport: EgressTransport,
     stdin: ChildStdin,
     stdout: Lines<BufReader<ChildStdout>>,
     /// Every consumer scope owns one opaque lease identity. The worker retains the complete
@@ -845,6 +857,57 @@ done
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.root);
         }
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn multiplex_preflight_and_generation_fence_stale_replies() {
+        let fixture = EgressWorkerFixture::new("0.2.8");
+        let manifest = fixture.path().join("manifest.yaml");
+        let yaml = fs::read_to_string(&manifest).unwrap();
+        fs::write(
+            manifest,
+            yaml.replace(
+                "stdio_json_worker",
+                extension_contracts::STDIO_JSON_MULTIPLEX_V1,
+            ),
+        )
+        .unwrap();
+        fs::write(fixture.path().join("bin/fixture-egress"), r#"#!/usr/bin/env bash
+[[ $1 == --network-egress-config-file && -f $2 ]] || exit 1
+for id in 1 2 3; do
+  IFS= read -r frame || exit 1
+  [[ $frame == *'"protocol":"stdio_json_multiplex_v1"'* && $frame == *'"kind":"call"'* &&
+     $frame == *\"call_id\":\"$id\"* && $frame == *'"request":{'* &&
+     $frame == *'"operation":"sync_egresses"'* && $frame != *private-secret* ]] || exit 1
+  if [[ $id == 3 ]]; then id=2; fi
+  printf '{"protocol":"stdio_json_multiplex_v1","kind":"response","call_id":"%s","response":{"operation":"sync_egresses","result":{"egresses":[]}}}\n' "$id"
+done
+while IFS= read -r frame; do exit 1; done
+"#).unwrap();
+        let config = NetworkEgressWorkerConfig::from_secret_json(
+            serde_json::json!({"subscription_url":"private-secret"}),
+        );
+        let root = fixture.path().to_str().unwrap();
+        let plugin = fixture.plugin_id();
+        assert!(
+            NetworkEgressHost::preflight("mux", &plugin, root, None, config.clone())
+                .await
+                .unwrap()
+                .is_empty()
+        );
+        let mut host = NetworkEgressHost::default();
+        host.load_if_needed("mux", &plugin, root, "installation", None, config)
+            .await
+            .unwrap();
+        for _ in 0..2 {
+            assert!(host.sync_egresses("mux").await.unwrap().is_empty());
+        }
+        assert!(host.sync_egresses("mux").await.is_err());
+        assert_eq!(host.loaded_count(), 0);
+        let receipt = host.cleanup_receipt("mux").unwrap();
+        assert_eq!(receipt.reason, NetworkEgressCleanupReason::RuntimeFailure);
+        assert!(receipt.process_tree_exited);
     }
 
     #[cfg(unix)]

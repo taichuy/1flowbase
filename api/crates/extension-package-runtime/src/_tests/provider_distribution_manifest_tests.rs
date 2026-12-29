@@ -71,3 +71,11 @@ fn drs_002_wrong_slot_and_unapproved_capability_fail_closed() {
     assert!(parse_plugin_manifest(&manifest("model_provider", "runtime_host_call/v1")).is_err());
     assert!(parse_plugin_manifest(&manifest("provider_distribution_rule", "network")).is_err());
 }
+
+#[test]
+fn distribution_multiplex_does_not_relax_slot_or_capability_checks() {
+    let input = manifest("provider_distribution_rule", "runtime_host_call/v1")
+        .replace("stdio_json_worker", "stdio_json_multiplex_v1");
+    parse_plugin_manifest(&input).unwrap();
+    assert!(parse_plugin_manifest(&input.replace("runtime_host_call/v1", "network")).is_err());
+}
