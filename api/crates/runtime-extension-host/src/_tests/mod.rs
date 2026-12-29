@@ -1,3 +1,4 @@
+mod conformance_echo;
 mod managed_event_transport;
 mod managed_hook_transport;
 mod network_egress_runtime;
