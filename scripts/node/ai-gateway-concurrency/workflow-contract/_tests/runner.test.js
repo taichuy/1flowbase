@@ -6,6 +6,8 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { TRANSPORT } = require('../../contracts');
+const { cases } = require('../../semantic-recovery-acceptance/oracle');
+const semanticRows = cases.map(({ id }) => ({ id, verdict: 'PASS' }));
 const { protocolOracleInventory, readReadyManifest, runWorkflowContract } = require('../runner');
 const { ERROR_FIDELITY_ROWS } = require('../../protocol-oracle/error-fidelity');
 
@@ -166,6 +168,7 @@ test('AC-003/006/007: runner orders WP1/WP3/WP4/WP2F and forwards distinct ready
       calls.push('protocol-context-profiles');
       return { verdict: 'PASS', rows: [] };
     },
+    async verifySemanticRecovery() { calls.push('semantic-recovery'); return semanticRows; },
     async verifyAnthropicCallbackRetry() {
       calls.push('anthropic-callback-retry');
       return { verdict: 'PASS', vector_id: 'tools-callback-retry-after-429' };
@@ -207,7 +210,7 @@ test('AC-003/006/007: runner orders WP1/WP3/WP4/WP2F and forwards distinct ready
   assert.equal(result.characterize.performance_and_observability_advisories, 2);
   assert.deepEqual(calls.map((call) => Array.isArray(call) ? call[0] : call), [
     'mock:create', 'mock:start', 'fixture:create', 'runtime-provenance', 'request-fidelity',
-    'protocol-context-profiles', 'anthropic-callback-retry', 'wire-audit',
+    'protocol-context-profiles', 'anthropic-callback-retry', 'semantic-recovery', 'wire-audit',
     'responses-websocket', 'characterize', 'fixture:close', 'mock:stop',
   ]);
   const characterize = calls.find((call) => Array.isArray(call) && call[0] === 'characterize')[1];
@@ -260,6 +263,7 @@ test('AC-007 controlled negative: runner still closes owned fixture and mock aft
     async verifyGatewayRequestFidelity() { return { verdict: 'PASS', rows: [] }; },
     async verifyProtocolContextProfileMatrix() { return { verdict: 'PASS', rows: [] }; },
     async verifyAnthropicCallbackRetry() { return { verdict: 'PASS' }; },
+    async verifySemanticRecovery() { return []; },
     async runWireAudit() { throw new Error('wire audit failed with anthropic-application-key-2'); },
     async runGatewayWebSocketAcceptance() { return { wire_audit: { verdict: 'PASS' } }; },
     async runGatewayCharacterize() { throw new Error('characterize also failed'); },
@@ -268,7 +272,7 @@ test('AC-007 controlled negative: runner still closes owned fixture and mock aft
   assert.deepEqual(calls, ['fixture:close', 'mock:stop']);
   assert.equal(result.error.message.includes('anthropic-application-key-2'), false);
   assert.match(result.error.message, /<redacted>/u);
-  assert.deepEqual(result.protocol_conformance.failures.map((failure) => failure.name), ['wire-audit', 'gateway-websocket-lifecycle', 'gateway-error-matrix', 'characterize']);
+  assert.deepEqual(result.protocol_conformance.failures.map((failure) => failure.name), ['semantic-recovery', 'wire-audit', 'gateway-websocket-lifecycle', 'gateway-error-matrix', 'characterize']);
 });
 
 test('AC service logs: cleanup persistence failure makes the workflow and cleanup fail', async () => {
@@ -293,6 +297,7 @@ test('AC service logs: cleanup persistence failure makes the workflow and cleanu
     async verifyRuntimeProvenance() { return { verdict: 'PASS', providers: {} }; },
     async verifyGatewayRequestFidelity() { return { verdict: 'PASS', rows: [] }; },
     async verifyProtocolContextProfileMatrix() { return { verdict: 'PASS', rows: [] }; },
+    async verifySemanticRecovery() { return semanticRows; },
     async verifyAnthropicCallbackRetry() { return { verdict: 'PASS' }; },
     async runWireAudit() { return { counters: { gateway_executor_invocations: 0, network_observer_outbound: 0 } }; },
     async runGatewayWebSocketAcceptance() { return { wire_audit: { verdict: 'PASS' } }; },

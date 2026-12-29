@@ -1,0 +1,30 @@
+# Semantic Responses recovery
+
+The blocking workflow check uses its existing official OpenAI installation and
+a dedicated application pointing to an ephemeral loopback WebSocket upstream.
+The standalone command reuses the local native recovery fixture, including its
+temporary owner session and isolated database in docker-db-1.
+
+```sh
+NRA_API_BINARY="$PWD/api/target/debug/api-server" \
+NRA_PLUGIN_PACKAGE="$PWD/api/plugins/packages/openai/openai@0.2.86.1flowbasepkg" \
+node scripts/node/ai-gateway-concurrency/semantic-recovery-acceptance/run.cjs
+```
+
+Standalone evidence goes to `tmp/test-governance/semantic-recovery/semantic-recovery.json`
+by default. Set `NRA_ARTIFACT_DIR` to separate runs. Workflow evidence goes to
+`tmp/test-governance/ai-gateway-concurrency/semantic-recovery.json`.
+
+Each row starts with one successful WS tool call. The mock closes the second
+physical request with 1011. WS and SSE continuations use both explicit cursor
+and full history inputs. The provider must see a semantic tool delta with a
+cursor, then an ordered cursorless rebuild. The developer case must instead
+use complete history on both sends. A duplicate SSE delivery must reuse the
+successful answer, and an altered result must conflict without another send.
+The committed-output case releases the fault only on client observation of
+the first delta and requires failure without a third send.
+
+Three additional cases cover a second tool using the recovered provider cursor,
+a full new user turn without the intervening answer, and a concurrent SSE
+submission flushed while recovery is pending. The last case permits an active
+conflict or reuse of the same answer and forbids any additional provider send.

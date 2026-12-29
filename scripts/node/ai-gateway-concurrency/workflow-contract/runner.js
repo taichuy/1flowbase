@@ -2,6 +2,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { verifySemanticRecovery } = require('../semantic-recovery-acceptance/run.cjs');
+const { assertInventory, cases } = require('../semantic-recovery-acceptance/oracle');
 const { TRANSPORT } = require('../contracts');
 const {
   ANTHROPIC_CALLBACK_RETRY_ORACLE,
@@ -70,6 +72,7 @@ function protocolOracleInventory() {
     error_fidelity: errorFidelity,
     canonical_stream_regression: CANONICAL_STREAM_REGRESSION_ORACLE,
     anthropic_callback_retry: ANTHROPIC_CALLBACK_RETRY_ORACLE,
+    semantic_recovery: cases.map((row) => row.id),
     provenance: PROVENANCE_FIDELITY_ORACLE,
     protocol_context_profiles: {
       rows: PROTOCOL_CONTEXT_PROFILE_MATRIX.length,
@@ -255,6 +258,7 @@ async function runWorkflowContract(rawOptions, dependencies = {}) {
   let requestFidelity = null;
   let protocolContextProfiles = null;
   let anthropicCallbackRetry = null;
+  let semanticRecovery = null;
   let executionError = null;
   const blockingFailures = [];
   const cleanupErrors = [];
@@ -326,6 +330,13 @@ async function runWorkflowContract(rawOptions, dependencies = {}) {
           path.join(paths.root, 'anthropic-callback-retry.json'),
           anthropicCallbackRetry,
         );
+      }],
+      ['semantic-recovery', async () => {
+        semanticRecovery = await (dependencies.verifySemanticRecovery ?? verifySemanticRecovery)(
+          fixture.bootstrapSemanticRecovery,
+        );
+        writeJson(path.join(paths.root, 'semantic-recovery.json'), semanticRecovery);
+        assertInventory(semanticRecovery);
       }],
       ['wire-audit', async () => {
         wireAudit = await wireAuditRunner({ manifest: compatibilityManifest }, { secretCanary: SECRET_CANARY });
@@ -409,6 +420,7 @@ async function runWorkflowContract(rawOptions, dependencies = {}) {
       request_fidelity: requestFidelity,
       protocol_context_profiles: protocolContextProfiles,
       anthropic_callback_retry: anthropicCallbackRetry,
+      semantic_recovery: semanticRecovery,
       failures: blockingFailures.map((failure) => ({
         name: failure.name,
         ...publicError(failure.error, secrets),
