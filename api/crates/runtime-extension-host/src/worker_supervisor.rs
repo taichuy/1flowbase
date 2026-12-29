@@ -10,6 +10,8 @@ use tokio::{
     process::{Child, Command},
 };
 
+pub(crate) mod os_isolation;
+
 pub(crate) struct WorkerSpawnSpec<'a> {
     pub executable: &'a Path,
     pub protocol: &'a str,
@@ -130,25 +132,23 @@ pub(crate) fn spawn_worker(spec: WorkerSpawnSpec<'_>) -> io::Result<Worker> {
     #[cfg(unix)]
     {
         command.process_group(0);
-        if let Some(bytes) = spec.memory_bytes {
-            let limit = libc::rlim_t::try_from(bytes).map_err(|_| {
+        let limit = spec
+            .memory_bytes
+            .map(libc::rlim_t::try_from)
+            .transpose()
+            .map_err(|_| {
                 io::Error::new(
                     io::ErrorKind::InvalidInput,
                     "worker address space limit out of range",
                 )
             })?;
-            // Only async-signal-safe operations are allowed between fork and exec.
+        // Resolve the OnceLock before fork. The child only makes raw OS calls.
+        let isolation = os_isolation::mode(os_isolation::runtime());
+        if limit.is_some()
+            || isolation == runtime_core::runtime_backend::OsIsolationMode::ProcessHardened
+        {
             unsafe {
-                command.pre_exec(move || {
-                    let rlimit = libc::rlimit {
-                        rlim_cur: limit,
-                        rlim_max: limit,
-                    };
-                    if libc::setrlimit(libc::RLIMIT_AS, &rlimit) != 0 {
-                        return Err(io::Error::last_os_error());
-                    }
-                    Ok(())
-                });
+                command.pre_exec(move || os_isolation::apply(isolation, limit));
             }
         }
     }

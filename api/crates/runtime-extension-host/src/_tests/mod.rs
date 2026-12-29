@@ -104,3 +104,80 @@ async fn worker_temporary_directories_are_private_and_scoped_to_the_handle() {
     drop(b);
     assert!(!right.exists());
 }
+
+#[test]
+fn available_primitives_alone_never_imply_a_sandbox() {
+    use crate::worker_supervisor::os_isolation::mode;
+    use runtime_core::runtime_backend::{OsIsolationCapabilities, OsIsolationMode};
+    let mut caps = OsIsolationCapabilities {
+        pdeathsig: true,
+        landlock_abi: Some(1),
+        seccomp_filter: true,
+        rlimit_as: true,
+        rlimit_nofile: true,
+        ..Default::default()
+    };
+    for (nnp, core) in [(false, false), (true, false), (false, true)] {
+        caps.no_new_privs = nnp;
+        caps.rlimit_core = core;
+        assert_eq!(mode(caps), OsIsolationMode::PortableEnvOnly);
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[tokio::test]
+async fn worker_launch_hardening_survives_exec_without_mutating_host() {
+    use crate::worker_supervisor::{os_isolation, spawn_worker, WorkerSpawnSpec};
+    use std::{path::Path, process::Stdio};
+
+    fn host_core_limit() -> (libc::rlim_t, libc::rlim_t) {
+        let mut limit = libc::rlimit {
+            rlim_cur: 0,
+            rlim_max: 0,
+        };
+        assert_eq!(unsafe { libc::getrlimit(libc::RLIMIT_CORE, &mut limit) }, 0);
+        (limit.rlim_cur, limit.rlim_max)
+    }
+    let host_nnp = || {
+        let zero: libc::c_ulong = 0;
+        unsafe { libc::prctl(libc::PR_GET_NO_NEW_PRIVS, zero, zero, zero, zero) }
+    };
+    let before = (host_core_limit(), host_nnp());
+    let policy = os_isolation::runtime();
+    assert!(policy.rlimit_core);
+    assert_eq!(policy.no_new_privs, matches!(before.1, 0 | 1));
+    let output = spawn_worker(WorkerSpawnSpec {
+        executable: Path::new("/bin/sh"),
+        args: &[
+            "-c".as_ref(),
+            r#"ulimit -Sc; ulimit -Hc
+            if test -r /proc/self/status; then
+                while read key value; do
+                    if test "$key" = NoNewPrivs:; then echo "$value"; fi
+                done < /proc/self/status
+            fi"#
+            .as_ref(),
+        ],
+        protocol: "stdio_json",
+        memory_bytes: None,
+        stderr: Stdio::piped(),
+    })
+    .unwrap()
+    .wait_with_output()
+    .await
+    .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    if policy.no_new_privs && policy.rlimit_core {
+        assert!(stdout.starts_with("0\n0\n"), "{stdout:?}");
+        if std::fs::read_to_string("/proc/self/status").is_ok_and(|s| s.contains("NoNewPrivs:")) {
+            assert_eq!(stdout.lines().nth(2), Some("1"));
+        }
+    } else {
+        assert_eq!(
+            os_isolation::mode(policy),
+            runtime_core::runtime_backend::OsIsolationMode::PortableEnvOnly
+        );
+    }
+    assert_eq!(before, (host_core_limit(), host_nnp()));
+}

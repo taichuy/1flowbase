@@ -160,6 +160,18 @@ async fn d_001_one_host_owns_all_runtime_registries_and_the_backend_slot() {
         .await
         .unwrap();
     assert_eq!(snapshot.backend_kind, "in_process");
+    let status = serde_json::to_value(&snapshot).unwrap();
+    let caps = &status["os_isolation_capabilities"];
+    assert!(caps["rlimit_as"].is_boolean());
+    assert!(caps["rlimit_nofile"].is_boolean());
+    assert_eq!(
+        status["os_isolation_mode"],
+        if caps["no_new_privs"] == true && caps["rlimit_core"] == true {
+            "process_hardened"
+        } else {
+            "portable_env_only"
+        }
+    );
     assert_eq!(snapshot.lifecycle, RuntimeBackendLifecycle::Ready);
     assert_eq!(snapshot.registries.providers, 0);
     assert_eq!(snapshot.registries.data_sources, 0);

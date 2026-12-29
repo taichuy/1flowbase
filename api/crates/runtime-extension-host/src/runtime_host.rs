@@ -169,6 +169,8 @@ impl RuntimeExtensionHost {
         plugin_data: Arc<dyn PluginDataPort>,
         sample_source: Arc<RuntimeSampleSource>,
     ) -> Result<Self, RuntimeBackendError> {
+        // Probe once before worker admission; direct supervisor users share this snapshot.
+        crate::worker_supervisor::os_isolation::runtime();
         let profile = RuntimeProfileCollector::new_with_sample_source(
             "runtime-extension-host",
             env!("CARGO_PKG_VERSION"),
@@ -951,7 +953,10 @@ impl RuntimeObservationPort for RuntimeExtensionHost {
             .map(ToString::to_string)
             .collect::<Vec<_>>();
         active_request_ids.sort();
+        let isolation = crate::worker_supervisor::os_isolation::runtime();
         Ok(RuntimeBackendSnapshot {
+            os_isolation_mode: crate::worker_supervisor::os_isolation::mode(isolation),
+            os_isolation_capabilities: isolation,
             backend_kind: "in_process".to_string(),
             lifecycle: self.lifecycle(),
             registries: RuntimeRegistrySnapshot {

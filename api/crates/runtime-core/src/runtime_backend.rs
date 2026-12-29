@@ -125,9 +125,37 @@ pub struct RuntimeRegistrySnapshot {
     pub network_egress_providers: usize,
 }
 
+/// Read-only startup observations. A successful query does not guarantee permission
+/// to set a limit, install a filter, or create a ruleset.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OsIsolationCapabilities {
+    pub pdeathsig: bool,
+    pub rlimit_as: bool,
+    pub rlimit_nofile: bool,
+    pub rlimit_core: bool,
+    pub no_new_privs: bool,
+    pub landlock_abi: Option<u32>,
+    /// A filter was observed on the probing thread, not installed by this host.
+    pub seccomp_filter: bool,
+}
+
+/// Baseline required for successful worker launches, not a filesystem or network sandbox.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OsIsolationMode {
+    #[default]
+    PortableEnvOnly,
+    /// Requires both no_new_privs and a zero soft/hard RLIMIT_CORE before exec.
+    ProcessHardened,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RuntimeBackendSnapshot {
     pub backend_kind: String,
+    #[serde(default)]
+    pub os_isolation_mode: OsIsolationMode,
+    #[serde(default)]
+    pub os_isolation_capabilities: OsIsolationCapabilities,
     pub lifecycle: RuntimeBackendLifecycle,
     pub registries: RuntimeRegistrySnapshot,
     pub active_request_ids: Vec<String>,
