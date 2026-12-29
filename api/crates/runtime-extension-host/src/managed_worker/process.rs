@@ -1,7 +1,7 @@
 //! A cancelled protocol future leaves a counted cleanup owner until the child is reaped.
 use crate::plugin_scope::PluginScopeLease;
+use crate::worker_supervisor::Worker as Child;
 use std::sync::Arc;
-use tokio::process::Child;
 pub(super) struct ManagedChild {
     child: Option<Child>,
     lease: Option<Arc<PluginScopeLease>>,

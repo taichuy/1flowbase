@@ -6,10 +6,7 @@ use crate::{
 use extension_package_runtime::FrameworkResult;
 use serde_json::Value;
 use std::{process::Stdio, sync::Arc};
-use tokio::{
-    io::{AsyncReadExt, AsyncWriteExt},
-    process::Command,
-};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 const MAX_OUTPUT_BYTES: u64 = extension_contracts::CAPABILITY_STDIO_FRAME_BYTES;
 pub(super) async fn exchange(
     binding: &LoadedManagedBinding,
@@ -21,31 +18,14 @@ pub(super) async fn exchange(
     if payload.len() > MAX_OUTPUT_BYTES as usize {
         return Err(invalid("managed capability request exceeds frame limit"));
     }
-    let mut command = Command::new(&binding.runtime_executable);
-    crate::sanitize_worker_command_env(&mut command);
-    command
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true);
-    #[cfg(unix)]
-    if let Some(bytes) = binding.limits.memory_bytes {
-        unsafe {
-            command.pre_exec(move || {
-                let limit = libc::rlimit {
-                    rlim_cur: bytes as libc::rlim_t,
-                    rlim_max: bytes as libc::rlim_t,
-                };
-                if libc::setrlimit(libc::RLIMIT_AS, &limit) != 0 {
-                    return Err(std::io::Error::last_os_error());
-                }
-                Ok(())
-            });
-        }
-    }
-    let child = command
-        .spawn()
-        .map_err(|_| invalid("managed capability worker could not start"))?;
+    let child = crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
+        executable: &binding.runtime_executable,
+        protocol: binding.protocol.as_str(),
+        memory_bytes: binding.limits.memory_bytes,
+        stderr: Stdio::piped(),
+        args: &[],
+    })
+    .map_err(|_| invalid("managed capability worker could not start"))?;
     let mut owner = ManagedChild::new(child, lease);
     let child = owner.child();
     let mut stdin = child

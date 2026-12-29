@@ -25,7 +25,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use tokio::{
     io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader, Lines},
-    process::{Child, ChildStdin, ChildStdout, Command},
+    process::{ChildStdin, ChildStdout},
     sync::Mutex,
 };
 
@@ -176,7 +176,7 @@ pub(crate) struct StreamingCallContext {
 
 #[derive(Debug, Clone)]
 pub(crate) struct ProviderWorkerProcessControl {
-    child: Arc<Mutex<Child>>,
+    child: Arc<Mutex<crate::worker_supervisor::Worker>>,
     pid: Option<u32>,
 }
 
@@ -258,7 +258,11 @@ impl ProviderWorker {
             ));
         }
         self.last_cleanup_receipt = None;
-        self.process = Some(spawn_worker_process(&self.executable_path, &self.limits)?);
+        self.process = Some(spawn_worker_process(
+            &self.executable_path,
+            &self.limits,
+            "stdio_json_worker",
+        )?);
         Ok(self
             .process
             .as_ref()
@@ -732,17 +736,14 @@ pub async fn call_executable(
     request: &ProviderStdioRequest,
     limits: &PluginRuntimeLimits,
 ) -> FrameworkResult<Value> {
-    let mut command = Command::new(executable_path);
-    crate::sanitize_worker_command_env(&mut command);
-    command
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true);
-    apply_memory_limit(&mut command, limits.memory_bytes)?;
-
-    let mut child = command
-        .spawn()
+    let mut child =
+        crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
+            executable: executable_path,
+            protocol: "stdio_json",
+            memory_bytes: limits.memory_bytes,
+            stderr: Stdio::piped(),
+            args: &[],
+        })
         .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
 
     if let Some(mut stdin) = child.stdin.take() {
@@ -825,18 +826,16 @@ async fn forward_provider_live_event(
 fn spawn_worker_process(
     executable_path: &Path,
     limits: &PluginRuntimeLimits,
+    protocol: &str,
 ) -> FrameworkResult<ProviderWorkerProcess> {
-    let mut command = Command::new(executable_path);
-    crate::sanitize_worker_command_env(&mut command);
-    command
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .kill_on_drop(true);
-    apply_memory_limit(&mut command, limits.memory_bytes)?;
-
-    let mut child = command
-        .spawn()
+    let mut child =
+        crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
+            executable: executable_path,
+            protocol,
+            memory_bytes: limits.memory_bytes,
+            stderr: Stdio::null(),
+            args: &[],
+        })
         .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
     let stdin = child.stdin.take().ok_or_else(|| {
         PluginFrameworkError::runtime(ProviderRuntimeError::normalize(
@@ -1117,33 +1116,6 @@ fn parse_stdio_response(
         provider_summary: error.provider_summary,
         provider_details: error.provider_details,
     }))
-}
-
-fn apply_memory_limit(command: &mut Command, memory_bytes: Option<u64>) -> FrameworkResult<()> {
-    #[cfg(unix)]
-    {
-        if let Some(limit) = memory_bytes {
-            unsafe {
-                command.pre_exec(move || {
-                    let limit = libc::rlimit {
-                        rlim_cur: limit as libc::rlim_t,
-                        rlim_max: limit as libc::rlim_t,
-                    };
-                    if libc::setrlimit(libc::RLIMIT_AS, &limit) != 0 {
-                        return Err(std::io::Error::last_os_error());
-                    }
-                    Ok(())
-                });
-            }
-        }
-    }
-
-    #[cfg(not(unix))]
-    {
-        let _ = (command, memory_bytes);
-    }
-
-    Ok(())
 }
 
 #[cfg(test)]

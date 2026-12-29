@@ -4,10 +4,7 @@ use extension_contracts::{
     ManagedHookHostFrame, ManagedHookOutcome, ManagedHookWorkerFrame, MANAGED_HOOK_MAX_FRAME_BYTES,
 };
 use extension_package_runtime::FrameworkResult;
-use tokio::{
-    io::{AsyncReadExt, AsyncWriteExt},
-    process::Command,
-};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 use super::{invalid, LoadedManagedBinding};
 
@@ -18,31 +15,14 @@ pub(super) async fn exchange(
     payload: Vec<u8>,
     lease: std::sync::Arc<crate::plugin_scope::PluginScopeLease>,
 ) -> FrameworkResult<ManagedHookOutcome> {
-    let mut command = Command::new(&binding.runtime_executable);
-    crate::sanitize_worker_command_env(&mut command);
-    command
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .kill_on_drop(true);
-    #[cfg(unix)]
-    if let Some(bytes) = binding.limits.memory_bytes {
-        unsafe {
-            command.pre_exec(move || {
-                let limit = libc::rlimit {
-                    rlim_cur: bytes as libc::rlim_t,
-                    rlim_max: bytes as libc::rlim_t,
-                };
-                if libc::setrlimit(libc::RLIMIT_AS, &limit) != 0 {
-                    return Err(std::io::Error::last_os_error());
-                }
-                Ok(())
-            });
-        }
-    }
-    let child = command
-        .spawn()
-        .map_err(|_| invalid("managed hook worker could not start"))?;
+    let child = crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
+        executable: &binding.runtime_executable,
+        protocol: binding.protocol.as_str(),
+        memory_bytes: binding.limits.memory_bytes,
+        stderr: Stdio::null(),
+        args: &[],
+    })
+    .map_err(|_| invalid("managed hook worker could not start"))?;
     let mut owner = super::process::ManagedChild::new(child, lease);
     let child = owner.child();
     let mut stdin = child

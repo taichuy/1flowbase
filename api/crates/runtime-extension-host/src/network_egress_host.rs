@@ -31,7 +31,7 @@ use serde::{Deserialize, Serialize};
 use tokio::{
     io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines},
     net::TcpStream,
-    process::{Child, ChildStdin, ChildStdout, Command},
+    process::{ChildStdin, ChildStdout},
 };
 
 const LEASE_VERIFICATION_TIMEOUT: Duration = Duration::from_secs(1);
@@ -459,7 +459,7 @@ struct NetworkEgressWorker {
     executable_path: PathBuf,
     limits: PluginRuntimeLimits,
     process_group_id: u32,
-    child: Child,
+    child: crate::worker_supervisor::Worker,
     stdin: ChildStdin,
     stdout: Lines<BufReader<ChildStdout>>,
     /// Every consumer scope owns one opaque lease identity. The worker retains the complete
@@ -655,48 +655,6 @@ fn wipe_file(path: &std::path::Path) -> bool {
 fn unix_milliseconds_now() -> u64 {
     let milliseconds = time::OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000;
     u64::try_from(milliseconds).unwrap_or(u64::MAX)
-}
-
-#[cfg(unix)]
-fn configure_worker_process_group(command: &mut Command) -> FrameworkResult<()> {
-    unsafe {
-        command.pre_exec(|| {
-            if libc::setsid() == -1 {
-                return Err(std::io::Error::last_os_error());
-            }
-            Ok(())
-        });
-    }
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn configure_worker_process_group(_command: &mut Command) -> FrameworkResult<()> {
-    Ok(())
-}
-
-#[cfg(unix)]
-fn apply_memory_limit(command: &mut Command, memory_bytes: Option<u64>) -> FrameworkResult<()> {
-    if let Some(limit) = memory_bytes {
-        unsafe {
-            command.pre_exec(move || {
-                let limit = libc::rlimit {
-                    rlim_cur: limit as libc::rlim_t,
-                    rlim_max: limit as libc::rlim_t,
-                };
-                if libc::setrlimit(libc::RLIMIT_AS, &limit) != 0 {
-                    return Err(std::io::Error::last_os_error());
-                }
-                Ok(())
-            });
-        }
-    }
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn apply_memory_limit(_command: &mut Command, _memory_bytes: Option<u64>) -> FrameworkResult<()> {
-    Ok(())
 }
 
 #[cfg(unix)]

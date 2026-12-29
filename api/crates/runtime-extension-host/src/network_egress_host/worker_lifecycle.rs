@@ -11,19 +11,17 @@ impl NetworkEgressWorker {
         config: NetworkEgressWorkerConfig,
     ) -> FrameworkResult<Self> {
         let config_file = NetworkEgressConfigFile::create(config)?;
-        let mut command = Command::new(&executable_path);
-        crate::sanitize_worker_command_env(&mut command);
-        command
-            .arg("--network-egress-config-file")
-            .arg(config_file.path())
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .kill_on_drop(false);
-        configure_worker_process_group(&mut command)?;
-        apply_memory_limit(&mut command, limits.memory_bytes)?;
-        let mut child = command
-            .spawn()
+        let mut child =
+            crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
+                executable: &executable_path,
+                protocol: "stdio_json_worker",
+                memory_bytes: limits.memory_bytes,
+                stderr: Stdio::null(),
+                args: &[
+                    "--network-egress-config-file".as_ref(),
+                    config_file.path().as_os_str(),
+                ],
+            })
             .map_err(|error| PluginFrameworkError::io(Some(&executable_path), error.to_string()))?;
         let process_group_id = child.id().ok_or_else(|| {
             network_runtime_error("network egress worker process identity is unavailable")

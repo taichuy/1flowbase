@@ -7,24 +7,21 @@ use extension_package_runtime::{
     PluginRuntimeLimits,
 };
 use serde_json::Value;
-use tokio::{io::AsyncWriteExt, process::Command};
+use tokio::io::AsyncWriteExt;
 
 pub async fn call_executable(
     executable_path: &Path,
     request: &DataSourceStdioRequest,
     limits: &PluginRuntimeLimits,
 ) -> FrameworkResult<Value> {
-    let mut command = Command::new(executable_path);
-    crate::sanitize_worker_command_env(&mut command);
-    command
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true);
-    apply_memory_limit(&mut command, limits.memory_bytes)?;
-
-    let mut child = command
-        .spawn()
+    let mut child =
+        crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
+            executable: executable_path,
+            protocol: "stdio_json",
+            memory_bytes: limits.memory_bytes,
+            stderr: Stdio::piped(),
+            args: &[],
+        })
         .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
 
     if let Some(mut stdin) = child.stdin.take() {
@@ -121,33 +118,6 @@ fn map_dispatched_transport_error(
         .with_provider_summary("outcome_unknown")
         .with_provider_details(serde_json::json!({ "code": "outcome_unknown" })),
     )
-}
-
-fn apply_memory_limit(command: &mut Command, memory_bytes: Option<u64>) -> FrameworkResult<()> {
-    #[cfg(unix)]
-    {
-        if let Some(limit) = memory_bytes {
-            unsafe {
-                command.pre_exec(move || {
-                    let limit = libc::rlimit {
-                        rlim_cur: limit as libc::rlim_t,
-                        rlim_max: limit as libc::rlim_t,
-                    };
-                    if libc::setrlimit(libc::RLIMIT_AS, &limit) != 0 {
-                        return Err(std::io::Error::last_os_error());
-                    }
-                    Ok(())
-                });
-            }
-        }
-    }
-
-    #[cfg(not(unix))]
-    {
-        let _ = (command, memory_bytes);
-    }
-
-    Ok(())
 }
 
 #[cfg(all(test, unix))]

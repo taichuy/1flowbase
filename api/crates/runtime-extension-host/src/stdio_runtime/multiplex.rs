@@ -154,7 +154,8 @@ impl MultiplexProviderWorker {
         _generation: u64,
         retention_enabled: bool,
     ) -> FrameworkResult<Self> {
-        let process = spawn_worker_process(&path, &limits)?;
+        let process =
+            spawn_worker_process(&path, &limits, extension_contracts::STDIO_JSON_MULTIPLEX_V1)?;
         let control = process.control.clone();
         let stdin = process.stdin;
         let stdout = process.stdout.into_inner().into_inner();
