@@ -32,6 +32,31 @@ pub(in super::super) struct ResponsesInputMessage {
     pub(super) content_blocks: Option<Value>,
 }
 
+impl ResponsesInputMessage {
+    /// The provider contract uses System for in-band instructions (Responses
+    /// emits developer). Keep their position distinct from global instructions.
+    pub(super) fn into_history(self) -> Value {
+        if matches!(self.role.as_str(), "system" | "developer") {
+            return json!({"role":"system", "content":self.content, "__ordered_instruction":true});
+        }
+        let mut value = json!({"role":self.role,"content":self.content});
+        if let Some(blocks) = self.content_blocks {
+            value["content_blocks"] = blocks;
+        }
+        value
+    }
+}
+
+pub(super) fn is_instruction(item: &Value) -> bool {
+    matches!(
+        item.get("type").and_then(Value::as_str),
+        None | Some("message")
+    ) && matches!(
+        item.get("role").and_then(Value::as_str),
+        Some("system" | "developer")
+    )
+}
+
 pub(in super::super) fn responses_input_message(
     item: &Value,
 ) -> Result<ResponsesInputMessage, OpenAiCompatError> {
@@ -183,20 +208,12 @@ pub(crate) fn continuation_messages(items: &[Value]) -> Result<Vec<Value>, OpenA
         }
         _ => items,
     };
-    validate_responses_items(&Value::Array(items.to_vec()), false, &mut report, true)?;
+    validate_responses_items(&Value::Array(items.to_vec()), false, &mut report, true, 0)?;
     items.iter().map(|item| match item.get("type").and_then(Value::as_str) {
         Some("function_call_output") if super::super::is_standalone_function_output(item) => external_context_message(item),
         Some("function_call_output") => Ok(json!({"role":"tool", "tool_call_id":item["call_id"],
             "content":match &item["output"] { Value::String(text) => text.clone(), other => other.to_string() }})),
-        None | Some("message") => {
-            let message = responses_input_message(item)?;
-            if !matches!(message.role.as_str(), "user" | "assistant") {
-                return Err(OpenAiCompatError::invalid("input", "this semantic recovery mapper cannot preserve this new context role"));
-            }
-            let mut value = json!({"role":message.role,"content":message.content});
-            if let Some(blocks) = message.content_blocks { value["content_blocks"] = blocks; }
-            Ok(value)
-        }
+        None | Some("message") => Ok(responses_input_message(item)?.into_history()),
         _ => Err(OpenAiCompatError::invalid("input", "unsupported semantic continuation item")),
     }).collect()
 }

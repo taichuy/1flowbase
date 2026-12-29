@@ -4,9 +4,10 @@ use super::*;
 pub(super) fn validate_responses_input(
     input: &Value,
     is_v2_compaction: bool,
+    prefix_len: usize,
     report: &mut TranslationReportBuilder,
 ) -> Result<(), OpenAiCompatError> {
-    validate_responses_input_items(input, is_v2_compaction, report).map_err(|error| {
+    validate_responses_items(input, is_v2_compaction, report, false, prefix_len).map_err(|error| {
         if !report.has_decision("$.input", TranslationDecisionKind::Rejected) {
             report.record(
                 "$.input",
@@ -192,14 +193,6 @@ pub(super) fn validate_native_mcp_approval_continuation(
     Ok(())
 }
 
-pub(super) fn validate_responses_input_items(
-    input: &Value,
-    is_v2_compaction: bool,
-    report: &mut TranslationReportBuilder,
-) -> Result<(), OpenAiCompatError> {
-    validate_responses_items(input, is_v2_compaction, report, false)
-}
-
 /// Shared semantic item validation. Callback ownership/pairing was already proven
 /// by the scoped callback owner; all message, role and content field rules remain identical.
 fn validate_responses_items(
@@ -207,6 +200,7 @@ fn validate_responses_items(
     is_v2_compaction: bool,
     report: &mut TranslationReportBuilder,
     verified_callback: bool,
+    prefix_len: usize,
 ) -> Result<(), OpenAiCompatError> {
     if input.is_string() {
         report.record(
@@ -477,14 +471,17 @@ fn validate_responses_items(
                     .with_report(report.clone()),
             );
         }
+        let target = if index < prefix_len {
+            "$.system"
+        } else if is_instruction(item) {
+            "$.history"
+        } else {
+            "$.query,$.history"
+        };
         if role_was_explicit {
             report.record(
                 &role_path,
-                Some(if matches!(role, "system" | "developer") {
-                    "$.system"
-                } else {
-                    "$.query,$.history"
-                }),
+                Some(target),
                 TranslationDecisionKind::Normalized,
                 None,
                 TranslationSafeRepresentation::Present,
@@ -510,11 +507,7 @@ fn validate_responses_items(
         if matches!(content, Value::String(_) | Value::Array(_)) {
             report.record(
                 &content_path,
-                Some(if matches!(role, "system" | "developer") {
-                    "$.system"
-                } else {
-                    "$.query,$.history"
-                }),
+                Some(target),
                 TranslationDecisionKind::Normalized,
                 None,
                 TranslationSafeRepresentation::Redacted,
@@ -583,8 +576,20 @@ pub(super) fn reject_responses_system_media(
     Ok(())
 }
 
+/// Only the original leading instructions belong to the global prompt.
+/// A continuation starts inside the conversation, even at local index zero.
+pub(super) fn instruction_prefix_len(input: &Value) -> usize {
+    input
+        .as_array()
+        .into_iter()
+        .flatten()
+        .take_while(|item| is_instruction(item) || item["type"] == "additional_tools")
+        .count()
+}
+
 pub(super) fn responses_input_to_native_run_input(
     input: &Value,
+    prefix_len: usize,
     is_v2_compaction: bool,
 ) -> Result<ResponsesInputMapping, OpenAiCompatError> {
     if let Some(text) = input.as_str() {
@@ -715,26 +720,21 @@ pub(super) fn responses_input_to_native_run_input(
             }
         }
 
-        if matches!(message.role.as_str(), "system" | "developer") {
+        if index < prefix_len {
             if !message.content.trim().is_empty() {
                 system_parts.push(message.content);
             }
             continue;
         }
 
-        let mut history_entry = serde_json::json!({
-            "role": message.role,
-            "content": message.content,
-        });
+        let mut history_entry = message.into_history();
         if !reasoning.is_empty() {
-            if let Some(Value::Array(blocks)) = message.content_blocks {
-                reasoning.extend(blocks);
-            } else if !message.content.is_empty() {
-                reasoning.push(json!({"type":"text", "text":message.content}));
+            if let Some(Value::Array(blocks)) = history_entry.get_mut("content_blocks") {
+                reasoning.append(blocks);
+            } else if history_entry["content"] != "" {
+                reasoning.push(json!({"type":"text", "text":history_entry["content"]}));
             }
             history_entry["content_blocks"] = Value::Array(std::mem::take(&mut reasoning));
-        } else if let Some(content_blocks) = message.content_blocks {
-            history_entry["content_blocks"] = content_blocks;
         }
         history.push(history_entry);
     }
@@ -749,7 +749,10 @@ pub(super) fn responses_input_to_native_run_input(
     })
 }
 
-pub(super) fn responses_native_input_to_run_input(input: &Value) -> ResponsesInputMapping {
+pub(super) fn responses_native_input_to_run_input(
+    input: &Value,
+    prefix_len: usize,
+) -> ResponsesInputMapping {
     if let Some(text) = input.as_str() {
         return ResponsesInputMapping {
             query: text.to_string(),
@@ -757,39 +760,29 @@ pub(super) fn responses_native_input_to_run_input(input: &Value) -> ResponsesInp
             system_parts: Vec::new(),
         };
     }
-    let mut messages = input
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter(|item| {
-            matches!(
-                item.get("type").and_then(Value::as_str),
-                None | Some("message")
-            )
-        })
-        .filter_map(|item| responses_input_message(item).ok())
-        .collect::<Vec<_>>();
-    let last_user_index = messages.iter().rposition(|message| message.role == "user");
-    let query = last_user_index
-        .map(|index| messages.remove(index).content)
-        .unwrap_or_default();
+    let items = input.as_array().map(Vec::as_slice).unwrap_or_default();
+    let mut query = String::new();
     let mut history = Vec::new();
     let mut system_parts = Vec::new();
-    for message in messages {
-        if matches!(message.role.as_str(), "system" | "developer") {
+    for (index, item) in items.iter().enumerate() {
+        if !matches!(
+            item.get("type").and_then(Value::as_str),
+            None | Some("message")
+        ) {
+            continue;
+        }
+        let Ok(message) = responses_input_message(item) else {
+            continue;
+        };
+        if index < prefix_len {
             if !message.content.trim().is_empty() {
                 system_parts.push(message.content);
             }
-            continue;
+        } else if message.role == "user" && index + 1 == items.len() {
+            query = message.content;
+        } else {
+            history.push(message.into_history());
         }
-        let mut entry = json!({
-            "role": message.role,
-            "content": message.content,
-        });
-        if let Some(content_blocks) = message.content_blocks {
-            entry["content_blocks"] = content_blocks;
-        }
-        history.push(entry);
     }
     ResponsesInputMapping {
         query,
@@ -816,7 +809,7 @@ pub(super) fn responses_end_with_reconstructable_tool_output(
     if items
         .iter()
         .rev()
-        .find(|item| !super::is_standalone_function_output(item))
+        .find(|item| !super::is_standalone_function_output(item) && !is_instruction(item))
         .and_then(|item| item.get("type"))
         .and_then(Value::as_str)
         != Some("function_call_output")
