@@ -35,7 +35,7 @@ test('PDM production path consumes compiler, preview, apply, and retain lifecycl
   const activation = read('api/crates/control-plane/src/plugin_management/managed_activation');
   // Follow the install command and its receipt, not the former HTTP-local planner.
   assert.match(upload, /api_host_kernel::plugin_execution::install_extension_node_plugin\(/);
-  assert.match(host, /\.install_extension_node_plugin_with_schema\(command\)/);
+  assert.match(host, /\.install_extension_node_plugin_with_schema_and_risk\(command, risk_override\)/);
   assert.match(install, /apply_manifest_schema\(\s*&self\.repository,\s*actor\.current_workspace_id,\s*&manifest\s*,?\s*\)/);
   assert.match(activation, /prepare_managed_schema_plan\(\s*repository,\s*workspace,\s*owner,\s*&manifest\.data_models\s*,?\s*\)/);
   assert.match(activation, /repository\.apply_managed_schema\(&plan\)/);
