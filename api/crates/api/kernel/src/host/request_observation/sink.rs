@@ -208,7 +208,7 @@ pub(super) async fn run(
     service: ManagedServiceRegistration,
     catalog: Arc<ExternalEndpointCatalog>,
     shared: Arc<Shared>,
-    mut recv: mpsc::Receiver<(Arc<Policy>, Value)>,
+    mut recv: queue::Receiver,
 ) {
     let sources = service
         .data_models

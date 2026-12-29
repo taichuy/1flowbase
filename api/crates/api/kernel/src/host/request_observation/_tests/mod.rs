@@ -47,7 +47,7 @@ async fn mcp_invocations_are_counted_independently_and_do_not_change_response() 
     use axum::{body::Body, http::Request, middleware::from_fn_with_state, routing::post, Router};
     use tower::ServiceExt;
     let shared = Arc::new(Shared::default());
-    let (send, mut rx) = mpsc::channel(2);
+    let (send, mut rx) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
     let observer = Observer {
         shared: shared.clone(),
         send,
@@ -84,8 +84,8 @@ async fn mcp_invocations_are_counted_independently_and_do_not_change_response() 
             "intact"
         );
     }
-    assert_eq!(shared.lost.load(Ordering::Relaxed), 1);
-    for _ in 0..2 {
+    assert_eq!(shared.lost.load(Ordering::Relaxed), 0);
+    for _ in 0..3 {
         let (_, event) = rx.try_recv().unwrap();
         assert_eq!(event["mcp_tool"], "user.list");
         assert_eq!(event["outcome"], "error");
@@ -122,7 +122,7 @@ fn missing_settings_row_defaults_to_basic_capture_while_explicit_disable_stays_o
 
 #[test]
 fn model_calls_respect_type_even_for_allowlisted_parent() {
-    let (send, mut rx) = mpsc::channel(1);
+    let (send, mut rx) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
     let observer = Observer {
         shared: Arc::default(),
         send,
@@ -148,7 +148,7 @@ fn model_calls_respect_type_even_for_allowlisted_parent() {
 async fn delegated_workflow_is_consumed_once_and_filtered_by_trusted_app() {
     use axum::{body::Body, http::Request, routing::post, Router};
     use tower::ServiceExt;
-    let (send, mut rx) = mpsc::channel(8);
+    let (send, mut rx) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
     let observer = Observer {
         shared: Arc::default(),
         send,
@@ -173,7 +173,7 @@ async fn delegated_workflow_is_consumed_once_and_filtered_by_trusted_app() {
             .scope(
                 std::cell::RefCell::new(Some((observer.clone(), source))),
                 async {
-                    for _ in 0..2 {
+                    for _ in 0..3 {
                         let req = Request::post(path).body(Body::empty()).unwrap();
                         assert_eq!(router.clone().oneshot(req).await.unwrap().status(), 200);
                     }
@@ -193,7 +193,7 @@ async fn delegated_workflow_is_consumed_once_and_filtered_by_trusted_app() {
 
 #[test]
 fn closed_gate_ignores_snapshot_contention_and_revocation_fences_existing_calls() {
-    let (send, mut rx) = mpsc::channel(2);
+    let (send, mut rx) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
     let observer = Observer {
         shared: Arc::default(),
         send,
@@ -215,7 +215,7 @@ fn closed_gate_ignores_snapshot_contention_and_revocation_fences_existing_calls(
 
 #[test]
 fn dropped_model_call_emits_exactly_one_interrupted_span() {
-    let (send, mut rx) = mpsc::channel(2);
+    let (send, mut rx) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
     let observer = Observer {
         shared: Arc::default(),
         send,
@@ -232,7 +232,7 @@ fn dropped_model_call_emits_exactly_one_interrupted_span() {
 async fn nested_console_dispatch_refines_network_mcp_without_second_http_record() {
     use axum::{body::Body, http::Request, middleware::from_fn_with_state, routing::post, Router};
     use tower::ServiceExt;
-    let (send, mut rx) = mpsc::channel(2);
+    let (send, mut rx) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
     let observer = Observer {
         shared: Arc::default(),
         send,
@@ -266,4 +266,27 @@ async fn nested_console_dispatch_refines_network_mcp_without_second_http_record(
     assert!(response.status().is_success());
     assert_eq!(rx.try_recv().unwrap().1["mcp_tool"], "lookup");
     assert!(rx.try_recv().is_err());
+}
+
+#[test]
+fn byte_budget_is_inclusive_and_recovered_after_dequeue() {
+    let row = json!({"field":"样本"});
+    let size = serde_json::to_vec(&row).unwrap().len() + queue::OVERHEAD;
+    let (send, mut rx) = queue::channel(size);
+    let observer = Observer {
+        shared: Arc::default(),
+        send,
+    };
+    observer.shared.replace(Policy::compile(
+        json!({"enabled":true,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[]}),
+    ));
+    let policy = observer.policy().unwrap();
+    observer.submit(&policy, json!({"field":"样本!"}));
+    observer.submit(&policy, row.clone());
+    observer.submit(&policy, row.clone());
+    assert_eq!(observer.shared.lost.load(Ordering::Relaxed), 2);
+    assert_eq!(rx.try_recv().unwrap().1, row);
+    observer.submit(&policy, row.clone());
+    assert_eq!(rx.try_recv().unwrap().1, row);
+    assert_eq!(observer.shared.lost.load(Ordering::Relaxed), 2);
 }

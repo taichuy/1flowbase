@@ -3,6 +3,7 @@
 mod _tests;
 mod capture;
 mod mcp;
+mod queue;
 mod sink;
 use crate::{app_state::ApiState, external_endpoint_catalog::ExternalEndpointIdentity};
 
@@ -17,7 +18,6 @@ use std::{
     },
     time::Duration,
 };
-use tokio::sync::mpsc;
 
 #[derive(Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -152,7 +152,7 @@ impl Shared {
 #[derive(Clone)]
 pub struct Observer {
     shared: Arc<Shared>,
-    send: mpsc::Sender<(Arc<Policy>, Value)>,
+    send: queue::Sender,
 }
 impl Observer {
     fn policy(&self) -> Option<Arc<Policy>> {
@@ -168,7 +168,7 @@ impl Observer {
         {
             return;
         }
-        if self.send.try_send((policy.clone(), record)).is_err() {
+        if !self.send.try_send(policy, record) {
             self.shared.lost.fetch_add(1, Ordering::Relaxed);
         }
     }
@@ -202,7 +202,7 @@ pub fn attach(
         return router;
     };
     let observer = boot.request_observer.get_or_init(|| {
-        let (send, recv) = mpsc::channel(128);
+        let (send, recv) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
         let shared = Arc::new(Shared::default());
         let state = Arc::downgrade(state);
         let catalog = catalog.clone();

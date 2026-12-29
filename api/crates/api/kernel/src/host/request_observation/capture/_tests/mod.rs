@@ -188,7 +188,8 @@ async fn router_observes_safe_debug_fields_once_and_classifies_unauthenticated_m
     use super::super::{Observer, Policy, Shared};
     use axum::{http::StatusCode, middleware::from_fn_with_state, routing::post, Router};
     use tower::ServiceExt;
-    let (send, mut rx) = tokio::sync::mpsc::channel(4);
+    let (send, mut rx) =
+        super::super::queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
     let shared = Arc::new(Shared::default());
     shared.replace(Policy::compile(
         json!({"enabled":true,"debug":true,"filter_mode":"all","allowlist":[],"denylist":[]}),
@@ -238,7 +239,8 @@ async fn type_and_list_filters_intersect_without_changing_responses() {
     use super::super::{Observer, Policy, Shared};
     use axum::{middleware::from_fn_with_state, routing::post, Router};
     use tower::ServiceExt;
-    let (send, mut rx) = tokio::sync::mpsc::channel(4);
+    let (send, mut rx) =
+        super::super::queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
     let shared = Arc::new(Shared::default());
     let app = Router::new()
         .route("/users", post(|| async { "ok" }))
@@ -281,7 +283,8 @@ async fn cleanup_is_one_basic_event_and_other_self_routes_stay_silent() {
     use super::super::{Observer, Policy, Shared};
     use axum::{middleware::from_fn_with_state, routing::post, Router};
     use tower::ServiceExt;
-    let (send, mut rx) = tokio::sync::mpsc::channel(4);
+    let (send, mut rx) =
+        super::super::queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
     let shared = Arc::new(Shared::default());
     shared.replace(Policy::compile(
         json!({"enabled":true,"debug":true,"filter_mode":"all","allowlist":[],"denylist":[]}),
