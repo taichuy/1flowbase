@@ -3,7 +3,6 @@ use super::{invalid, LoadedManagedBinding};
 use crate::stdio_runtime::MultiplexProviderWorker;
 use extension_package_runtime::FrameworkResult;
 use std::{
-    collections::BTreeMap,
     sync::{Arc, Mutex, Weak},
     time::{Duration, Instant},
 };
@@ -24,7 +23,7 @@ struct Entry {
 struct State {
     epoch: u64,
     resetting: bool,
-    entries: BTreeMap<String, Arc<Entry>>,
+    entries: crate::scoped_lease_pool::ScopedLeasePool<String, Arc<Entry>>,
 }
 #[derive(Debug)]
 pub(crate) struct ServiceWorkers {
@@ -81,18 +80,7 @@ impl ServiceWorkers {
         if state.resetting || state.epoch != epoch {
             return Err(invalid("service worker generation retired"));
         }
-        let entry = if let Some(entry) = state.entries.get(actor) {
-            if entry.worker.is_failed()
-                || entry
-                    .activity
-                    .lock()
-                    .map_err(|_| invalid("service worker activity unavailable"))?
-                    .retiring
-            {
-                return Err(invalid("service worker is retiring"));
-            }
-            entry.clone()
-        } else {
+        let entry = state.entries.acquire(actor, || -> FrameworkResult<_> {
             let capacity = self
                 .budget
                 .clone()
@@ -113,14 +101,17 @@ impl ServiceWorkers {
                     retiring: false,
                 }),
             });
-            state.entries.insert(actor.to_owned(), entry.clone());
-            entry
-        };
-        entry
+            Ok(entry)
+        })?;
+        let mut activity = entry
             .activity
             .lock()
-            .map_err(|_| invalid("service worker activity unavailable"))?
-            .active += 1;
+            .map_err(|_| invalid("service worker activity unavailable"))?;
+        if entry.worker.is_failed() || activity.retiring {
+            return Err(invalid("service worker is retiring"));
+        }
+        activity.active += 1;
+        drop(activity);
         Ok((entry.worker.clone(), Box::new(ActivityLease(entry))))
     }
     /// Fence admitted but unpolled calls before terminating and observing every child exit.
@@ -159,9 +150,8 @@ impl ServiceWorkers {
             .state
             .lock()
             .map_err(|_| invalid("service worker registry unavailable"))?;
-        state
-            .entries
-            .retain(|_, entry| !entries.iter().any(|old| Arc::ptr_eq(old, entry)));
+        // Reset fenced all admissions while these workers exited.
+        state.entries = Default::default();
         state.resetting = false;
         Ok(())
     }
@@ -198,7 +188,7 @@ impl ServiceWorkers {
                 .lock()
                 .map_err(|_| invalid("service worker registry unavailable"))?;
             let mut expired = Vec::new();
-            for (actor, entry) in &state.entries {
+            for (actor, entry) in state.entries.iter() {
                 let mut activity = entry
                     .activity
                     .lock()
@@ -221,13 +211,9 @@ impl ServiceWorkers {
                 .state
                 .lock()
                 .map_err(|_| invalid("service worker registry unavailable"))?;
-            if state
+            state
                 .entries
-                .get(&actor)
-                .is_some_and(|current| Arc::ptr_eq(current, &entry))
-            {
-                state.entries.remove(&actor);
-            }
+                .remove_if(&actor, |current| Arc::ptr_eq(current, &entry));
         }
         Ok(())
     }

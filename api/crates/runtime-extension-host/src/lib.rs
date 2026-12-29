@@ -31,4 +31,5 @@ mod file_read_host;
 
 mod execution_gate_host;
 
+mod scoped_lease_pool;
 mod worker_supervisor;

@@ -89,7 +89,7 @@ pub struct NetworkEgressHost {
     /// provider instance atomically moves to a newer current artifact.
     workers: HashMap<String, NetworkEgressWorker>,
     sources: HashMap<String, NetworkEgressSource>,
-    active_generations: HashMap<String, String>,
+    active_generations: crate::scoped_lease_pool::ScopedLeasePool<String, String>,
     generation_runtime_ids: HashMap<String, String>,
     retired_generations: HashSet<String>,
     lease_owners: HashMap<String, NetworkEgressLeaseOwner>,
@@ -342,7 +342,7 @@ impl NetworkEgressHost {
             .filter(|(_, owner_runtime_id)| owner_runtime_id.as_str() == runtime_id)
             .map(|(generation_id, _)| generation_id.clone())
             .collect::<Vec<_>>();
-        self.active_generations.remove(runtime_id);
+        self.active_generations.revoke(runtime_id);
         for generation_id in generations {
             self.stop_generation(&generation_id, NetworkEgressCleanupReason::Stopped)
                 .await?;
@@ -397,13 +397,13 @@ impl NetworkEgressHost {
                 self.cleanup_receipts.insert(runtime_id.clone(), receipt);
             }
         }
-        if runtime_id
-            .as_ref()
-            .and_then(|runtime_id| self.active_generations.get(runtime_id))
-            .is_some_and(|active| active == generation_id)
-        {
+        self.forget_generation(runtime_id.as_ref(), generation_id);
+    }
+
+    fn forget_generation(&mut self, runtime_id: Option<&String>, generation_id: &str) {
+        if let Some(runtime_id) = runtime_id {
             self.active_generations
-                .remove(runtime_id.as_deref().unwrap_or_default());
+                .remove_if(runtime_id, |active| active == generation_id);
         }
         self.lease_owners
             .retain(|_, owner| owner.generation_id != generation_id);
@@ -411,7 +411,6 @@ impl NetworkEgressHost {
         self.generation_runtime_ids.remove(generation_id);
         self.sources.remove(generation_id);
     }
-
     async fn stop_generation(
         &mut self,
         generation_id: &str,
@@ -428,18 +427,7 @@ impl NetworkEgressHost {
             release_failed = receipt.cleanup_error.is_some();
             self.cleanup_receipts.insert(runtime_id.clone(), receipt);
         }
-        if self
-            .active_generations
-            .get(&runtime_id)
-            .is_some_and(|active| active == generation_id)
-        {
-            self.active_generations.remove(&runtime_id);
-        }
-        self.lease_owners
-            .retain(|_, owner| owner.generation_id != generation_id);
-        self.retired_generations.remove(generation_id);
-        self.generation_runtime_ids.remove(generation_id);
-        self.sources.remove(generation_id);
+        self.forget_generation(Some(&runtime_id), generation_id);
         if release_failed {
             return Err(network_runtime_error(
                 "network egress worker cleanup did not receive a lease release receipt",
