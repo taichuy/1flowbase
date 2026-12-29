@@ -34,10 +34,12 @@ pub fn function_call_items<'a>(calls: impl IntoIterator<Item = &'a Value>) -> Ve
                 Value::String(value) => value,
                 value => value.to_string(),
             };
-            Some(
-                json!({"id":format!("fc_{id}"),"type":"function_call","call_id":id,
-            "name":name,"arguments":arguments,"status":"completed"}),
-            )
+            let mut item = json!({"id":format!("fc_{id}"),"type":"function_call","call_id":id,
+            "name":name,"arguments":arguments,"status":"completed"});
+            if let Some(ns) = call.get("namespace").and_then(Value::as_str) {
+                item["namespace"] = json!(ns);
+            }
+            Some(item)
         })
         .collect()
 }

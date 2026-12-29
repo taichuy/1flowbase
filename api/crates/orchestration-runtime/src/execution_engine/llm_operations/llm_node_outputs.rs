@@ -401,7 +401,11 @@ pub fn canonicalize_provider_output_tool_call_names(
     }
 
     for tool_call in &mut output.result.tool_calls {
-        if let Some(name) = canonical_tool_name_for_provider_output(&tool_call.name, tools) {
+        if let Some(name) = canonical_tool_name_for_provider_output(
+            &tool_call.name,
+            tool_call.namespace.as_deref(),
+            tools,
+        ) {
             tool_call.name = name;
         }
     }
@@ -409,7 +413,11 @@ pub fn canonicalize_provider_output_tool_call_names(
     for event in &mut output.events {
         match event {
             ProviderStreamEvent::ToolCallCommit { call } => {
-                if let Some(name) = canonical_tool_name_for_provider_output(&call.name, tools) {
+                if let Some(name) = canonical_tool_name_for_provider_output(
+                    &call.name,
+                    call.namespace.as_deref(),
+                    tools,
+                ) {
                     call.name = name;
                 }
             }
@@ -434,7 +442,11 @@ pub fn canonicalize_provider_stream_event_tool_call_name(
 
     match event {
         ProviderStreamEvent::ToolCallCommit { call } => {
-            if let Some(name) = canonical_tool_name_for_provider_output(&call.name, tools) {
+            if let Some(name) = canonical_tool_name_for_provider_output(
+                &call.name,
+                call.namespace.as_deref(),
+                tools,
+            ) {
                 call.name = name;
             }
         }
@@ -449,6 +461,10 @@ pub fn canonicalize_provider_stream_event_tool_call_name(
 }
 
 fn canonicalize_tool_call_delta_name(delta: &mut Value, tools: &[Value]) {
+    let namespace = delta
+        .get("namespace")
+        .and_then(Value::as_str)
+        .map(str::to_owned);
     let Some(object) = delta.as_object_mut() else {
         return;
     };
@@ -456,7 +472,7 @@ fn canonicalize_tool_call_delta_name(delta: &mut Value, tools: &[Value]) {
     if let Some(name) = object
         .get("name")
         .and_then(Value::as_str)
-        .and_then(|name| canonical_tool_name_for_provider_output(name, tools))
+        .and_then(|name| canonical_tool_name_for_provider_output(name, namespace.as_deref(), tools))
     {
         object.insert("name".to_string(), Value::String(name));
     }
@@ -467,7 +483,7 @@ fn canonicalize_tool_call_delta_name(delta: &mut Value, tools: &[Value]) {
     if let Some(name) = function
         .get("name")
         .and_then(Value::as_str)
-        .and_then(|name| canonical_tool_name_for_provider_output(name, tools))
+        .and_then(|name| canonical_tool_name_for_provider_output(name, namespace.as_deref(), tools))
     {
         function.insert("name".to_string(), Value::String(name));
     }
@@ -482,7 +498,11 @@ fn canonicalize_output_item_tool_name(item: &mut Value, tools: &[Value]) {
     }
 }
 
-fn canonical_tool_name_for_provider_output(name: &str, tools: &[Value]) -> Option<String> {
+fn canonical_tool_name_for_provider_output(
+    name: &str,
+    namespace: Option<&str>,
+    tools: &[Value],
+) -> Option<String> {
     let requested = name.trim();
     if requested.is_empty() {
         return None;
@@ -490,6 +510,10 @@ fn canonical_tool_name_for_provider_output(name: &str, tools: &[Value]) -> Optio
 
     let mut matched = None;
     for tool in tools {
+        if tool["type"] == "namespace" || tool.get("namespace").and_then(Value::as_str) != namespace
+        {
+            continue;
+        }
         let Some(candidate) = provider_tool_name(tool) else {
             continue;
         };

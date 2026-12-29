@@ -18,6 +18,7 @@ async fn native_three_tool_rounds_complete_independent_invocations() {
                 "call_id":format!("call_{round}"),"name":"exec","input":format!("read {round}")}),
                 );
                 tool_call_response(vec![ProviderToolCall {
+                    namespace: None,
                     id: format!("call_{round}"),
                     name: "exec".into(),
                     arguments: json!({"input":format!("read {round}")}),

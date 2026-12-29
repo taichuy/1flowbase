@@ -45,12 +45,14 @@ async fn complete_llm_tool_callback_accepts_partial_replay_conflict_and_single_a
             final_content: Some("need tools".to_string()),
             tool_calls: vec![
                 ProviderToolCall {
+                    namespace: None,
                     id: "call_weather".to_string(),
                     name: "lookup_weather".to_string(),
                     arguments: json!({ "city": "Shanghai" }),
                     provider_metadata: json!({}),
                 },
                 ProviderToolCall {
+                    namespace: None,
                     id: "call_time".to_string(),
                     name: "lookup_time".to_string(),
                     arguments: json!({ "city": "Shanghai" }),
@@ -273,6 +275,7 @@ async fn complete_llm_tool_callback_rejects_wrong_application_without_consuming_
         OrchestrationRuntimeService::for_tests_with_provider_result(ProviderInvocationResult {
             final_content: Some("need tool".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_weather".to_string(),
                 name: "lookup_weather".to_string(),
                 arguments: json!({ "city": "Shanghai" }),
@@ -348,6 +351,7 @@ async fn live_debug_checkpoint_snapshot_stores_llm_output_metrics_without_proces
         },
         ProviderStreamEvent::ToolCallCommit {
             call: ProviderToolCall {
+                namespace: None,
                 id: "tool-call-1".to_string(),
                 name: "lookup_policy".to_string(),
                 arguments: json!({ "query": "refund" }),

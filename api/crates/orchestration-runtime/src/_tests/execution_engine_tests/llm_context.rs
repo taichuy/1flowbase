@@ -160,6 +160,7 @@ async fn external_tool_callback_recall_keeps_native_prompt_across_intermediate_n
     let plan = plan_with_llm_behind_if_else();
     let (invoker, captured_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_lookup".to_string(),
             name: "lookup".to_string(),
             arguments: json!({ "query": "UI design" }),

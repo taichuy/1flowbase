@@ -64,6 +64,7 @@ async fn chunks_are_not_steps_and_result_does_not_duplicate_reply_or_tool() {
             delta: "reason".into(),
         });
         let call = ProviderToolCall {
+            namespace: None,
             id: "call-1".into(),
             name: "search".into(),
             arguments: json!({"q":"x"}),
@@ -451,6 +452,7 @@ async fn large_request_retains_full_input_and_tool_result_occurrence() {
 async fn different_stream_tool_evidence_is_not_replaced_by_result_with_same_id() {
     let (capture, receiver, _) = fixture(16);
     let observed = ProviderToolCall {
+        namespace: None,
         id: "c".into(),
         name: "search".into(),
         arguments: json!({"q":"stream"}),
@@ -463,6 +465,7 @@ async fn different_stream_tool_evidence_is_not_replaced_by_result_with_same_id()
         .finish(
             Some(&ProviderInvocationResult {
                 tool_calls: vec![ProviderToolCall {
+                    namespace: None,
                     id: "c".into(),
                     name: "search".into(),
                     arguments: json!({"q":"final"}),
@@ -491,6 +494,7 @@ async fn repeated_large_reply_and_tool_are_stored_once_per_snapshot() {
     let result = ProviderInvocationResult {
         final_content: Some(text.clone()),
         tool_calls: vec![ProviderToolCall {
+            namespace: None,
             id: "c".into(),
             name: "search".into(),
             arguments,

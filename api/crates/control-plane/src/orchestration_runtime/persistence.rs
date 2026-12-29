@@ -204,6 +204,10 @@ fn retain_client_tool_deliveries(
                                 == Some(call_id)
                                 && call.get("name").or_else(|| call.pointer("/function/name"))
                                     == item.get("name")
+                                && call
+                                    .get("namespace")
+                                    .or_else(|| call.pointer("/function/namespace"))
+                                    == item.get("namespace")
                         })
                 }) && retained_calls.insert((node_run_id, call_id.to_owned()))
             })

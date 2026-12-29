@@ -6,14 +6,25 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
+type ToolIdentity = (Option<String>, String);
+
+fn tool_identity(item: &Value) -> Option<ToolIdentity> {
+    let namespace = match item.get("namespace") {
+        Some(value) => Some(value.as_str()?.to_owned()),
+        None => None,
+    };
+    Some((namespace, item.get("name")?.as_str()?.to_owned()))
+}
+
 struct PublicTool {
+    identity: ToolIdentity,
     item_id: String,
     call_id: String,
 }
 
 pub(super) struct ClientProgress {
     callback_task_id: Uuid,
-    public_names: BTreeSet<String>,
+    public_names: BTreeSet<ToolIdentity>,
     tools: BTreeMap<usize, PublicTool>,
     aliases: BTreeMap<String, usize>,
     response_round_id: Option<Uuid>,
@@ -22,7 +33,7 @@ pub(super) struct ClientProgress {
 
 impl ClientProgress {
     pub(super) fn new(
-        public_names: BTreeSet<String>,
+        public_names: BTreeSet<ToolIdentity>,
         response_round_id: Option<Uuid>,
         source_active: bool,
     ) -> Self {
@@ -57,11 +68,9 @@ impl ClientProgress {
                 if matches!(kind, "function_call" | "custom_tool_call") {
                     // Done stays in the original durable callback buffer. A
                     // complete JSON argument is not permission to execute it.
+                    let identity = tool_identity(item)?;
                     if *phase != ProviderOutputItemPhase::Added
-                        || !item
-                            .get("name")
-                            .and_then(Value::as_str)
-                            .is_some_and(|name| self.public_names.contains(name))
+                        || !self.public_names.contains(&identity)
                     {
                         return None;
                     }
@@ -75,6 +84,7 @@ impl ClientProgress {
                     self.tools.insert(
                         *output_index,
                         PublicTool {
+                            identity,
                             item_id,
                             call_id: call_id.to_string(),
                         },
@@ -134,9 +144,9 @@ impl ClientProgress {
             .and_then(Value::as_str)
             .and_then(|id| self.aliases.get(id))
             .and_then(|index| self.tools.get(index));
-        if admitted.is_some() {
+        if admitted.is_some_and(|tool| tool_identity(item).as_ref() == Some(&tool.identity)) {
             // This value is authored only by the host. Persistence checks the
-            // final node/call/name scope before consuming the reservation.
+            // final node/call/tool identity before consuming the reservation.
             delivery.payload["reserved_callback_task_id"] = json!(self.callback_task_id);
         }
     }

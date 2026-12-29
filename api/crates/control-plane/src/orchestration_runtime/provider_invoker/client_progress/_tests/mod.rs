@@ -13,7 +13,7 @@ fn item(phase: ProviderOutputItemPhase, kind: &str, name: &str) -> ProviderStrea
 fn progress_preserves_aliases_fragments_and_reserves_output_not_input_round() {
     let node = Uuid::now_v7();
     let input_round = Uuid::now_v7();
-    let mut progress = ClientProgress::new(["Bash".into()].into(), Some(input_round), true);
+    let mut progress = ClientProgress::new([(None, "Bash".into())].into(), Some(input_round), true);
     let start = progress
         .observe(
             "llm",
@@ -67,7 +67,7 @@ fn progress_preserves_aliases_fragments_and_reserves_output_not_input_round() {
 #[test]
 fn progress_does_not_publish_internal_unknown_or_foreign_source_tools() {
     let node = Uuid::now_v7();
-    let mut progress = ClientProgress::new(["Bash".into()].into(), None, true);
+    let mut progress = ClientProgress::new([(None, "Bash".into())].into(), None, true);
     assert!(progress
         .observe(
             "llm",
@@ -89,7 +89,7 @@ fn progress_does_not_publish_internal_unknown_or_foreign_source_tools() {
             }
         )
         .is_none());
-    let mut foreign = ClientProgress::new(["Bash".into()].into(), None, false);
+    let mut foreign = ClientProgress::new([(None, "Bash".into())].into(), None, false);
     assert!(foreign
         .observe(
             "llm",
@@ -109,7 +109,7 @@ fn progress_does_not_publish_internal_unknown_or_foreign_source_tools() {
 #[test]
 fn explicit_content_done_closes_reasoning_but_formal_duplicate_tool_delta_is_ignored() {
     let node = Uuid::now_v7();
-    let mut progress = ClientProgress::new(["Bash".into()].into(), None, true);
+    let mut progress = ClientProgress::new([(None, "Bash".into())].into(), None, true);
     let done = progress
         .observe(
             "llm",
@@ -155,5 +155,37 @@ fn canonical_writer_keeps_string_tool_fragments_exactly_once_beside_formal_lane(
             .arguments()
             .as_str(),
         "{\n  \"x\":1}"
+    );
+}
+
+#[test]
+fn callback_reservation_is_scoped_to_the_admitted_namespace() {
+    let node = Uuid::now_v7();
+    let mut progress = ClientProgress::new(
+        [(Some("other".into()), "send_input".into())].into(),
+        None,
+        true,
+    );
+    let mut added = item(
+        ProviderOutputItemPhase::Added,
+        "function_call",
+        "send_input",
+    );
+    assert!(progress.observe("llm", node, &added).is_none());
+    if let ProviderStreamEvent::OutputItem { item, .. } = &mut added {
+        item["namespace"] = json!("other");
+    }
+    let start = progress.observe("llm", node, &added).unwrap();
+    let done = item(ProviderOutputItemPhase::Done, "function_call", "send_input");
+    let mut delivery = super::super::committed_tool_delivery_candidate("llm", node, &done)
+        .unwrap()
+        .unwrap();
+    progress.bind_delivery(&mut delivery);
+    assert!(delivery.payload.get("reserved_callback_task_id").is_none());
+    delivery.payload["item"]["namespace"] = json!("other");
+    progress.bind_delivery(&mut delivery);
+    assert_eq!(
+        delivery.payload["reserved_callback_task_id"],
+        start.payload["callback_task_id"]
     );
 }

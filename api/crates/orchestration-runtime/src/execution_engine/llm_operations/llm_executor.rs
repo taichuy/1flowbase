@@ -267,6 +267,9 @@ where
         let internal_calls = tool_calls
             .iter()
             .filter_map(|call| {
+                if call.get("namespace").is_some() {
+                    return None;
+                }
                 let name = call
                     .get("name")
                     .or_else(|| {

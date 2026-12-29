@@ -25,7 +25,7 @@ fn client_progress_names_come_from_external_owner_and_exclude_visible_tool_colli
         &Map::new(),
         &ExecutionRuntimeContext::default(),
     );
-    assert_eq!(names, vec!["Bash"]);
+    assert_eq!(names, vec![(None, "Bash".into())]);
     // Even inherited external tools in a nested agent do not establish the
     // direct public callback ownership required for an early tool_use id.
     let nested = json!({"visible_internal_llm_tool":{"external_tool_policy":"inherited"}})
@@ -70,4 +70,21 @@ fn live_output_item_names_use_the_same_canonical_tool_spelling_as_committed_call
         };
         assert_eq!(item["name"], "Bash");
     }
+}
+
+#[test]
+fn namespace_pair_is_preserved_when_merging_and_replaying_client_tools() {
+    let left = provider_tool_payload(&json!({"name":"send_input","namespace":"multi_agent_v1"}));
+    let right = provider_tool_payload(&json!({"name":"send_input","namespace":"other"}));
+    let merged = merge_external_provider_tools(vec![left], &[right, json!({"name":"send_input"})]);
+    assert_eq!(merged[0]["namespace"], "multi_agent_v1");
+    assert_eq!(merged[1]["namespace"], "other");
+    for tool in &merged {
+        assert_eq!(provider_tool_name(tool).as_deref(), Some("send_input"));
+    }
+    let calls = json!([{"id":"a","name":"wait_agent","namespace":"multi_agent_v1","arguments":{}},{"id":"b","name":"wait_agent","arguments":{}}]);
+    let context =
+        provider_context_from_prompt_messages(vec![json!({"role":"assistant","tool_calls":calls})])
+            .unwrap();
+    assert_eq!(context.messages[0].tool_calls.as_ref(), Some(&calls));
 }

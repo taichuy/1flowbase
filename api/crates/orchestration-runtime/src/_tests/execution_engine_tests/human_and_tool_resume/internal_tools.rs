@@ -5,6 +5,7 @@ async fn runtime_internal_tool_executes_inline_and_continues_llm() {
     let plan = llm_answer_plan();
     let (provider, captured_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_mcp".to_string(),
             name: "catalog_mcp_call".to_string(),
             arguments: json!({"tool_id": "lookup", "arguments": {"id": 1}}),
@@ -137,6 +138,7 @@ async fn runtime_internal_tool_continues_after_eight_rounds() {
     let mut responses = (0..9)
         .map(|index| {
             tool_call_response(vec![ProviderToolCall {
+                namespace: None,
                 id: format!("call_mcp_{index}"),
                 name: "catalog_mcp_call".to_string(),
                 arguments: json!({"tool_id": "lookup", "arguments": {"index": index}}),
@@ -231,6 +233,7 @@ async fn runtime_internal_tool_snapshot_preserves_wire_name_without_duplicate_re
     });
     let (provider, captured_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_frozen".to_string(),
             name: frozen_name.to_string(),
             arguments: json!({"tool_id": "lookup", "arguments": {}}),
@@ -329,12 +332,14 @@ async fn runtime_internal_tool_mixed_round_exposes_only_external_callback() {
     let plan = llm_answer_plan();
     let (provider, _) = sequential_tool_invoker(vec![tool_call_response(vec![
         ProviderToolCall {
+            namespace: None,
             id: "call_mcp".to_string(),
             name: "catalog_mcp_call".to_string(),
             arguments: json!({"tool_id": "lookup", "arguments": {}}),
             provider_metadata: json!({}),
         },
         ProviderToolCall {
+            namespace: None,
             id: "call_external".to_string(),
             name: "external_weather".to_string(),
             arguments: json!({"city": "Shanghai"}),
@@ -467,6 +472,7 @@ async fn native_mixed_tool_owner_survives_checkpoint_and_external_followup() {
                 }
             };
         let call = |id: &str, name: &str| ProviderToolCall {
+            namespace: None,
             id: id.into(),
             name: name.into(),
             arguments: json!({"tool_id":"lookup","arguments":{}}),

@@ -13,7 +13,7 @@ pub(super) fn client_tool_progress_names(
     rendered_templates: &Map<String, Value>,
     variable_pool: &Map<String, Value>,
     runtime_context: &ExecutionRuntimeContext,
-) -> Vec<String> {
+) -> Vec<(Option<String>, String)> {
     if claude_code_control_run_blocks_tools(resolved_inputs, variable_pool)
         || variable_pool.contains_key("visible_internal_llm_tool")
     {
@@ -30,7 +30,7 @@ pub(super) fn client_tool_progress_names(
         .chain(
             visible_internal_llm_provider_tools(node)
                 .iter()
-                .filter_map(provider_tool_name),
+                .filter_map(unscoped_tool_name),
         )
         .collect::<HashSet<_>>();
     external_provider_tools(
@@ -41,8 +41,8 @@ pub(super) fn client_tool_progress_names(
         runtime_context,
     )
     .iter()
-    .filter_map(provider_tool_name)
-    .filter(|name| !internal_names.contains(name))
+    .flat_map(provider_tool_identities)
+    .filter(|(ns, name)| ns.is_some() || !internal_names.contains(name))
     .collect()
 }
 
@@ -901,13 +901,13 @@ pub(super) fn provider_tools(
         .map(|registration| registration.provider_name.as_str())
         .collect::<HashSet<_>>();
     tools.retain(|tool| {
-        provider_tool_name(tool).as_deref().is_none_or(|name| {
+        unscoped_tool_name(tool).as_deref().is_none_or(|name| {
             !frozen_internal_names.contains(name) || active_frozen_names.contains(name)
         })
     });
     let mut occupied = tools
         .iter()
-        .filter_map(provider_tool_name)
+        .filter_map(unscoped_tool_name)
         .collect::<HashSet<_>>();
     for registration in registrations {
         if runtime_context.is_frozen_runtime_internal_tool(&registration.registration_id) {
@@ -941,7 +941,7 @@ pub(super) fn llm_node_input_payload(
     );
     let active_tool_names = effective_tools
         .iter()
-        .filter_map(provider_tool_name)
+        .filter_map(unscoped_tool_name)
         .collect::<HashSet<_>>();
     let tool_registrations = runtime_context
         .runtime_internal_tool_registrations(node)
@@ -1043,6 +1043,32 @@ fn external_provider_tools(
         .unwrap_or_else(|| runtime_context.tools.clone())
 }
 
+pub(super) fn provider_tool_identities(tool: &Value) -> Vec<(Option<String>, String)> {
+    if tool["type"] == "namespace" {
+        let Some(ns) = tool["name"].as_str() else {
+            return vec![];
+        };
+        return tool["tools"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(provider_tool_name)
+            .map(|name| (Some(ns.to_owned()), name))
+            .collect();
+    }
+    provider_tool_name(tool)
+        .map(|name| (tool["namespace"].as_str().map(str::to_owned), name))
+        .into_iter()
+        .collect()
+}
+
+fn unscoped_tool_name(tool: &Value) -> Option<String> {
+    if tool.get("namespace").is_some() || tool["type"] == "namespace" {
+        return None;
+    }
+    provider_tool_name(tool)
+}
+
 fn merge_external_provider_tools(mut configured: Vec<Value>, mounted: &[Value]) -> Vec<Value> {
     if configured == mounted {
         return configured;
@@ -1052,24 +1078,32 @@ fn merge_external_provider_tools(mut configured: Vec<Value>, mounted: &[Value]) 
         let Some(name) = provider_tool_name(tool) else {
             continue;
         };
-        if names.insert(name.clone()) {
+        let scope = tool
+            .get("namespace")
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        if names.insert((scope.clone(), name.clone())) {
             continue;
         }
         let suffix = format!("_configured_{index}");
         let keep = 64usize.saturating_sub(suffix.len());
         let qualified = format!("{}{suffix}", &name[..name.len().min(keep)]);
         set_provider_tool_name(tool, &qualified);
-        names.insert(qualified);
+        names.insert((scope, qualified));
     }
     for (index, tool) in mounted.iter().enumerate() {
         let mut tool = tool.clone();
         if let Some(name) = provider_tool_name(&tool) {
-            if !names.insert(name.clone()) {
+            let scope = tool
+                .get("namespace")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            if !names.insert((scope.clone(), name.clone())) {
                 let suffix = format!("_run_{index}");
                 let keep = 64usize.saturating_sub(suffix.len());
                 let qualified = format!("{}{suffix}", &name[..name.len().min(keep)]);
                 set_provider_tool_name(&mut tool, &qualified);
-                names.insert(qualified);
+                names.insert((scope, qualified));
             }
         }
         configured.push(tool);
@@ -1086,6 +1120,9 @@ fn set_provider_tool_name(tool: &mut Value, name: &str) {
 }
 
 pub(super) fn provider_tool_name(tool: &Value) -> Option<String> {
+    if tool["type"] == "namespace" {
+        return None;
+    }
     tool.get("function")
         .and_then(|value| value.get("name"))
         .or_else(|| tool.get("name"))
@@ -1230,7 +1267,7 @@ pub(super) fn provider_tool_payloads(tools: &[Value]) -> Vec<Value> {
 }
 
 pub(super) fn provider_tool_payload(tool: &Value) -> Value {
-    if tool.get("function").is_some() {
+    if tool.get("function").is_some() || tool["type"] == "namespace" {
         return tool.clone();
     }
 
@@ -1266,10 +1303,11 @@ pub(super) fn provider_tool_payload(tool: &Value) -> Value {
         function.insert("strict".to_string(), Value::Bool(strict));
     }
 
-    json!({
-        "type": "function",
-        "function": Value::Object(function),
-    })
+    let mut payload = json!({"type":"function","function":Value::Object(function)});
+    if let Some(ns) = object.get("namespace").and_then(Value::as_str) {
+        payload["namespace"] = json!(ns);
+    }
+    payload
 }
 
 #[cfg(test)]

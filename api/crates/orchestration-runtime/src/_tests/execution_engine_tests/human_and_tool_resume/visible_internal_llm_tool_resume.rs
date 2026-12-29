@@ -7,6 +7,7 @@ async fn visible_internal_llm_tool_emits_structured_route_events_in_main_debug_p
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "image?" }),
@@ -106,6 +107,7 @@ async fn visible_internal_llm_tool_resume_recoverable_branch_model_error_returns
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "image?" }),
@@ -115,6 +117,7 @@ async fn visible_internal_llm_tool_resume_recoverable_branch_model_error_returns
             ..ProviderInvocationResult::default()
         },
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_bash".to_string(),
             name: "Bash".to_string(),
             arguments: json!({ "command": "file tmp/frontstage-layout-preview.png" }),
@@ -224,6 +227,7 @@ impl ProviderInvoker for MountedModelUnsupportedInvoker {
                 result: ProviderInvocationResult {
                     final_content: Some("main-before ".to_string()),
                     tool_calls: vec![ProviderToolCall {
+                        namespace: None,
                         id: "call_visible".to_string(),
                         name: "inspect_visible_context".to_string(),
                         arguments: json!({ "query": "image?" }),
@@ -359,12 +363,14 @@ async fn visible_internal_llm_tool_callback_resume_keeps_completed_hidden_tool_r
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![
                 ProviderToolCall {
+                    namespace: None,
                     id: "call_visible".to_string(),
                     name: "inspect_visible_context".to_string(),
                     arguments: json!({ "query": "first image?" }),
                     provider_metadata: json!({}),
                 },
                 ProviderToolCall {
+                    namespace: None,
                     id: "call_secondary".to_string(),
                     name: "inspect_secondary_context".to_string(),
                     arguments: json!({ "query": "second image?" }),
@@ -376,6 +382,7 @@ async fn visible_internal_llm_tool_callback_resume_keeps_completed_hidden_tool_r
         },
         final_llm_response("first-mounted "),
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_bash".to_string(),
             name: "Bash".to_string(),
             arguments: json!({ "command": "file tmp/second-image.png" }),
@@ -502,6 +509,7 @@ async fn visible_internal_llm_tool_failure_fails_main_llm_run() {
         ProviderInvocationResult {
             final_content: Some(String::new()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({}),
@@ -541,6 +549,7 @@ async fn visible_internal_llm_tool_failure_fails_main_llm_run() {
 async fn external_tool_calls_still_wait_for_client_when_internal_tools_are_configured() {
     let (invoker, captured_inputs) =
         sequential_tool_invoker(vec![tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_external".to_string(),
             name: "lookup_weather".to_string(),
             arguments: json!({ "city": "Shanghai" }),

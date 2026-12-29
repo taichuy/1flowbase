@@ -19,6 +19,7 @@ async fn visible_internal_image_llm_tool_injects_workspace_path_media_blocks() {
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({
@@ -195,6 +196,7 @@ async fn visible_internal_image_llm_tool_ignores_repeated_media_call_when_extern
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "image_llm".to_string(),
                 arguments: json!({
@@ -215,12 +217,14 @@ async fn visible_internal_image_llm_tool_ignores_repeated_media_call_when_extern
         final_llm_response("mounted-visible "),
         tool_call_response(vec![
             ProviderToolCall {
+                namespace: None,
                 id: "call_bash".to_string(),
                 name: "Bash".to_string(),
                 arguments: json!({ "command": "rg Navigation web/app/src" }),
                 provider_metadata: json!({}),
             },
             ProviderToolCall {
+                namespace: None,
                 id: "call_visible_again".to_string(),
                 name: "image_llm".to_string(),
                 arguments: json!({
@@ -362,6 +366,7 @@ async fn visible_internal_image_llm_tool_preserves_visible_media_arguments() {
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "image_llm".to_string(),
                 arguments: json!({

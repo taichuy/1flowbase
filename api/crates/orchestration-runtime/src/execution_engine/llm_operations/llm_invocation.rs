@@ -322,7 +322,7 @@ where
     let effective_names = input
         .tools
         .iter()
-        .filter_map(provider_tool_name)
+        .flat_map(provider_tool_identities)
         .collect::<std::collections::HashSet<_>>();
     input.run_context.insert(
         CLIENT_TOOL_PROGRESS_NAMES_KEY.to_string(),

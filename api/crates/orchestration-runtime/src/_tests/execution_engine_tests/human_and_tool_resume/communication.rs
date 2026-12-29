@@ -158,6 +158,7 @@ impl ProviderInvoker for CommunicationProvider {
         if call == 0 && self.mode != Mode::Text {
             return Ok(provider_output(tool_call_response(vec![
                 ProviderToolCall {
+                    namespace: None,
                     id: "one-effect".into(),
                     name: if self.mode == Mode::RegisteredTool {
                         "catalog_mcp_call"

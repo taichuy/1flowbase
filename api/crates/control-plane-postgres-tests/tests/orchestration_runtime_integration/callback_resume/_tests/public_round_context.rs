@@ -122,7 +122,7 @@ async fn semantic_cursor_producer_persists_discoverable_tool_round() {
     let key = seed_application_api_key(&store, &seeded).await;
     let actor = actor(&store, &seeded, key).await;
     let native = ApplicationNativeRunService::new(store.clone());
-    let tools = json!([{"type":"function","name":"Bash","parameters":{"type":"object"}}]);
+    let tools = json!([{"type":"function","name":"Bash","parameters":{"type":"object"}},{"type":"namespace","name":"multi_agent_v1","tools":[{"type":"function","name":"spawn_agent","parameters":{"type":"object"}}]}]);
     let first = translate_response_request_with_context_and_previous(
         json!({"model":"1flowbase","input":[{"role":"user","content":"first"}],"tools":tools}),
         OpenAiResponsesRequestContext::responses(),
@@ -281,8 +281,9 @@ async fn semantic_cursor_producer_persists_discoverable_tool_round() {
         .push_back(ProviderInvocationResult {
             finish_reason: Some(ProviderFinishReason::ToolCall),
             tool_calls: vec![ProviderToolCall {
+                namespace: Some("multi_agent_v1".into()),
                 id: "call-child-original".into(),
-                name: "Bash".into(),
+                name: "spawn_agent".into(),
                 arguments: json!({}),
                 provider_metadata: json!({}),
             }],
@@ -331,6 +332,13 @@ async fn semantic_cursor_producer_persists_discoverable_tool_round() {
         .unwrap();
     assert_eq!(callbacks.len(), 1);
     let callback = &callbacks[0];
+    assert_eq!(
+        callback.request_payload["tool_calls"][0]["namespace"],
+        "multi_agent_v1"
+    );
+    let item = &callback.request_payload["responses_round"]["output"][0];
+    assert_eq!(item["namespace"], "multi_agent_v1");
+    assert_eq!(item["name"], "spawn_agent");
     let proof = &callback.request_payload["responses_round"]["history"];
     assert_eq!(proof["version"], 3);
     assert_eq!(

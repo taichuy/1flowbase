@@ -19,6 +19,7 @@ async fn waiting_commit_receipt_survives_upper_run_and_detail_read_failures_and_
         let service = OrchestrationRuntimeService::for_tests_with_provider_results(vec![
             ProviderInvocationResult {
                 tool_calls: vec![ProviderToolCall {
+                    namespace: None,
                     id: "call-recover".into(),
                     name: "lookup_weather".into(),
                     arguments: json!({"city":"Shanghai"}),

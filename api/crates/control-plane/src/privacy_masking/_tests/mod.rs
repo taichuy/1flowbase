@@ -429,6 +429,7 @@ async fn sequential_chaining_dual_subjects_and_lifo_streaming_restoration() {
     // Also test ToolCallCommit & OutputItem restoration
     let tool_ev = restorer.process_event(ProviderStreamEvent::ToolCallCommit {
         call: ProviderToolCall {
+            namespace: None,
             id: "call_1".into(),
             name: "send_mail".into(),
             arguments: json!({"target": upstream_prompt}),

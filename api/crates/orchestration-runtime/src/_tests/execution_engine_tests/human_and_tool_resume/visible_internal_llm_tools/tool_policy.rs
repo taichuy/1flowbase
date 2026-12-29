@@ -6,6 +6,7 @@ async fn visible_internal_llm_tool_default_external_tool_policy_blocks_run_conte
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "image?" }),
@@ -82,6 +83,7 @@ async fn visible_internal_llm_tool_inherited_policy_keeps_run_context_tools_with
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({
@@ -216,12 +218,14 @@ async fn visible_internal_llm_tool_mixed_round_runs_internal_inline_and_waits_fo
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![
                 ProviderToolCall {
+                    namespace: None,
                     id: "call_visible".to_string(),
                     name: "inspect_visible_context".to_string(),
                     arguments: json!({ "query": "image?" }),
                     provider_metadata: json!({}),
                 },
                 ProviderToolCall {
+                    namespace: None,
                     id: "call_bash".to_string(),
                     name: "Bash".to_string(),
                     arguments: json!({ "command": "ls uploads" }),

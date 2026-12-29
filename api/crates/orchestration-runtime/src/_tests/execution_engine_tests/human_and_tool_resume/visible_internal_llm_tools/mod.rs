@@ -39,6 +39,7 @@ impl ProviderInvoker for FusionPanelTimingInvoker {
             return Ok(provider_output(ProviderInvocationResult {
                 final_content: Some("main-before ".to_string()),
                 tool_calls: vec![ProviderToolCall {
+                    namespace: None,
                     id: "call_visible".to_string(),
                     name: "inspect_visible_context".to_string(),
                     arguments: json!({ "query": "compare panel answers" }),

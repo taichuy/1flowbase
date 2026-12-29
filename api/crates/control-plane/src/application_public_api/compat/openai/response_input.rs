@@ -661,11 +661,14 @@ pub(super) fn responses_input_to_native_run_input(
         }
         match item.get("type").and_then(Value::as_str) {
             Some("function_call") => {
-                let tool_call = json!({
+                let mut tool_call = json!({
                     "id": item.get("call_id").and_then(Value::as_str).unwrap_or_default(),
                     "name": item.get("name").and_then(Value::as_str).unwrap_or_default(),
                     "arguments": item.get("arguments").map(parse_openai_tool_arguments).unwrap_or_else(|| json!({})),
                 });
+                if let Some(ns) = item.get("namespace").and_then(Value::as_str) {
+                    tool_call["namespace"] = json!(ns);
+                }
                 if !reasoning.is_empty() {
                     history.push(json!({"role":"assistant", "content":"", "tool_calls":[tool_call], "content_blocks":std::mem::take(&mut reasoning)}));
                 } else if let Some(existing) = history.last_mut().filter(|entry| {

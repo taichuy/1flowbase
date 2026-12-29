@@ -493,7 +493,7 @@ where
             .and_then(|value| value.as_array().cloned())
             .unwrap_or_default()
             .into_iter()
-            .filter_map(|value| value.as_str().map(str::to_owned))
+            .filter_map(|value| serde_json::from_value::<(Option<String>, String)>(value).ok())
             .collect::<std::collections::BTreeSet<_>>();
         let canonical_tool_registry = input.tools.clone();
         let actual_provider_code = input.provider_code.clone();

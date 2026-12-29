@@ -491,6 +491,8 @@ pub struct ProviderModelDescriptor {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ProviderToolCall {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub namespace: Option<String>,
     pub id: String,
     pub name: String,
     #[serde(default)]

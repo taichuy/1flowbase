@@ -291,6 +291,7 @@ async fn live_debug_persists_llm_debug_payload_without_polluting_public_outputs(
     let service = OrchestrationRuntimeService::for_tests_with_provider_events(vec![
         ProviderStreamEvent::ToolCallCommit {
             call: ProviderToolCall {
+                namespace: None,
                 id: "call-1".into(),
                 name: "lookup_order".into(),
                 arguments: serde_json::json!({ "order_id": "A-1" }),
@@ -392,6 +393,7 @@ async fn provider_tool_commit_is_recorded_as_intent_not_execution() {
     let service = OrchestrationRuntimeService::for_tests_with_provider_events(vec![
         ProviderStreamEvent::ToolCallCommit {
             call: ProviderToolCall {
+                namespace: None,
                 id: "call-1".into(),
                 name: "lookup_order".into(),
                 arguments: serde_json::json!({ "order_id": "A-1" }),
@@ -972,6 +974,7 @@ async fn completed_tool_facts_fold_into_items_without_message_fragments() {
         },
         ProviderStreamEvent::ToolCallCommit {
             call: ProviderToolCall {
+                namespace: None,
                 id: "committed-call".into(),
                 name: "lookup_policy".into(),
                 arguments: serde_json::json!({"query":"refund"}),
@@ -1037,6 +1040,7 @@ async fn tool_call_commit_creates_capability_invocation_request() {
     let service = OrchestrationRuntimeService::for_tests_with_provider_events(vec![
         ProviderStreamEvent::ToolCallCommit {
             call: ProviderToolCall {
+                namespace: None,
                 id: "call-1".into(),
                 name: "lookup_order".into(),
                 arguments: serde_json::json!({ "order_id": "A-1" }),

@@ -289,6 +289,9 @@ impl ExecutionRuntimeContext {
 }
 
 fn runtime_provider_tool_name(tool: &Value) -> Option<String> {
+    if tool.get("namespace").is_some() || tool["type"] == "namespace" {
+        return None;
+    }
     tool.get("function")
         .and_then(|function| function.get("name"))
         .or_else(|| tool.get("name"))

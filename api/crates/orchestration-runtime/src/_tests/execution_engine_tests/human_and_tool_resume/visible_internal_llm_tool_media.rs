@@ -167,6 +167,7 @@ async fn ac_002_ac_003_media_refs_inject_only_selected_images_in_declared_order(
         .expect("second image should have a media ref");
     let (invoker, captured_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_image".to_string(),
             name: "image_llm".to_string(),
             arguments: json!({
@@ -228,6 +229,7 @@ async fn ac_002_ac_003_media_refs_inject_only_selected_images_in_declared_order(
 async fn ac_004_unknown_media_ref_fails_closed_without_invoking_mounted_model() {
     let (invoker, captured_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_image".to_string(),
             name: "image_llm".to_string(),
             arguments: json!({
@@ -284,6 +286,7 @@ async fn ac_005_media_ref_resolves_after_external_tool_callback_resume() {
         .expect("image should have a media ref");
     let (waiting_invoker, _) =
         sequential_tool_invoker(vec![tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_read".to_string(),
             name: "Read".to_string(),
             arguments: json!({ "file_path": "notes.txt" }),
@@ -322,6 +325,7 @@ async fn ac_005_media_ref_resolves_after_external_tool_callback_resume() {
 
     let (resume_invoker, resumed_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_image".to_string(),
             name: "image_llm".to_string(),
             arguments: json!({
@@ -373,6 +377,7 @@ async fn ac_005_media_ref_resolves_after_external_tool_callback_resume() {
 async fn missing_workspace_image_path_waits_for_client_read_without_invoking_image_llm() {
     let (invoker, captured_inputs) = sequential_tool_invoker(vec![tool_call_response(vec![
         ProviderToolCall {
+            namespace: None,
             id: "call_image".to_string(),
             name: "image_llm".to_string(),
             arguments: json!({
@@ -388,6 +393,7 @@ async fn missing_workspace_image_path_waits_for_client_read_without_invoking_ima
             provider_metadata: json!({}),
         },
         ProviderToolCall {
+            namespace: None,
             id: "call_read".to_string(),
             name: "Read".to_string(),
             arguments: json!({ "file_path": "E:\\code\\project\\uploads\\windows-only.png" }),
@@ -482,6 +488,7 @@ async fn missing_workspace_image_path_waits_for_client_read_without_invoking_ima
 async fn empty_saved_media_precondition_still_waits_for_client_read() {
     let (invoker, captured_inputs) = sequential_tool_invoker(vec![tool_call_response(vec![
         ProviderToolCall {
+            namespace: None,
             id: "call_image".to_string(),
             name: "image_llm".to_string(),
             arguments: json!({
@@ -497,6 +504,7 @@ async fn empty_saved_media_precondition_still_waits_for_client_read() {
             provider_metadata: json!({}),
         },
         ProviderToolCall {
+            namespace: None,
             id: "call_read".to_string(),
             name: "Read".to_string(),
             arguments: json!({ "file_path": "E:\\code\\project\\uploads\\windows-only.png" }),
@@ -565,6 +573,7 @@ async fn empty_saved_media_precondition_still_waits_for_client_read() {
 async fn missing_workspace_image_path_returns_short_guidance_without_error_flag() {
     let (invoker, captured_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_image".to_string(),
             name: "image_llm".to_string(),
             arguments: json!({
@@ -651,6 +660,7 @@ async fn missing_workspace_image_path_returns_short_guidance_without_error_flag(
 async fn client_read_image_callback_reenables_image_llm_retry_after_media_guidance() {
     let (waiting_invoker, waiting_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_image".to_string(),
             name: "image_llm".to_string(),
             arguments: json!({
@@ -666,6 +676,7 @@ async fn client_read_image_callback_reenables_image_llm_retry_after_media_guidan
             provider_metadata: json!({}),
         }]),
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_read".to_string(),
             name: "Read".to_string(),
             arguments: json!({ "file_path": "E:\\code\\project\\uploads\\windows-only.png" }),
@@ -789,6 +800,7 @@ async fn client_read_image_callback_reenables_image_llm_retry_after_media_guidan
 async fn client_read_image_callback_feeds_retry_media_blocks_to_agent_mounted_llm() {
     let (waiting_invoker, _waiting_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_image".to_string(),
             name: "image_llm".to_string(),
             arguments: json!({
@@ -804,6 +816,7 @@ async fn client_read_image_callback_feeds_retry_media_blocks_to_agent_mounted_ll
             provider_metadata: json!({}),
         }]),
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_read".to_string(),
             name: "Read".to_string(),
             arguments: json!({ "file_path": "E:\\code\\project\\uploads\\windows-only.png" }),
@@ -851,6 +864,7 @@ async fn client_read_image_callback_feeds_retry_media_blocks_to_agent_mounted_ll
 
     let (resume_invoker, resumed_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_image_retry".to_string(),
             name: "image_llm".to_string(),
             arguments: json!({
@@ -945,6 +959,7 @@ async fn missing_workspace_image_path_reuses_inherited_image_content_blocks() {
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_image".to_string(),
                 name: "image_llm".to_string(),
                 arguments: json!({
@@ -1042,6 +1057,7 @@ async fn missing_workspace_image_path_reuses_inherited_image_content_blocks() {
 async fn ac_001_cross_provider_image_llm_does_not_inherit_parent_reasoning_semantics() {
     let (inner, captured_inputs) = sequential_tool_invoker(vec![
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_image".to_string(),
             name: "image_llm".to_string(),
             arguments: json!({

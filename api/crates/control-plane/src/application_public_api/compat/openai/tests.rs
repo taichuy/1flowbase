@@ -964,3 +964,27 @@ mod inline_function_replay;
 
 #[path = "_tests/inline_message_replay.rs"]
 mod inline_message_replay;
+
+#[test]
+fn responses_namespace_pairs_survive_choice_and_history() {
+    let mut request = json!({"model":"1flowbase", "input":[{"role":"user","content":"begin"},
+        {"type":"function_call","call_id":"c1","namespace":"multi_agent_v1","name":"spawn_agent","arguments":"{}"},
+        {"type":"function_call_output","call_id":"c1","output":"ok"},{"role":"user","content":"continue"}],
+        "tools":[{"type":"namespace","name":"multi_agent_v1","tools":[{"type":"function","name":"spawn_agent"}]},
+        {"type":"function","name":"spawn_agent","namespace":"other"},{"type":"function","name":"spawn_agent"}],
+        "tool_choice":{"type":"function","namespace":"multi_agent_v1","name":"spawn_agent"}});
+    let t = translate_response_request(request.clone()).unwrap();
+    let inputs = t.request.inputs.as_value();
+    assert_eq!(inputs["tools"][0], request["tools"][0]);
+    assert_eq!(inputs["tools"][1]["namespace"], "other");
+    assert_eq!(inputs["tool_choice"]["namespace"], "multi_agent_v1");
+    let call = t
+        .request
+        .history
+        .iter()
+        .find_map(|m| m.get("tool_calls"))
+        .unwrap();
+    assert_eq!(call[0]["namespace"], "multi_agent_v1");
+    request["tool_choice"]["namespace"] = json!("undeclared");
+    assert!(translate_response_request(request).is_err());
+}

@@ -6,6 +6,7 @@ async fn visible_internal_llm_tool_outputs_visible_text_and_recalls_main_llm() {
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "image?" }),
@@ -102,6 +103,7 @@ async fn visible_internal_llm_tool_continues_after_eight_rounds() {
     for index in 0..9 {
         responses.push(ProviderInvocationResult {
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: format!("call_visible_{index}"),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({"query": format!("step {index}")}),
@@ -141,6 +143,7 @@ async fn visible_internal_llm_tool_executes_composed_connector_branch() {
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "image?" }),
@@ -205,6 +208,7 @@ async fn visible_internal_llm_tool_branch_commits_conversation_updates_on_sync_c
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "update context" }),
@@ -307,6 +311,7 @@ async fn visible_internal_llm_tool_returns_tool_result_node_content() {
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "image?" }),
@@ -360,6 +365,7 @@ async fn visible_internal_llm_tool_branch_executes_variable_aggregator() {
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "aggregate" }),
@@ -402,6 +408,7 @@ async fn visible_internal_llm_tool_branch_llm_can_wait_for_external_tool_callbac
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "image?" }),
@@ -411,6 +418,7 @@ async fn visible_internal_llm_tool_branch_llm_can_wait_for_external_tool_callbac
             ..ProviderInvocationResult::default()
         },
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_bash".to_string(),
             name: "Bash".to_string(),
             arguments: json!({ "command": "file tmp/frontstage-layout-preview.png" }),
@@ -636,6 +644,7 @@ async fn fusion_visible_internal_llm_tool_blocks_external_callback_wait() {
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "image?" }),
@@ -645,6 +654,7 @@ async fn fusion_visible_internal_llm_tool_blocks_external_callback_wait() {
             ..ProviderInvocationResult::default()
         },
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_bash".to_string(),
             name: "Bash".to_string(),
             arguments: json!({ "command": "pwd" }),
@@ -869,6 +879,7 @@ async fn visible_internal_llm_tool_branch_canonicalizes_inherited_tool_name_case
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "image?" }),
@@ -878,6 +889,7 @@ async fn visible_internal_llm_tool_branch_canonicalizes_inherited_tool_name_case
             ..ProviderInvocationResult::default()
         },
         tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_bash".to_string(),
             name: "bash".to_string(),
             arguments: json!({ "command": "pwd" }),
@@ -944,6 +956,7 @@ async fn visible_internal_llm_tool_branch_inherits_run_context_query_when_argume
         ProviderInvocationResult {
             final_content: Some("main-before ".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "task": "describe the image" }),

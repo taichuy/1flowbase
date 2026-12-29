@@ -219,6 +219,7 @@ async fn completed_waiting_tool_retains_business_state_after_socket_close() {
     let fence = first.lease.fence.clone();
     let mut output = successful_output(fence.generation.get()).unwrap();
     output.result.tool_calls = vec![plugin_framework::provider_contract::ProviderToolCall {
+        namespace: None,
         id: "committed-tool".into(),
         name: "read".into(),
         arguments: serde_json::json!({}),
@@ -268,6 +269,7 @@ async fn unbound_delivery_admits_the_successor_round_after_the_original_complete
     // Kernel completion is independent of the delivery and still succeeds.
     let mut output = successful_output(fence.generation.get()).unwrap();
     output.result.tool_calls = vec![plugin_framework::provider_contract::ProviderToolCall {
+        namespace: None,
         id: "committed-tool".into(),
         name: "read".into(),
         arguments: serde_json::json!({}),

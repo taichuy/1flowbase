@@ -457,6 +457,7 @@ fn provider_runtime_line_preserves_recoverable_output_protocol_failure() {
 fn provider_runtime_line_tool_commit_preserves_arguments() {
     let line = ProviderRuntimeLine::ToolCallCommit {
         call: ProviderToolCall {
+            namespace: None,
             id: "call-1".into(),
             name: "lookup_order".into(),
             arguments: json!({ "order_id": "A-1" }),

@@ -10,6 +10,7 @@ async fn visible_internal_llm_tool_recall_keeps_native_prompt_across_if_else() {
         ProviderInvocationResult {
             final_content: Some("I will inspect the screenshot.".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_visible".to_string(),
                 name: "inspect_visible_context".to_string(),
                 arguments: json!({ "query": "inspect the UI screenshot" }),

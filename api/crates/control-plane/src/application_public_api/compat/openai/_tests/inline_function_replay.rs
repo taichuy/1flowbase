@@ -69,7 +69,7 @@ fn inline_function_projection_metadata_is_optional_and_not_prefix_coupled() {
 #[test]
 fn opaque_unfinished_and_reference_only_items_keep_native_transport() {
     for (field, value) in [
-        ("namespace", json!("functions")),
+        ("namespace", json!(42)),
         ("encrypted_content", json!("opaque-state")),
         ("status", json!("in_progress")),
         ("status", json!("incomplete")),

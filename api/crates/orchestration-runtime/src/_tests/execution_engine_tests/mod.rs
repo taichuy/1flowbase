@@ -537,6 +537,7 @@ impl ProviderInvoker for ToolMcpMetadataInvoker {
             result: ProviderInvocationResult {
                 final_content: Some("tool-aware response".to_string()),
                 tool_calls: vec![ProviderToolCall {
+                    namespace: None,
                     id: "tool-call-1".to_string(),
                     name: "lookup_order".to_string(),
                     arguments: json!({ "order_id": "order_123" }),

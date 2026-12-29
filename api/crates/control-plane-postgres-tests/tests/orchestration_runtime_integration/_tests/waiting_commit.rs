@@ -533,6 +533,7 @@ async fn consumer_fixture(
     provider.results.lock().unwrap().push_back(
         plugin_framework::provider_contract::ProviderInvocationResult {
             tool_calls: vec![plugin_framework::provider_contract::ProviderToolCall {
+                namespace: None,
                 id: "call-commit-recovery".into(),
                 name: "Bash".into(),
                 arguments: json!({"command":"fixture"}),

@@ -50,3 +50,17 @@ fn legacy_candidates_need_no_reservation_and_inconsistent_reservations_fail_clos
     ])
     .is_err());
 }
+
+#[test]
+fn same_call_id_and_name_cannot_replace_a_different_namespace_delivery() {
+    let node = Uuid::now_v7();
+    let mut original = candidate(node, "id", "wait_agent", None);
+    original.payload["item"]["namespace"] = json!("multi_agent_v1");
+    let mut crossed = original.clone();
+    crossed.payload["item"]["namespace"] = json!("other");
+    let mut events = vec![original, crossed, candidate(node, "id", "wait_agent", None)];
+    let calls = [json!({"id":"id","namespace":"multi_agent_v1","name":"wait_agent"})];
+    retain_client_tool_deliveries(&mut events, &[("llm", node, &calls)]);
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].payload["item"]["namespace"], "multi_agent_v1");
+}

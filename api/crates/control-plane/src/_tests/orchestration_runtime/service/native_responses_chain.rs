@@ -40,6 +40,7 @@ async fn native_prewarm_tool_and_client_output_complete_without_external_callbac
                 result: ProviderInvocationResult {
                     response_id: Some("upstream-tool-round".into()),
                     tool_calls: vec![ProviderToolCall {
+                        namespace: None,
                         id: "call_native".into(),
                         name: "lookup_weather".into(),
                         arguments: json!({"city":"Shanghai"}),
@@ -528,6 +529,7 @@ async fn semantic_callback_resume_with_preferred_sidecar_keeps_selected_semantic
         ProviderRecoveryDirective, RecoveryPolicy, PROVIDER_RECOVERY_DIRECTIVE_CONTEXT_KEY,
     };
     let calls = vec![ProviderToolCall {
+        namespace: None,
         id: "call-selected".into(),
         name: "lookup_weather".into(),
         arguments: json!({}),
@@ -719,6 +721,7 @@ async fn native_client_tool_completion_commits_durable_formal_items() {
                 response_id: Some("provider-delivery".into()),
                 finish_reason: Some(ProviderFinishReason::ToolCall),
                 tool_calls: vec![ProviderToolCall {
+                    namespace: None,
                     id: "call_delivery".into(),
                     name: "exec".into(),
                     arguments: if custom {
@@ -923,6 +926,7 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
                     response_id: Some("upstream-tool-round".into()),
                     finish_reason: Some(ProviderFinishReason::ToolCall),
                     tool_calls: vec![ProviderToolCall {
+                        namespace: None,
                         id: "call_native".into(),
                         name: "exec".into(),
                         arguments: if custom {
