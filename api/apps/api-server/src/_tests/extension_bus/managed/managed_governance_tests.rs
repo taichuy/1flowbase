@@ -87,7 +87,11 @@ pub(super) async fn request(
                 .header("cookie", cookie)
                 .header("x-csrf-token", csrf)
                 .header("content-type", "application/json")
-                .body(Body::from(body.to_string()))
+                .body(if body.is_null() {
+                    Body::empty()
+                } else {
+                    Body::from(body.to_string())
+                })
                 .unwrap_or_else(|error| panic!("request #{request_id} {method} {path}: {error}")),
         )
         .await
