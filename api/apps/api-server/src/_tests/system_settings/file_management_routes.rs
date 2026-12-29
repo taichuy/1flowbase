@@ -527,7 +527,12 @@ async fn grant_file_operations(
     assert_eq!(response.status(), StatusCode::NO_CONTENT);
 }
 
-async fn grant_file_admin_data_policy(app: &axum::Router, root_cookie: &str, root_csrf: &str) {
+async fn set_file_admin_data_policy(
+    app: &axum::Router,
+    root_cookie: &str,
+    root_csrf: &str,
+    can_create: bool,
+) {
     let response = app
         .clone()
         .oneshot(
@@ -541,7 +546,7 @@ async fn grant_file_admin_data_policy(app: &axum::Router, root_cookie: &str, roo
                     json!({
                         "default_policy": {
                             "can_view": true,
-                            "can_create": true,
+                            "can_create": can_create,
                             "can_update": true,
                             "can_delete": true,
                             "default_view_scope": "scope_all",
@@ -837,7 +842,7 @@ async fn file_management_routes_create_workspace_table_upload_and_read_by_storag
         &[FILES_FEATURE_PERMISSION],
     )
     .await;
-    grant_file_admin_data_policy(&app, &root_cookie, &root_csrf).await;
+    set_file_admin_data_policy(&app, &root_cookie, &root_csrf, true).await;
     let member_id = create_member(&app, &root_cookie, &root_csrf, "file-admin", "change-me").await;
     replace_member_roles(&app, &root_cookie, &root_csrf, &member_id, &["file_admin"]).await;
     let (admin_cookie, admin_csrf) =
@@ -1048,6 +1053,19 @@ async fn file_management_routes_create_workspace_table_upload_and_read_by_storag
         &b"hello file-management"[..]
     );
 
+    // File settings access and model read access cannot substitute for Create.
+    let target = json!({"file_table_id": file_table_id});
+    let allowed = upload_links::mint(&app, &admin_cookie, &admin_csrf, target.clone()).await;
+    assert_eq!(allowed.status(), StatusCode::CREATED);
+    set_file_admin_data_policy(&app, &root_cookie, &root_csrf, false).await;
+    let (cookie, csrf) = login_and_capture_cookie(&app, "file-admin", "change-me").await;
+    let denied = upload_links::mint(&app, &cookie, &csrf, target).await;
+    assert_eq!(denied.status(), StatusCode::FORBIDDEN);
+    assert_eq!(
+        response_json(denied).await["code"],
+        "data_model_scope_not_granted"
+    );
+
     let _ = std::fs::remove_dir_all(backup_root);
 }
 
@@ -1127,18 +1145,24 @@ async fn file_routes_reject_upload_and_read_without_persisted_scope_grant() {
         .unwrap()
         .to_string();
 
+    let target = json!({"file_table_id": file_table_id});
+    let issued = upload_links::mint(&app, &root_cookie, &root_csrf, target.clone()).await;
+    assert_eq!(issued.status(), StatusCode::CREATED);
+    let ticket = response_json(issued).await;
+    let path = ticket["data"]["upload_path"].as_str().unwrap();
+
     revoke_model_grant(&database_url, &file_model_id, &workspace_id).await;
-    assert_eq!(
-        upload_links::mint(
-            &app,
-            &root_cookie,
-            &root_csrf,
-            json!({"file_table_id":file_table_id})
-        )
-        .await
-        .status(),
-        StatusCode::FORBIDDEN
-    );
+    // A link pins the target table, not the issuer's create grant.
+    let redeem = upload_links::send(&app, path, None).await;
+    let mint = upload_links::mint(&app, &root_cookie, &root_csrf, target).await;
+    for (action, denied) in [("redeem", redeem), ("mint", mint)] {
+        assert_eq!(denied.status(), StatusCode::FORBIDDEN, "{action}");
+        assert_eq!(
+            response_json(denied).await["code"],
+            "data_model_scope_not_granted",
+            "{action}"
+        );
+    }
     let blocked_upload_boundary = "----1flowbase-file-upload-blocked";
     let blocked_upload = app
         .clone()
