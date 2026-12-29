@@ -114,8 +114,8 @@
         },
         {
           "file": "web/app/src/state/auth-store.ts",
-          "sha256": "3c2739978670b89e08fae8397d2c5e4bab31cb510ef0a616a4add7eedb02008a",
-          "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","bf10d545e32872c842fc1912443fd2c48e547979142c8ddccd721f1bd14d2e98","ca95db7fbcbc5959412fa9f4d37c384701066623735ee50fa03db1ee587d6208"]
+          "sha256": "a8450f07be081cd54c31caf3012b2f6437abe4a1988de94fe1fc1b7073c2eff6",
+          "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","9faa9e13ee3f3905c627de89412bb6d857ea826dfdc39a2324cb442c955663c5","c3bce7c81f9eb3b6326cdba23954a8e57b00804039005d04c552f5ab456ea155"]
         }
       ],
       "targets": ["6ac5d244f1eb4cf5cc684aab66825edc25704bb6cf888d15fc005f3c639e6c11"]
@@ -367,7 +367,7 @@
     {
       "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "137f0388fe45c96e26b732b5b1e8dd3f647ffc7cad53715f85c6073409ce6fcf",
+      "sourceSha256": "ede2aa67c2491060a2c8914c80112973506b97351e5d4cef647b007a7f4d16e3",
       "reason": "The role panel composes policy tabs and detail forms. The allowlist is an independent RoleApplicationScopeSection owner, with its own requests and edit state; the exact tab inventory and single-tablist fixtures keep composition and embedded mode observable. This does not claim overall complexity is low.",
       "evidence": [
         {
@@ -382,16 +382,16 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/plugin-policy-projections.test.tsx",
-          "sha256": "5a39a06891a5bf08d3d822ce866e4e5b790e4e8d64c736b2b818794a329ed83a",
-          "witnesses": ["7a56e42a767a68624f8c87a70538be2b4b7d39a8b77ae001068b866023bac4e0","861e1316368f76eac28f3a5a572b47cd3e338c337bab264c8de47987402b3bdb","8fa9dd9196d92c34846e44f5001e918f26ebbc8ab0ada2856597d83361dc7a59"]
+          "sha256": "0763ef59493877b95568adfca907e3cf64f367f9eecadfa97c365228e4204b77",
+          "witnesses": ["4092c69e06e7cbd48719da73b45feac353a94876e17cb5e98285a2655c74d23a","7a56e42a767a68624f8c87a70538be2b4b7d39a8b77ae001068b866023bac4e0","861e1316368f76eac28f3a5a572b47cd3e338c337bab264c8de47987402b3bdb"]
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
-          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b",
-          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a1d8608f448c1793d3ef0415c122319284fe57933dc281010f10b7afa6183c42","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f","ffcf072ac045a5c9730b2bb32e8bfdda714fc49757b17e2e9c7f3d01a905d1df"]
+          "sha256": "1f202eafe340867d0c5cbd9d35a4b68d323aa95a24998e7903ea3fd3d0398ef9",
+          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","4c2f4eaa90f6240df254ebcd1a2bb183e3b9e40a99f9e1cc736445bd9c7eead1","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a2099e90e898fedf6a9fa38f5e1398554940a6b471567abb851ac78afd9fa017","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f"]
         }
       ],
-      "targets": ["a1eb1f465cceb2a2a345a4e592efb37ad0324b5a71ee2cabaf6741727aab0214"]
+      "targets": ["36c731afb1afe2e8fa36528a64249b6cfde7fb508db3ad0ddf9d4d4e46684a25"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
@@ -497,13 +497,13 @@
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "sourceSha256": "ae617f5642dd8acf74d32248424a5c9858117512e28cd082e049b2fdc4bedea8",
       "reason": "Route and console-policy drafts are reconciled on read receipt, not solely on the input click. Initial role selection runs when roles arrive; the role rail owns subsequent choices. The role lookup and policy group lookup only project values. Catalog/role readiness and available-tab context change independently of user navigation.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
-          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b",
-          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a1d8608f448c1793d3ef0415c122319284fe57933dc281010f10b7afa6183c42","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f","ffcf072ac045a5c9730b2bb32e8bfdda714fc49757b17e2e9c7f3d01a905d1df"]
+          "sha256": "1f202eafe340867d0c5cbd9d35a4b68d323aa95a24998e7903ea3fd3d0398ef9",
+          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","4c2f4eaa90f6240df254ebcd1a2bb183e3b9e40a99f9e1cc736445bd9c7eead1","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a2099e90e898fedf6a9fa38f5e1398554940a6b471567abb851ac78afd9fa017","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f"]
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/console-policy-rollback.test.tsx",
@@ -517,25 +517,25 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
-          "sha256": "d71432a6ac1754c08a02f854d0252844c121f9661a18f424977e382b25ede38f",
-          "witnesses": ["fd099ea328e3d51a30dd662817aa4c3d7b41f9a52dfade1551a648c238f983cc"]
+          "sha256": "cb901226679ecddaf01020bdae97deba80b6eb5aca461a5ad6693656b200a129",
+          "witnesses": ["0151c1ec451d3fcd582703e85a236e68c3e79e979898fe5b11a10076e4cd5983"]
         }
       ],
-      "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
+      "targets": ["d72ffa443ca592e5a46961e9a1c23ebd5e802cb05e95ffdd1e0ffd6b442d6190"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "sourceSha256": "ae617f5642dd8acf74d32248424a5c9858117512e28cd082e049b2fdc4bedea8",
       "reason": "All three flagged role CRUD onSuccess callbacks await invalidateRoles, which invalidates the canonical settingsRolesQueryKey; React Doctor does not follow that named helper. The panel consumes the selected role and options from that same query.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
-          "sha256": "137f0388fe45c96e26b732b5b1e8dd3f647ffc7cad53715f85c6073409ce6fcf",
-          "witnesses": ["8cbee4de2253cdc01f3a5a1ad10050a71007452dabd343d9fe4988253d72d349","fe90a024344e2f7d8db67d0c6022f5e4d88fb1d9d77a1ecc749fe2e111a9e017"]
+          "sha256": "ede2aa67c2491060a2c8914c80112973506b97351e5d4cef647b007a7f4d16e3",
+          "witnesses": ["5b4d76370a093348ce62b0fae51278aa35e6b455e8dbafcda39c07992f3ada0d","bf42e85de15ed7c5ae96b792e491c5d663f4d9d73537411d635ee44a23d9d000"]
         }
       ],
-      "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
+      "targets": ["d72ffa443ca592e5a46961e9a1c23ebd5e802cb05e95ffdd1e0ffd6b442d6190"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
@@ -554,26 +554,26 @@
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "sourceSha256": "ae617f5642dd8acf74d32248424a5c9858117512e28cd082e049b2fdc4bedea8",
       "reason": "After async role and catalog resolution this callback repairs URL-owned navigation; it does not mirror child state. Tests use the real Settings section URL writer: a valid allowlist URL remains unchanged, and an unavailable plugin-policy URL replaces once with other-policy without pushing a history entry.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/settings-page/shell/SettingsSectionBody.tsx",
-          "sha256": "301fcd8515c5e6d6c6e62394e2b7a6ed2235b7f8e137c55ddf1fa029b9fab88e",
-          "witnesses": ["21b17638e22f60d35b0be1469c781572e47c46e6bf85a3b0d3742c711ecda93d"]
+          "sha256": "70b4d1bc589d9319f657353b587999df357dd1af7189366f72aebc030dc48237",
+          "witnesses": ["02ddc32977bcecfebc4898a9fc29f33586563f149aa784fa4c04bb8512cc0006"]
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
-          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b",
-          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a1d8608f448c1793d3ef0415c122319284fe57933dc281010f10b7afa6183c42","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f","ffcf072ac045a5c9730b2bb32e8bfdda714fc49757b17e2e9c7f3d01a905d1df"]
+          "sha256": "1f202eafe340867d0c5cbd9d35a4b68d323aa95a24998e7903ea3fd3d0398ef9",
+          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","4c2f4eaa90f6240df254ebcd1a2bb183e3b9e40a99f9e1cc736445bd9c7eead1","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a2099e90e898fedf6a9fa38f5e1398554940a6b471567abb851ac78afd9fa017","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f"]
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
-          "sha256": "d71432a6ac1754c08a02f854d0252844c121f9661a18f424977e382b25ede38f",
-          "witnesses": ["fd099ea328e3d51a30dd662817aa4c3d7b41f9a52dfade1551a648c238f983cc"]
+          "sha256": "cb901226679ecddaf01020bdae97deba80b6eb5aca461a5ad6693656b200a129",
+          "witnesses": ["0151c1ec451d3fcd582703e85a236e68c3e79e979898fe5b11a10076e4cd5983"]
         }
       ],
-      "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
+      "targets": ["d72ffa443ca592e5a46961e9a1c23ebd5e802cb05e95ffdd1e0ffd6b442d6190"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
