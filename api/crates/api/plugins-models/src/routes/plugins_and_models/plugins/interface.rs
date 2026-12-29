@@ -68,6 +68,7 @@ pub(crate) enum PluginInterfaceInput {
     },
     Enable {
         installation_id: String,
+        body: Option<EnablePluginBody>,
     },
     Assign {
         installation_id: String,
@@ -446,17 +447,29 @@ impl PluginInterfaceAdapter {
                         .await?,
                 )?))
             }
-            PluginInterfaceInput::Enable { installation_id } => {
-                Ok(PluginInterfaceOutput::Task(to_task_response(
-                    api_host_kernel::plugin_execution::enable_plugin(
-                        &self.service(actor, "plugins.enable"),
-                        EnablePluginCommand {
-                            actor_user_id: actor.user_id,
-                            installation_id: parse_uuid(&installation_id, "installation_id")?,
-                        },
-                    )
-                    .await?,
-                )?))
+            PluginInterfaceInput::Enable {
+                installation_id,
+                body,
+            } => {
+                let service = self.service(actor, "plugins.enable");
+                let command = EnablePluginCommand {
+                    actor_user_id: actor.user_id,
+                    installation_id: parse_uuid(&installation_id, "installation_id")?,
+                };
+                let task = match body {
+                    Some(body) => {
+                        api_host_kernel::plugin_execution::enable_plugin_with_sources(
+                            &service,
+                            command,
+                            body.resource_bindings,
+                        )
+                        .await?
+                    }
+                    None => {
+                        api_host_kernel::plugin_execution::enable_plugin(&service, command).await?
+                    }
+                };
+                Ok(PluginInterfaceOutput::Task(to_task_response(task)?))
             }
             PluginInterfaceInput::Assign { installation_id } => {
                 Ok(PluginInterfaceOutput::Task(to_task_response(

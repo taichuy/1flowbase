@@ -288,6 +288,10 @@ fn prepare_installation_commit_blocking(
     manifest: &PluginManifestV1,
     package_catalog: Option<UpsertPluginPackageCatalogProjectionInput>,
 ) -> Result<CommitPluginInstallationInput> {
+    // Resource selection is a host-only Root decision, never package metadata.
+    if let Some(metadata) = installation.metadata_json.as_object_mut() {
+        metadata.remove("resource_bindings");
+    }
     // Live import resolution reads the verified provider schema from this durable projection.
     installation.metadata_json["description"] =
         serde_json::Value::String(manifest.description.clone());

@@ -40,3 +40,15 @@ async fn monitor_archive_enable_rejects_missing_and_disabled_provider_without_au
     fixture.pool.close().await;
     result
 }
+
+#[path = "plugin_resource_archive_upgrade/_tests/optional.rs"]
+mod optional;
+
+#[tokio::test]
+#[ignore = "requires AC009_BUSINESS_ROOT and a loopback disposable DATABASE_URL"]
+async fn optional_ssh_monitor_physical_owners_and_aad_survive_unbinding() -> anyhow::Result<()> {
+    let fixture = fixture::Fixture::new().await?;
+    let result = optional::run(&fixture).await;
+    fixture.pool.close().await;
+    result
+}

@@ -247,6 +247,37 @@ async fn write_plugin_desired_state(
 
 #[async_trait]
 impl PluginRepository for PgControlPlaneStore {
+    async fn set_plugin_resource_bindings(
+        &self,
+        installation_id: Uuid,
+        actor_user_id: Uuid,
+        expected_metadata: &serde_json::Value,
+        bindings: &serde_json::Value,
+    ) -> Result<()> {
+        let mut tx = self.pool().begin().await?;
+        lock_managed_desired_state_scopes(&mut tx, installation_id).await?;
+        let changed = sqlx::query(
+            "update extension_installations
+                set metadata_json = jsonb_set(metadata_json, '{resource_bindings}', $4::jsonb),
+                    updated_by = $2, updated_at = now()
+              where id = $1 and desired_state = 'disabled' and metadata_json = $3::jsonb
+                and plugin_id is not null and contract_version = '1flowbase.extension-bus/v1'",
+        )
+        .bind(installation_id)
+        .bind(actor_user_id)
+        .bind(expected_metadata)
+        .bind(bindings)
+        .execute(&mut *tx)
+        .await?;
+        if changed.rows_affected() != 1 {
+            bail!(ControlPlaneError::Conflict(
+                "plugin_resource_binding_changed"
+            ));
+        }
+        tx.commit().await?;
+        Ok(())
+    }
+
     async fn apply_managed_plugin_settings_templates(&self, installation_id: Uuid) -> Result<()> {
         crate::plugin_settings_template_repository::apply_managed_at_startup(self, installation_id)
             .await

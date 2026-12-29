@@ -72,3 +72,22 @@ fn plugin_task_metadata_is_actual_business_json_with_no_summary_limit() {
         expected
     );
 }
+
+#[test]
+fn optional_enable_body_projects_only_explicit_resource_selections() {
+    let op = operation("plugins.enable");
+    let request = |body| {
+        PluginInterfaceInput::Enable {
+            installation_id: "monitor".into(),
+            body,
+        }
+        .project_document_input(&op)
+        .unwrap()
+    };
+    assert_eq!(request(None), json!({"path":{"installation_id":"monitor"}}));
+    let body = json!({"resource_bindings":{"hosts":{"source_mode":"external","provider_installation_id":"00000000-0000-0000-0000-000000000001"}}});
+    assert_eq!(
+        request(Some(serde_json::from_value(body.clone()).unwrap())),
+        json!({"path":{"installation_id":"monitor"},"body":body})
+    );
+}

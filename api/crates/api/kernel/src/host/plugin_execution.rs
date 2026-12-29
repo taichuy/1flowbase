@@ -78,6 +78,14 @@ pub async fn switch_version(
     service.switch_version(command).await
 }
 
+pub async fn enable_plugin_with_sources(
+    service: &PluginService,
+    command: EnablePluginCommand,
+    sources: std::collections::BTreeMap<String, extension_contracts::PluginResourceSource>,
+) -> anyhow::Result<domain::PluginTaskRecord> {
+    service.enable_plugin_with_sources(command, sources).await
+}
+
 pub async fn enable_plugin(
     service: &PluginService,
     command: EnablePluginCommand,

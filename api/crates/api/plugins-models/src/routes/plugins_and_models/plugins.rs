@@ -766,23 +766,47 @@ pub async fn delete_family(
     Ok(Json(ApiSuccess::new(task)))
 }
 
+#[derive(Debug, Deserialize, Serialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct EnablePluginBody {
+    /// Root only, on disabled consumers. Keyed by optional resource code. Each value is
+    /// {"source_mode":"local"} or {"source_mode":"external","provider_installation_id":"<uuid>"}.
+    #[schema(value_type = Object)]
+    pub resource_bindings:
+        std::collections::BTreeMap<String, extension_contracts::PluginResourceSource>,
+}
+
 #[utoipa::path(
     post,
     path = "/api/console/plugins/{installation_id}/enable",
     description = "Allow users to enable plugins",
     operation_id = "plugin_enable",
+    request_body = Option<EnablePluginBody>,
     responses((status = 200, body = PluginTaskResponse), (status = 403, body = crate::error_response::ErrorBody))
 )]
 pub async fn enable_plugin(
     State(state): State<Arc<ApiState>>,
     Path(installation_id): Path<String>,
     headers: HeaderMap,
+    bytes: axum::body::Bytes,
 ) -> Result<Json<ApiSuccess<PluginTaskResponse>>, ApiError> {
+    let body = if bytes.is_empty() {
+        None
+    } else {
+        Some(
+            serde_json::from_slice::<EnablePluginBody>(&bytes).map_err(|_| {
+                control_plane::errors::ControlPlaneError::InvalidInput("resource_bindings")
+            })?,
+        )
+    };
     let output = invoke_plugin_interface(
         state,
         headers,
         "http.console.plugins.enable.v1",
-        interface::PluginInterfaceInput::Enable { installation_id },
+        interface::PluginInterfaceInput::Enable {
+            installation_id,
+            body,
+        },
         true,
     )
     .await?;

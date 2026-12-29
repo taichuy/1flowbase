@@ -199,3 +199,39 @@ fn lifecycle_rejects_rights_above_export_even_if_runtime_resolution_intersects()
 fn standalone_provider_has_no_dependency_or_import_requirement() {
     validate(&provider(), &BTreeMap::new()).unwrap();
 }
+
+#[test]
+fn optional_sources_are_root_only_and_cannot_be_changed_while_active() {
+    use extension_contracts::PluginResourceSource;
+    let p = provider();
+    let mut c = consumer();
+    let sources = BTreeMap::from([(
+        "records".to_string(),
+        PluginResourceSource::External {
+            provider_installation_id: p.id,
+        },
+    )]);
+    c.metadata_json["plugin_dependencies"] = json!([]);
+    c.metadata_json["data_models"] = p.metadata_json["data_models"].clone();
+    c.metadata_json["resource_imports"][0]["mode"] = json!("optional");
+    assert!(select_sources(&mut c, true, &sources).is_err());
+    c.desired_state = domain::PluginDesiredState::Disabled;
+    assert!(select_sources(&mut c, false, &sources).is_err());
+    assert!(select_sources(
+        &mut c,
+        true,
+        &BTreeMap::from([("unknown".into(), PluginResourceSource::Local)])
+    )
+    .is_err());
+    validate(&c, &BTreeMap::new()).unwrap();
+    select_sources(&mut c, true, &sources).unwrap();
+    assert!(validate(&c, &BTreeMap::new()).is_err());
+    validate(&c, &[(p.id, p)].into()).unwrap();
+    select_sources(
+        &mut c,
+        true,
+        &BTreeMap::from([("records".into(), PluginResourceSource::Local)]),
+    )
+    .unwrap();
+    validate(&c, &BTreeMap::new()).unwrap();
+}

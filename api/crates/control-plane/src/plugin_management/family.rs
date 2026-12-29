@@ -218,6 +218,43 @@ where
         }
     }
 
+    /// A disabled installation retains the Root selection across activation retries.
+    /// No running worker can acquire a different physical owner mid-invocation.
+    pub async fn enable_plugin_with_sources(
+        &self,
+        command: EnablePluginCommand,
+        sources: BTreeMap<String, extension_contracts::PluginResourceSource>,
+    ) -> Result<domain::PluginTaskRecord> {
+        let actor = load_actor_context_for_user(&self.repository, command.actor_user_id).await?;
+        self.ensure_use_case_permission(&actor, "plugin_config.configure.all")
+            .await?;
+        let mut consumer = self
+            .repository
+            .get_installation(command.installation_id)
+            .await?
+            .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
+        self.ensure_model_provider_target(&consumer)?;
+        let expected = consumer.metadata_json.clone();
+        super::dependencies::select_sources(&mut consumer, actor.is_root, &sources)?;
+        let inventory = self
+            .repository
+            .list_installations()
+            .await?
+            .into_iter()
+            .map(|i| (i.id, i))
+            .collect();
+        super::validate_plugin_dependencies(&consumer, &inventory)?;
+        self.repository
+            .set_plugin_resource_bindings(
+                consumer.id,
+                command.actor_user_id,
+                &expected,
+                &consumer.metadata_json["resource_bindings"],
+            )
+            .await?;
+        self.enable_plugin(command).await
+    }
+
     pub async fn enable_plugin(
         &self,
         command: EnablePluginCommand,

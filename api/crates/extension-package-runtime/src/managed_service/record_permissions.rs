@@ -131,7 +131,8 @@ pub(super) fn validate_record_permissions(
             .filter(|collection| collection.collection_code == resource.collection_code)
             .collect();
         let imported = manifest.resource_imports.iter().any(|import| {
-            import.record_resources.contains(&resource.resource_code)
+            !import.is_optional()
+                && import.record_resources.contains(&resource.resource_code)
                 && import
                     .collections
                     .iter()
