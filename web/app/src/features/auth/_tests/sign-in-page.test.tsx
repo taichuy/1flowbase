@@ -522,8 +522,10 @@ describe('declarative authentication entry actions', () => {
       });
       expect(externalRedirect).not.toHaveBeenCalled();
       expect(renderedBlocks).not.toHaveBeenCalled();
-      if (mode === 'cancelled' || mode === 'failed')
+      if (mode === 'cancelled' || mode === 'failed') {
+        expect(screen.getByRole('alert')).toBeVisible();
         expect(screen.getByRole('alert')).toHaveTextContent(external.title);
+      }
       fireEvent.click(button);
       expect(externalRedirect).toHaveBeenCalledExactlyOnceWith(external.id);
       expect(screen.getByRole('status', { name: 'thinking' })).toBeVisible();
@@ -532,8 +534,10 @@ describe('declarative authentication entry actions', () => {
       expect(screen.getByRole('status', { name: 'thinking' })).toHaveClass(
         'auth-sign-in-loading-overlay'
       );
-      if (mode === 'cancelled' || mode === 'failed')
+      if (mode === 'cancelled' || mode === 'failed') {
+        expect(screen.getByRole('alert')).toBeVisible();
         expect(screen.getByRole('alert')).toHaveTextContent(external.title);
+      }
     }
   );
 
