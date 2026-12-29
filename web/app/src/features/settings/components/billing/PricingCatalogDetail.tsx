@@ -3,7 +3,8 @@ import { Segmented, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { i18nText } from '../../../../shared/i18n/text';
 import { ResizableDrawer } from '../../../../shared/ui/resizable-drawer/ResizableDrawer';
-import { metadata, type CatalogModel } from './PricingCatalogCard';
+import type { CatalogModel } from './PricingCatalogCard';
+import { meterLabels, upstreamModelMetadata } from './pricing-catalog-display';
 import {
   formatTokenUnit,
   formatUsdAmount,
@@ -14,25 +15,21 @@ import './pricing-catalog-detail.css';
 
 type Condition = CatalogModel['rules'][number];
 const meters = ['input', 'output', 'cache_hit', 'cache_write'] as const;
-function labels() {
-  return {
-    input: i18nText('settings', 'auto.billing_input_price'),
-    output: i18nText('settings', 'auto.billing_output_price'),
-    cache_hit: i18nText('settings', 'auto.billing_cache_price'),
-    cache_write: i18nText('settings', 'auto.billing_cache_write_price')
-  };
-}
 function timestamp(value?: string | null) {
   return value?.replace('T', ' ').replace(/(?:\.0+)?Z$/, ' UTC');
 }
-function kind(w: Condition['when']) {
+function ruleTitle(w: Condition['when']) {
   const parts = [
-    w.input_tokens && 'context',
-    w.cache_write_ttl_seconds && 'ttl',
-    (w.effective_from || w.effective_to) && 'date',
-    (w.weekday_mask || w.local_time_start) && 'time'
+    w.input_tokens && i18nText('settingsBilling', 'auto.context'),
+    w.cache_write_ttl_seconds && i18nText('settingsBilling', 'auto.cache_ttl'),
+    (w.effective_from || w.effective_to) &&
+      i18nText('settingsBilling', 'auto.date_range'),
+    (w.weekday_mask || w.local_time_start) &&
+      i18nText('settingsBilling', 'auto.time_window')
   ].filter(Boolean);
-  return parts.length === 1 ? parts[0] : 'combined';
+  return parts.length === 1
+    ? parts[0]
+    : i18nText('settingsBilling', 'auto.combined');
 }
 function conditionLabel(w: Condition['when']) {
   const time = (v?: string) => v?.replace(/^(\d\d:\d\d):00$/, '$1');
@@ -62,7 +59,7 @@ function Prices({
   row: CatalogModel;
   overrides: Condition['overrides'];
 }) {
-  const names = labels();
+  const names = meterLabels();
   return (
     <dl className="price-detail__changes">
       {meters.map((m) => {
@@ -86,32 +83,35 @@ function Prices({
   );
 }
 function Rules({ row }: { row: CatalogModel }) {
-  const titles: Record<string, string> = {
-    time: i18nText('settingsBilling', 'auto.time_window'),
-    context: i18nText('settingsBilling', 'auto.context'),
-    ttl: i18nText('settingsBilling', 'auto.cache_ttl'),
-    combined: i18nText('settingsBilling', 'auto.combined'),
-    date: i18nText('settingsBilling', 'auto.date_range')
-  };
+  // Conditional rules have no ID and identical overrides can recur in order.
+  const occurrences = new Map<string, number>();
   return (
     <section className="price-detail__rules">
       <p>{i18nText('settingsBilling', 'auto.overrides_hint')}</p>
-      {row.rules.map(({ when, overrides }, index) => (
-        <div className="price-detail__rule" key={index}>
-          <div className="price-detail__when">
-            <b>
-              {index + 1}. {titles[String(kind(when))]}
-            </b>
-            {conditionLabel(when)}
+      {row.rules.map((rule, index) => {
+        const signature = JSON.stringify(rule);
+        const occurrence = (occurrences.get(signature) ?? 0) + 1;
+        occurrences.set(signature, occurrence);
+        return (
+          <div
+            className="price-detail__rule"
+            key={`${signature}:${occurrence}`}
+          >
+            <div className="price-detail__when">
+              <b>
+                {index + 1}. {ruleTitle(rule.when)}
+              </b>
+              {conditionLabel(rule.when)}
+            </div>
+            <Prices row={row} overrides={rule.overrides} />
           </div>
-          <Prices row={row} overrides={overrides} />
-        </div>
-      ))}
+        );
+      })}
     </section>
   );
 }
 function ModelInfo({ row }: { row: CatalogModel }) {
-  const info = metadata(row);
+  const info = upstreamModelMetadata(row.extensions);
   return (
     <dl className="price-detail__info">
       {[
@@ -166,7 +166,10 @@ function Content({ row }: { row: CatalogModel }) {
           {row.provider_code.slice(0, 2).toUpperCase()}
         </span>
         <div>
-          <h2>{metadata(row).name || row.upstream_model_id}</h2>
+          <h2>
+            {upstreamModelMetadata(row.extensions).name ||
+              row.upstream_model_id}
+          </h2>
           <div className="price-detail__byline">
             {row.provider_code}
             <span>{i18nText('settingsBilling', 'auto.metered')}</span>
@@ -203,7 +206,7 @@ function Content({ row }: { row: CatalogModel }) {
       ) : tab === 'rules' ? (
         <Rules row={row} />
       ) : (
-        <PricingTrend row={row} names={labels()} />
+        <PricingTrend row={row} names={meterLabels()} />
       )}
     </div>
   );

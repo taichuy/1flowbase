@@ -3,33 +3,13 @@ import { useTranslation } from 'react-i18next';
 import RightOutlined from '@ant-design/icons/es/icons/RightOutlined';
 import { i18nText } from '../../../../shared/i18n/text';
 import type { SettingsPricingCatalog } from '../../api/billing';
+import { meterLabels, upstreamModelMetadata } from './pricing-catalog-display';
 import { formatPricingRate } from './pricing-rate-display';
 
 export type CatalogModel = SettingsPricingCatalog['items'][number];
 
-export function metadata(row: CatalogModel) {
-  const value = row.extensions.upstream_model;
-  const fields =
-    value && typeof value === 'object'
-      ? (value as Record<string, unknown>)
-      : {};
-  const text = (key: string) =>
-    typeof fields[key] === 'string' ? fields[key] : undefined;
-  return {
-    name: text('name'),
-    canonical_model_id: text('canonical_model_id'),
-    release_date: text('release_date'),
-    last_updated: text('last_updated')
-  };
-}
-
 function Rates({ row }: { row: CatalogModel }) {
-  const labels = {
-    input: i18nText('settings', 'auto.billing_input_price'),
-    output: i18nText('settings', 'auto.billing_output_price'),
-    cache_hit: i18nText('settings', 'auto.billing_cache_price'),
-    cache_write: i18nText('settings', 'auto.billing_cache_write_price')
-  };
+  const labels = meterLabels();
   return (
     <span className="pricing-shelf__rates">
       {(['input', 'output', 'cache_hit', 'cache_write'] as const).map(
@@ -56,7 +36,7 @@ export const PricingCatalogCard = memo(function PricingCatalogCard({
   onOpen: (model: CatalogModel) => void;
 }) {
   useTranslation(['settings', 'settingsBilling']);
-  const info = metadata(row);
+  const info = upstreamModelMetadata(row.extensions);
   return (
     <button
       type="button"

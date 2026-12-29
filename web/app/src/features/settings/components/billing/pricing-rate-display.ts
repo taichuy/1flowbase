@@ -1,4 +1,7 @@
-import { getCurrentIntlLocale } from '../../../../shared/i18n/format';
+import {
+  formatDate,
+  getCurrentIntlLocale
+} from '../../../../shared/i18n/format';
 import { i18nText } from '../../../../shared/i18n/text';
 
 export function formatTokenUnit(value: number) {
@@ -31,21 +34,24 @@ export function formatPricingRate(price: string, tokenUnit: number) {
   return `${formatTokenUnit(tokenUnit)} / ${formatUsdAmount(price)}$`;
 }
 
+const monday = Date.UTC(2024, 0, 1);
+const weekdayNames = new Map<string, string[]>();
+
 export function formatWeekdayMask(weekdayMask: number) {
   if (weekdayMask === 0b111_1111) {
     return i18nText('settings', 'auto.billing_every_day');
   }
 
-  const weekdayFormatter = new Intl.DateTimeFormat(getCurrentIntlLocale(), {
-    weekday: 'short',
-    timeZone: 'UTC'
-  });
-  const monday = Date.UTC(2024, 0, 1);
-  const weekdays = Array.from({ length: 7 }, (_, index) => index)
-    .filter((index) => (weekdayMask & (1 << index)) !== 0)
-    .map((index) =>
-      weekdayFormatter.format(new Date(monday + index * 86_400_000))
+  const locale = getCurrentIntlLocale();
+  let names = weekdayNames.get(locale);
+  if (!names) {
+    names = Array.from({ length: 7 }, (_, index) =>
+      formatDate(new Date(monday + index * 86_400_000), {
+        weekday: 'short',
+        timeZone: 'UTC'
+      })
     );
-
-  return weekdays.join(', ');
+    weekdayNames.set(locale, names);
+  }
+  return names.filter((_, index) => weekdayMask & (1 << index)).join(', ');
 }
