@@ -20,6 +20,38 @@ import { ApiClientError } from '@1flowbase/api-client';
 describe('SettingsExtensionCenterSection', () => {
   setupExtensionCenterFixture();
 
+  test.each([
+    ['process_hardened', '节点进程加固'],
+    ['portable_env_only', '节点仅环境隔离'],
+    [null, null]
+  ] as const)(
+    'shows the observed worker launch mode %s separately from runtime status',
+    async (mode, label) => {
+      extensionsApi.fetchSettingsInstalledExtensions.mockResolvedValueOnce({
+        limit: 20,
+        total_entries: 1,
+        next_cursor: null,
+        entries: [
+          { ...installedEntry, runtime_status: 'active', os_isolation_mode: mode }
+        ]
+      });
+      await renderSection();
+      const row = await screen.findByRole('article', { name: /openai/ });
+      expect(within(row).getByTestId('plugin-runtime-status')).toHaveAttribute(
+        'data-runtime-status',
+        'active'
+      );
+      if (label) {
+        expect(within(row).getByText(label)).toBeVisible();
+        await click(within(row).getByRole('button', { name: '查看' }));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText(label)).toBeVisible();
+      } else {
+        expect(within(row).queryByText(/节点进程加固|节点仅环境隔离/)).toBeNull();
+      }
+    }
+  );
+
   test('publisher_cutover shows the dedicated artifact download failure message', async () => {
     extensionsApi.fetchSettingsExtensionCatalog.mockResolvedValue({
       category: 'runtime-extensions',

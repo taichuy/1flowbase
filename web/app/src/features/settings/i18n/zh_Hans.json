@@ -1243,6 +1243,8 @@
     "column_action": "操作"
   },
   "extension_market": {
+    "worker_process_hardened": "节点进程加固",
+    "worker_portable_env_only": "节点仅环境隔离",
     "runtime_extensions": "运行时扩展",
     "host_extensions": "宿主扩展",
     "capability_plugins": "能力插件",

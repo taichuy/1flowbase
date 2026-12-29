@@ -380,6 +380,7 @@ fn to_local_inventory_family(
     installed_versions: Vec<domain::ExtensionInstallationRecord>,
 ) -> Result<LocalExtensionInventoryEntryResponse, ApiError> {
     Ok(LocalExtensionInventoryEntryResponse {
+        os_isolation_mode: None,
         artifact_status: None,
         last_error: None,
         quarantine_reason_code: None,
@@ -433,6 +434,26 @@ fn to_local_inventory_entry(
     to_local_inventory_family(entry.clone(), vec![entry])
 }
 
+// The snapshot belongs to the local worker host, not to an installed version.
+// Never attach it to native in-process extensions, client collectors or resources.
+fn uses_worker_host(record: &domain::ExtensionInstallationRecord) -> bool {
+    is_runtime_uninstall_category(record.identity.category)
+        && !domain::is_client_collector_receipt(&record.receipt)
+}
+
+async fn worker_isolation_mode(
+    deps: &ExtensionCenterDependencies,
+) -> Option<runtime_core::runtime_backend::OsIsolationMode> {
+    match deps.provider_runtime.runtime_backend().snapshot().await {
+        Ok(snapshot) => Some(snapshot.os_isolation_mode),
+        Err(error) => {
+            // An observation failure must not turn a committed install into a failed request.
+            tracing::warn!(%error, "worker isolation snapshot unavailable");
+            None
+        }
+    }
+}
+
 /// Mutation responses must project committed node state, not the pre-switch install receipt.
 async fn committed_inventory_entry(
     deps: &ExtensionCenterDependencies,
@@ -441,9 +462,10 @@ async fn committed_inventory_entry(
     use control_plane::ports::PluginRepository;
     let id = record.id;
     let category = record.identity.category;
-    let node_plugin = (is_runtime_uninstall_category(category)
-        || category == domain::ExtensionCategory::HostExtensions)
-        && !domain::is_client_collector_receipt(&record.receipt);
+    let worker = uses_worker_host(&record);
+    let node_plugin = worker
+        || (category == domain::ExtensionCategory::HostExtensions
+            && !domain::is_client_collector_receipt(&record.receipt));
     let mut response = to_local_inventory_entry(record)?;
     if node_plugin {
         if let Some(plugin) = deps.store.get_installation(id).await? {
@@ -468,6 +490,9 @@ async fn committed_inventory_entry(
                 );
             }
             project_current_state(&mut response);
+            if worker && response.runtime_status.is_some() {
+                response.os_isolation_mode = worker_isolation_mode(deps).await;
+            }
         }
     }
     Ok(response)

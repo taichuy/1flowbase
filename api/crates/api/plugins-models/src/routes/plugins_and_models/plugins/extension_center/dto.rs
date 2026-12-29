@@ -74,6 +74,10 @@ pub struct LocalExtensionInstalledVersionResponse {
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct LocalExtensionInventoryEntryResponse {
+    /// Local worker launch policy, not a sandbox attestation for this installation.
+    /// Null for non-worker entries or if the runtime observation is unavailable.
+    #[schema(value_type = Option<String>)]
+    pub os_isolation_mode: Option<runtime_core::runtime_backend::OsIsolationMode>,
     pub artifact_status: Option<String>,
     pub last_error: Option<String>,
     pub quarantine_reason_code: Option<String>,

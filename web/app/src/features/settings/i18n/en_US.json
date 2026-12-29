@@ -1243,6 +1243,8 @@
     "column_action": "Action"
   },
   "extension_market": {
+    "worker_process_hardened": "Node: process hardening",
+    "worker_portable_env_only": "Node: environment only",
     "runtime_extensions": "Runtime extensions",
     "host_extensions": "Host extensions",
     "capability_plugins": "Capability plugins",

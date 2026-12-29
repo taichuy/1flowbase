@@ -188,6 +188,22 @@ function ExtensionCardPrimaryControl({
   );
 }
 
+export function WorkerIsolationStatus({
+  row
+}: {
+  row: SettingsInstalledExtension;
+}) {
+  const { t } = useTranslation('settings');
+  if (row.status === 'uninstalled') return null;
+  const label =
+    row.os_isolation_mode === 'process_hardened'
+      ? t('extension_market.worker_process_hardened')
+      : row.os_isolation_mode === 'portable_env_only'
+        ? t('extension_market.worker_portable_env_only')
+        : null;
+  return label ? <span className="ext-card__status">{label}</span> : null;
+}
+
 function ExtensionCardRuntimeStatus({ row }: { row: ExtensionRow }) {
   const { t } = useTranslation('settings');
 
@@ -590,7 +606,10 @@ export function ExtensionCard({
           {activity ? (
             <ExtensionProgress kind={activity} />
           ) : (
-            <ExtensionCardRuntimeStatus row={row} />
+            <>
+              <ExtensionCardRuntimeStatus row={row} />
+              {isInstalledRow(row) && <WorkerIsolationStatus row={row} />}
+            </>
           )}
         </div>
 

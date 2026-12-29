@@ -271,6 +271,11 @@ async fn managed_runtime_catalog_install_succeeds_and_is_idempotent() {
         .unwrap();
     assert_eq!(installation["desired_state"], "active_requested");
     assert_eq!(installation["runtime_status"], "active");
+    let snapshot = runtime.services.runtime_backend().snapshot().await.unwrap();
+    let mode = serde_json::to_value(snapshot.os_isolation_mode).unwrap();
+    assert_eq!(installation["os_isolation_mode"], mode);
+    assert_eq!(first["data"]["installation"]["os_isolation_mode"], mode);
+    assert!(installation.get("os_isolation_capabilities").is_none());
     assert_eq!(installation["availability_status"], "available");
     let response = app
         .clone()
