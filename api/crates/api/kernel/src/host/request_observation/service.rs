@@ -210,10 +210,18 @@ async fn refresh(host: &ApiState, shared: &Shared) -> Result<()> {
 }
 
 async fn watch(state: &Weak<ApiState>, shared: &Weak<Shared>) -> Result<()> {
-    let Some(pool) = state.upgrade().map(|h| h.store.pool().clone()) else {
+    let Some(options) = state
+        .upgrade()
+        .map(|h| (*h.store.pool().connect_options()).clone())
+    else {
         return Ok(());
     };
-    let mut listener = sqlx::postgres::PgListener::connect_with(&pool).await?;
+    // Keep LISTEN on its own single-connection pool so it never starves a small request pool.
+    let listener_pool = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(1)
+        .connect_with(options)
+        .await?;
+    let mut listener = sqlx::postgres::PgListener::connect_with(&listener_pool).await?;
     // LISTEN before loading the snapshot: a concurrent commit is either visible or queued.
     listener.listen("protocol_tap_policy").await?;
     loop {

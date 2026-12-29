@@ -97,6 +97,7 @@ struct Shared {
     sensitive: HashSet<String>,
     targets: std::collections::HashMap<String, uuid::Uuid>,
     lost: AtomicU64,
+    listener_guard: std::sync::OnceLock<AbortOnDrop>,
 }
 impl Shared {
     fn publish(&self, next: CompiledTapPredicate) {
@@ -108,6 +109,13 @@ impl Shared {
         }
     }
 }
+struct AbortOnDrop(tokio::task::JoinHandle<()>);
+impl Drop for AbortOnDrop {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
 #[derive(Clone)]
 pub struct Observer {
     shared: Arc<Shared>,
@@ -174,7 +182,9 @@ pub fn attach(router: axum::Router, state: &Arc<ApiState>) -> axum::Router {
         let weak = Arc::downgrade(state);
         state.infrastructure.protocol_tap.bind(weak.clone());
         runtime.spawn(sink::run(weak.clone(), shared.clone(), recv));
-        runtime.spawn(service::listen(weak, Arc::downgrade(&shared)));
+        let _ = shared.listener_guard.set(AbortOnDrop(
+            runtime.spawn(service::listen(weak, Arc::downgrade(&shared))),
+        ));
         Observer { shared, send }
     });
     router.layer(axum::middleware::from_fn_with_state(
