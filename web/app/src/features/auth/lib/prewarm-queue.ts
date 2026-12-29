@@ -1,9 +1,32 @@
+import authenticatedRuntimeUrl from 'virtual:1flowbase-authenticated-preload';
 import type { RuntimeConcurrencyProfile } from '../../../shared/utils/runtime-concurrency-profile';
 import { canPrefetchPublicAuth } from './public-auth-loading';
-import {
-  createLowPriorityPreload,
-  hasModulePreload
-} from './preload-link';
+import { createLowPriorityPreload, hasModulePreload } from './preload-link';
+
+export function preloadAuthenticatedRuntime(
+  isActive: () => boolean,
+  pendingDeltaLinks: Set<HTMLLinkElement>,
+  profile: RuntimeConcurrencyProfile
+): void {
+  const link = createLowPriorityPreload(authenticatedRuntimeUrl);
+  if (hasModulePreload(link.href)) return;
+  link.addEventListener(
+    'load',
+    () => {
+      performance.mark?.('anonymous:authenticated-prewarm-end');
+      if (isActive())
+        streamTransitionDeltaPreloads(isActive, pendingDeltaLinks, profile);
+    },
+    { once: true }
+  );
+  link.addEventListener(
+    'error',
+    () => performance.mark?.('anonymous:authenticated-prewarm-failed'),
+    { once: true }
+  );
+  performance.mark?.('anonymous:authenticated-prewarm-start');
+  document.head.append(link);
+}
 
 function prioritizeActiveLocaleInQueue(queue: readonly string[]): string[] {
   const docLang = document.documentElement.lang;
@@ -25,7 +48,7 @@ function prioritizeActiveLocaleInQueue(queue: readonly string[]): string[] {
   return primary.concat(tail);
 }
 
-export function streamTransitionDeltaPreloads(
+function streamTransitionDeltaPreloads(
   isActive: () => boolean,
   pendingDeltaLinks: Set<HTMLLinkElement>,
   profile: RuntimeConcurrencyProfile

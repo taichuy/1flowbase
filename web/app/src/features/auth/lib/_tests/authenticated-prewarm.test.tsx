@@ -59,8 +59,12 @@ const request = vi.fn((callback: IdleRequestCallback) => {
 const cancel = vi.fn();
 const mark = vi.fn();
 const originalMark = Object.getOwnPropertyDescriptor(performance, 'mark');
-const runIdle = () =>
-  act(async () => idle({ didTimeout: false, timeRemaining: () => 50 }));
+const runIdle = (duringImport?: () => void) =>
+  act(async () => {
+    idle({ didTimeout: false, timeRemaining: () => 50 });
+    duringImport?.();
+    await vi.dynamicImportSettled();
+  });
 beforeEach(() => {
   request.mockClear();
   cancel.mockClear();
@@ -151,6 +155,15 @@ test('connection is rechecked at idle, and a missing idle API never falls back t
   } finally {
     timeout.mockRestore();
   }
+});
+test('submit during the idle queue import prevents a late authenticated preload', async () => {
+  const view = render(<Host ready />);
+  await runIdle(() => fireEvent.submit(view.container.querySelector('form')!));
+  expect(preloads()).toHaveLength(0);
+  expect(mark).not.toHaveBeenCalledWith(
+    'anonymous:authenticated-prewarm-start'
+  );
+  expect(imported).not.toHaveBeenCalled();
 });
 test('idle modulepreloads the authenticated URL at low priority without evaluating the runtime', async () => {
   render(<Host ready />);
