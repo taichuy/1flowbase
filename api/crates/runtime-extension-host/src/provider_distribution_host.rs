@@ -1,7 +1,4 @@
-use std::{
-    collections::{BTreeSet, HashMap},
-    sync::Arc,
-};
+use std::{collections::HashMap, sync::Arc};
 
 use extension_contracts::{
     PluginDataBinding, PluginDataPermission, PluginDataPort, PluginStorageBinding,
@@ -144,6 +141,23 @@ fn distribution_host_calls(
     {
         return Ok(None);
     }
+    // PackageLoader validates that the distribution slot has exactly one rule.
+    let rule = &manifest.provider_distribution_rules[0];
+    if rule.rule_id != invocation.rule_id || rule.rule_version != invocation.rule_version {
+        return Err(PluginFrameworkError::invalid_provider_package(
+            "distribution invocation does not match the loaded rule",
+        ));
+    }
+    let permissions: std::collections::BTreeSet<_> = [
+        ("plugin_data.read", PluginDataPermission::Read),
+        ("plugin_data.write", PluginDataPermission::Write),
+    ]
+    .into_iter()
+    .filter_map(|(name, grant)| rule.required_permissions.contains(name).then_some(grant))
+    .collect();
+    if permissions.is_empty() {
+        return Ok(None);
+    }
     if manifest.data_models.len() != 1
         || manifest.data_models[0].storage_binding != PluginStorageBinding::Main
     {
@@ -163,7 +177,7 @@ fn distribution_host_calls(
             workspace_id: principal.workspace_id,
             actor_id: principal.actor_id,
             provider_instance_id: invocation.routing_policy_id.clone(),
-            permissions: BTreeSet::from([PluginDataPermission::Read, PluginDataPermission::Write]),
+            permissions,
             deadline_unix_ms: principal.deadline_unix_ms,
         },
         plugin_data,
@@ -178,3 +192,7 @@ fn distribution_host_calls(
         plugin_ephemeral: None,
     }))
 }
+
+#[cfg(test)]
+#[path = "_tests/distribution/mod.rs"]
+mod tests;
