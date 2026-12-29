@@ -9,8 +9,12 @@ use uuid::Uuid;
 #[path = "_tests/remote_reader.rs"]
 mod tests;
 
-// The official feed publishes first-party pages. Custom feeds own their scope.
-const COMMUNITY_INDEX: &str = "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/index.json";
+#[derive(Debug, Clone)]
+pub struct PricingCatalogSource {
+    pub index_url: String,
+    pub native_only: bool,
+}
+
 // Match the official plugin repository's scripts/model-pricing/sync.mjs PROVIDERS.
 // None checks shard eligibility; a concrete ID must also belong to the vendor's family.
 fn native_target(code: &str, model: Option<&str>) -> bool {
@@ -121,7 +125,7 @@ struct SearchPageReference {
 // Own only the small index and a shared HTTP client, never the complete rule catalog.
 pub struct RemotePricingCatalogReader {
     client: reqwest::Client,
-    index_url: String,
+    source: PricingCatalogSource,
     index: Index,
 }
 
@@ -138,7 +142,11 @@ fn verify_checksum(bytes: &[u8], expected: &str, error: &'static str) -> Result<
 }
 
 impl RemotePricingCatalogReader {
-    pub async fn open(client: &reqwest::Client, index_url: &str) -> Result<Self, ApiError> {
+    pub async fn open(
+        client: &reqwest::Client,
+        source: &PricingCatalogSource,
+    ) -> Result<Self, ApiError> {
+        let index_url = &source.index_url;
         let bytes = fetch_document(client, index_url, 512 * 1024).await?;
         let index: Index = serde_json::from_slice(&bytes)?;
         if index.schema_version != "1flowbase.model-pricing-index/v2"
@@ -200,13 +208,13 @@ impl RemotePricingCatalogReader {
         }
         Ok(Self {
             client: client.clone(),
-            index_url: index_url.to_owned(),
+            source: source.clone(),
             index,
         })
     }
 
     pub fn native_only(&self) -> bool {
-        self.index_url == COMMUNITY_INDEX
+        self.source.native_only
     }
 
     pub async fn sync_pages(
@@ -347,6 +355,7 @@ impl RemotePricingCatalogReader {
                 .as_ref()
                 .ok_or_else(|| invalid("pricing_catalog_search_index"))?;
             let prefix = self
+                .source
                 .index_url
                 .strip_suffix("index.json")
                 .ok_or_else(|| invalid("pricing_catalog_index_url"))?;

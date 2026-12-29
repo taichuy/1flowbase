@@ -100,7 +100,10 @@ async fn native_plan_skips_unrelated_shards_installed_pages_and_mixed_resellers(
     })).unwrap();
     let reader = RemotePricingCatalogReader {
         client: reqwest::Client::builder().no_proxy().build().unwrap(),
-        index_url: COMMUNITY_INDEX.into(),
+        source: PricingCatalogSource {
+            index_url: "https://mirror.invalid/index.json".into(),
+            native_only: true,
+        },
         index,
     };
     assert_eq!(reader.count(None, None).await.unwrap(), 2);
@@ -162,7 +165,10 @@ async fn native_browse_uses_only_the_requested_page_and_index_total() {
     })).unwrap();
     let reader = RemotePricingCatalogReader {
         client: reqwest::Client::builder().no_proxy().build().unwrap(),
-        index_url: COMMUNITY_INDEX.into(),
+        source: PricingCatalogSource {
+            index_url: "https://mirror.invalid/index.json".into(),
+            native_only: true,
+        },
         index,
     };
     assert_eq!(reader.count(None, None).await.unwrap(), 21);

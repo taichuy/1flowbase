@@ -69,7 +69,7 @@ pub struct ApiConfig {
     pub official_plugin_github_proxy_url: Option<String>,
     pub official_plugin_signature_required: bool,
     pub official_plugin_trusted_public_keys_json: String,
-    pub official_model_pricing_catalog_index_url: String,
+    pub official_model_pricing_catalog: crate::model_pricing_catalog::PricingCatalogSource,
     pub model_pricing_bootstrap_root: String,
     pub model_billing_require_provider_usage: bool,
     /// Physical worker keep-warm period, after all running/physical owners release.
@@ -223,14 +223,16 @@ impl ApiConfig {
             .get("API_OFFICIAL_PLUGIN_REPOSITORY")
             .cloned()
             .unwrap_or_else(|| "taichuy/1flowbase-official-plugins".to_string());
-        let official_model_pricing_catalog_index_url = map
-            .get("API_OFFICIAL_MODEL_PRICING_CATALOG_INDEX_URL")
-            .cloned()
-            .unwrap_or_else(|| {
+        let custom_index = map.get("API_OFFICIAL_MODEL_PRICING_CATALOG_INDEX_URL");
+        let native_flag = "API_OFFICIAL_MODEL_PRICING_CATALOG_NATIVE_ONLY";
+        let official_model_pricing_catalog = crate::model_pricing_catalog::PricingCatalogSource {
+            native_only: parse_bool_flag(native_flag, map.get(native_flag), custom_index.is_none())?,
+            index_url: custom_index.cloned().unwrap_or_else(|| {
                 format!(
                     "https://raw.githubusercontent.com/{official_plugin_repository}/main/model-pricing/catalog/v1/index.json"
                 )
-            });
+            }),
+        };
         let model_pricing_bootstrap_root = map
             .get("API_MODEL_PRICING_BOOTSTRAP_ROOT")
             .cloned()
@@ -396,7 +398,7 @@ impl ApiConfig {
             official_plugin_github_proxy_url,
             official_plugin_signature_required,
             official_plugin_trusted_public_keys_json,
-            official_model_pricing_catalog_index_url,
+            official_model_pricing_catalog,
             model_pricing_bootstrap_root,
             model_billing_require_provider_usage: parse_bool_flag(
                 "API_MODEL_BILLING_REQUIRE_PROVIDER_USAGE",
