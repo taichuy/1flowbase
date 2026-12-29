@@ -51,6 +51,12 @@ function scenario(cell, model, session, step, first) {
       body.input = [{ ...user, id: `msg_${session}`, type: 'message' }, answer,
         { type: 'function_call', call_id: tool.id, id: `fc_${session}`, ...fn },
         { type: 'function_call_output', id: `fco_${session}`, call_id: tool.id, output: tool.output }, next];
+      // Only target protocols with in-band instruction roles can preserve this event.
+      if (native || ['deepseek', 'openai_compatible', 'aliyun_bailian'].includes(code)) {
+        c.instruction = `<command_sessions>running ${session}</command_sessions>`;
+        body.input.splice(-1, 0, { type: 'message', role: 'developer',
+          content: [{ type: 'input_text', text: c.instruction }] });
+      }
     }
   }
   return c;

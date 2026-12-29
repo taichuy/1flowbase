@@ -428,7 +428,7 @@ fn semantic_message_validator_does_not_bypass_unknown_or_invalid_delivery_fields
         message[field] = value;
         let body = message_request(message);
         let mut report = TranslationReportBuilder::new(TranslationProtocol::OpenAiResponses);
-        validate_responses_input(&body["input"], false, &mut report)
+        validate_responses_input(&body["input"], false, 0, &mut report)
             .expect_err("delivery metadata is not a general unknown-field exemption");
         report.ensure_consistent().expect("valid receipt");
     }
@@ -508,11 +508,12 @@ fn codex_inline_input_ids_do_not_require_provider_storage() {
             with_id.request.metadata.responses_transport_requirement(),
             ResponsesTransportRequirement::SemanticCompatible
         );
-        assert!(with_id
-            .request
-            .metadata
-            .take_provider_transport_payload()
-            .is_none());
+        let transport = with_id.request.metadata.take_provider_transport_payload();
+        if role == "user" {
+            assert!(transport.is_none());
+        } else {
+            assert!(transport.unwrap().is_preferred());
+        }
         assert!(with_id
             .report
             .has_decision("$.input[1].id", TranslationDecisionKind::Dropped));
@@ -614,5 +615,38 @@ fn codex_tool_output_delivery_id_preserves_inline_result_during_compaction() {
             .unwrap()
             .extend(extra.as_object().unwrap().clone());
         assert_native_replay(native);
+    }
+}
+
+#[test]
+fn ordered_instruction_replay_matches_verified_suffix_and_keeps_prefix() {
+    for role in ["system", "developer"] {
+        let instruction = json!({"type":"message","role":role,"content":[
+            {"type":"input_text","text":"<command_sessions>running 52416</command_sessions>"}
+        ]});
+        let output = json!({"type":"function_call_output","call_id":"c","output":"running"});
+        let suffix = vec![output.clone(), instruction.clone()];
+        let body = json!({"model":"fixture","store":false,"input":[
+            {"role":"developer","content":"stable"},
+            {"role":"user","content":"run"},
+            {"type":"function_call","call_id":"c","name":"shell","arguments":"{}"},
+            output, instruction
+        ]});
+        let mut translated = translate_response_request(body.clone()).unwrap();
+        let request = &mut translated.request;
+        let (system, history) =
+            crate::application_public_api::native::split_system_context_from_history(request)
+                .unwrap();
+        assert_eq!(
+            system,
+            vec![extension_contracts::provider_contract::NativePromptBlock::text("stable")]
+        );
+        let delta = continuation_messages(&suffix).unwrap();
+        assert_eq!(&history[2..], delta.as_slice());
+        assert_eq!(history[3]["role"], "system");
+        assert_eq!(history[3]["__ordered_instruction"], true);
+        let transport = request.metadata.take_provider_transport_payload().unwrap();
+        assert!(transport.is_preferred());
+        assert_eq!(transport.wire_body(), &body);
     }
 }

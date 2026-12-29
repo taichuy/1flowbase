@@ -59,6 +59,12 @@ async function startMock(stats) {
         ...(finish_reason && { usage: { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30 } }),
       })}\n\n`;
       res.writeHead(200, { 'content-type': 'text/event-stream' });
+      if (slot.call) {
+        res.write(chunk({ role: 'assistant', tool_calls: [{ index: 0, type: 'function',
+          id: slot.call.id, function: slot.call.fn }] }));
+        res.end(chunk({}, 'tool_calls') + 'data: [DONE]\n\n');
+        return;
+      }
       res.write(chunk({ role: 'assistant', content: slot.answer.slice(0, 4) }));
       res.end(chunk({ content: slot.answer.slice(4) }) + chunk({}, 'stop') + 'data: [DONE]\n\n');
     } catch {
@@ -71,7 +77,7 @@ async function startMock(stats) {
   return {
     baseUrl: `http://127.0.0.1:${server.address().port}`,
     async turn(c, gateway, model) {
-      active = { count: 0, answer: `ack-${randomUUID()}` };
+      active = { count: 0, call: !c.resume && c.toolRound, answer: `ack-${randomUUID()}` };
       let stage = 'gateway transport';
       try {
         const events = await send(c, gateway);
@@ -80,7 +86,13 @@ async function startMock(stats) {
         stage = 'provider projection';
         checkWire(c, active.wire, model);
         stage = 'client response';
-        checkReply(c, events, active.answer);
+        checkReply(c, events, active.call ? '' : active.answer);
+        if (active.call) {
+          const { id, output } = events.at(-1).response;
+          const calls = output.filter(item => item.type === 'function_call');
+          if (calls.length !== 1 || calls[0].call_id !== active.call.id) throw new Error('tool identity');
+          return { id, output, call: calls[0] };
+        }
         if (c.session) return { id: events.at(-1).response.id, answer: active.answer };
       } catch (error) {
         // Never persist headers, response bodies, service errors or session credentials.

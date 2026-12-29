@@ -432,6 +432,11 @@ fn translate_indexed_response_request(
             operation,
             domain::AiNativeOperation::Generate(domain::AiNativeGenerateProfile::LocalSummary)
         );
+    let prefix_len = if previous_response.is_some() {
+        0
+    } else {
+        super::instruction_prefix_len(input)
+    };
     let input_mapping = if is_v2_compaction {
         validate_responses_compaction_v2_input(input, &mut report)?;
         responses_compaction_v2_input_to_run_input()
@@ -441,11 +446,11 @@ fn translate_indexed_response_request(
         if uses_opaque_local_summary {
             responses_opaque_input_to_run_input()
         } else {
-            responses_native_input_to_run_input(input)
+            responses_native_input_to_run_input(input, prefix_len)
         }
     } else {
-        validate_responses_input(input, is_v2_compaction, &mut report)?;
-        responses_input_to_native_run_input(input, is_v2_compaction)
+        validate_responses_input(input, is_v2_compaction, prefix_len, &mut report)?;
+        responses_input_to_native_run_input(input, prefix_len, is_v2_compaction)
             .map_err(|error| error.with_report(report.clone()))?
     };
     let query = input_mapping.query;
@@ -592,7 +597,11 @@ fn translate_indexed_response_request(
         &mut report,
     )?;
     let prefers_native_transport = !uses_native_transport
-        && (object.contains_key("text")
+        && ((previous_response.is_none()
+            && history
+                .iter()
+                .any(|message| message["__ordered_instruction"] == true))
+            || object.contains_key("text")
             || input
                 .as_array()
                 .is_some_and(|items| items.iter().any(super::is_standalone_function_output)));

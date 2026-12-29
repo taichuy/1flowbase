@@ -164,3 +164,19 @@ test('Responses sockets reject HTTP-only options even when false', () => {
     }
   }
 });
+
+test('Responses replay keeps mid-turn instructions exactly once immediately after the receipt', () => {
+  const { cells, scenario } = require('../matrix.cjs');
+  const cell = cells.find(c => c.name === 'openai:responses');
+  const replay = scenario(cell, base.model, 'sample', 2, { reply: 'answer' });
+  const input = replay.body.input;
+  assert.equal(input.at(-2).role, 'developer');
+  const request = { ...base, ...replay, model: base.model, url: '/v1/responses' };
+  serveWire(request);
+  const update = input.at(-2);
+  for (const changed of [input.filter(x => x !== update),
+    [update, ...input.filter(x => x !== update)], [update, ...input],
+    input.map(x => x === update ? { ...x, role: 'user' } : x)]) {
+    reject({ ...request, body: { ...replay.body, input: changed } });
+  }
+});

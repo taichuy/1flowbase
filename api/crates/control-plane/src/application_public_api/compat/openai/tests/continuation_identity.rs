@@ -866,6 +866,25 @@ fn semantic_cursor_extends_compact_predecessor_without_transcript_materializatio
     assert_eq!(expected["version"], 3);
     assert_eq!(expected["item_count"], 2);
     assert_eq!(expected["digest"].as_str().unwrap().len(), 64);
+    // The first item of a delta still follows the predecessor, even if it
+    // is an instruction and there are no pending tools.
+    let mut updated = delta.clone();
+    updated["input"]
+        .as_array_mut()
+        .unwrap()
+        .insert(0, json!({"role":"developer","content":"new session state"}));
+    let mut resumed = translate_response_request_with_context_and_previous(
+        updated,
+        OpenAiResponsesRequestContext::responses(),
+        Some(previous.clone()),
+    )
+    .unwrap()
+    .request;
+    assert!(resumed.system.is_empty());
+    assert_eq!(resumed.history[0]["content"], "prior answer");
+    assert_eq!(resumed.history[1]["__ordered_instruction"], true);
+    assert_eq!(resumed.query, "second");
+    assert!(resumed.metadata.take_provider_transport_payload().is_none());
     let mut invalid = previous;
     invalid.history.as_mut().unwrap().version = 2;
     assert!(translate_response_request_with_context_and_previous(

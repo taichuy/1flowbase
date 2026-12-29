@@ -229,6 +229,11 @@ pub(crate) fn split_system_context_from_history(
         let content_value = message
             .get("content")
             .ok_or(NativeInputMappingError::InvalidPromptContext)?;
+        if role == "system" && message.get("__ordered_instruction") == Some(&Value::Bool(true)) {
+            // Host-only marker. NativeHistoryEntry rejects unknown client fields.
+            history.push(message.clone());
+            continue;
+        }
         if role == "system" {
             system_blocks.extend(native_system_content_blocks(content_value)?);
             continue;
