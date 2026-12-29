@@ -91,10 +91,7 @@ async fn agent_log_instructions_project_masked_facts_through_selected_turn() {
     };
     assert_eq!(
         json!(messages(first)),
-        json!([
-            ["system", "base"],
-            ["user", "project\nhuman"]
-        ])
+        json!([["system", "base"], ["user", "project\nhuman"]])
     );
     assert_eq!(
         json!(messages(id)),

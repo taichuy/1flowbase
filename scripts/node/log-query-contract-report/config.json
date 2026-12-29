@@ -163,13 +163,18 @@
         "functionName": "conversation_messages"
       },
       "repository": {
-        "file": "api/crates/storage/durable/postgres/src/orchestration_runtime_repository/read_methods.rs",
+        "file": "api/crates/storage/durable/postgres/src/orchestration_runtime_repository/read_methods/conversation_runs.rs",
         "functionName": "list_application_conversation_runs_page"
       },
       "extraSources": [
         {
           "file": "api/crates/api/applications/src/routes/applications/application_runtime/handlers/log_handlers.rs",
           "functionName": "list_application_conversation_messages"
+        },
+        {
+          "file": "api/crates/storage/durable/postgres/src/orchestration_runtime_repository/read_methods/conversation_runs.rs",
+          "functionName": "list_application_conversation_runs_page",
+          "includeStr": "conversation_turns.sql"
         }
       ],
       "contract": {
@@ -178,14 +183,15 @@
           "patterns": [
             "Path\\(\\(id, conversation_id\\)\\): Path<\\(Uuid, String\\)>",
             "\\bapplication_for_operation\\(\\s*&self\\.store,\\s*actor,\\s*application_id,\\s*Operation::ListApplicationConversationMessages,?\\s*\\)\\s*\\.await\\?",
-            "where messages\\.application_id = \\$1",
-            "conversations\\.external_conversation_id = \\$2"
+            "where m\\.application_id=\\$1 and c\\.external_conversation_id=\\$2",
+            "where t\\.application_id=\\$1 and t\\.is_root",
+            "c\\.api_key_id is not distinct from t\\.api_key_id"
           ]
         },
         "time": {
           "description": "Conversation-scoped page is anchored by run cursor rather than wall-clock time.",
           "patterns": [
-            "row_number\\(\\) over \\(order by order_sequence asc, id asc\\)"
+            "row_number\\(\\) over\\(order by pos,id\\)"
           ],
           "exemption": {
             "reason": "This endpoint pages a single conversation around/before/after a run id. The conversation id and cursor bound the query; adding a wall-clock window would hide older conversation context.",
@@ -195,16 +201,17 @@
         "cursor": {
           "description": "around/before/after run-id cursors define the page window.",
           "patterns": [
-            "around_run_id",
-            "before_run_id",
-            "after_run_id",
-            "rn between \\$3 and \\$4"
+            "\\.bind\\(input\\.around_run_id\\)\\s*\\.bind\\(input\\.before_run_id\\)\\s*\\.bind\\(input\\.after_run_id\\)",
+            "\\(pos,id\\) <= ",
+            "rn < \\(select rn from ordered where id=\\$4\\)",
+            "rn > \\(select rn from ordered where id=\\$5\\)"
           ]
         },
         "limit": {
           "description": "limit is clamped to 50 before the rn window is computed.",
           "patterns": [
-            "let limit = input\\.limit\\.clamp\\(1, 50\\)"
+            "let limit = input\\.limit\\.clamp\\(1, 50\\)",
+            "limit \\$6"
           ]
         }
       }
