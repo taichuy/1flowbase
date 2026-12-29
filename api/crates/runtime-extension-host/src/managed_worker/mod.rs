@@ -562,9 +562,14 @@ impl ManagedWorkers {
                 invalid("managed execution workspace does not match the mounted identity").into(),
             );
         }
-        if mounted.binding.execution_mode != PluginExecutionMode::ProcessPerCall {
+        if !matches!(
+            mounted.binding.execution_mode,
+            PluginExecutionMode::ProcessPerCall
+                | PluginExecutionMode::PerCall
+                | PluginExecutionMode::ScopedLease
+        ) {
             return Err(invalid(
-                "managed contribution is not a process_per_call capability binding",
+                "managed contribution is not an executable capability or service binding",
             )
             .into());
         }

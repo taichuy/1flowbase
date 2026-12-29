@@ -251,7 +251,10 @@ impl PackageLoader {
             })?;
         if !matches!(
             binding.execution_mode,
-            PluginExecutionMode::ProcessPerCall | PluginExecutionMode::DeclarativeOnly
+            PluginExecutionMode::ProcessPerCall
+                | PluginExecutionMode::PerCall
+                | PluginExecutionMode::ScopedLease
+                | PluginExecutionMode::DeclarativeOnly
         ) {
             return Err(PluginFrameworkError::invalid_provider_package(
                 "managed execution mode does not have an installed runtime adapter",

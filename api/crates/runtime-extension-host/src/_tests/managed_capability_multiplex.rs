@@ -248,7 +248,11 @@ fn mount_service_with_context_mode(
                 executable_fingerprint: ManagedArtifactFingerprint::from_bytes(
                     &std::fs::read(executable).unwrap(),
                 ),
-                execution_mode: PluginExecutionMode::ProcessPerCall,
+                execution_mode: if idle.is_some() {
+                    PluginExecutionMode::ScopedLease
+                } else {
+                    PluginExecutionMode::PerCall
+                },
                 limits,
                 handler: contribution.into(),
                 worker_idle_timeout_ms: idle,
