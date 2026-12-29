@@ -89,39 +89,10 @@ config_schema:
     required: false
 "#,
     );
+    // Legacy installed metadata remains readable, but execution must not be reached.
     write_test_executable(
         &package.path().join("bin/fixture_data_source"),
-        r#"#!/usr/bin/env bash
-set -euo pipefail
-
-payload="$(cat)"
-case "${payload}" in
-  *'"method":"validate_config"'*)
-    printf '%s' '{"ok":true,"result":{"ok":true,"echoed":"route-secret-echo","authorization":"Bearer route-secret-echo","nested":{"token":"route-secret-echo"}}}'
-    ;;
-  *'"method":"test_connection"'*)
-    printf '%s' '{"ok":true,"result":{"status":"ok"}}'
-    ;;
-  *'"method":"discover_catalog"'*)
-    printf '%s' '{"ok":true,"result":[{"resource_key":"contacts","display_name":"Contacts","resource_kind":"object","metadata":{"authorization":"Bearer route-secret-echo","nested":{"token":"route-secret-echo"}}}]}'
-    ;;
-  *'"method":"describe_resource"'*)
-    if [[ "${payload}" == *'"client_secret":"route-secret-echo"'* ]]; then
-      printf '%s' '{"ok":true,"result":{"resource_key":"contacts","primary_key":"contact_id","fields":[{"key":"contact_id","label":"Contact ID","type":"string","required":true},{"key":"properties.email","label":"Email route-secret-echo","type":"string","control":"input"}],"supports_preview_read":true,"supports_import_snapshot":false,"capabilities":{"supports_list":true,"supports_get":true,"supports_create":true,"supports_update":true,"supports_delete":true,"supports_filter":true,"supports_sort":true,"supports_pagination":true,"supports_owner_filter":false,"supports_scope_filter":true,"supports_write":true,"supports_transactions":false},"metadata":{"display_name":"Contacts route-secret-echo"}}}'
-    else
-      printf '%s' '{"ok":false,"error":{"message":"missing stored secret","provider_summary":null}}'
-      exit 1
-    fi
-    ;;
-  *'"method":"preview_read"'*)
-    printf '%s' '{"ok":true,"result":{"rows":[{"id":"1","email":"person@example.com","token":"route-secret-echo","authorization":"Bearer route-secret-echo","nested":{"secret":"route-secret-echo"}}],"next_cursor":null}}'
-    ;;
-  *)
-    printf '%s' '{"ok":false,"error":{"message":"unknown method","provider_summary":null}}'
-    exit 1
-    ;;
-esac
-"#,
+        "#!/bin/sh\nexit 1\n",
     );
     package
 }
@@ -502,7 +473,13 @@ async fn data_source_create_classifies_fields_by_schema_and_encrypts_secrets_at_
         )
         .await
         .unwrap();
-    assert_eq!(legacy_plaintext.status(), StatusCode::OK);
+    assert_eq!(legacy_plaintext.status(), StatusCode::CONFLICT);
+    let body = to_bytes(legacy_plaintext.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    let body = String::from_utf8(body.to_vec()).unwrap();
+    assert!(body.contains("plugin_unavailable"));
+    assert!(!body.contains("legacy-plaintext-secret"));
 }
 
 #[tokio::test]
@@ -708,135 +685,6 @@ async fn ac_001_003_data_source_routes_unify_main_and_runtime_extension_sources(
         .unwrap()
         .contains_key("default_api_exposure_status"));
 
-    let validate = app
-        .clone()
-        .oneshot(
-            Request::builder()
-                .method("POST")
-                .uri(format!(
-                    "/api/console/settings/data-models/data-sources/{instance_id}/validate"
-                ))
-                .header("cookie", &cookie)
-                .header("x-csrf-token", &csrf)
-                .body(Body::empty())
-                .unwrap(),
-        )
-        .await
-        .unwrap();
-    assert_eq!(validate.status(), StatusCode::OK);
-    let validate_payload: Value =
-        serde_json::from_slice(&to_bytes(validate.into_body(), usize::MAX).await.unwrap()).unwrap();
-    assert_eq!(
-        validate_payload["data"]["data_source"]["status"].as_str(),
-        Some("ready")
-    );
-    assert!(!validate_payload.to_string().contains("route-secret-echo"));
-    assert_eq!(
-        validate_payload["data"]["output"]["echoed"].as_str(),
-        Some("***")
-    );
-    assert_eq!(
-        validate_payload["data"]["output"]["authorization"].as_str(),
-        Some("Bearer ***")
-    );
-    assert!(validate_payload["data"]
-        .as_object()
-        .is_some_and(|data| !data.contains_key("catalog")));
-
-    let discover = app
-        .clone()
-        .oneshot(
-            Request::builder()
-                .method("POST")
-                .uri(format!(
-                    "/api/console/settings/data-models/data-sources/{instance_id}/resources/discover"
-                ))
-                .header("cookie", &cookie)
-                .header("x-csrf-token", &csrf)
-                .body(Body::empty())
-                .unwrap(),
-        )
-        .await
-        .unwrap();
-    assert_eq!(discover.status(), StatusCode::OK);
-    let discover_payload: Value =
-        serde_json::from_slice(&to_bytes(discover.into_body(), usize::MAX).await.unwrap()).unwrap();
-    assert_eq!(discover_payload["data"]["refresh_status"], json!("ready"));
-    assert_eq!(
-        discover_payload["data"]["entries"][0]["resource_key"],
-        json!("contacts")
-    );
-    assert_eq!(
-        discover_payload["data"]["entries"][0]["metadata"]["authorization"],
-        json!("Bearer ***")
-    );
-    assert!(!discover_payload.to_string().contains("route-secret-echo"));
-
-    let list_resources = app
-        .clone()
-        .oneshot(
-            Request::builder()
-                .uri(format!(
-                    "/api/console/settings/data-models/data-sources/{instance_id}/resources"
-                ))
-                .header("cookie", &cookie)
-                .body(Body::empty())
-                .unwrap(),
-        )
-        .await
-        .unwrap();
-    assert_eq!(list_resources.status(), StatusCode::OK);
-    let list_resources_payload: Value = serde_json::from_slice(
-        &to_bytes(list_resources.into_body(), usize::MAX)
-            .await
-            .unwrap(),
-    )
-    .unwrap();
-    assert_eq!(
-        list_resources_payload["data"]["entries"],
-        discover_payload["data"]["entries"]
-    );
-
-    let preview = app
-        .clone()
-        .oneshot(
-            Request::builder()
-                .method("POST")
-                .uri(format!(
-                    "/api/console/settings/data-models/data-sources/{instance_id}/preview-read"
-                ))
-                .header("cookie", &cookie)
-                .header("x-csrf-token", &csrf)
-                .header("content-type", "application/json")
-                .body(Body::from(
-                    json!({
-                        "resource_key": "contacts",
-                        "limit": 20,
-                        "options_json": { "sample": true }
-                    })
-                    .to_string(),
-                ))
-                .unwrap(),
-        )
-        .await
-        .unwrap();
-    assert_eq!(preview.status(), StatusCode::OK);
-    let preview_payload: Value =
-        serde_json::from_slice(&to_bytes(preview.into_body(), usize::MAX).await.unwrap()).unwrap();
-    assert_eq!(
-        preview_payload["data"]["output"]["rows"][0]["email"].as_str(),
-        Some("person@example.com")
-    );
-    assert!(!preview_payload.to_string().contains("route-secret-echo"));
-    assert_eq!(
-        preview_payload["data"]["output"]["rows"][0]["token"].as_str(),
-        Some("***")
-    );
-    assert_eq!(
-        preview_payload["data"]["output"]["rows"][0]["authorization"].as_str(),
-        Some("Bearer ***")
-    );
-
     let rotate = app
         .clone()
         .oneshot(
@@ -889,156 +737,6 @@ async fn ac_001_003_data_source_routes_unify_main_and_runtime_extension_sources(
         json!("aead_xchacha20poly1305_v1")
     );
     assert!(!stored_secret.to_string().contains("rotated-route-secret"));
-}
-
-#[tokio::test]
-async fn data_source_routes_map_resource_to_model_returns_external_mapping_and_redacts_descriptor()
-{
-    let package = create_fixture_package();
-    let (state, _database_url) = test_api_state_with_database_url().await;
-    let config = test_config();
-    let app = crate::app_with_state_and_config(state.clone(), &config);
-    let (cookie, csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
-    let installation_id = seed_data_source_installation(&state, package.path()).await;
-
-    let create = app
-        .clone()
-        .oneshot(
-            Request::builder()
-                .method("POST")
-                .uri("/api/console/settings/data-models/data-sources")
-                .header("cookie", &cookie)
-                .header("x-csrf-token", &csrf)
-                .header("content-type", "application/json")
-                .body(Body::from(
-                    json!({
-                        "source_code": "fixture_data_source",
-                        "display_name": "Fixture Data Source",
-                        "installation_id": installation_id,
-                        "config_json": { "client_id": "abc" },
-                        "secret_json": { "client_secret": "route-secret-echo" }
-                    })
-                    .to_string(),
-                ))
-                .unwrap(),
-        )
-        .await
-        .unwrap();
-    assert_eq!(create.status(), StatusCode::CREATED);
-    let create_payload: Value =
-        serde_json::from_slice(&to_bytes(create.into_body(), usize::MAX).await.unwrap()).unwrap();
-    let instance_id = create_payload["data"]["id"].as_str().unwrap();
-
-    let validate = app
-        .clone()
-        .oneshot(
-            Request::builder()
-                .method("POST")
-                .uri(format!(
-                    "/api/console/settings/data-models/data-sources/{instance_id}/validate"
-                ))
-                .header("cookie", &cookie)
-                .header("x-csrf-token", &csrf)
-                .body(Body::empty())
-                .unwrap(),
-        )
-        .await
-        .unwrap();
-    assert_eq!(validate.status(), StatusCode::OK);
-
-    let map = app
-        .clone()
-        .oneshot(
-            Request::builder()
-                .method("POST")
-                .uri(format!(
-                    "/api/console/settings/data-models/data-sources/{instance_id}/resources/map-to-model"
-                ))
-                .header("cookie", &cookie)
-                .header("x-csrf-token", &csrf)
-                .header("content-type", "application/json")
-                .body(Body::from(
-                    json!({
-                        "resource_key": "contacts",
-                        "template_provider": "core",
-                        "template_code": "general",
-                        "template_version": "v1"
-                    })
-                    .to_string(),
-                ))
-                .unwrap(),
-        )
-        .await
-        .unwrap();
-    let status = map.status();
-    let body = to_bytes(map.into_body(), usize::MAX).await.unwrap();
-    assert_eq!(
-        status,
-        StatusCode::CREATED,
-        "{}",
-        String::from_utf8_lossy(&body)
-    );
-    let payload: Value = serde_json::from_slice(&body).unwrap();
-
-    assert_eq!(
-        payload["data"]["source_kind"].as_str(),
-        Some("external_source")
-    );
-    assert_eq!(
-        payload["data"]["data_source_id"].as_str(),
-        Some(instance_id)
-    );
-    assert!(payload["data"].get("data_source_instance_id").is_none());
-    assert_eq!(
-        payload["data"]["external_resource_key"].as_str(),
-        Some("contacts")
-    );
-    assert!(payload["data"]["external_table_id"].is_null());
-    assert_eq!(payload["data"]["fields"].as_array().unwrap().len(), 2);
-    assert_eq!(
-        payload["data"]["fields"][1]["code"].as_str(),
-        Some("properties_email")
-    );
-    assert_eq!(
-        payload["data"]["fields"][1]["external_field_key"].as_str(),
-        Some("properties.email")
-    );
-    assert!(!payload.to_string().contains("route-secret-echo"));
-    assert_eq!(payload["data"]["title"].as_str(), Some("Contacts ***"));
-    assert_eq!(
-        payload["data"]["fields"][1]["title"].as_str(),
-        Some("Email ***")
-    );
-
-    let list_mapped_models = app
-        .clone()
-        .oneshot(
-            Request::builder()
-                .uri(format!(
-                    "/api/console/settings/data-models/model-definitions?data_source_id={instance_id}"
-                ))
-                .header("cookie", &cookie)
-                .body(Body::empty())
-                .unwrap(),
-        )
-        .await
-        .unwrap();
-    assert_eq!(list_mapped_models.status(), StatusCode::OK);
-    let list_payload: Value = serde_json::from_slice(
-        &to_bytes(list_mapped_models.into_body(), usize::MAX)
-            .await
-            .unwrap(),
-    )
-    .unwrap();
-    let models = list_payload["data"].as_array().unwrap();
-    assert!(models.iter().any(|model| {
-        model["id"].as_str() == payload["data"]["id"].as_str()
-            && model["data_source_id"].as_str() == Some(instance_id)
-    }));
-    assert!(models.iter().all(|model| {
-        model["data_source_id"].as_str() == Some(instance_id)
-            && model["source_kind"].as_str() == Some("external_source")
-    }));
 }
 
 #[tokio::test]

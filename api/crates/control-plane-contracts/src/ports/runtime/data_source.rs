@@ -2,16 +2,6 @@ use super::*;
 
 #[async_trait]
 pub trait DataSourceRuntimePort: Send + Sync {
-    async fn ensure_loaded(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-    ) -> anyhow::Result<Option<domain::LoadedRuntimeArtifactIdentity>>;
-    async fn deactivate_plugin(
-        &self,
-        _installation: &domain::PluginInstallationRecord,
-    ) -> anyhow::Result<()> {
-        Ok(())
-    }
     async fn compatible_data_model_templates(
         &self,
         installation: &domain::LocalPluginInstallationRecord,
@@ -46,17 +36,4 @@ pub trait DataSourceRuntimePort: Send + Sync {
         installation: &domain::LocalPluginInstallationRecord,
         input: DataSourcePreviewReadInput,
     ) -> anyhow::Result<DataSourcePreviewReadOutput>;
-    async fn execute_sql(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-        input: DataSourceExecuteSqlInput,
-    ) -> anyhow::Result<NativeSqlExecutionOutput> {
-        let _ = (installation, input);
-        anyhow::bail!("native SQL is not implemented by this data source runtime")
-    }
-    async fn execute_model_operation(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-        input: DataSourceExecuteModelOperationInput,
-    ) -> anyhow::Result<serde_json::Value>;
 }

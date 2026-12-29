@@ -114,49 +114,6 @@ pub struct CreditCommandInput {
     pub metadata: serde_json::Value,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct PluginCreditCommandRequest {
-    pub command: String,
-    pub user_id: Uuid,
-    pub amount: String,
-    #[serde(default = "default_credit_unit")]
-    pub credit_unit: String,
-    pub reason: String,
-    pub source_type: Option<String>,
-    pub source_id: Option<String>,
-    pub idempotency_key: String,
-    pub billing_session_id: Option<Uuid>,
-    pub provider_invocation_id: Option<Uuid>,
-    pub pricing_rule_id: Option<Uuid>,
-    pub flow_run_id: Option<Uuid>,
-    pub reservation_expires_at: Option<OffsetDateTime>,
-    #[serde(default)]
-    pub price_snapshot: serde_json::Value,
-    #[serde(default)]
-    pub usage_snapshot: serde_json::Value,
-    #[serde(default)]
-    pub metadata: serde_json::Value,
-}
-
-fn default_credit_unit() -> String {
-    "USD".to_string()
-}
-
-#[derive(Debug, Clone, serde::Serialize)]
-#[serde(tag = "result_kind", rename_all = "snake_case")]
-pub enum PluginCreditCommandResult {
-    Transaction {
-        transaction: CreditTransactionRecord,
-    },
-    Reservation {
-        reservation: CreditReservation,
-    },
-    Released {
-        transaction: CreditTransactionRecord,
-    },
-}
-
 #[derive(Debug, Clone)]
 pub struct ReserveCreditInput {
     pub workspace_id: Uuid,

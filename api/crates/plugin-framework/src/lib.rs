@@ -4,9 +4,6 @@ pub mod artifact_reconcile;
 pub mod assignment;
 pub mod capability_kind;
 pub mod communication_commands;
-pub mod data_model_template_contract;
-pub mod data_source_contract;
-pub mod data_source_package;
 pub mod error;
 pub mod extension_bus;
 pub mod frontend_module_asset;
@@ -34,11 +31,9 @@ pub mod scope_provider_contract;
 pub use artifact_reconcile::*;
 pub use assignment::*;
 pub use capability_kind::*;
-pub use data_model_template_contract::*;
-pub use data_source_contract::*;
-pub use data_source_package::*;
 pub use error::*;
 pub use extension_contracts::authentication_contract::*;
+pub use extension_contracts::data_model::*;
 pub use extension_contracts::notification_contract::*;
 pub use extension_contracts::plugin_resource_contract::*;
 pub use extension_contracts::{
@@ -48,6 +43,7 @@ pub use extension_package_runtime::managed_manifest::{
     ManagedContributionExecutionBinding, ManagedContributionPayload, ManagedManifest,
 };
 pub use extension_package_runtime::managed_service::*;
+pub use extension_package_runtime::InstalledSourceSchema;
 pub use frontend_module_asset::*;
 pub use host_contract::{HostContractCode, RuntimeSlotCode, StorageImplementationKind};
 pub use host_extension_contribution::{

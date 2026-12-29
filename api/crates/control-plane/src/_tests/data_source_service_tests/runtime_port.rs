@@ -2,13 +2,6 @@ use super::*;
 
 #[async_trait]
 impl DataSourceRuntimePort for StubDataSourceRuntime {
-    async fn ensure_loaded(
-        &self,
-        _installation: &LocalPluginInstallationRecord,
-    ) -> Result<Option<domain::LoadedRuntimeArtifactIdentity>> {
-        Ok(None)
-    }
-
     async fn compatible_data_model_templates(
         &self,
         _installation: &LocalPluginInstallationRecord,
@@ -163,7 +156,7 @@ impl DataSourceRuntimePort for StubDataSourceRuntime {
                 ],
                 supports_preview_read: true,
                 supports_import_snapshot: false,
-                capabilities: plugin_framework::data_source_contract::DataSourceCrudCapabilities {
+                capabilities: plugin_framework::DataSourceCrudCapabilities {
                     supports_list: true,
                     supports_get: true,
                     supports_filter: true,
@@ -236,7 +229,7 @@ impl DataSourceRuntimePort for StubDataSourceRuntime {
             ],
             supports_preview_read: true,
             supports_import_snapshot: false,
-            capabilities: plugin_framework::data_source_contract::DataSourceCrudCapabilities {
+            capabilities: plugin_framework::DataSourceCrudCapabilities {
                 supports_list: true,
                 supports_get: true,
                 supports_filter: true,
@@ -271,13 +264,5 @@ impl DataSourceRuntimePort for StubDataSourceRuntime {
             rows: vec![json!({ "id": "1", "email": "person@example.com" })],
             next_cursor: None,
         })
-    }
-
-    async fn execute_model_operation(
-        &self,
-        _installation: &LocalPluginInstallationRecord,
-        _input: plugin_framework::DataSourceExecuteModelOperationInput,
-    ) -> Result<Value> {
-        Ok(json!({ "archived": true, "contact_id": "contact-1" }))
     }
 }

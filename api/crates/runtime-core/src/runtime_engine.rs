@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use anyhow::{anyhow, Result};
 use async_trait::async_trait;
-use extension_contracts::data_source_contract::{
+use extension_contracts::data_model::{
     DataSourceConfigInput, DataSourceCreateRecordInput, DataSourceCreateRecordOutput,
     DataSourceDeleteRecordInput, DataSourceDeleteRecordOutput,
     DataSourceExecuteModelOperationInput, DataSourceGetRecordInput, DataSourceGetRecordOutput,
@@ -392,11 +392,10 @@ impl RuntimeEngine {
         }
     }
 
-    pub fn new_with_data_source_backend_templates_and_ordered_tree(
+    pub fn new_with_templates_and_ordered_tree(
         registry: RuntimeModelRegistry,
         records: Arc<dyn RuntimeRecordRepository>,
         ordered_tree_records: Arc<dyn OrderedTreeRuntimeRepository>,
-        data_source_records: Arc<dyn DataSourceRuntimeRecordBackend>,
         template_catalog: crate::data_model_template_registry::DataModelTemplateCatalog,
     ) -> Self {
         Self {
@@ -406,7 +405,7 @@ impl RuntimeEngine {
             computed_fields: None,
             records,
             ordered_tree_records: Some(ordered_tree_records),
-            data_source_records: Some(data_source_records),
+            data_source_records: None,
             template_catalog,
         }
     }

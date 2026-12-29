@@ -918,7 +918,6 @@ pub(crate) fn production_interface_contributions(
             &["api-server.console-data-sources"],
             crate::routes::data_sources::compile_registry(
                 state.store.clone(),
-                state.provider_runtime.clone(),
                 state.provider_secret_master_key.clone(),
                 state.api_node_id.clone(),
                 state.provider_install_root.clone(),
@@ -952,7 +951,6 @@ pub(crate) fn production_interface_contributions(
                     state.store.clone(),
                     state.bootstrap_workspace_id,
                     state.runtime_engine.clone(),
-                    state.provider_runtime.clone(),
                     state.provider_secret_master_key.clone(),
                     state.api_node_id.clone(),
                     state.provider_install_root.clone(),

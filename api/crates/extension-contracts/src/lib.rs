@@ -17,8 +17,7 @@ pub use http_egress_contract::*;
 #[path = "host_services/protocol_tap.rs"]
 pub mod protocol_tap;
 
-pub mod data_model_template_contract;
-pub mod data_source_contract;
+pub mod data_model;
 pub mod error;
 pub mod extension_bus;
 pub const SHELL_SURFACE_POINT: &str = "1flowbase.ui.shell-surface";
@@ -46,8 +45,7 @@ pub mod runtime_target;
 pub mod semantic_terminal;
 pub mod stdio_multiplex;
 
-pub use data_model_template_contract::*;
-pub use data_source_contract::*;
+pub use data_model::*;
 pub use error::*;
 pub use extension_bus::*;
 pub use lifecycle_contract::*;
@@ -73,8 +71,9 @@ pub fn crate_name() -> &'static str {
 #[cfg(test)]
 mod _tests;
 
-pub mod capability_contract;
-pub use capability_contract::*;
+#[path = "managed_contributions/managed_capability.rs"]
+mod managed_capability;
+pub use managed_capability::*;
 
 #[path = "host_services/plugin_credential_contract.rs"]
 pub mod plugin_credential_contract;

@@ -4,29 +4,15 @@ use async_trait::async_trait;
 use control_plane::{
     capability_plugin_runtime::{
         CapabilityExecutionOutput, CapabilityPluginRuntimePort, ExecuteCapabilityNodeInput,
-        ResolveCapabilityOptionsInput, ResolveCapabilityOutputSchemaInput,
-        ValidateCapabilityConfigInput,
     },
-    data_source::{collect_secret_strings, redact_value},
     errors::ControlPlaneError,
-    plugin_lifecycle::reconcile_installation_snapshot,
     plugin_management::ready_current_node_plugin_installation,
     ports::{
-        DataSourceCrudRuntimePort, DataSourceRepository, DataSourceRuntimePort,
-        NetworkEgressRuntimePort, NetworkEgressSecretMaterial, PluginRepository,
-        ProviderLiveEventSenders, ProviderRuntimeExecutionContext, ProviderRuntimeInvocationOutput,
-        ProviderRuntimePort,
+        NetworkEgressRuntimePort, NetworkEgressSecretMaterial, ProviderLiveEventSenders,
+        ProviderRuntimeExecutionContext, ProviderRuntimeInvocationOutput, ProviderRuntimePort,
     },
 };
 use plugin_framework::{
-    data_source_contract::{
-        DataSourceConfigInput, DataSourceCreateRecordInput, DataSourceCreateRecordOutput,
-        DataSourceDeleteRecordInput, DataSourceDeleteRecordOutput, DataSourceDescribeResourceInput,
-        DataSourceExecuteSqlInput, DataSourceGetRecordInput, DataSourceGetRecordOutput,
-        DataSourceListRecordsInput, DataSourceListRecordsOutput, DataSourcePreviewReadInput,
-        DataSourcePreviewReadOutput, DataSourceResourceDescriptor, DataSourceUpdateRecordInput,
-        DataSourceUpdateRecordOutput, NativeSqlExecutionOutput,
-    },
     error::PluginFrameworkError,
     provider_contract::{
         ProviderAuthOperation, ProviderAuthResult, ProviderBalanceResult, ProviderCompactResult,
@@ -39,20 +25,15 @@ use plugin_framework::{
 };
 #[cfg(any(test, feature = "test-support"))]
 use runtime_core::runtime_backend::RuntimeBackendSlot;
-use runtime_core::{
-    runtime_backend::{
-        RuntimeArtifactReference, RuntimeBackend, RuntimeBackendError, RuntimeExecutionPort,
-        RuntimeExecutionRequest, RuntimeLegacyManifestEligibility, RuntimeNetworkEgressActivation,
-        RuntimePackageActivation, RuntimeRequestId, RuntimeStreamEventSink, RuntimeStreamSinks,
-        RuntimeTargetId,
-    },
-    runtime_engine::DataSourceRuntimeRecordBackend,
+use runtime_core::runtime_backend::{
+    RuntimeArtifactReference, RuntimeBackend, RuntimeBackendError, RuntimeExecutionPort,
+    RuntimeExecutionRequest, RuntimeLegacyManifestEligibility, RuntimeNetworkEgressActivation,
+    RuntimePackageActivation, RuntimeRequestId, RuntimeStreamEventSink, RuntimeStreamSinks,
+    RuntimeTargetId,
 };
 #[cfg(any(test, feature = "test-support"))]
 use runtime_extension_host::RuntimeExtensionHost;
-use serde::{de::DeserializeOwned, Serialize};
 use serde_json::Value;
-use std::collections::HashSet;
 use std::path::PathBuf;
 use storage_durable_postgres::MainDurableStore;
 use tracing::info;
@@ -701,95 +682,6 @@ impl ApiProviderRuntime {
     }
 }
 
-#[derive(Clone)]
-pub struct ApiDataSourceRuntimeRecordBackend {
-    repository: MainDurableStore,
-    runtime: ApiProviderRuntime,
-    secret_master_key: String,
-    node_id: String,
-}
-
-impl ApiDataSourceRuntimeRecordBackend {
-    pub fn new(
-        repository: MainDurableStore,
-        runtime: ApiProviderRuntime,
-        secret_master_key: impl Into<String>,
-        node_id: impl Into<String>,
-    ) -> Self {
-        Self {
-            repository,
-            runtime,
-            secret_master_key: secret_master_key.into(),
-            node_id: node_id.into(),
-        }
-    }
-
-    async fn load_target(
-        &self,
-        workspace_id: Uuid,
-        data_source_instance_id: Uuid,
-    ) -> anyhow::Result<DataSourceRuntimeTarget> {
-        let instance = DataSourceRepository::get_instance(
-            &self.repository,
-            workspace_id,
-            data_source_instance_id,
-        )
-        .await?
-        .ok_or(ControlPlaneError::NotFound("data_source_instance"))?;
-        if instance.status != domain::DataSourceInstanceStatus::Ready {
-            return Err(ControlPlaneError::Conflict("data_source_instance_not_ready").into());
-        }
-
-        let installation = reconcile_installation_snapshot(
-            &self.repository,
-            &self.node_id,
-            instance.installation_id,
-        )
-        .await?;
-        let assigned = PluginRepository::list_assignments(&self.repository, workspace_id)
-            .await?
-            .into_iter()
-            .any(|assignment| assignment.installation_id == installation.id);
-        if !assigned {
-            return Err(ControlPlaneError::Conflict("plugin_assignment_required").into());
-        }
-        if installation.desired_state == domain::PluginDesiredState::Disabled
-            || installation.availability_status() != domain::PluginAvailabilityStatus::Available
-        {
-            return Err(ControlPlaneError::PluginUnavailable.into());
-        }
-        if installation.contract_version != "1flowbase.data_source/v1" {
-            return Err(ControlPlaneError::InvalidInput("plugin_installation").into());
-        }
-        if installation.provider_code != instance.source_code {
-            return Err(ControlPlaneError::InvalidInput("source_code").into());
-        }
-        let secret_json = DataSourceRepository::get_secret_json(
-            &self.repository,
-            instance.id,
-            &self.secret_master_key,
-        )
-        .await?
-        .unwrap_or_else(|| serde_json::json!({}));
-        let secret_values = collect_secret_strings(&secret_json);
-
-        Ok(DataSourceRuntimeTarget {
-            installation,
-            connection: DataSourceConfigInput {
-                config_json: instance.config_json,
-                secret_json,
-            },
-            secret_values,
-        })
-    }
-}
-
-struct DataSourceRuntimeTarget {
-    installation: domain::LocalPluginInstallationRecord,
-    connection: DataSourceConfigInput,
-    secret_values: HashSet<String>,
-}
-
 #[async_trait]
 impl NetworkEgressRuntimePort for ApiProviderRuntime {
     async fn unload_network_egress_provider(&self, provider_id: Uuid) -> anyhow::Result<()> {
@@ -865,14 +757,6 @@ fn finish_runtime_activity<T, E>(
     }
 }
 
-fn redact_data_source_output<T>(output: T, secrets: &HashSet<String>) -> anyhow::Result<T>
-where
-    T: Serialize + DeserializeOwned,
-{
-    let value = serde_json::to_value(output)?;
-    Ok(serde_json::from_value(redact_value(&value, secrets))?)
-}
-
 impl ApiProviderRuntime {
     fn start_runtime_activity(
         &self,
@@ -924,49 +808,6 @@ impl ApiProviderRuntime {
         result
     }
 
-    async fn ensure_capability_loaded(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-    ) -> anyhow::Result<domain::LoadedRuntimeArtifactIdentity> {
-        self.services
-            .runtime_backend
-            .activate_capability(runtime_package_activation(
-                installation,
-                self.services.local_artifact_references,
-            )?)
-            .await
-            .map_err(map_runtime_backend_error)
-    }
-
-    async fn ensure_data_source_loaded(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-    ) -> anyhow::Result<domain::LoadedRuntimeArtifactIdentity> {
-        let loaded = self
-            .services
-            .runtime_backend
-            .activate_data_source(runtime_package_activation(
-                installation,
-                self.services.local_artifact_references,
-            )?)
-            .await
-            .map_err(map_runtime_backend_error)?;
-        self.services
-            .data_model_template_catalog
-            .replace_provider(
-                installation.plugin_id.clone(),
-                &installation.provider_code,
-                loaded.templates,
-            )
-            .map_err(|error| {
-                ControlPlaneError::Conflict(match error {
-                    runtime_core::data_model_template_registry::DataModelTemplateRegistryError::DuplicateIdentity(_) => "data_model_template_duplicate_identity",
-                    _ => "data_model_template_unavailable",
-                })
-            })?;
-        Ok(loaded.identity)
-    }
-
     async fn ensure_network_egress_loaded(
         &self,
         provider_id: Uuid,
@@ -985,33 +826,6 @@ impl ApiProviderRuntime {
             .map(|_| ())
             .map_err(map_runtime_backend_error)
     }
-}
-
-fn data_source_capability_codes(
-    capabilities: &plugin_framework::DataSourceCrudCapabilities,
-) -> Vec<String> {
-    let mut codes = Vec::new();
-    if capabilities.supports_list {
-        codes.push("list_records".to_owned());
-    }
-    if capabilities.supports_get {
-        codes.push("get_record".to_owned());
-    }
-    if capabilities.supports_list && capabilities.supports_get {
-        codes.push(
-            runtime_core::general_data_model_template::GENERAL_RECORDS_READ_CAPABILITY.to_owned(),
-        );
-    }
-    if capabilities.supports_create {
-        codes.push("create_record".to_owned());
-    }
-    if capabilities.supports_update {
-        codes.push("update_record".to_owned());
-    }
-    if capabilities.supports_delete {
-        codes.push("delete_record".to_owned());
-    }
-    codes
 }
 
 fn legacy_manifest_eligibility(
@@ -1201,26 +1015,6 @@ fn map_runtime_backend_error(error: RuntimeBackendError) -> anyhow::Error {
     }
 }
 
-fn map_data_source_runtime_error(error: RuntimeBackendError) -> anyhow::Error {
-    match error {
-        RuntimeBackendError::Contract(error) => map_framework_error(*error, "data_source_runtime"),
-        RuntimeBackendError::InvalidRequest(_) => {
-            ControlPlaneError::InvalidInput("data_source_runtime").into()
-        }
-        RuntimeBackendError::CountTokens(_)
-        | RuntimeBackendError::Compact(_)
-        | RuntimeBackendError::DuplicateRequest(_)
-        | RuntimeBackendError::DuplicateBackend
-        | RuntimeBackendError::MissingBackend
-        | RuntimeBackendError::Unavailable(_)
-        | RuntimeBackendError::Cancelled(_)
-        | RuntimeBackendError::UnsupportedOperation(_)
-        | RuntimeBackendError::Execution { .. } => {
-            ControlPlaneError::UpstreamUnavailable("data_source_runtime").into()
-        }
-    }
-}
-
 fn map_provider_framework_error(error: PluginFrameworkError) -> anyhow::Error {
     match error {
         preserved_error @ (PluginFrameworkError::RuntimeContract { .. }
@@ -1244,5 +1038,4 @@ fn map_framework_error(error: PluginFrameworkError, service_name: &'static str) 
     }
 }
 
-mod data_source_ports;
 pub mod http_delivery;

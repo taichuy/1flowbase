@@ -103,21 +103,6 @@ impl ProviderRuntimePort for PausedProvider {
 }
 #[async_trait::async_trait]
 impl CapabilityPluginRuntimePort for PausedProvider {
-    async fn validate_config(&self, _: ValidateCapabilityConfigInput) -> anyhow::Result<Value> {
-        anyhow::bail!("unexpected capability")
-    }
-    async fn resolve_dynamic_options(
-        &self,
-        _: ResolveCapabilityOptionsInput,
-    ) -> anyhow::Result<Value> {
-        anyhow::bail!("unexpected capability")
-    }
-    async fn resolve_output_schema(
-        &self,
-        _: ResolveCapabilityOutputSchemaInput,
-    ) -> anyhow::Result<Value> {
-        anyhow::bail!("unexpected capability")
-    }
     async fn execute_node(
         &self,
         _: ExecuteCapabilityNodeInput,

@@ -53,17 +53,24 @@ else
     printf '{"ok":true,"result":true}\n'
 fi
 "#, 0o700);
-    let result = crate::capability_stdio::call_executable(
-        &worker,
-        &extension_contracts::CapabilityStdioRequest {
-            method: extension_contracts::CapabilityStdioMethod::Execute,
-            input: serde_json::Value::Null,
-        },
-        &Default::default(),
-    )
-    .await;
+    let output =
+        crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
+            executable: &worker,
+            args: &[],
+            protocol: "stdio_json",
+            memory_bytes: None,
+            stderr: std::process::Stdio::piped(),
+        })
+        .unwrap()
+        .wait_with_output()
+        .await
+        .unwrap();
     std::fs::remove_dir_all(root).unwrap();
-    assert_eq!(result.unwrap(), serde_json::Value::Bool(true));
+    assert!(output.status.success());
+    let response: extension_contracts::CapabilityStdioResponse =
+        serde_json::from_slice(&output.stdout).unwrap();
+    assert!(response.ok);
+    assert_eq!(response.result, serde_json::Value::Bool(true));
 }
 
 #[cfg(unix)]

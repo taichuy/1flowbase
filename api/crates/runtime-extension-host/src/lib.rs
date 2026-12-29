@@ -8,10 +8,6 @@
 //! use runtime_extension_host::provider_host::ProviderHost;
 //! ```
 
-mod capability_host;
-mod capability_stdio;
-mod data_source_host;
-mod data_source_stdio;
 mod managed_worker;
 mod network_egress_host;
 mod package_loader;

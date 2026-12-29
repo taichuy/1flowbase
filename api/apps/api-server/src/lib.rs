@@ -116,7 +116,7 @@ use crate::{
     host_infrastructure::build_host_infrastructure_from_host_extensions,
     official_mcp_bundles::OfficialMcpBundleSourcePort,
     provider_runtime::{
-        ApiDataSourceRuntimeRecordBackend, ApiProviderRuntime, ApiRuntimeArtifactResolver,
+        ApiProviderRuntime, ApiRuntimeArtifactResolver,
         ApiRuntimeServices,
     },
     runtime_profile_client::HostApiRuntimeProfileCollector,

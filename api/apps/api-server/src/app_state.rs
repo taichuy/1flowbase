@@ -24,10 +24,7 @@ pub type ApiPluginManagementService = control_plane::plugin_management::PluginMa
 >;
 pub type ApiExtensionInstallationService =
     control_plane::plugin_management::ExtensionInstallationService<MainDurableStore>;
-pub type ApiDataSourceService = control_plane::data_source::DataSourceService<
-    MainDurableStore,
-    crate::provider_runtime::ApiProviderRuntime,
->;
+pub type ApiDataSourceService = control_plane::data_source::DataSourceService<MainDurableStore>;
 pub type ApiModelDefinitionMutationService =
     control_plane::runtime_registry_sync::ModelDefinitionMutationService<
         MainDurableStore,

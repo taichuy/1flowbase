@@ -468,14 +468,6 @@ pub(crate) fn validate_managed_manifest(manifest: &PluginManifestV1) -> Framewor
                 "managed execution binding handler must not be empty",
             ));
         }
-        if !manifest.permissions.credit.is_empty()
-            && (manifest.trust_level != "verified_official"
-                || binding.execution_mode != PluginExecutionMode::ProcessPerCall)
-        {
-            return Err(invalid(
-                "managed credit permissions require verified_official process_per_call bindings",
-            ));
-        }
         let service_only = binding.execution_mode.is_service_only();
         if service_only
             && !manifest.managed_service.as_ref().is_some_and(|service| {

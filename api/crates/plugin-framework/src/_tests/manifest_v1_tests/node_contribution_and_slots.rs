@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn verified_capability_plugin_may_declare_narrow_credit_permissions() {
+fn capability_permissions_reject_credit_regardless_of_trust() {
     let raw = r#"
 manifest_version: 1
 plugin_id: credit_fixture@0.1.0
@@ -49,18 +49,10 @@ node_contributions:
       installation_kind: required
       plugin_version_range: ">=0.1.0"
 "#;
-    let manifest = parse_plugin_manifest(raw).unwrap();
-    assert_eq!(
-        manifest.permissions.credit,
-        vec!["credit.grant", "credit.refund"]
-    );
-
-    let untrusted = parse_plugin_manifest(&raw.replace(
-        "trust_level: verified_official",
-        "trust_level: checksum_only",
-    ))
-    .unwrap_err();
-    assert!(untrusted.to_string().contains("permissions.credit"));
+    for trust in ["verified_official", "checksum_only"] {
+        let error = parse_plugin_manifest(&raw.replace("verified_official", trust)).unwrap_err();
+        assert!(error.to_string().contains("credit"));
+    }
 }
 
 #[test]

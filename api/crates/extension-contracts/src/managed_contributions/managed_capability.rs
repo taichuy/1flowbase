@@ -1,4 +1,4 @@
-//! Existing capability stdio envelope, shared by the Host and author SDK.
+//! Managed contribution stdio envelope, shared by the Host and author SDK.
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 

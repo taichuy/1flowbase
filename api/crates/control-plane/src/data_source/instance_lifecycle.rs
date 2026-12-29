@@ -1,9 +1,8 @@
 use super::*;
 
-impl<R, H> DataSourceService<R, H>
+impl<R> DataSourceService<R>
 where
     R: AuthRepository + PluginRepository + DataSourceRepository + ModelDefinitionRepository,
-    H: DataSourceRuntimePort,
 {
     pub async fn create_instance(
         &self,
@@ -132,10 +131,9 @@ where
             .await?
             .unwrap_or_else(|| json!({}));
 
-        self.ensure_runtime_loaded(&installation).await?;
+        let runtime = self.source_runtime(&installation)?;
         let secret_values = collect_secret_strings(&secret_json);
-        let output = self
-            .runtime
+        let output = runtime
             .validate_config(
                 &installation,
                 existing.config_json.clone(),
@@ -143,7 +141,7 @@ where
             )
             .await?;
         let output = redact_value(&output, &secret_values);
-        self.runtime
+        runtime
             .test_connection(
                 &installation,
                 existing.config_json.clone(),

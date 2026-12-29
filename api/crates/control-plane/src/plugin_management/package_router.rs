@@ -6,7 +6,6 @@ use crate::errors::ControlPlaneError;
 pub enum RoutedPluginPackageKind {
     HostExtension,
     ModelProviderRuntime,
-    DataSourceRuntime,
     NetworkEgressProviderRuntime,
     ProviderDistributionRuleRuntime,
     CapabilityPlugin,
@@ -18,7 +17,6 @@ impl RoutedPluginPackageKind {
         match self {
             Self::HostExtension => "host_extension",
             Self::ModelProviderRuntime => "model_provider",
-            Self::DataSourceRuntime => "data_source",
             Self::NetworkEgressProviderRuntime => "network_egress_provider",
             Self::ProviderDistributionRuleRuntime => "provider_distribution_rule",
             Self::CapabilityPlugin => "capability_plugin",
@@ -55,10 +53,14 @@ pub fn route_plugin_package(
     }
     match manifest.consumption_kind {
         PluginConsumptionKind::HostExtension => Ok(RoutedPluginPackageKind::HostExtension),
-        PluginConsumptionKind::CapabilityPlugin => Ok(RoutedPluginPackageKind::CapabilityPlugin),
+        PluginConsumptionKind::CapabilityPlugin => {
+            if manifest.execution_mode != plugin_framework::PluginExecutionMode::DeclarativeOnly {
+                return Err(ControlPlaneError::InvalidInput("execution_mode").into());
+            }
+            Ok(RoutedPluginPackageKind::CapabilityPlugin)
+        }
         PluginConsumptionKind::RuntimeExtension => match manifest.slot_codes.as_slice() {
             [slot] if slot == "model_provider" => Ok(RoutedPluginPackageKind::ModelProviderRuntime),
-            [slot] if slot == "data_source" => Ok(RoutedPluginPackageKind::DataSourceRuntime),
             [slot] if slot == "network_egress_provider" => {
                 Ok(RoutedPluginPackageKind::NetworkEgressProviderRuntime)
             }

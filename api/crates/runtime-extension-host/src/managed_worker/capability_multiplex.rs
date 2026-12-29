@@ -1,13 +1,13 @@
 //! Managed operations share the host carrier and its callback/cancellation ownership.
 use super::{invalid, LoadedManagedBinding};
 use crate::{
-    capability_stdio::{CapabilityStdioRequest, CapabilityStdioResponse},
     plugin_scope::PluginScopeLease,
     stdio_runtime::{
         MultiplexProviderWorker, ProviderHostCallContext, ProviderWorkerProcessControl,
         StreamingCallContext,
     },
 };
+use extension_contracts::{CapabilityStdioRequest, CapabilityStdioResponse};
 use extension_package_runtime::FrameworkResult;
 use serde_json::Value;
 use std::sync::Arc;

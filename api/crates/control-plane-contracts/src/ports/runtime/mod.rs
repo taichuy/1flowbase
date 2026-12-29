@@ -1,9 +1,8 @@
 use super::*;
 use extension_contracts::{
     DataModelTemplateDescriptor, DataModelTemplateSource, DataSourceCrudCapabilities,
-    DataSourceDescribeResourceInput, DataSourceExecuteModelOperationInput,
-    DataSourceExecuteSqlInput, DataSourcePreviewReadInput, DataSourcePreviewReadOutput,
-    DataSourceResourceDescriptor, NativeSqlExecutionOutput,
+    DataSourceDescribeResourceInput, DataSourcePreviewReadInput, DataSourcePreviewReadOutput,
+    DataSourceResourceDescriptor,
 };
 
 pub mod billing;

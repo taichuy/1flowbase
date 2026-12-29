@@ -5,10 +5,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use crate::capability_plugin_runtime::{
-    CapabilityExecutionOutput, ResolveCapabilityOptionsInput, ResolveCapabilityOutputSchemaInput,
-    ValidateCapabilityConfigInput,
-};
+use crate::capability_plugin_runtime::CapabilityExecutionOutput;
 use crate::ports::{
     AppendBillingSessionInput, AppendCapabilityInvocationInput, AppendContextProjectionInput,
     AppendCostLedgerInput, AppendCreditLedgerInput, AppendModelFailoverAttemptLedgerInput,

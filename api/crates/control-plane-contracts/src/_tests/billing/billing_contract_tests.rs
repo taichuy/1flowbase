@@ -2,7 +2,7 @@ use rust_decimal::Decimal;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use crate::{BillingRepository, PluginCreditCommandRequest, PricingRule, CREDIT_UNIT_USD};
+use crate::{BillingRepository, PricingRule, CREDIT_UNIT_USD};
 
 fn pricing_rule() -> PricingRule {
     PricingRule {
@@ -62,20 +62,6 @@ fn pricing_rule_keeps_value_invariants_and_serde_identity() {
         invalid_policy.validate().unwrap_err().to_string(),
         "pricing_rules_invalid"
     );
-}
-
-#[test]
-fn plugin_credit_request_keeps_usd_default() {
-    let request: PluginCreditCommandRequest = serde_json::from_value(serde_json::json!({
-        "command": "grant",
-        "user_id": Uuid::nil(),
-        "amount": "1.00",
-        "reason": "fixture",
-        "idempotency_key": "fixture-1"
-    }))
-    .expect("credit request must deserialize");
-
-    assert_eq!(request.credit_unit, CREDIT_UNIT_USD);
 }
 
 fn billing_repository_remains_canonical<Repository>()

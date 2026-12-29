@@ -1,10 +1,4 @@
 use super::*;
-use extension_contracts::data_source_contract::{
-    DataSourceCreateRecordInput, DataSourceCreateRecordOutput, DataSourceDeleteRecordInput,
-    DataSourceDeleteRecordOutput, DataSourceGetRecordInput, DataSourceGetRecordOutput,
-    DataSourceListRecordsInput, DataSourceListRecordsOutput, DataSourceUpdateRecordInput,
-    DataSourceUpdateRecordOutput,
-};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DataSourceInstanceVisibility {
@@ -189,37 +183,4 @@ pub trait DataSourceRepository: Send + Sync {
         &self,
         input: &CreateDataSourcePreviewSessionInput,
     ) -> anyhow::Result<domain::DataSourcePreviewSessionRecord>;
-}
-
-#[async_trait]
-pub trait DataSourceCrudRuntimePort: Send + Sync {
-    async fn list_records(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-        input: DataSourceListRecordsInput,
-    ) -> anyhow::Result<DataSourceListRecordsOutput>;
-
-    async fn get_record(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-        input: DataSourceGetRecordInput,
-    ) -> anyhow::Result<DataSourceGetRecordOutput>;
-
-    async fn create_record(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-        input: DataSourceCreateRecordInput,
-    ) -> anyhow::Result<DataSourceCreateRecordOutput>;
-
-    async fn update_record(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-        input: DataSourceUpdateRecordInput,
-    ) -> anyhow::Result<DataSourceUpdateRecordOutput>;
-
-    async fn delete_record(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-        input: DataSourceDeleteRecordInput,
-    ) -> anyhow::Result<DataSourceDeleteRecordOutput>;
 }

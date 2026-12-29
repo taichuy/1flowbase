@@ -7,23 +7,13 @@ use extension_contracts::provider_contract::{
     ProviderModelDescriptor, ProviderResetCreditOperation, ProviderResetCreditResult,
     ProviderTransportSessionCommand, ProviderTransportSessionReceipt, ProviderUsageWindowsResult,
 };
-use extension_contracts::{
-    DataSourceCatalogEntry, DataSourceConfigInput, DataSourceCreateRecordInput,
-    DataSourceCreateRecordOutput, DataSourceDeleteRecordInput, DataSourceDeleteRecordOutput,
-    DataSourceDescribeResourceInput, DataSourceExecuteModelOperationInput,
-    DataSourceExecuteSqlInput, DataSourceGetRecordInput, DataSourceGetRecordOutput,
-    DataSourceImportSnapshotInput, DataSourceImportSnapshotOutput, DataSourceListRecordsInput,
-    DataSourceListRecordsOutput, DataSourcePreviewReadInput, DataSourcePreviewReadOutput,
-    DataSourceResourceDescriptor, DataSourceUpdateRecordInput, DataSourceUpdateRecordOutput,
-    EgressDescriptor, ForwardProxyLease, NativeSqlExecutionOutput,
-};
+use extension_contracts::{EgressDescriptor, ForwardProxyLease};
 use serde_json::Value;
 
 use crate::runtime_backend::{
-    CapabilityRuntimePort, DataSourceRuntimePort, LoadedDataSourceActivation,
-    LoadedRuntimeArtifactIdentity, NetworkEgressRuntimePort, ProviderRuntimePort, RuntimeBackend,
-    RuntimeBackendError, RuntimeBackendLifecycle, RuntimeBackendSlot, RuntimeBackendSnapshot,
-    RuntimeCancelOutcome, RuntimeCapabilityExecutionOutcome, RuntimeExecutionOutcome,
+    CapabilityRuntimePort, LoadedRuntimeArtifactIdentity, NetworkEgressRuntimePort,
+    ProviderRuntimePort, RuntimeBackend, RuntimeBackendError, RuntimeBackendLifecycle,
+    RuntimeBackendSlot, RuntimeBackendSnapshot, RuntimeCancelOutcome, RuntimeExecutionOutcome,
     RuntimeExecutionPort, RuntimeExecutionRequest, RuntimeNetworkEgressActivation,
     RuntimeObservationPort, RuntimePackageActivation, RuntimeProviderDistributionRequest,
     RuntimeRegistrySnapshot, RuntimeRequestId, RuntimeStreamSinks,
@@ -209,126 +199,6 @@ impl ProviderRuntimePort for CompleteFakeBackend {
 }
 
 #[async_trait]
-impl DataSourceRuntimePort for CompleteFakeBackend {
-    async fn activate_data_source(
-        &self,
-        _request: RuntimePackageActivation,
-    ) -> Result<LoadedDataSourceActivation, RuntimeBackendError> {
-        Err(RuntimeBackendError::UnsupportedOperation(
-            "activate_data_source",
-        ))
-    }
-
-    async fn deactivate_data_source(&self, _plugin_id: &str) -> Result<(), RuntimeBackendError> {
-        Ok(())
-    }
-
-    async fn data_source_validate(
-        &self,
-        _target_id: &str,
-        _input: DataSourceConfigInput,
-    ) -> Result<Value, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_test_connection(
-        &self,
-        _target_id: &str,
-        _input: DataSourceConfigInput,
-    ) -> Result<Value, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_discover_catalog(
-        &self,
-        _target_id: &str,
-        _input: DataSourceConfigInput,
-    ) -> Result<Vec<DataSourceCatalogEntry>, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_describe_resource(
-        &self,
-        _target_id: &str,
-        _input: DataSourceDescribeResourceInput,
-    ) -> Result<DataSourceResourceDescriptor, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_preview_read(
-        &self,
-        _target_id: &str,
-        _input: DataSourcePreviewReadInput,
-    ) -> Result<DataSourcePreviewReadOutput, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_import_snapshot(
-        &self,
-        _target_id: &str,
-        _input: DataSourceImportSnapshotInput,
-    ) -> Result<DataSourceImportSnapshotOutput, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_list_records(
-        &self,
-        _target_id: &str,
-        _input: DataSourceListRecordsInput,
-    ) -> Result<DataSourceListRecordsOutput, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_get_record(
-        &self,
-        _target_id: &str,
-        _input: DataSourceGetRecordInput,
-    ) -> Result<DataSourceGetRecordOutput, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_create_record(
-        &self,
-        _target_id: &str,
-        _input: DataSourceCreateRecordInput,
-    ) -> Result<DataSourceCreateRecordOutput, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_update_record(
-        &self,
-        _target_id: &str,
-        _input: DataSourceUpdateRecordInput,
-    ) -> Result<DataSourceUpdateRecordOutput, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_delete_record(
-        &self,
-        _target_id: &str,
-        _input: DataSourceDeleteRecordInput,
-    ) -> Result<DataSourceDeleteRecordOutput, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_execute_sql(
-        &self,
-        _target_id: &str,
-        _input: DataSourceExecuteSqlInput,
-    ) -> Result<NativeSqlExecutionOutput, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn data_source_execute_model_operation(
-        &self,
-        _target_id: &str,
-        _input: DataSourceExecuteModelOperationInput,
-    ) -> Result<Value, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-}
-
-#[async_trait]
 impl CapabilityRuntimePort for CompleteFakeBackend {
     async fn drain_managed_contributions(
         &self,
@@ -377,56 +247,6 @@ impl CapabilityRuntimePort for CompleteFakeBackend {
         &self,
         _request: crate::runtime_backend::RuntimeManagedCapabilityRequest,
     ) -> Result<Value, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn activate_capability(
-        &self,
-        _request: RuntimePackageActivation,
-    ) -> Result<LoadedRuntimeArtifactIdentity, RuntimeBackendError> {
-        Err(RuntimeBackendError::UnsupportedOperation(
-            "activate_capability",
-        ))
-    }
-
-    async fn deactivate_capability(&self, _plugin_id: &str) -> Result<(), RuntimeBackendError> {
-        Ok(())
-    }
-
-    async fn capability_validate(
-        &self,
-        _target_id: &str,
-        _contribution_code: &str,
-        _config_payload: Value,
-    ) -> Result<Value, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn capability_resolve_dynamic_options(
-        &self,
-        _target_id: &str,
-        _contribution_code: &str,
-        _config_payload: Value,
-    ) -> Result<Value, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn capability_resolve_output_schema(
-        &self,
-        _target_id: &str,
-        _contribution_code: &str,
-        _config_payload: Value,
-    ) -> Result<Value, RuntimeBackendError> {
-        unreachable!("compile fixture is not executed")
-    }
-
-    async fn capability_execute(
-        &self,
-        _target_id: &str,
-        _contribution_code: &str,
-        _config_payload: Value,
-        _input_payload: Value,
-    ) -> Result<RuntimeCapabilityExecutionOutcome, RuntimeBackendError> {
         unreachable!("compile fixture is not executed")
     }
 }
@@ -483,7 +303,7 @@ impl NetworkEgressRuntimePort for CompleteFakeBackend {
 fn require_complete_backend<T: RuntimeBackend>() {}
 
 #[test]
-fn complete_fake_backend_implements_all_six_ports() {
+fn complete_fake_backend_implements_all_five_ports() {
     require_complete_backend::<CompleteFakeBackend>();
     let backend: Arc<dyn RuntimeBackend> = Arc::new(CompleteFakeBackend);
     let mut slot = RuntimeBackendSlot::default();

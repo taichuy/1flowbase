@@ -1,6 +1,6 @@
 pub use domain::{LoadedRuntimeArtifactIdentity, RuntimeArtifactMarkerIdentity};
 
-use std::{collections::BTreeSet, fmt, sync::Arc};
+use std::{fmt, sync::Arc};
 
 use async_trait::async_trait;
 use extension_contracts::provider_contract::{
@@ -12,15 +12,8 @@ use extension_contracts::provider_contract::{
     ProviderTransportSessionReceipt, ProviderUsageWindowsResult,
 };
 use extension_contracts::{
-    DataModelTemplateDescriptor, DataSourceCatalogEntry, DataSourceConfigInput,
-    DataSourceCreateRecordInput, DataSourceCreateRecordOutput, DataSourceDeleteRecordInput,
-    DataSourceDeleteRecordOutput, DataSourceDescribeResourceInput,
-    DataSourceExecuteModelOperationInput, DataSourceExecuteSqlInput, DataSourceGetRecordInput,
-    DataSourceGetRecordOutput, DataSourceImportSnapshotInput, DataSourceImportSnapshotOutput,
-    DataSourceListRecordsInput, DataSourceListRecordsOutput, DataSourcePreviewReadInput,
-    DataSourcePreviewReadOutput, DataSourceResourceDescriptor, DataSourceUpdateRecordInput,
-    DataSourceUpdateRecordOutput, EgressDescriptor, ForwardProxyLease, NativeSqlExecutionOutput,
-    ProviderDistributionInvocation, ProviderDistributionSelectionReceipt,
+    EgressDescriptor, ForwardProxyLease, ProviderDistributionInvocation,
+    ProviderDistributionSelectionReceipt,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -408,18 +401,6 @@ pub struct RuntimeNetworkEgressActivation {
     pub secret_json: Value,
 }
 
-#[derive(Debug, Clone)]
-pub struct LoadedDataSourceActivation {
-    pub identity: LoadedRuntimeArtifactIdentity,
-    pub templates: Vec<DataModelTemplateDescriptor>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct RuntimeCapabilityExecutionOutcome {
-    pub output_payload: Value,
-    pub granted_credit_permissions: BTreeSet<String>,
-}
-
 #[async_trait]
 /// Provider operations are mandatory for every Runtime Backend.
 ///
@@ -508,99 +489,6 @@ pub trait ProviderRuntimePort: Send + Sync {
     ) -> Result<ProviderTransportSessionReceipt, RuntimeBackendError>;
 }
 
-#[async_trait]
-/// Data Source operations are mandatory for every Runtime Backend.
-///
-/// ```compile_fail
-/// use runtime_core::runtime_backend::DataSourceRuntimePort;
-/// struct IncompleteDataSourceBackend;
-/// impl DataSourceRuntimePort for IncompleteDataSourceBackend {}
-/// ```
-pub trait DataSourceRuntimePort: Send + Sync {
-    async fn activate_data_source(
-        &self,
-        request: RuntimePackageActivation,
-    ) -> Result<LoadedDataSourceActivation, RuntimeBackendError>;
-    async fn deactivate_data_source(&self, plugin_id: &str) -> Result<(), RuntimeBackendError>;
-    async fn data_source_validate(
-        &self,
-        target_id: &str,
-        input: DataSourceConfigInput,
-    ) -> Result<Value, RuntimeBackendError>;
-
-    async fn data_source_test_connection(
-        &self,
-        target_id: &str,
-        input: DataSourceConfigInput,
-    ) -> Result<Value, RuntimeBackendError>;
-
-    async fn data_source_discover_catalog(
-        &self,
-        target_id: &str,
-        input: DataSourceConfigInput,
-    ) -> Result<Vec<DataSourceCatalogEntry>, RuntimeBackendError>;
-
-    async fn data_source_describe_resource(
-        &self,
-        target_id: &str,
-        input: DataSourceDescribeResourceInput,
-    ) -> Result<DataSourceResourceDescriptor, RuntimeBackendError>;
-
-    async fn data_source_preview_read(
-        &self,
-        target_id: &str,
-        input: DataSourcePreviewReadInput,
-    ) -> Result<DataSourcePreviewReadOutput, RuntimeBackendError>;
-
-    async fn data_source_import_snapshot(
-        &self,
-        target_id: &str,
-        input: DataSourceImportSnapshotInput,
-    ) -> Result<DataSourceImportSnapshotOutput, RuntimeBackendError>;
-
-    async fn data_source_list_records(
-        &self,
-        target_id: &str,
-        input: DataSourceListRecordsInput,
-    ) -> Result<DataSourceListRecordsOutput, RuntimeBackendError>;
-
-    async fn data_source_get_record(
-        &self,
-        target_id: &str,
-        input: DataSourceGetRecordInput,
-    ) -> Result<DataSourceGetRecordOutput, RuntimeBackendError>;
-
-    async fn data_source_create_record(
-        &self,
-        target_id: &str,
-        input: DataSourceCreateRecordInput,
-    ) -> Result<DataSourceCreateRecordOutput, RuntimeBackendError>;
-
-    async fn data_source_update_record(
-        &self,
-        target_id: &str,
-        input: DataSourceUpdateRecordInput,
-    ) -> Result<DataSourceUpdateRecordOutput, RuntimeBackendError>;
-
-    async fn data_source_delete_record(
-        &self,
-        target_id: &str,
-        input: DataSourceDeleteRecordInput,
-    ) -> Result<DataSourceDeleteRecordOutput, RuntimeBackendError>;
-
-    async fn data_source_execute_sql(
-        &self,
-        target_id: &str,
-        input: DataSourceExecuteSqlInput,
-    ) -> Result<NativeSqlExecutionOutput, RuntimeBackendError>;
-
-    async fn data_source_execute_model_operation(
-        &self,
-        target_id: &str,
-        input: DataSourceExecuteModelOperationInput,
-    ) -> Result<Value, RuntimeBackendError>;
-}
-
 /// Closes exact runtime generations until dropped. Dropping after timeout/cancellation reopens
 /// only still-mounted scopes; disposal cannot be undone. No durable authority is implied.
 pub trait RuntimeManagedDrain: Send + Sync {
@@ -674,40 +562,6 @@ pub trait CapabilityRuntimePort: Send + Sync {
         &self,
         request: RuntimeManagedCapabilityRequest,
     ) -> Result<Value, RuntimeBackendError>;
-
-    async fn activate_capability(
-        &self,
-        request: RuntimePackageActivation,
-    ) -> Result<LoadedRuntimeArtifactIdentity, RuntimeBackendError>;
-    async fn deactivate_capability(&self, plugin_id: &str) -> Result<(), RuntimeBackendError>;
-    async fn capability_validate(
-        &self,
-        target_id: &str,
-        contribution_code: &str,
-        config_payload: Value,
-    ) -> Result<Value, RuntimeBackendError>;
-
-    async fn capability_resolve_dynamic_options(
-        &self,
-        target_id: &str,
-        contribution_code: &str,
-        config_payload: Value,
-    ) -> Result<Value, RuntimeBackendError>;
-
-    async fn capability_resolve_output_schema(
-        &self,
-        target_id: &str,
-        contribution_code: &str,
-        config_payload: Value,
-    ) -> Result<Value, RuntimeBackendError>;
-
-    async fn capability_execute(
-        &self,
-        target_id: &str,
-        contribution_code: &str,
-        config_payload: Value,
-        input_payload: Value,
-    ) -> Result<RuntimeCapabilityExecutionOutcome, RuntimeBackendError>;
 }
 
 #[async_trait]
@@ -753,7 +607,6 @@ pub trait RuntimeBackend:
     RuntimeExecutionPort
     + RuntimeObservationPort
     + ProviderRuntimePort
-    + DataSourceRuntimePort
     + CapabilityRuntimePort
     + NetworkEgressRuntimePort
 {
@@ -763,7 +616,6 @@ impl<T> RuntimeBackend for T where
     T: RuntimeExecutionPort
         + RuntimeObservationPort
         + ProviderRuntimePort
-        + DataSourceRuntimePort
         + CapabilityRuntimePort
         + NetworkEgressRuntimePort
 {

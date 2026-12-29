@@ -2,15 +2,11 @@ use std::{collections::HashMap, sync::Arc};
 
 use anyhow::Result;
 use async_trait::async_trait;
-use plugin_framework::data_source_contract::{
-    DataSourceCatalogEntry, DataSourceConfigInput, DataSourceCreateRecordInput,
-    DataSourceCreateRecordOutput, DataSourceDeleteRecordInput, DataSourceDeleteRecordOutput,
-    DataSourceDescribeResourceInput, DataSourceGetRecordInput, DataSourceGetRecordOutput,
-    DataSourceListRecordsInput, DataSourceListRecordsOutput, DataSourcePreviewReadInput,
-    DataSourcePreviewReadOutput, DataSourceRecordScopeContext, DataSourceResourceDescriptor,
-    DataSourceUpdateRecordInput, DataSourceUpdateRecordOutput,
-};
 use plugin_framework::provider_contract::PluginFormFieldSchema;
+use plugin_framework::{
+    DataSourceCatalogEntry, DataSourceConfigInput, DataSourceDescribeResourceInput,
+    DataSourcePreviewReadInput, DataSourcePreviewReadOutput, DataSourceResourceDescriptor,
+};
 use serde_json::{json, Value};
 use time::OffsetDateTime;
 use tokio::sync::RwLock;
@@ -27,15 +23,15 @@ use crate::{
         AddModelFieldInput, AuthRepository, CreateDataSourceInstanceInput,
         CreateDataSourcePreviewSessionInput, CreateModelDefinitionInput,
         CreatePluginAssignmentInput, CreatePluginTaskInput, CreateScopeDataModelGrantInput,
-        DataSourceCrudRuntimePort, DataSourceRepository, DataSourceRuntimePort,
-        ModelDefinitionRepository, RotateDataSourceSecretInput, RotateDataSourceSecretOutput,
-        UpdateDataSourceDefaultsInput, UpdateDataSourceInstanceConfigInput,
-        UpdateDataSourceInstanceStatusInput, UpdateMainSourceDefaultsInput,
-        UpdateModelDefinitionInput, UpdateModelDefinitionStatusInput, UpdateModelFieldInput,
-        UpdatePluginDesiredStateInput, UpdatePluginTaskStatusInput, UpdateProfileInput,
-        UpdateScopeDataModelGrantInput, UpsertDataSourceCatalogCacheInput,
-        UpsertDataSourceSecretInput, UpsertPluginArtifactInstanceInput,
-        UpsertPluginInstallationInput, UpsertPluginPackageCatalogProjectionInput,
+        DataSourceRepository, DataSourceRuntimePort, ModelDefinitionRepository,
+        RotateDataSourceSecretInput, RotateDataSourceSecretOutput, UpdateDataSourceDefaultsInput,
+        UpdateDataSourceInstanceConfigInput, UpdateDataSourceInstanceStatusInput,
+        UpdateMainSourceDefaultsInput, UpdateModelDefinitionInput,
+        UpdateModelDefinitionStatusInput, UpdateModelFieldInput, UpdatePluginDesiredStateInput,
+        UpdatePluginTaskStatusInput, UpdateProfileInput, UpdateScopeDataModelGrantInput,
+        UpsertDataSourceCatalogCacheInput, UpsertDataSourceSecretInput,
+        UpsertPluginArtifactInstanceInput, UpsertPluginInstallationInput,
+        UpsertPluginPackageCatalogProjectionInput,
     },
 };
 use domain::{
@@ -228,8 +224,8 @@ fn data_source_service(
     repository: InMemoryDataSourceRepository,
     runtime: StubDataSourceRuntime,
     secret_master_key: impl Into<String>,
-) -> DataSourceService<InMemoryDataSourceRepository, StubDataSourceRuntime> {
-    DataSourceService::new(repository, runtime, secret_master_key)
+) -> DataSourceService<InMemoryDataSourceRepository> {
+    DataSourceService::new(repository, Some(Box::new(runtime)), secret_master_key)
         .with_node_artifact_context("test-node", env!("CARGO_MANIFEST_DIR"))
 }
 

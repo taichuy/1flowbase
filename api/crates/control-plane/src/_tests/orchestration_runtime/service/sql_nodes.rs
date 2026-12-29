@@ -2,7 +2,7 @@ use super::*;
 
 use std::sync::{Arc, Mutex};
 
-use plugin_framework::data_source_contract::{
+use plugin_framework::{
     DataSourceCreateRecordInput, DataSourceCreateRecordOutput, DataSourceDeleteRecordInput,
     DataSourceDeleteRecordOutput, DataSourceExecuteModelOperationInput, DataSourceGetRecordInput,
     DataSourceGetRecordOutput, DataSourceListRecordsInput, DataSourceListRecordsOutput,

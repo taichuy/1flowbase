@@ -232,58 +232,6 @@ where
                     ?;
                     Ok::<CommitPluginInstallationInput, anyhow::Error>(installation)
                 }
-                RoutedPluginPackageKind::DataSourceRuntime => {
-                    let installed_package =
-                        plugin_framework::DataSourcePackage::load_from_dir(staged_installation.staged_path())
-                            .map_err(map_framework_error)?;
-                    let mut metadata_json = json!({
-                        "plugin_type": "data_source",
-                        "supported_resource_kinds": installed_package.definition.resource_kinds,
-                        "auth_modes": installed_package.definition.auth_modes,
-                        "capabilities": installed_package.definition.capabilities,
-                    });
-                    merge_install_detail_metadata(&mut metadata_json, &detail_json);
-                    let installation = prepare_installation_commit(
-                        staged_installation.staged_path(),
-                        &self.node_id,
-                        PreparedPluginInstallationInput {
-                            installation_id: Uuid::now_v7(),
-                            provider_code: installed_package.definition.source_code.clone(),
-                            plugin_id: installed_package.identifier(),
-                            plugin_version: installed_package.manifest.version.clone(),
-                            contract_version: installed_package.manifest.contract_version.clone(),
-                            protocol: "data_source".to_string(),
-                            display_name: installed_package.definition.display_name.clone(),
-                            source_kind: source_metadata.source_kind.clone(),
-                            trust_level: source_metadata.trust_level.clone(),
-                            verification_status: domain::PluginVerificationStatus::Valid,
-                            desired_state: domain::PluginDesiredState::Disabled,
-                            runtime_status: domain::PluginRuntimeStatus::Inactive,
-                            availability_status: derive_availability_status(
-                                domain::PluginDesiredState::Disabled,
-                                domain::PluginArtifactStatus::Ready,
-                                domain::PluginRuntimeStatus::Inactive,
-                            ),
-                            package_path: source_metadata
-                                .package_bytes
-                                .as_ref()
-                                .map(|_| package_archive_path.display().to_string()),
-                            installed_path: install_path.display().to_string(),
-                            checksum: source_metadata.checksum.clone(),
-                            manifest_fingerprint: Some(manifest_fingerprint),
-                            signature_status: source_metadata.signature_status.clone(),
-                            signature_algorithm: source_metadata.signature_algorithm.clone(),
-                            signing_key_id: source_metadata.signing_key_id.clone(),
-                            last_load_error: None,
-                            metadata_json,
-                            actor_user_id: command.actor_user_id,
-                        },
-                        &manifest,
-                        None,
-                    ).await
-                    ?;
-                    Ok::<CommitPluginInstallationInput, anyhow::Error>(installation)
-                }
                 RoutedPluginPackageKind::NetworkEgressProviderRuntime => {
                     let installed_package = plugin_framework::NetworkEgressProviderPackage::load_from_dir(
                         staged_installation.staged_path(),
