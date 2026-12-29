@@ -332,6 +332,17 @@ pub(super) fn append_llm_tool_result_messages(
         .and_then(Value::as_array)
         .cloned()
         .ok_or_else(|| anyhow!("llm tool callback state is missing history"))?;
+    // Only propagate the host's seal for the exact pending call set.
+    let replay_digest = state
+        .get("semantic_replay_digest")
+        .filter(|_| {
+            history
+                .last()
+                .and_then(|message| message.get("tool_calls"))
+                .and_then(Value::as_array)
+                == Some(pending_tool_calls)
+        })
+        .cloned();
     let mut expected_ids = BTreeSet::new();
     let mut ordered_ids = Vec::new();
     let mut pending_tool_names_by_id = BTreeMap::new();
@@ -521,6 +532,9 @@ pub(super) fn append_llm_tool_result_messages(
     }
     if let Some(provider_metadata) = provider_metadata {
         callback_state.insert("provider_metadata".to_string(), provider_metadata);
+    }
+    if let Some(digest) = replay_digest {
+        callback_state.insert("semantic_replay_digest".into(), digest);
     }
     if !delta_messages.is_empty() {
         callback_state.insert("delta_messages".to_string(), Value::Array(delta_messages));
