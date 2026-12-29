@@ -194,6 +194,7 @@ impl PackageLoader {
         }
         let manifest =
             parse_managed_manifest(request.identity.artifact_fingerprint(), &manifest_raw)?;
+        manifest.permissions.verify_bundled_subprocesses(&package_root)?;
         if manifest.versioned_plugin_id()? != request.plugin_id {
             return Err(PluginFrameworkError::invalid_provider_package(
                 "managed artifact plugin identity does not match activation",
@@ -349,6 +350,7 @@ impl PackageLoader {
                 "provider distribution package must declare exactly one rule",
             ));
         }
+        manifest.permissions.verify_bundled_subprocesses(&package_root)?;
         let runtime_executable = package_root.join(&manifest.runtime.entry);
         if !runtime_executable.is_file() {
             return Err(PluginFrameworkError::invalid_provider_package(format!(
@@ -523,6 +525,7 @@ impl PackageLoader {
         if eligibility.is_some() {
             validate_capability_manifest(&manifest)?;
         }
+        manifest.permissions.verify_bundled_subprocesses(&package_root)?;
         let runtime_executable = package_root.join(&manifest.runtime.entry);
         if !runtime_executable.is_file() {
             return Err(PluginFrameworkError::invalid_provider_package(format!(

@@ -3,6 +3,8 @@
 //! This crate contains typed clients and a versioned stdio dispatcher with cooperative write flow control.
 //! It owns no Host registry, process supervisor, storage or business routing.
 
+/// Reuse the SDK runtime for worker entrypoints without a second runtime dependency.
+pub use tokio;
 mod application_logs;
 pub use application_logs::{ApplicationLogsClient, ApplicationLogsClientError};
 pub use extension_contracts::{
