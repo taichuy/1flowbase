@@ -23,6 +23,16 @@ mod _tests;
 // Bound each direction independently. Never retain a partial JSON document as text.
 pub(super) const LIMIT: usize = 64 * 1024;
 
+pub(super) fn is_cleanup(method: &str, path: &str) -> bool {
+    let Some(tail) = path.strip_prefix("/api/console/managed-services/request-logger/logs/") else {
+        return false;
+    };
+    match method {
+        "POST" => matches!(tail, "purge" | "delete"),
+        "DELETE" => matches!(tail, "{}" | "{id}" | ":id") || uuid::Uuid::parse_str(tail).is_ok(),
+        _ => false,
+    }
+}
 fn is_self(path: &str) -> bool {
     let mut segments = path.split('/').peekable();
     while let Some(segment) = segments.next() {
@@ -172,14 +182,17 @@ pub async fn observe(
         .extensions()
         .get::<MatchedPath>()
         .map(MatchedPath::as_str);
-    if is_self(path)
-        || (path != req.uri().path() && is_self(req.uri().path()))
-        || route.is_some_and(is_self)
+    let cleanup = is_cleanup(req.method().as_str(), path);
+    if !cleanup
+        && (is_self(path)
+            || (path != req.uri().path() && is_self(req.uri().path()))
+            || route.is_some_and(is_self))
     {
         return next.run(req).await;
     }
     let mcp = req.method() == Method::POST && is_mcp(path);
-    if !policy.accepts_type(mcp) {
+    let trusted = req.extensions().get::<super::Source>().copied();
+    if !policy.accepts_type(mcp) || trusted.is_some_and(|s| !s.matches(&policy)) {
         return next.run(req).await;
     }
     let mcp_path = mcp.then(|| path.to_owned());
@@ -201,14 +214,14 @@ pub async fn observe(
         .extensions()
         .get::<ConnectInfo<SocketAddr>>()
         .map(|peer| peer.0.ip());
+    let debug = policy.debug && !cleanup;
     let mut record = json!({
         "requested_at":requested_at, "request_type":if mcp {"mcp"} else {"http"}, "method":method,
         "path":if route.is_some() {display_path(uri,template)} else {template},"route_template":route,"source_ip":source_ip,
-        "capture_mode":if policy.debug {"debug"} else {"basic"},
+        "capture_mode":if debug {"debug"} else {"basic"},
         "capture_metadata":{},
     });
-    let capture =
-        policy.debug && route.is_some() && !sensitive_route(template) && !sensitive_route(path);
+    let capture = debug && route.is_some() && !sensitive_route(template) && !sensitive_route(path);
     if capture {
         if let Some(query) = uri.query() {
             match Format::Form.decode(query.as_bytes()) {
@@ -236,11 +249,30 @@ pub async fn observe(
     } else {
         None
     };
-    let (response, identity) = if mcp {
-        super::scope_mcp(next.run(req)).await
+    let (response, identity, source) = if mcp {
+        let (response, identity) = super::scope_mcp(next.run(req)).await;
+        (response, identity, trusted)
     } else {
-        (next.run(req).await, None)
+        super::APPLICATION
+            .scope(std::cell::Cell::new(None), async move {
+                let response = next.run(req).await;
+                (
+                    response,
+                    None,
+                    trusted.or_else(|| super::APPLICATION.with(|s| s.get())),
+                )
+            })
+            .await
     };
+    let source = source.unwrap_or(super::Source {
+        kind: "unknown",
+        app: None,
+        run: None,
+    });
+    if !source.matches(&policy) {
+        return response;
+    }
+    source.write(&mut record);
     let mut failed = response.status().is_client_error() || response.status().is_server_error();
     if let Some(identity) = identity {
         let method = if identifier(&identity.method) && !payload::sensitive_text(&identity.method) {
@@ -264,7 +296,7 @@ pub async fn observe(
     }
     record["status_code"] = json!(response.status().as_u16());
     record["outcome"] = json!(if failed { "error" } else { "success" });
-    let debug = policy.debug;
+
     let response_format = if capture {
         Format::select(response.headers(), response.body())
     } else {

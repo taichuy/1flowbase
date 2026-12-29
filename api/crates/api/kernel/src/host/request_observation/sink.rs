@@ -123,10 +123,11 @@ impl Destination {
                     route_template,
                     ..
                 } => {
-                    if !route_template.starts_with(&format!(
-                        "/api/console/managed-services/{}",
-                        self.binding.plugin_code
-                    )) && route_template != "/api/mcp/{}"
+                    if super::capture::is_cleanup(method, route_template)
+                        || !route_template.starts_with(&format!(
+                            "/api/console/managed-services/{}",
+                            self.binding.plugin_code
+                        )) && route_template != "/api/mcp/{}"
                     {
                         keys.insert(format!("{method} {route_template}"));
                     }
@@ -209,6 +210,13 @@ pub(super) async fn run(
     shared: Arc<Shared>,
     mut recv: mpsc::Receiver<(Arc<Policy>, Value)>,
 ) {
+    let sources = service
+        .data_models
+        .iter()
+        .flat_map(|m| &m.owned_collections)
+        .any(|c| {
+            c.collection_code == LOGS && c.fields.iter().any(|f| f.field_code == "source_type")
+        });
     let mut refresh = interval(Duration::from_secs(2));
     refresh.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut published = false;
@@ -260,9 +268,25 @@ pub(super) async fn run(
             n = recv.recv_many(&mut batch, BATCH) => {
                 if n == 0 { break; }
                 let current = shared.current.read().ok().and_then(|p| p.clone());
+                let ids:BTreeSet<_>=batch.iter().filter_map(|(_,r)|uuid::Uuid::parse_str(r["source_id"].as_str()?).ok()).collect();
+                let mut names=BTreeMap::new();
+                if sources && !ids.is_empty() {
+                    if let Some(host)=state.upgrade() {
+                        let ids:Vec<_>=ids.into_iter().collect();
+                        if let Ok(Ok(rows))=tokio::time::timeout(Duration::from_secs(1),host.store.request_source_names(&ids)).await {
+                            names.extend(rows.into_iter().map(|(id,name)|(id.to_string(),name)));
+                        }
+                    }
+                }
                 // Never write an in-flight debug payload under a more restrictive policy.
-                let operations: Vec<_> = batch.drain(..).filter_map(|(policy, record)| {
+                let operations: Vec<_> = batch.drain(..).filter_map(|(policy, mut record)| {
                     if !Arc::ptr_eq(&policy, current.as_ref()?) { return None; }
+                    if !sources {
+                        // Older installations do not yet declare the optional columns.
+                        for key in ["source_id","source_name","source_type","source_run_id"] {record.as_object_mut()?.remove(key);}
+                    } else if let Some(name)=record["source_id"].as_str().and_then(|id|names.get(id)) {
+                        record["source_name"]=Value::String(name.clone());
+                    }
                     insert(record)
                 }).collect();
                 shared.lost.fetch_add((n - operations.len()) as u64, Ordering::Relaxed);

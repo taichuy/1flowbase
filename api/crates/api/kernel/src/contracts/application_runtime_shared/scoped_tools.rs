@@ -52,10 +52,21 @@ impl RuntimeInternalToolInvoker for ScopedTools {
         registration: &RuntimeInternalToolRegistration,
         arguments: Value,
     ) -> Result<RuntimeInternalToolOutput> {
+        self.invoke_runtime_internal_tool_for_run(node, registration, arguments, None)
+            .await
+    }
+
+    async fn invoke_runtime_internal_tool_for_run(
+        &self,
+        node: &CompiledNode,
+        registration: &RuntimeInternalToolRegistration,
+        arguments: Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
+    ) -> Result<RuntimeInternalToolOutput> {
         crate::communication_scope::with_scope(
             self.scope.clone(),
             self.inner
-                .invoke_runtime_internal_tool(node, registration, arguments),
+                .invoke_runtime_internal_tool_for_run(node, registration, arguments, source),
         )
         .await
     }

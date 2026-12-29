@@ -77,8 +77,17 @@ impl ModelCall {
         name: &str,
         arguments: &Value,
     ) -> Option<Self> {
+        Self::begin_for_run(boot, instance, name, arguments, None)
+    }
+    pub fn begin_for_run(
+        boot: &ExtensionBootSnapshot,
+        instance: &str,
+        name: &str,
+        arguments: &Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
+    ) -> Option<Self> {
         let observer = boot.request_observer.get()?;
-        Self::begin_observed(observer, instance, name, arguments)
+        Self::begin_observed(observer, instance, name, arguments, source)
     }
 
     pub(super) fn begin_observed(
@@ -86,8 +95,16 @@ impl ModelCall {
         instance: &str,
         name: &str,
         arguments: &Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
     ) -> Option<Self> {
-        let policy = observer.policy().filter(|p| p.accepts_type(true))?;
+        let source = Source {
+            kind: "model",
+            app: source.map(|s| s.0),
+            run: source.map(|s| s.1),
+        };
+        let policy = observer
+            .policy()
+            .filter(|p| p.accepts_type(true) && source.matches(p))?;
         let tool = tool_name(name, arguments);
         let path = format!("/api/mcp/{instance}");
         let tool = if capture::safe_tool(tool) {
@@ -105,6 +122,7 @@ impl ModelCall {
             "requested_at":OffsetDateTime::now_utc().format(&Rfc3339).ok()?,
             "capture_metadata":{"origin":"model"}
         });
+        source.write(&mut record);
         if policy.debug {
             sample(&mut record, "request", arguments);
         }

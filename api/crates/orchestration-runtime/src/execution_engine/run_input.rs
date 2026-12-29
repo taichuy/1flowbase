@@ -30,6 +30,7 @@ pub struct ExecutionRuntimeContext {
     pub(super) round_robin_pins: Arc<Mutex<BTreeMap<String, Arc<tokio::sync::OnceCell<usize>>>>>,
     pub(super) http_response_file_persister: Option<Arc<dyn HttpResponseFilePersister>>,
     pub(super) provider_invocation_capabilities: BTreeSet<ProviderInvocationCapability>,
+    pub(super) runtime_tool_source: Option<(uuid::Uuid, uuid::Uuid)>,
     pub(super) runtime_internal_tool_invoker: Option<Arc<dyn RuntimeInternalToolInvoker>>,
 }
 
@@ -78,6 +79,7 @@ impl ExecutionRuntimeContext {
             round_robin_pins: Arc::default(),
             http_response_file_persister: None,
             provider_invocation_capabilities: BTreeSet::new(),
+            runtime_tool_source: None,
             runtime_internal_tool_invoker: None,
         })
     }
@@ -121,6 +123,16 @@ impl ExecutionRuntimeContext {
         capability: ProviderInvocationCapability,
     ) -> Self {
         self.provider_invocation_capabilities.insert(capability);
+        self
+    }
+
+    /// Host-owned identity of the current run, never restored from the variable pool.
+    pub fn with_runtime_tool_source(
+        mut self,
+        application_id: uuid::Uuid,
+        flow_run_id: uuid::Uuid,
+    ) -> Self {
+        self.runtime_tool_source = Some((application_id, flow_run_id));
         self
     }
 

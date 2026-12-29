@@ -132,11 +132,60 @@ fn model_calls_respect_type_even_for_allowlisted_parent() {
             "enabled":true,"debug":true,"request_type":kind,"filter_mode":"allowlist",
             "allowlist":["MCP /api/mcp/example"],"denylist":[]
         })));
-        let call = ModelCall::begin_observed(&observer, "example", "search", &json!({}));
+        let call = ModelCall::begin_observed(&observer, "example", "search", &json!({}), None);
         assert_eq!(call.is_some(), kind != "http");
         if let Some(call) = call {
             call.finish(None, false);
-            assert_eq!(rx.try_recv().unwrap().1["request_type"], "mcp");
+            let event = rx.try_recv().unwrap().1;
+            assert_eq!(event["request_type"], "mcp");
+            assert_eq!(event["source_type"], "model");
+        }
+        assert!(rx.try_recv().is_err());
+    }
+}
+
+#[tokio::test]
+async fn delegated_workflow_is_consumed_once_and_filtered_by_trusted_app() {
+    use axum::{body::Body, http::Request, routing::post, Router};
+    use tower::ServiceExt;
+    let (send, mut rx) = mpsc::channel(8);
+    let observer = Observer {
+        shared: Arc::default(),
+        send,
+    };
+    let app = uuid::Uuid::from_u128(5);
+    let run = uuid::Uuid::from_u128(6);
+    let path = "/api/console/managed-services/request-logger/logs/purge";
+    let router = workflow_router(Router::new().route(path, post(|| async { "done" })));
+    for (kind, id, protocol, accepted) in [
+        ("workflow", app, "http", true),
+        ("model", app, "http", false),
+        ("workflow", run, "http", false),
+        ("workflow", app, "mcp", false),
+    ] {
+        observer.shared.replace(Policy::compile(json!({"enabled":true,"debug":true,"filter_mode":"allowlist","allowlist":[format!("POST {path}")],"denylist":[],"source_types":[kind],"source_ids":[id],"request_type":protocol})));
+        let source = Source {
+            kind: "workflow",
+            app: Some(app),
+            run: Some(run),
+        };
+        WORKFLOW
+            .scope(
+                std::cell::RefCell::new(Some((observer.clone(), source))),
+                async {
+                    for _ in 0..2 {
+                        let req = Request::post(path).body(Body::empty()).unwrap();
+                        assert_eq!(router.clone().oneshot(req).await.unwrap().status(), 200);
+                    }
+                },
+            )
+            .await;
+        if accepted {
+            let record = rx.try_recv().unwrap().1;
+            assert_eq!(record["source_type"], "workflow");
+            assert_eq!(record["source_id"], app.to_string());
+            assert_eq!(record["source_run_id"], run.to_string());
+            assert_eq!(record["capture_mode"], "basic");
         }
         assert!(rx.try_recv().is_err());
     }

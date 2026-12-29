@@ -275,3 +275,41 @@ async fn type_and_list_filters_intersect_without_changing_responses() {
         }
     }
 }
+
+#[tokio::test]
+async fn cleanup_is_one_basic_event_and_other_self_routes_stay_silent() {
+    use super::super::{Observer, Policy, Shared};
+    use axum::{middleware::from_fn_with_state, routing::post, Router};
+    use tower::ServiceExt;
+    let (send, mut rx) = tokio::sync::mpsc::channel(4);
+    let shared = Arc::new(Shared::default());
+    shared.replace(Policy::compile(
+        json!({"enabled":true,"debug":true,"filter_mode":"all","allowlist":[],"denylist":[]}),
+    ));
+    let app = Router::new()
+        .route(
+            "/api/console/managed-services/request-logger/logs/purge",
+            post(|| async { "ok" }),
+        )
+        .route(
+            "/api/console/managed-services/request-logger/logs/purge/preview",
+            post(|| async { "ok" }),
+        )
+        .layer(from_fn_with_state(Observer { shared, send }, observe));
+    for tail in ["purge/preview", "purge"] {
+        let req = axum::http::Request::post(format!(
+            "/api/console/managed-services/request-logger/logs/{tail}"
+        ))
+        .header("x-source-type", "workflow")
+        .header("x-source-id", "forged")
+        .body(Body::empty())
+        .unwrap();
+        assert_eq!(app.clone().oneshot(req).await.unwrap().status(), 200);
+    }
+    let (_, record) = rx.try_recv().unwrap();
+    assert_eq!(record["source_type"], "unknown");
+    assert!(record["source_id"].is_null());
+    assert_eq!(record["capture_mode"], "basic");
+    assert!(record["response_payload"].is_null());
+    assert!(rx.try_recv().is_err());
+}
