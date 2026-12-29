@@ -19,13 +19,7 @@ use std::{
     time::Duration,
 };
 
-#[derive(Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Mode {
-    All,
-    Allowlist,
-    Denylist,
-}
+use extension_contracts::protocol_tap::{TapMode as Mode, TapProtocol};
 #[derive(Default, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 enum RequestType {
@@ -53,7 +47,7 @@ struct Configuration {
 struct Policy {
     source_types: HashSet<String>,
     source_ids: HashSet<String>,
-    request_type: RequestType,
+    protocols: std::collections::BTreeSet<TapProtocol>,
     debug: bool,
     mode: Mode,
     keys: HashSet<String>,
@@ -99,18 +93,22 @@ impl Policy {
         Some(Self {
             source_types: c.source_types,
             source_ids: c.source_ids,
-            request_type: c.request_type,
+            protocols: match c.request_type {
+                RequestType::All => [TapProtocol::Http, TapProtocol::Mcp].into(),
+                RequestType::Http => [TapProtocol::Http].into(),
+                RequestType::Mcp => [TapProtocol::Mcp].into(),
+            },
             debug: c.debug,
             mode: c.filter_mode,
             keys: list.iter().map(|s| canonical(s)).collect(),
         })
     }
     fn accepts_type(&self, is_mcp: bool) -> bool {
-        match self.request_type {
-            RequestType::All => true,
-            RequestType::Http => !is_mcp,
-            RequestType::Mcp => is_mcp,
-        }
+        self.protocols.contains(&if is_mcp {
+            TapProtocol::Mcp
+        } else {
+            TapProtocol::Http
+        })
     }
     fn matches_mcp(&self, path: &str, key: &str) -> bool {
         let parent = self.keys.contains(&format!("MCP {path}"));
