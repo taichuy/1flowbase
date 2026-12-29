@@ -1,8 +1,6 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use extension_contracts::{
-    ManagedHookHostContext, ManagedHookHostFrame, ManagedHookOutcome, MANAGED_HOOK_PROTOCOL_V1,
-};
+use extension_contracts::{ManagedHookHostContext, ManagedHookOutcome};
 use extension_package_runtime::{FrameworkResult, PluginExecutionMode};
 use runtime_core::runtime_backend::{RuntimeManagedHookInput, RuntimeManagedHookRequest};
 
@@ -27,11 +25,7 @@ impl ManagedWorkers {
         let protocol_matches = matches!(
             (binding.interface_protocol, &request.input),
             (
-                None,
-                RuntimeManagedHookInput::LegacyCreate(_)
-                    | RuntimeManagedHookInput::Interface { .. }
-            ) | (
-                Some(ManagedInterfaceProtocol::InterfaceV1),
+                None | Some(ManagedInterfaceProtocol::InterfaceV1),
                 RuntimeManagedHookInput::Interface { .. }
             ) | (
                 Some(ManagedInterfaceProtocol::ReferenceV2),
@@ -44,9 +38,6 @@ impl ManagedWorkers {
             );
         }
         let (point_id, phase) = match &request.input {
-            RuntimeManagedHookInput::LegacyCreate(input) => {
-                (input.point_id().to_owned(), input.phase())
-            }
             RuntimeManagedHookInput::Interface {
                 interface_id,
                 input,
@@ -106,15 +97,6 @@ impl ManagedWorkers {
             actor_id: request.principal.actor_id,
         };
         let frame = match request.input {
-            RuntimeManagedHookInput::LegacyCreate(input) => {
-                hook_stdio::HookFrame::LegacyCreate(ManagedHookHostFrame {
-                    protocol: MANAGED_HOOK_PROTOCOL_V1.into(),
-                    call_id: format!("hook-{sequence}"),
-                    handler: binding.handler.clone(),
-                    context,
-                    input,
-                })
-            }
             RuntimeManagedHookInput::Interface {
                 interface_id,
                 interface_version,

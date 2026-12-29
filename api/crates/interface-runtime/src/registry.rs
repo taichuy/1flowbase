@@ -44,6 +44,11 @@ pub trait InterfaceContract: Send + Sync + 'static {
         None
     }
 
+    /// A typed target may restrict workspace workers, never select their execution identity.
+    fn allows_workspace_hooks(&self) -> bool {
+        true
+    }
+
     /// Only explicitly projected fields may leave the trusted host. No blanket Serialize fallback.
     fn project_for_managed_hook(&self) -> Option<serde_json::Value> {
         None

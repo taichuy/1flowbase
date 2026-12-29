@@ -31,30 +31,6 @@ mod plugin_data;
 mod simulator;
 
 pub use extension_contracts::{
-    CapabilityStdioError, CapabilityStdioMethod, CapabilityStdioRequest, CapabilityStdioResponse,
-    NotificationAuthorizationActionLocale, NotificationAuthorizationLocale,
-    NotificationFieldLocale, NotificationFormLocale, NotificationLogDescriptor,
-    NotificationLogExtraField, NotificationLogSnapshot, NotificationLogSource,
-    NotificationTypeDescriptor, NotificationTypeLocale,
-};
-pub use extension_contracts::{
-    ManagedCreateHookInput, ManagedCreateView, ManagedHookHostFrame, ManagedHookOutcome,
-    ManagedHookTerminal,
-};
-pub use extension_contracts::{
-    ManagedInterfaceHostFrame, ManagedInterfaceInput, ManagedInterfaceView,
-    ManagedProjectionContract,
-};
-pub use extension_contracts::{
-    ManagedInterfaceReferenceHostFrame, ManagedInterfaceReferenceInput,
-    ManagedInterfaceReferenceView, ManagedInterfaceReferenceWorkerFrame,
-    ManagedProjectionReference,
-};
-pub use extension_contracts::{
-    MultiplexEnvelope, MultiplexHostMessage, MultiplexHostService, MultiplexWorkerMessage,
-    MULTIPLEX_CALL_EVENT_BUDGET_BYTES, MULTIPLEX_OUTPUT_BUDGET_BYTES, STDIO_JSON_MULTIPLEX_V1,
-};
-pub use extension_contracts::{
     AuthChallenge, NotificationActivityState, NotificationAttachmentDownloadOutcome,
     NotificationAttachmentReference, NotificationAuthorizationAction,
     NotificationAuthorizationActionKind, NotificationAuthorizationDescriptor,
@@ -70,9 +46,28 @@ pub use extension_contracts::{
     NOTIFICATION_MAX_RECEIVE_MESSAGES, NOTIFICATION_MAX_RECEIVE_WAIT_SECONDS,
     NOTIFICATION_RECEIVE_PERMISSION, NOTIFICATION_RECEIVE_POINT,
 };
-pub use managed_hook::{
-    serve_managed_hook, serve_managed_interface_hook, serve_managed_interface_reference_hook,
+pub use extension_contracts::{
+    CapabilityStdioError, CapabilityStdioMethod, CapabilityStdioRequest, CapabilityStdioResponse,
+    NotificationAuthorizationActionLocale, NotificationAuthorizationLocale,
+    NotificationFieldLocale, NotificationFormLocale, NotificationLogDescriptor,
+    NotificationLogExtraField, NotificationLogSnapshot, NotificationLogSource,
+    NotificationTypeDescriptor, NotificationTypeLocale,
 };
+pub use extension_contracts::{ManagedHookOutcome, ManagedHookTerminal};
+pub use extension_contracts::{
+    ManagedInterfaceHostFrame, ManagedInterfaceInput, ManagedInterfaceView,
+    ManagedProjectionContract,
+};
+pub use extension_contracts::{
+    ManagedInterfaceReferenceHostFrame, ManagedInterfaceReferenceInput,
+    ManagedInterfaceReferenceView, ManagedInterfaceReferenceWorkerFrame,
+    ManagedProjectionReference,
+};
+pub use extension_contracts::{
+    MultiplexEnvelope, MultiplexHostMessage, MultiplexHostService, MultiplexWorkerMessage,
+    MULTIPLEX_CALL_EVENT_BUDGET_BYTES, MULTIPLEX_OUTPUT_BUDGET_BYTES, STDIO_JSON_MULTIPLEX_V1,
+};
+pub use managed_hook::{serve_managed_interface_hook, serve_managed_interface_reference_hook};
 pub use multiplex::{
     serve, serve_duplex, serve_duplex_io, serve_io, MultiplexEmitter, MultiplexError,
     MultiplexInput, MultiplexResourceLease,

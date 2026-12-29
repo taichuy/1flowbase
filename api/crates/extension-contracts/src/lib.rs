@@ -28,8 +28,6 @@ pub const SHELL_SURFACE_CONTRACT_V1: &str = "1flowbase.ui.shell-surface/v1";
 pub mod lifecycle_contract;
 #[path = "managed_contributions/managed_event_contract.rs"]
 pub mod managed_event_contract;
-#[path = "managed_contributions/managed_hook_contract.rs"]
-pub mod managed_hook_contract;
 #[path = "managed_contributions/managed_interface_contract.rs"]
 pub mod managed_interface_contract;
 #[path = "managed_contributions/managed_interface_reference.rs"]
@@ -54,7 +52,6 @@ pub use error::*;
 pub use extension_bus::*;
 pub use lifecycle_contract::*;
 pub use managed_event_contract::*;
-pub use managed_hook_contract::*;
 pub use managed_interface_contract::*;
 pub use managed_interface_reference::*;
 pub use network_egress_contract::*;

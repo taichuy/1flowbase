@@ -4,7 +4,8 @@ use crate::provider_runtime::{ApiProviderRuntime, ApiRuntimeArtifactResolver, Ap
 use async_trait::async_trait;
 use control_plane::{plugin_management::*, ports::AuthRepository};
 use extension_contracts::{
-    ManagedCreateHookInput, ManagedCreateView, ManagedHookInvocation, ManagedHookOutcome,
+    ManagedHookInvocation, ManagedHookOutcome, ManagedInterfaceInput, ManagedInterfaceView,
+    ManagedProjectionContract,
 };
 use plugin_framework::extension_bus::*;
 use runtime_core::runtime_backend::{
@@ -72,13 +73,19 @@ pub(super) fn principal(workspace: Uuid, actor: Uuid) -> RuntimeExecutionPrincip
             / 1_000_000) as i64,
     }
 }
-pub(super) fn hook_input(code: &str) -> ManagedCreateHookInput {
-    ManagedCreateHookInput::Before {
-        create: ManagedCreateView {
-            code: code.into(),
-            template_provider: "core".into(),
-            template_code: "general".into(),
-            template_version: "1".into(),
+pub(super) fn hook_input(code: &str) -> runtime_core::runtime_backend::RuntimeManagedHookInput {
+    runtime_core::runtime_backend::RuntimeManagedHookInput::Interface {
+        interface_id: "model_definitions.create".into(),
+        interface_version: "1".into(),
+        input: ManagedInterfaceInput::Admission {
+            input: ManagedInterfaceView {
+                contract: ManagedProjectionContract {
+                    contract_id: "fixture.model".into(),
+                    contract_version: "1".into(),
+                    schema: serde_json::json!({"type":"string","maxLength":64}),
+                },
+                value: serde_json::json!(code),
+            },
         },
     }
 }
@@ -100,7 +107,7 @@ fn grant(contribution: &str) -> GrantContributionPermission {
         permission: if data {
             "plugin_data.owned.write"
         } else {
-            "hook.model_definitions.create.before"
+            "hook.interface.admission"
         }
         .into(),
         resource_scope: if data {
@@ -110,7 +117,12 @@ fn grant(contribution: &str) -> GrantContributionPermission {
         } else {
             domain::ContributionResourceScope::Workspace
         },
-        permission_contract_id: if data { "plugin-data" } else { "managed-hook" }.into(),
+        permission_contract_id: if data {
+            "plugin-data"
+        } else {
+            "managed-interface"
+        }
+        .into(),
         permission_contract_version: "1".into(),
     }
 }

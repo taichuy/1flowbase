@@ -6,9 +6,68 @@ use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, sync::Arc};
 use thiserror::Error;
 
-use crate::{
-    extension_bus::HookPhase, ManagedHookHostContext, ManagedHookOutcome, ManagedHookTerminal,
-};
+use crate::extension_bus::{HookPhase, ManagedExecutionIdentity};
+use std::num::NonZeroU64;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ManagedHookTerminal {
+    Succeeded,
+    Failed,
+    Cancelled,
+    TimedOut,
+    Rejected,
+}
+
+/// Supplied by the trusted invocation adapter, frozen once for the invocation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ManagedHookInvocation {
+    pub invocation_id: String,
+    pub registry_fingerprint: String,
+    pub graph_fingerprint: String,
+    pub authority_revision: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ManagedHookHostContext {
+    pub invocation: ManagedHookInvocation,
+    pub execution_identity: ManagedExecutionIdentity,
+    pub generation: NonZeroU64,
+    pub deadline_unix_ms: i64,
+    pub actor_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "decision", rename_all = "snake_case")]
+pub enum ManagedHookOutcome {
+    Continue,
+    Deny { classification: String },
+    Observed,
+    Failed { classification: String },
+}
+
+impl<'de> Deserialize<'de> for ManagedHookOutcome {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        // Internally tagged unit variants may discard their remaining map. Empty struct
+        // variants force serde to validate every key without changing the public enum or wire.
+        #[derive(Deserialize)]
+        #[serde(tag = "decision", rename_all = "snake_case", deny_unknown_fields)]
+        enum StrictOutcome {
+            Continue {},
+            Deny { classification: String },
+            Observed {},
+            Failed { classification: String },
+        }
+        Ok(match StrictOutcome::deserialize(deserializer)? {
+            StrictOutcome::Continue {} => Self::Continue,
+            StrictOutcome::Deny { classification } => Self::Deny { classification },
+            StrictOutcome::Observed {} => Self::Observed,
+            StrictOutcome::Failed { classification } => Self::Failed { classification },
+        })
+    }
+}
 
 pub const MANAGED_INTERFACE_PROTOCOL_V1: &str = "1flowbase.managed-interface/v1";
 pub const MANAGED_INTERFACE_MAX_FRAME_BYTES: usize = 65_536;

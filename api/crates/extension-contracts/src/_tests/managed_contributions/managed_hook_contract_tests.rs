@@ -2,11 +2,13 @@
 use crate::*;
 use serde_json::json;
 
-fn request(input: ManagedCreateHookInput) -> ManagedHookHostFrame {
-    ManagedHookHostFrame {
-        protocol: MANAGED_HOOK_PROTOCOL_V1.into(),
+fn request(input: ManagedInterfaceInput) -> ManagedInterfaceHostFrame {
+    ManagedInterfaceHostFrame {
+        protocol: MANAGED_INTERFACE_PROTOCOL_V1.into(),
         call_id: "host-call".into(),
         handler: "hook".into(),
+        interface_id: "model_definitions.create".into(),
+        interface_version: "1".into(),
         context: ManagedHookHostContext {
             invocation: ManagedHookInvocation {
                 invocation_id: "invocation".into(),
@@ -29,55 +31,57 @@ fn request(input: ManagedCreateHookInput) -> ManagedHookHostFrame {
     }
 }
 
-fn create() -> ManagedCreateView {
-    ManagedCreateView {
-        code: "model".into(),
-        template_provider: "core".into(),
-        template_code: "general".into(),
-        template_version: "1".into(),
+fn view(code: &str) -> ManagedInterfaceView {
+    ManagedInterfaceView {
+        contract: ManagedProjectionContract {
+            contract_id: "fixture.model".into(),
+            contract_version: "1".into(),
+            schema: serde_json::json!({"type":"string","maxLength":64}),
+        },
+        value: serde_json::json!(code),
     }
 }
-
 #[test]
 fn root_2007_ac_003_004_hook_transport_phase_and_identity_contract() {
     for input in [
-        ManagedCreateHookInput::Authorization { create: create() },
-        ManagedCreateHookInput::Admission { create: create() },
-        ManagedCreateHookInput::Before { create: create() },
-        ManagedCreateHookInput::After {
-            model_id: "model-id".into(),
+        ManagedInterfaceInput::Authorization {
+            input: view("model"),
         },
-        ManagedCreateHookInput::Failure {
+        ManagedInterfaceInput::Admission {
+            input: view("model"),
+        },
+        ManagedInterfaceInput::Before {
+            input: view("model"),
+        },
+        ManagedInterfaceInput::After {
+            output: view("model-id"),
+        },
+        ManagedInterfaceInput::Failure {
             classification: "failed".into(),
         },
-        ManagedCreateHookInput::Completion {
+        ManagedInterfaceInput::Completion {
             terminal: ManagedHookTerminal::Cancelled,
         },
     ] {
         let host = request(input);
         host.validate().unwrap();
-        let mut response = ManagedHookWorkerFrame {
-            protocol: MANAGED_HOOK_PROTOCOL_V1.into(),
+        let observer = !matches!(
+            host.input.phase(),
+            HookPhase::Authorization | HookPhase::Admission
+        );
+        let mut response = ManagedInterfaceWorkerFrame {
+            protocol: MANAGED_INTERFACE_PROTOCOL_V1.into(),
             call_id: host.call_id.clone(),
             phase: host.input.phase(),
             outcome: ManagedHookOutcome::Continue,
         };
-        assert_eq!(
-            response.validate_for(&host).is_ok(),
-            !host.input.is_observer()
-        );
+        assert_eq!(response.validate_for(&host).is_ok(), !observer);
         response.outcome = ManagedHookOutcome::Observed;
-        assert_eq!(
-            response.validate_for(&host).is_ok(),
-            host.input.is_observer()
-        );
+        assert_eq!(response.validate_for(&host).is_ok(), observer);
         response.outcome = ManagedHookOutcome::Deny {
             classification: "plugin.denied".into(),
         };
-        assert_eq!(
-            response.validate_for(&host).is_ok(),
-            !host.input.is_observer()
-        );
+        assert_eq!(response.validate_for(&host).is_ok(), !observer);
         response.outcome = ManagedHookOutcome::Failed {
             classification: "plugin.failed".into(),
         };
@@ -96,7 +100,7 @@ fn root_2007_ac_003_004_hook_transport_phase_and_identity_contract() {
             let mut raw = serde_json::to_value(&response).unwrap();
             raw[field] = json!("forged");
             assert!(
-                serde_json::from_value::<ManagedHookWorkerFrame>(raw).is_err(),
+                serde_json::from_value::<ManagedInterfaceWorkerFrame>(raw).is_err(),
                 "{field}"
             );
         }
@@ -151,9 +155,9 @@ fn root_2007_ac_003_004_hook_transport_phase_and_identity_contract() {
                     serde_json::from_value::<ManagedHookOutcome>(raw.clone()).is_err(),
                     "outcome={outcome:?}, extra={field}"
                 );
-                let frame = json!({"protocol":MANAGED_HOOK_PROTOCOL_V1, "call_id":"host-call", "phase":"before", "outcome":raw});
+                let frame = json!({"protocol":MANAGED_INTERFACE_PROTOCOL_V1, "call_id":"host-call", "phase":"before", "outcome":raw});
                 assert!(
-                    serde_json::from_value::<ManagedHookWorkerFrame>(frame).is_err(),
+                    serde_json::from_value::<ManagedInterfaceWorkerFrame>(frame).is_err(),
                     "frame outcome={outcome:?}, extra={field}"
                 );
             }
@@ -173,8 +177,8 @@ fn root_2007_ac_003_004_hook_transport_phase_and_identity_contract() {
     for raw in [
         json!({"phase":"authentication_adapter"}),
         json!({"phase":"before", "create": {"code":"x", "template_provider":"core", "template_code":"general", "template_version":"1", "actor_id":"forged"}}),
-        json!({"phase":"before", "create": create(), "patch":{"code":"forged"}}),
+        json!({"phase":"before", "input": view("model"), "patch":{"code":"forged"}}),
     ] {
-        assert!(serde_json::from_value::<ManagedCreateHookInput>(raw).is_err());
+        assert!(serde_json::from_value::<ManagedInterfaceInput>(raw).is_err());
     }
 }

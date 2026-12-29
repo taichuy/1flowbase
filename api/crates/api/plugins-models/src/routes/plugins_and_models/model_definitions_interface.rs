@@ -2,9 +2,6 @@ use crate::openapi_interface::json_contract::{self, JsonApiInput, JsonApiOutput}
 #[path = "model_definitions_interface/managed_projection.rs"]
 mod managed_projection;
 
-#[path = "model_definitions_managed_hooks.rs"]
-pub mod managed_hooks;
-
 use std::sync::Arc;
 
 use control_plane_contracts::ports::ModelDefinitionListSource;
@@ -789,14 +786,13 @@ pub fn compile_registry(
         Arc::new(ModelDefinitionsAdapter { dependencies }),
     )?;
     let mut compiler = interface_runtime::RegistryCompiler::new(
-        graph.clone(),
+        graph,
         base.definitions()
             .map(|definition| definition.authorization_operation().clone()),
         base.definitions()
             .map(|definition| definition.owner().clone()),
     );
     compiler.absorb_snapshot(&base)?;
-    managed_hooks::bind(&mut compiler, graph)?;
     compiler.compile()
 }
 

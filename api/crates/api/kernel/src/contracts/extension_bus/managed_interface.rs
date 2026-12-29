@@ -204,6 +204,13 @@ impl ManagedInterfaceInvocationFactory for ManagedInterfaceFactory {
                 principal: None,
                 workspace: None,
             };
+            if frozen
+                .input
+                .as_ref()
+                .is_some_and(|input| !input.allows_workspace_hooks())
+            {
+                return Ok(Arc::new(frozen) as Arc<dyn ManagedInterfaceInvocation>);
+            }
             // Execution workspace comes only from the sealed principal, never from business target fields.
             let Some(principal) = request.context.principal() else {
                 return Ok(Arc::new(frozen) as Arc<dyn ManagedInterfaceInvocation>);

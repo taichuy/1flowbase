@@ -28,7 +28,7 @@ impl ConsoleInterfacePort<ValueContract, ValueContract> for Identity {
     }
 }
 #[test]
-fn non_create_preparation_accepts_application_and_missing_plans_but_rejects_create() {
+fn application_and_model_creation_compile_as_regular_console_bindings() {
     let binding = BindingId::new("http.non-create.fixture.v1").unwrap();
     for operation in ["applications.list", "model_definitions.create"] {
         let registry = compile_registry(
@@ -44,20 +44,15 @@ fn non_create_preparation_accepts_application_and_missing_plans_but_rejects_crea
             Arc::new(Identity),
         )
         .unwrap();
-        let result = reject_create_plan(&registry, &binding);
-        if operation == "model_definitions.create" {
-            assert_eq!(
-                result.unwrap_err().0.to_string(),
-                "Create binding requires its typed Create input"
-            );
-        } else {
-            assert!(result.is_ok());
-        }
-        assert!(reject_create_plan(
-            &registry,
-            &BindingId::new("http.missing.fixture.v1").unwrap()
-        )
-        .is_ok());
+        assert_eq!(
+            registry
+                .plan(&binding)
+                .unwrap()
+                .definition()
+                .interface_id()
+                .as_str(),
+            operation
+        );
     }
 }
 

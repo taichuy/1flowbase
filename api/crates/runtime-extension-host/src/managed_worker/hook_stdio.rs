@@ -1,8 +1,6 @@
 use std::process::Stdio;
 
-use extension_contracts::{
-    ManagedHookHostFrame, ManagedHookOutcome, ManagedHookWorkerFrame, MANAGED_HOOK_MAX_FRAME_BYTES,
-};
+use extension_contracts::{ManagedHookOutcome, MANAGED_INTERFACE_MAX_FRAME_BYTES};
 use extension_package_runtime::FrameworkResult;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -61,7 +59,6 @@ pub(super) async fn exchange(
 }
 
 pub(super) enum HookFrame {
-    LegacyCreate(ManagedHookHostFrame),
     Interface(extension_contracts::ManagedInterfaceHostFrame),
     InterfaceReference(extension_contracts::ManagedInterfaceReferenceHostFrame),
 }
@@ -69,24 +66,18 @@ impl HookFrame {
     fn reply_limit(&self) -> usize {
         match self {
             Self::InterfaceReference(_) => extension_contracts::MANAGED_INTERFACE_MAX_REPLY_BYTES,
-            _ => MANAGED_HOOK_MAX_FRAME_BYTES,
+            Self::Interface(_) => MANAGED_INTERFACE_MAX_FRAME_BYTES,
         }
     }
     fn request_limit(&self) -> usize {
         match self {
             Self::InterfaceReference(_) => extension_contracts::MANAGED_INTERFACE_MAX_REQUEST_BYTES,
-            _ => MANAGED_HOOK_MAX_FRAME_BYTES,
+            Self::Interface(_) => MANAGED_INTERFACE_MAX_FRAME_BYTES,
         }
     }
 
     pub(super) fn encode(&self) -> FrameworkResult<Vec<u8>> {
         let bytes = match self {
-            Self::LegacyCreate(frame) => {
-                frame
-                    .validate()
-                    .map_err(|error| invalid(&error.to_string()))?;
-                serde_json::to_vec(frame)
-            }
             Self::Interface(frame) => {
                 frame
                     .validate()
@@ -115,14 +106,6 @@ impl HookFrame {
                 let response: extension_contracts::ManagedInterfaceReferenceWorkerFrame =
                     serde_json::from_slice(bytes)
                         .map_err(|_| invalid("managed reference response is malformed"))?;
-                response
-                    .validate_for(frame)
-                    .map_err(|error| invalid(&error.to_string()))?;
-                Ok(response.outcome)
-            }
-            Self::LegacyCreate(frame) => {
-                let response: ManagedHookWorkerFrame = serde_json::from_slice(bytes)
-                    .map_err(|_| invalid("managed hook response is malformed"))?;
                 response
                     .validate_for(frame)
                     .map_err(|error| invalid(&error.to_string()))?;

@@ -181,9 +181,9 @@ async fn root_2007_ac_008_snapshot_restart() {
                     id,
                     GrantContributionPermission {
                         contribution_id: "acme.composition-a.first".into(),
-                        permission: "hook.model_definitions.create.before".into(),
+                        permission: "hook.interface.admission".into(),
                         resource_scope: domain::ContributionResourceScope::Workspace,
-                        permission_contract_id: "managed-hook".into(),
+                        permission_contract_id: "managed-interface".into(),
                         permission_contract_version: "1".into(),
                     },
                 )

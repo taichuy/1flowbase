@@ -1,6 +1,10 @@
 use super::*;
 
 impl InterfaceContract for ModelDefinitionsInput {
+    fn allows_workspace_hooks(&self) -> bool {
+        !matches!(self, Self::Create(body) if body.scope_kind != "workspace")
+    }
+
     fn managed_projection_schema() -> Option<serde_json::Value> {
         use crate::extension_bus::managed_projection as mp;
         Some(mp::union_schema(vec![

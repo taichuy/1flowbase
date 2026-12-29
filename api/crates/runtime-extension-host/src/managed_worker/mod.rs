@@ -573,7 +573,7 @@ impl ManagedWorkers {
             .contribution
             .point_id
             .as_str()
-            .starts_with("1flowbase.model-definitions.create.")
+            .starts_with("1flowbase.interface.")
         {
             return Err(invalid("managed Hook binding requires typed Hook admission").into());
         }

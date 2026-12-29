@@ -821,37 +821,6 @@ fn managed_host_extension_points() -> Result<Vec<ExtensionPointDescriptor>> {
             BOOT_CORE_MODULE_ID,
         )?)?,
     ];
-    for phase in [
-        "authorization",
-        "admission",
-        "before",
-        "after",
-        "failure",
-        "completion",
-    ] {
-        points.push(ExtensionPointDescriptor {
-            point_id: ExtensionPointId::new(format!("1flowbase.model-definitions.create.{phase}"))?,
-            owner_module_id: ModuleId::new(BOOT_CORE_MODULE_ID)?,
-            point_kind: ExtensionPointKind::Pipeline,
-            contract: ContractDescriptor::new("managed-hook", "1")?,
-            scope: ScopeSemantics::Workspace,
-            cardinality: Cardinality::Many,
-            ordering: OrderingSemantics::Dependency,
-            failure: if matches!(phase, "after" | "failure" | "completion") {
-                FailureSemantics::BestEffort
-            } else {
-                FailureSemantics::FailClosed
-            },
-            delivery: DeliverySemantics::Synchronous,
-            lifecycle: LifecycleSemantics::Invocation,
-            allowed_permissions: [PermissionCode::new(format!(
-                "hook.model_definitions.create.{phase}"
-            ))?]
-            .into_iter()
-            .collect(),
-            override_policy: OverridePolicy::Sealed,
-        });
-    }
     points.push(ExtensionPointDescriptor {
         point_id: ExtensionPointId::new("1flowbase.plugin-data.owned-collection")?,
         owner_module_id: ModuleId::new(BOOT_CORE_MODULE_ID)?,
