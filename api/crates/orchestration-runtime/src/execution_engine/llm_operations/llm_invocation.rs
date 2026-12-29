@@ -195,8 +195,7 @@ where
         ("node_id".to_string(), node.node_id.clone()),
         ("node_alias".to_string(), node.alias.clone()),
     ]);
-    let model_parameters =
-        resolve_model_parameters(plan, node, runtime, resolved_inputs, variable_pool)?;
+    let model_parameters = resolve_model_parameters(plan, node, resolved_inputs, variable_pool)?;
     let mut run_context = BTreeMap::from([(
         "resolved_inputs".to_string(),
         Value::Object(resolved_inputs.clone()),

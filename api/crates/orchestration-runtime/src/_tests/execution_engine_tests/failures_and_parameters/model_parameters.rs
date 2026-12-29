@@ -338,7 +338,7 @@ async fn llm_runtime_preserves_typed_external_reasoning_for_anthropic_runtime() 
 }
 
 #[tokio::test]
-async fn llm_runtime_maps_external_reasoning_parameters_for_bailian_runtime() {
+async fn llm_runtime_forwards_canonical_reasoning_without_provider_or_protocol_dispatch() {
     let mut plan = base_plan();
     let llm = plan
         .nodes
@@ -350,8 +350,8 @@ async fn llm_runtime_maps_external_reasoning_parameters_for_bailian_runtime() {
         }
     });
     let runtime = llm.llm_runtime.as_mut().expect("llm runtime should exist");
-    runtime.provider_code = "aliyun_bailian".to_string();
-    runtime.protocol = "openai_compatible".to_string();
+    runtime.provider_code = "third_party".to_string();
+    runtime.protocol = "custom".to_string();
     let invoker = StubProviderInvoker {
         fail: false,
         captured_input: Arc::new(Mutex::new(None)),
@@ -385,13 +385,15 @@ async fn llm_runtime_maps_external_reasoning_parameters_for_bailian_runtime() {
         .expect("provider input should be captured");
 
     assert_eq!(
-        captured_input.model_parameters.get("enable_thinking"),
-        Some(&json!(true))
+        captured_input.model_parameters.get("reasoning"),
+        Some(&json!({"mode":"enabled", "effort":"high", "budget_tokens":4096}))
     );
-    assert_eq!(
-        captured_input.model_parameters.get("reasoning_effort"),
-        Some(&json!("high"))
-    );
+    assert!(!captured_input
+        .model_parameters
+        .contains_key("enable_thinking"));
+    assert!(!captured_input
+        .model_parameters
+        .contains_key("reasoning_effort"));
     assert!(!captured_input
         .model_parameters
         .contains_key("thinking_budget_tokens"));

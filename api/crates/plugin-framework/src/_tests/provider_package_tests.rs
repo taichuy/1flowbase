@@ -55,6 +55,9 @@ fn make_package_fixture() -> TempProviderPackage {
         "manifest.yaml",
         r#"manifest_version: 1
 plugin_id: acme_openai_compatible
+endpoint_preview:
+  template: '{+base_url}/invoke'
+  normalize_chat_path: true
 version: 1.2.3
 publisher_namespace: taichuy
 vendor: taichuy
@@ -234,6 +237,13 @@ fn provider_package_loads_manifest_v1_runtime_entry_and_static_models() {
     let catalog_entry = ProviderCatalogEntry::from_package(&package);
     assert_eq!(catalog_entry.plugin_id, "acme_openai_compatible@1.2.3");
     assert_eq!(catalog_entry.form_schema.len(), 4);
+    let fields = serde_json::to_value(&catalog_entry.form_schema).unwrap();
+    assert_eq!(
+        fields[0]["endpoint_preview"]["template"],
+        "{+base_url}/invoke"
+    );
+    assert_eq!(fields[0]["endpoint_preview"]["normalize_chat_path"], true);
+    assert!(fields[1].get("endpoint_preview").is_none());
     assert_eq!(catalog_entry.form_schema[2].field_type, "enum");
     assert_eq!(
         catalog_entry.form_schema[2].control.as_deref(),
@@ -404,4 +414,26 @@ auth:
 
     let error = ProviderPackage::load_from_dir(fixture.path()).unwrap_err();
     assert!(error.to_string().contains("duplicate provider auth action"));
+}
+
+#[test]
+fn provider_package_rejects_endpoint_preview_outside_the_declared_base_path() {
+    for path in [
+        "https://other.example/x",
+        "//other.example",
+        "{+base_url}/../escape",
+        "{+base_url}/{api_key}",
+        "{+base_url}/invoke?key=1",
+    ] {
+        let fixture = make_package_fixture();
+        let yaml = fixture.path().join("manifest.yaml");
+        let contents = fs::read_to_string(&yaml)
+            .unwrap()
+            .replace("{+base_url}/invoke", path);
+        fs::write(yaml, contents).unwrap();
+        assert!(
+            ProviderPackage::load_from_dir(fixture.path()).is_err(),
+            "{path}"
+        );
+    }
 }

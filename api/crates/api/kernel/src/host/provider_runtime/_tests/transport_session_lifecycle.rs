@@ -1069,3 +1069,26 @@ mod hard_max_rollover;
 
 #[path = "transport_session_lifecycle/control_dispatch_budget.rs"]
 mod control_dispatch_budget;
+
+#[test]
+fn explicit_transport_preference_precedes_ingress_and_compact_stays_http() {
+    let mut input = invocation_input("explicit-preference", ProviderWireOperation::Generate);
+    input.client_transport = Some(ProviderClientTransport::Websocket);
+    input.model_parameters.insert(
+        "transport_preference".into(),
+        serde_json::json!("force_http_sse"),
+    );
+    assert_eq!(
+        selected_responses_transport(&input).unwrap(),
+        RecoveryTransport::ProviderHttp
+    );
+    input
+        .model_parameters
+        .insert("transport_preference".into(), serde_json::json!("invalid"));
+    assert!(selected_responses_transport(&input).is_err());
+    input.operation = ProviderWireOperation::Compact;
+    assert_eq!(
+        selected_responses_transport(&input).unwrap(),
+        RecoveryTransport::ProviderHttp
+    );
+}

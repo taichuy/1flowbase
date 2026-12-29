@@ -1,4 +1,5 @@
 use super::*;
+use extension_contracts::{ReasoningIntent, TransportPreference};
 
 pub(super) fn value_to_text(value: &Value) -> Option<String> {
     match value {
@@ -17,7 +18,6 @@ pub(super) struct ResolvedLlmModelParameters {
 pub(super) fn resolve_model_parameters(
     plan: &CompiledPlan,
     node: &CompiledNode,
-    runtime: &CompiledLlmRuntime,
     resolved_inputs: &Map<String, Value>,
     variable_pool: &Map<String, Value>,
 ) -> Result<ResolvedLlmModelParameters, Value> {
@@ -29,9 +29,12 @@ pub(super) fn resolve_model_parameters(
         }));
     }
     let mut parameters = build_configured_model_parameters(&node.config);
-    if llm_follows_external_reasoning(&node.config) {
-        apply_external_reasoning_parameters(&mut parameters, runtime, variable_pool);
-    }
+    let external = llm_follows_external_reasoning(&node.config)
+        .then(|| external_reasoning(variable_pool))
+        .flatten();
+    ReasoningIntent::project(&mut parameters, external.as_ref())
+        .and_then(|()| TransportPreference::project(&mut parameters))
+        .map_err(|message| json!({"error_code": "invalid_model_parameter", "message": message}))?;
     if !parameters.contains_key("requested_context_window") {
         if let Some(requested_context_window) = external_requested_context_window(variable_pool) {
             parameters.insert(
@@ -173,75 +176,24 @@ fn parameter_u64(value: &Value) -> Option<u64> {
     }
 }
 
-pub(super) fn apply_external_reasoning_parameters(
-    parameters: &mut BTreeMap<String, Value>,
-    runtime: &CompiledLlmRuntime,
-    variable_pool: &Map<String, Value>,
-) {
-    let Some(reasoning) = variable_pool
-        .get("sys")
-        .and_then(|value| value.get("model_parameters"))
-        .and_then(|value| value.get("reasoning"))
-        .and_then(Value::as_object)
-    else {
-        return;
-    };
-    let enabled = reasoning
-        .get("mode")
-        .and_then(Value::as_str)
-        .map(|mode| mode != "disabled")
-        .or_else(|| reasoning.get("enabled").and_then(Value::as_bool))
-        .unwrap_or(true);
-    let effort = reasoning
-        .get("effort")
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|value| !value.is_empty());
-    if is_bailian_reasoning_runtime(runtime) {
-        insert_model_parameter_if_absent(parameters, "enable_thinking", json!(enabled));
-        if enabled {
-            if let Some(effort) = effort {
-                insert_model_parameter_if_absent(parameters, "reasoning_effort", json!(effort));
-            }
-        }
-        return;
-    }
-
-    if is_anthropic_reasoning_runtime(runtime) || is_openai_reasoning_runtime(runtime) {
-        let reasoning = ["mode", "effort", "budget_tokens"]
-            .into_iter()
-            .filter_map(|key| {
-                reasoning
-                    .get(key)
-                    .cloned()
-                    .map(|value| (key.to_string(), value))
-            })
-            .collect::<Map<_, _>>();
-        if !reasoning.is_empty() {
-            insert_model_parameter_if_absent(parameters, "reasoning", Value::Object(reasoning));
+fn external_reasoning(variable_pool: &Map<String, Value>) -> Option<Value> {
+    let reasoning = variable_pool
+        .get("sys")?
+        .get("model_parameters")?
+        .get("reasoning")?
+        .as_object()?;
+    // Keep the host contract provider-neutral. Native fields belong to the plugin.
+    let mut canonical = ["mode", "effort", "budget_tokens"]
+        .into_iter()
+        .filter_map(|key| reasoning.get(key).cloned().map(|v| (key.to_string(), v)))
+        .collect::<Map<_, _>>();
+    if !canonical.contains_key("mode") {
+        if let Some(enabled) = reasoning.get("enabled").and_then(Value::as_bool) {
+            canonical.insert(
+                "mode".into(),
+                json!(if enabled { "enabled" } else { "disabled" }),
+            );
         }
     }
-}
-
-pub(super) fn insert_model_parameter_if_absent(
-    parameters: &mut BTreeMap<String, Value>,
-    key: &'static str,
-    value: Value,
-) {
-    parameters.entry(key.to_string()).or_insert(value);
-}
-
-pub(super) fn is_openai_reasoning_runtime(runtime: &CompiledLlmRuntime) -> bool {
-    runtime.provider_code == "openai"
-        || runtime.provider_code == "openai_compatible"
-        || runtime.protocol == "openai_responses"
-        || runtime.protocol == "openai_compatible"
-}
-
-pub(super) fn is_anthropic_reasoning_runtime(runtime: &CompiledLlmRuntime) -> bool {
-    runtime.provider_code == "anthropic" || runtime.protocol == "anthropic_messages"
-}
-
-pub(super) fn is_bailian_reasoning_runtime(runtime: &CompiledLlmRuntime) -> bool {
-    runtime.provider_code == "aliyun_bailian" || runtime.provider_code == "bailian"
+    (!canonical.is_empty()).then_some(Value::Object(canonical))
 }

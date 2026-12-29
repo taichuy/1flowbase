@@ -4,6 +4,28 @@ pub(super) fn to_config_field_response(
     field: ProviderConfigField,
 ) -> ModelProviderConfigFieldResponse {
     ModelProviderConfigFieldResponse {
+        endpoint_preview: field.endpoint_preview.map(|preview| {
+            ModelProviderEndpointPreviewResponse {
+                prefix: preview.prefix,
+                template: preview.template,
+                protocols: preview
+                    .protocols
+                    .into_iter()
+                    .map(|(key, route)| {
+                        (
+                            key,
+                            ModelProviderEndpointRouteResponse {
+                                prefix: route.prefix,
+                                template: route.template,
+                            },
+                        )
+                    })
+                    .collect(),
+                normalize_chat_path: preview.normalize_chat_path,
+                query_defaults: preview.query_defaults,
+                version_query: preview.version_query,
+            }
+        }),
         key: field.key,
         field_type: field.field_type,
         label: field.label,

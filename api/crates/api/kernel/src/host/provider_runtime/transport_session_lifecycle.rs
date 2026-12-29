@@ -23,7 +23,7 @@ use plugin_framework::{
         ProviderTransportClosureOutcome, ProviderTransportSessionAction,
         ProviderTransportSessionCommand, ProviderTransportSessionDirective,
         ProviderTransportSessionIdentity, ProviderTransportSessionReceipt, ProviderWireOperation,
-        RecoveryTransport,
+        RecoveryTransport, TransportPreference,
     },
     PluginFrameworkError,
 };
@@ -855,19 +855,13 @@ fn selected_responses_transport(
     if input.operation == ProviderWireOperation::Compact {
         return Ok(RecoveryTransport::ProviderHttp);
     }
-    match input.model_parameters.get("responses_transport_policy") {
-        Some(serde_json::Value::String(policy)) => match policy.as_str() {
-            "force_http_sse" => return Ok(RecoveryTransport::ProviderHttp),
-            "force_websocket" => return Ok(RecoveryTransport::AiNativeWebSocket),
-            "inherit" => {}
-            _ => return Err(transport_error("provider_transport_mode_invalid")),
-        },
-        Some(_) => return Err(transport_error("provider_transport_mode_invalid")),
-        None => match input.model_parameters.get("use_responses_websocket") {
-            Some(serde_json::Value::Bool(true)) => return Ok(RecoveryTransport::AiNativeWebSocket),
-            Some(serde_json::Value::Bool(false)) | None => {}
-            Some(_) => return Err(transport_error("provider_transport_mode_invalid")),
-        },
+    match input
+        .transport_preference()
+        .map_err(|_| transport_error("provider_transport_mode_invalid"))?
+    {
+        TransportPreference::ForceHttpSse => return Ok(RecoveryTransport::ProviderHttp),
+        TransportPreference::ForceWebsocket => return Ok(RecoveryTransport::AiNativeWebSocket),
+        TransportPreference::Inherit => {}
     }
     if let Some(client_transport) = input.client_transport {
         return Ok(match client_transport {

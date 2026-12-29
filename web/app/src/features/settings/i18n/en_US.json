@@ -645,7 +645,6 @@
     "new_instances_automatically_injected_main_instance": "New instances are automatically injected into the main instance",
     "full_url": "Full URL",
     "invalid_endpoint": "Enter an HTTP or HTTPS URL without a fragment.",
-    "supports_input_standard_openai_compatible_addresses_filled_plug_value_used": "Supports input of standard OpenAI compatible addresses; if not filled in, the plug-in default value will be used first.",
     "number_limiting_tanks": "Number of current limiting tanks",
     "memory": "memory",
     "request_backend_read_real_value_preview_displayed_first_may_contain": "Request the backend to read the real value. By default, preview is displayed first, which may contain sensitive content.",

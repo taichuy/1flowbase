@@ -748,11 +748,10 @@ export function useModelProviderInstanceController({
         <ProviderEndpoint
           key={field.key}
           label={label}
-          protocol={catalogEntry.protocol}
+          endpoint_preview={field.endpoint_preview}
           required={field.required}
           defaultUrl={catalogEntry.default_base_url}
           placeholder={field.placeholder}
-          normalizeChatPath={catalogEntry.provider_code === 'openai_compatible'}
         />
       );
     }
@@ -764,13 +763,7 @@ export function useModelProviderInstanceController({
           'settings',
           'auto.sensitive_fields_used_encrypted_storage_echoed_lists_interfaces'
         )
-      : (field.description ??
-        (field.key === 'base_url'
-          ? i18nText(
-              'settings',
-              'auto.supports_input_standard_openai_compatible_addresses_filled_plug_value_used'
-            )
-          : undefined));
+      : field.description;
 
     if (isSecret && mode === 'edit') {
       const configuredSecret = instance?.config_json[field.key];

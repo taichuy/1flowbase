@@ -266,6 +266,8 @@ pub struct FrontendBlockContributionManifest {
 #[serde(deny_unknown_fields)]
 pub struct PluginManifestV1 {
     #[serde(default)]
+    pub endpoint_preview: Option<crate::provider_package::ProviderEndpointPreview>,
+    #[serde(default)]
     pub plugin_dependencies: Vec<extension_contracts::PluginDependency>,
     #[serde(default)]
     pub resource_exports: Vec<extension_contracts::PluginResourceExport>,
@@ -594,6 +596,18 @@ fn validate_plugin_manifest(
         ));
     }
     validate_slot_codes(manifest)?;
+    if let Some(preview) = &manifest.endpoint_preview {
+        if !manifest
+            .slot_codes
+            .iter()
+            .any(|slot| slot == "model_provider")
+        {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "endpoint_preview requires the model_provider slot",
+            ));
+        }
+        preview.validate()?;
+    }
     validate_network_egress_provider_manifest(manifest)?;
     validate_provider_distribution_rule_manifest(manifest)?;
 
