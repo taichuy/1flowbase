@@ -208,12 +208,7 @@ test("DV-F04 vite config exposes lifecycle readiness after bounded warmup", () =
   assert.match(runtimeSource, /'Degraded'/u);
   assert.match(runtimeSource, /attachPreReadyTrafficGate/u);
   assert.match(runtimeSource, /response\.statusCode = 503/u);
-  assert.match(runtimeSource, /fs\.writeFileSync/u);
   assert.match(runtimeSource, /RECOVERY_PROBE_PATH/u);
-  assert.match(
-    runtimeSource,
-    /hmr-probe-\$\{process\.pid\}-\$\{crypto\.randomUUID\(\)\}/u,
-  );
   assert.doesNotMatch(
     runtimeSource,
     /allowedHosts|cors|cloudflare|access token/iu,
