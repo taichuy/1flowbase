@@ -140,8 +140,15 @@ impl ModelCall {
             }
         }
         self.record["outcome"] = json!(if failed { "error" } else { "success" });
+    }
+}
+impl Drop for ModelCall {
+    fn drop(&mut self) {
+        if self.record.get("outcome").is_none() {
+            self.record["outcome"] = json!("interrupted");
+        }
         self.record["duration_ms"] = json!(self.start.elapsed().as_millis() as u64);
-        self.observer.submit(&self.policy, self.record);
+        self.observer.submit(&self.policy, self.record.take());
     }
 }
 fn sample(record: &mut Value, direction: &str, value: &Value) {

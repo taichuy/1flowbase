@@ -12,7 +12,7 @@ use serde_json::Value;
 use std::{
     collections::HashSet,
     sync::{
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
         Arc, RwLock,
     },
     time::Duration,
@@ -136,6 +136,7 @@ impl Policy {
 
 #[derive(Default)]
 struct Shared {
+    enabled: AtomicBool,
     current: RwLock<Option<Arc<Policy>>>,
     lost: AtomicU64,
 }
@@ -143,7 +144,8 @@ impl Shared {
     fn replace(&self, next: Option<Policy>) {
         let mut slot = self.current.write().unwrap_or_else(|p| p.into_inner());
         if slot.as_deref() != next.as_ref() {
-            *slot = next.map(Arc::new)
+            *slot = next.map(Arc::new);
+            self.enabled.store(slot.is_some(), Ordering::Release);
         }
     }
 }
@@ -154,12 +156,18 @@ pub struct Observer {
 }
 impl Observer {
     fn policy(&self) -> Option<Arc<Policy>> {
-        if self.send.is_closed() {
+        if !self.shared.enabled.load(Ordering::Acquire) || self.send.is_closed() {
             return None;
         }
         self.shared.current.try_read().ok()?.clone()
     }
     fn submit(&self, policy: &Arc<Policy>, record: Value) {
+        if !self
+            .policy()
+            .is_some_and(|active| Arc::ptr_eq(&active, policy))
+        {
+            return;
+        }
         if self.send.try_send((policy.clone(), record)).is_err() {
             self.shared.lost.fetch_add(1, Ordering::Relaxed);
         }

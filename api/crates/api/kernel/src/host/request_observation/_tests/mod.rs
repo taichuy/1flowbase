@@ -190,3 +190,40 @@ async fn delegated_workflow_is_consumed_once_and_filtered_by_trusted_app() {
         assert!(rx.try_recv().is_err());
     }
 }
+
+#[test]
+fn closed_gate_ignores_snapshot_contention_and_revocation_fences_existing_calls() {
+    let (send, mut rx) = mpsc::channel(2);
+    let observer = Observer {
+        shared: Arc::default(),
+        send,
+    };
+    let lock = observer.shared.current.write().unwrap();
+    assert!(observer.policy().is_none());
+    drop(lock);
+    observer.shared.replace(Policy::compile(
+        json!({"enabled":true,"debug":true,"filter_mode":"all","allowlist":[],"denylist":[]}),
+    ));
+    let call = ModelCall::begin_observed(&observer, "example", "search", &json!({}), None).unwrap();
+    std::thread::scope(|scope| {
+        scope.spawn(|| observer.shared.replace(None));
+    });
+    call.finish(None, false);
+    assert!(observer.policy().is_none());
+    assert!(rx.try_recv().is_err());
+}
+
+#[test]
+fn dropped_model_call_emits_exactly_one_interrupted_span() {
+    let (send, mut rx) = mpsc::channel(2);
+    let observer = Observer {
+        shared: Arc::default(),
+        send,
+    };
+    observer.shared.replace(Policy::compile(
+        json!({"enabled":true,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[]}),
+    ));
+    drop(ModelCall::begin_observed(&observer, "example", "search", &json!({}), None).unwrap());
+    assert_eq!(rx.try_recv().unwrap().1["outcome"], "interrupted");
+    assert!(rx.try_recv().is_err());
+}
