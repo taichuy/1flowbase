@@ -45,7 +45,9 @@ describe('SettingsExtensionCenterSection', () => {
         expect(within(row).getByText(label)).toBeVisible();
         await click(within(row).getByRole('button', { name: '查看' }));
         const dialog = await screen.findByRole('dialog');
-        expect(within(dialog).getByText(label)).toBeVisible();
+        await waitFor(() =>
+          expect(within(dialog).getByText(label)).toBeVisible()
+        );
       } else {
         expect(within(row).queryByText(/节点进程加固|节点仅环境隔离/)).toBeNull();
       }
