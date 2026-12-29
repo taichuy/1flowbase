@@ -47,6 +47,7 @@ impl NetworkEgressProviderPackage {
             .map_err(|error| PluginFrameworkError::io(Some(&manifest_path), error.to_string()))?;
         let manifest = parse_plugin_manifest(&manifest_raw)?;
         validate_manifest(&manifest)?;
+        manifest.permissions.verify_bundled_subprocesses(&root)?;
 
         let runtime_entry = root.join(&manifest.runtime.entry);
         if !runtime_entry.is_file() {

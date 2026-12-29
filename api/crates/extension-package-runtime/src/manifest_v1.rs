@@ -64,7 +64,10 @@ pub struct PluginPermissionManifest {
     pub secrets: String,
     pub storage: String,
     pub mcp: String,
+    #[serde(default = "subprocess::deny")]
     pub subprocess: String,
+    #[serde(default)]
+    pub bundled_allowlist: Vec<BundledSubprocess>,
     #[serde(default)]
     pub credit: Vec<String>,
 }
@@ -520,6 +523,7 @@ fn validate_plugin_manifest(
     )?;
     validate_execution_runtime_pair(manifest)?;
     validate_permission_values(&manifest.permissions)?;
+    manifest.permissions.validate_subprocess(manifest)?;
     validate_binding_targets(&manifest.binding_targets)?;
     shell_surfaces::validate_shell_surfaces(manifest)?;
     crate::validate_plugin_settings_pages(manifest.plugin_code()?, &manifest.settings_pages)?;
@@ -1197,7 +1201,6 @@ fn validate_permission_values(permissions: &PluginPermissionManifest) -> Framewo
         &["none", "host_managed"],
     )?;
     validate_allowed(&permissions.mcp, "permissions.mcp", &["none"])?;
-    validate_allowed(&permissions.subprocess, "permissions.subprocess", &["deny"])?;
     let mut credit_permissions = HashSet::new();
     for permission in &permissions.credit {
         validate_allowed(
@@ -1235,6 +1238,8 @@ fn validate_required_auth(required_auth: &[String]) -> FrameworkResult<()> {
 }
 
 mod binaryless;
+mod subprocess;
+pub use subprocess::BundledSubprocess;
 mod shell_surfaces;
 pub use shell_surfaces::{
     read_plugin_shell_surface_source, PluginShellSurfaceManifest,

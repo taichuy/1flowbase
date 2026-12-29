@@ -68,3 +68,27 @@ fn package_runtime_target_checks_only_the_elf_header() {
     assert!(ensure_package_runtime_target_compatible(&root, &manifest).is_ok());
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn signed_core_receipt_cannot_disagree_with_manifest_or_hide_behind_deny() {
+    use crate::manifest_v1::BundledSubprocess;
+    let target = RuntimeTarget::current_host().unwrap();
+    let mut core = RuntimeCoreReceipt {
+        target_triple: target.rust_target_triple.clone(),
+        artifact_path: format!(
+            "runtime-core/{}/1flowbase-runtime-core{}",
+            target.rust_target_triple,
+            target.executable_suffix()
+        ),
+        artifact_sha256: format!("sha256:{}", "a".repeat(64)),
+    };
+    let entries = [BundledSubprocess {
+        path: core.artifact_path.clone(),
+        sha256: core.artifact_sha256.clone(),
+    }];
+    assert!(validate_runtime_core(Some(&core), &entries).is_ok());
+    assert!(validate_runtime_core(Some(&core), &[]).is_err());
+    assert!(validate_runtime_core(None, &entries).is_err());
+    core.artifact_sha256 = format!("sha256:{}", "b".repeat(64));
+    assert!(validate_runtime_core(Some(&core), &entries).is_err());
+}

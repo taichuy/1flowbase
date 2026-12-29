@@ -118,6 +118,7 @@ pub async fn install_uploaded_network_egress_provider(
 pub async fn install_extension_node_plugin(
     service: PluginService,
     command: InstallExtensionNodePluginCommand,
+    risk_override: Option<control_plane::plugin_management::ExtensionRiskOverride>,
 ) -> anyhow::Result<(
     InstallPluginResult,
     Option<(
@@ -126,6 +127,6 @@ pub async fn install_extension_node_plugin(
     )>,
 )> {
     service
-        .install_extension_node_plugin_with_schema(command)
+        .install_extension_node_plugin_with_schema_and_risk(command, risk_override)
         .await
 }

@@ -119,6 +119,23 @@ function runtimeCoreArtifactForTarget(target) {
   ].join('/');
 }
 
+// Only the staged copy may acquire a target-specific digest. Never upgrade deny implicitly.
+function stageBundledAllowlist(stagedRoot, runtimeCore) {
+  const file = path.join(stagedRoot, 'manifest.yaml');
+  const manifest = fs.readFileSync(file, 'utf8');
+  const declaration = /^  subprocess: bundled_allowlist\r?\n  bundled_allowlist: \[\]$/m;
+  if (!runtimeCore && !/^  subprocess:\s*['"]?bundled_allowlist\b/m.test(manifest)) return;
+  if (!runtimeCore || !declaration.test(manifest)) {
+    throw new Error('bundled_allowlist requires an explicit empty build list and a signed runtime core');
+  }
+  fs.writeFileSync(file, manifest.replace(declaration, [
+    '  subprocess: bundled_allowlist',
+    '  bundled_allowlist:',
+    `    - path: ${runtimeCore.artifact_path}`,
+    `      sha256: ${runtimeCore.artifact_sha256}`,
+  ].join('\n')));
+}
+
 function writeStagedRuntimeEntry(manifestPath, runtimeEntry) {
   const originalEntry = readRuntimeEntry(manifestPath);
   const lines = fs.readFileSync(manifestPath, 'utf8').split(/\r?\n/);
@@ -354,6 +371,7 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
         correspondingSource: options.runtimeCoreCorrespondingSource,
       });
     }
+    stageBundledAllowlist(stagedRoot, runtimeCore);
     if (hasSigningKeyPemFile) {
       signatureMetadata = writeOfficialSignatureFiles(stagedRoot, {
         pluginId: manifestPluginId,

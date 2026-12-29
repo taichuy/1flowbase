@@ -17,7 +17,7 @@ pub use extension_contracts::TrustedPublicKey;
 
 use crate::{
     error::PluginFrameworkError,
-    manifest_v1::{parse_plugin_manifest, PluginManifestV1},
+    manifest_v1::{parse_plugin_manifest, BundledSubprocess, PluginManifestV1},
     provider_contract::CURRENT_PROVIDER_CONTRACT,
     provider_package::ProviderPackage,
     runtime_target::RuntimeTarget,
@@ -167,7 +167,15 @@ struct SignatureVerificationResult {
 }
 
 #[derive(Debug, Deserialize)]
+struct RuntimeCoreReceipt {
+    target_triple: String,
+    artifact_path: String,
+    artifact_sha256: String,
+}
+
+#[derive(Debug, Deserialize)]
 struct OfficialReleaseDocument {
+    runtime_core: Option<RuntimeCoreReceipt>,
     #[allow(dead_code)]
     schema_version: u32,
     #[allow(dead_code)]
@@ -253,11 +261,27 @@ pub async fn intake_package_bytes(
         return Err(error);
     }
 
+    let trust_level = derive_trust_level(policy, &signature);
+    if !manifest.permissions.bundled_allowlist.is_empty() {
+        let result = if trust_level == "verified_official" {
+            manifest
+                .permissions
+                .verify_bundled_subprocesses(&extracted.package_root)
+        } else {
+            Err(PluginFrameworkError::invalid_provider_package(
+                "bundled_allowlist requires a verified official signature",
+            ))
+        };
+        if let Err(error) = result {
+            let _ = fs::remove_dir_all(&extracted.temp_dir);
+            return Err(error);
+        }
+    }
     Ok(PackageIntakeResult {
         extracted_root: extracted.package_root,
         manifest,
         source_kind: policy.source_kind.clone(),
-        trust_level: derive_trust_level(policy, &signature),
+        trust_level,
         signature_status: signature.status,
         checksum: signature.artifact_sha256,
         signature_algorithm: signature.signature_algorithm,
@@ -489,6 +513,10 @@ fn verify_official_release_signature(
         });
     }
     validate_release_identity(&release, manifest)?;
+    validate_runtime_core(
+        release.runtime_core.as_ref(),
+        &manifest.permissions.bundled_allowlist,
+    )?;
 
     let trusted_key = match policy
         .trusted_public_keys
@@ -546,6 +574,37 @@ fn verify_official_release_signature(
         signature_algorithm: Some(release.signature_algorithm),
         signing_key_id: Some(release.signing_key_id),
     })
+}
+
+fn validate_runtime_core(
+    core: Option<&RuntimeCoreReceipt>,
+    entries: &[BundledSubprocess],
+) -> Result<(), PluginFrameworkError> {
+    let reserved = entries
+        .iter()
+        .filter(|entry| entry.path.starts_with("runtime-core/"))
+        .collect::<Vec<_>>();
+    if core.is_none() && reserved.is_empty() {
+        return Ok(());
+    }
+    let host = RuntimeTarget::current_host()?;
+    if let (Some(core), [entry]) = (core, reserved.as_slice()) {
+        if core.target_triple == host.rust_target_triple
+            && core.artifact_path
+                == format!(
+                    "runtime-core/{}/1flowbase-runtime-core{}",
+                    host.rust_target_triple,
+                    host.executable_suffix()
+                )
+            && core.artifact_path == entry.path
+            && core.artifact_sha256 == entry.sha256
+        {
+            return Ok(());
+        }
+    }
+    Err(PluginFrameworkError::invalid_provider_package(
+        "runtime_core receipt must match host target and bundled_allowlist",
+    ))
 }
 
 fn validate_release_identity(

@@ -814,6 +814,7 @@ pub async fn check_extension_catalog_updates(
 
 #[derive(Debug)]
 struct NodePluginInspection {
+    bundled_warnings: Vec<String>,
     category: ExtensionCatalogCategory,
     organization: String,
     artifact_id: String,
@@ -830,6 +831,7 @@ struct NodePluginInspection {
 test_support_item! { , [#[derive(Debug)]
 ]
 struct UploadedExtensionArtifact {
+    bundled_warnings: Vec<String>,
     category: ExtensionCatalogCategory,
     organization: String,
     artifact_id: String,
@@ -960,6 +962,13 @@ fn is_node_plugin_category(category: ExtensionCatalogCategory) -> bool {
         ExtensionCatalogCategory::HostExtensions
             | ExtensionCatalogCategory::RuntimeExtensions
             | ExtensionCatalogCategory::CapabilityPlugins
+    )
+}
+
+fn bundled_warning(code: &str) -> ExtensionRiskWarningResponse {
+    risk_warning(
+        code,
+        &format!("Root approval required to execute bundled subprocess: {code}"),
     )
 }
 
@@ -1185,6 +1194,7 @@ async fn inspect_node_plugin(
         PluginConsumptionKind::CapabilityPlugin => ExtensionCatalogCategory::CapabilityPlugins,
     };
     let inspection = NodePluginInspection {
+        bundled_warnings: manifest.permissions.bundled_subprocess_warnings(),
         category,
         organization: manifest.publisher_namespace,
         artifact_id,

@@ -162,6 +162,7 @@ async fn classify_uploaded_extension(
                 artifact_id: explicit_value(fields.artifact_id.as_ref(), "extension_artifact_id")?,
                 version,
                 minimum_host_version: None,
+                bundled_warnings: Vec::new(),
                 node_plugin: false,
                 signature_status: domain::ExtensionSignatureStatus::Missing,
                 signature_algorithm: None,
@@ -194,6 +195,7 @@ async fn classify_uploaded_extension(
                 artifact_id: explicit_value(fields.artifact_id.as_ref(), "extension_artifact_id")?,
                 version: explicit_value(fields.version.as_ref(), "extension_version")?,
                 minimum_host_version: None,
+                bundled_warnings: Vec::new(),
                 node_plugin: false,
                 signature_status: domain::ExtensionSignatureStatus::Missing,
                 signature_algorithm: None,
@@ -245,6 +247,7 @@ async fn classify_uploaded_extension(
             artifact_id: manifest.bundle_id,
             version: manifest.bundle_version,
             minimum_host_version: Some(manifest.minimum_host_version),
+            bundled_warnings: Vec::new(),
             node_plugin: false,
             signature_status: domain::ExtensionSignatureStatus::Missing,
             signature_algorithm: None,
@@ -285,6 +288,7 @@ async fn classify_uploaded_extension(
                 artifact_id: manifest.artifact_id,
                 version: manifest.version,
                 minimum_host_version: Some(manifest.minimum_host_version),
+                bundled_warnings: Vec::new(),
                 node_plugin: false,
                 signature_status: domain::ExtensionSignatureStatus::Missing,
                 signature_algorithm: None,
@@ -322,6 +326,7 @@ async fn classify_uploaded_extension(
         artifact_id: inspection.artifact_id,
         version: inspection.version,
         minimum_host_version: Some(inspection.minimum_host_version),
+        bundled_warnings: inspection.bundled_warnings,
         node_plugin: true,
         signature_status: inspection.signature_status,
         signature_algorithm: inspection.signature_algorithm,
@@ -353,6 +358,7 @@ fn upload_challenge(
             "The artifact signature is invalid.",
         )),
     }
+    warnings.extend(artifact.bundled_warnings.iter().map(|code| bundled_warning(code)));
     warnings.sort_by(|left, right| left.code.cmp(&right.code));
     ExtensionRiskChallengeResponse {
         warnings,
@@ -452,6 +458,7 @@ pub(crate) async fn install_uploaded_artifact(
                 package_bytes: artifact_bytes,
                 source_kind: "uploaded".to_string(),
             },
+            risk_override,
         )
         .await?;
         let installation = control_plane::ports::ExtensionInstallationRepository::find_extension_installation_by_id(

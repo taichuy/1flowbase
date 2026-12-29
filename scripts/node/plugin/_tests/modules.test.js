@@ -95,6 +95,11 @@ test('AC-006/AC-014: signed package archives bind a target runtime core binary t
   const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
 
   createPluginScaffold(pluginPath);
+  const manifestPath = path.join(pluginPath, 'manifest.yaml');
+  const template = fs.readFileSync(manifestPath, 'utf8').replace(
+    'subprocess: deny', 'subprocess: bundled_allowlist\n  bundled_allowlist: []'
+  );
+  fs.writeFileSync(manifestPath, template);
   fs.mkdirSync(outputDir, { recursive: true });
   fs.mkdirSync(extractedDir, { recursive: true });
   fs.writeFileSync(runtimeBinary, '#!/usr/bin/env sh\nexit 0\n', 'utf8');
@@ -112,6 +117,9 @@ test('AC-006/AC-014: signed package archives bind a target runtime core binary t
     'utf8'
   );
 
+  assert.throws(() => createPluginPackage(pluginPath, outputDir, {
+    runtimeBinaryFile: runtimeBinary, targetTriple: 'x86_64-unknown-linux-musl',
+  }), /bundled_allowlist/);
   const cli = path.resolve(__dirname, '..', 'cli.js');
   const packageCommand = spawnSync(
     process.execPath,
@@ -153,6 +161,10 @@ test('AC-006/AC-014: signed package archives bind a target runtime core binary t
   const releaseBytes = fs.readFileSync(releasePath);
   const signatureBytes = fs.readFileSync(signaturePath);
   const release = JSON.parse(releaseBytes.toString('utf8'));
+  assert.equal(fs.readFileSync(manifestPath, 'utf8'), template);
+  assert.ok(fs.readFileSync(path.join(extractedDir, 'manifest.yaml'), 'utf8').includes(
+    `  bundled_allowlist:\n    - path: ${release.runtime_core.artifact_path}\n      sha256: ${release.runtime_core.artifact_sha256}\n`
+  ));
   assert.deepEqual(release.runtime_core, {
     target_triple: 'x86_64-unknown-linux-musl',
     artifact_path: 'runtime-core/x86_64-unknown-linux-musl/1flowbase-runtime-core',
@@ -270,6 +282,11 @@ test('signed runtime core packaging rejects missing or invalid GPL/source compli
     signingKeyId: 'official-key-2026-04',
   };
 
+  assert.throws(() => createPluginPackage(pluginPath, outputDir, {
+    ...baseOptions,
+    runtimeCoreGplLicenseNoticeFile: gplNotice,
+    runtimeCoreCorrespondingSource: 'https://example.test/source',
+  }), /bundled_allowlist/);
   assert.throws(
     () => createPluginPackage(pluginPath, outputDir, baseOptions),
     /runtime core 签名包需要 GPL license notice/

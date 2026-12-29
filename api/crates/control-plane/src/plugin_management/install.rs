@@ -77,7 +77,7 @@ fn official_package_risk_warnings(
         "sha256:{:x}",
         base16ct::HexDisplay(&Sha256::digest(package_bytes))
     );
-    let mut warnings = Vec::new();
+    let mut warnings = intake.manifest.permissions.bundled_subprocess_warnings();
     if actual != expected_checksum {
         warnings.push(PLUGIN_RISK_CHECKSUM_MISMATCH.to_string());
     }
@@ -89,6 +89,47 @@ fn official_package_risk_warnings(
     }
     warnings
 }
+
+// Never treat a package's trust claim or a Root session alone as approval. The
+// receipt survives node repair; changing any executable invalidates its warning.
+pub(super) fn admit_bundled_subprocesses(
+    warnings: &[String],
+    trust_level: &str,
+    signature_status: Option<&str>,
+    is_root: bool,
+    detail: &serde_json::Value,
+) -> Result<()> {
+    if warnings.is_empty() {
+        return Ok(());
+    }
+    if !is_root || trust_level != "verified_official" || signature_status != Some("verified") {
+        return Err(ControlPlaneError::PermissionDenied(
+            "bundled_subprocess_requires_official_and_root",
+        )
+        .into());
+    }
+    let receipt = &detail["risk_override"];
+    if !receipt["reason"]
+        .as_str()
+        .is_some_and(|reason| !reason.trim().is_empty())
+        || !receipt["acknowledged_warnings"]
+            .as_array()
+            .is_some_and(|codes| {
+                warnings.iter().all(|warning| {
+                    codes
+                        .iter()
+                        .any(|code| code.as_str() == Some(warning.as_str()))
+                })
+            })
+    {
+        return Err(ControlPlaneError::Conflict("plugin_risk_confirmation_required").into());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "install/_tests/subprocess_admission.rs"]
+mod subprocess_admission;
 
 #[derive(Debug, Clone)]
 pub struct InstallPluginResult {

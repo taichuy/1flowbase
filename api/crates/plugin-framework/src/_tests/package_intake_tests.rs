@@ -1048,3 +1048,32 @@ async fn binaryless_archive_still_requires_package_owned_entries_and_source() {
             .is_err());
     }
 }
+
+#[tokio::test]
+async fn bundled_allowlist_ignores_self_declared_trust_even_under_allow_unsigned() {
+    let dir = TempFixtureDir::new();
+    write_provider_fixture(
+        &dir,
+        "openai_compatible",
+        "0.2.0",
+        "official_registry",
+        "verified_official",
+    );
+    let raw = fs::read_to_string(dir.path().join("manifest.yaml")).unwrap();
+    dir.write_str("bin/helper", "abc");
+    dir.write_str("manifest.yaml", &raw.replace("subprocess: deny", "subprocess: bundled_allowlist\n  bundled_allowlist:\n    - path: bin/helper\n      sha256: sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
+    let policy = PackageIntakePolicy {
+        source_kind: "uploaded".into(),
+        trust_mode: "allow_unsigned".into(),
+        expected_artifact_sha256: None,
+        trusted_public_keys: vec![],
+        original_filename: Some("upload.zip".into()),
+    };
+    let error = intake_package_bytes(&pack_zip(dir.path()), &policy)
+        .await
+        .unwrap_err();
+    assert!(
+        error.to_string().contains("verified official signature"),
+        "{error}"
+    );
+}

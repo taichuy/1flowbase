@@ -183,3 +183,52 @@ fn ac_016_egress_contract_requires_a_stateful_runtime_worker_and_runtime_entry()
         .to_string()
         .contains("runtime entry does not exist"));
 }
+
+#[test]
+fn bundled_subprocess_requires_canonical_declaration_and_unchanged_local_bytes() {
+    let package = third_party_package_fixture();
+    let omitted = third_party_manifest().replace("  subprocess: deny\n", "");
+    assert_eq!(
+        parse_plugin_manifest(&omitted)
+            .unwrap()
+            .permissions
+            .subprocess,
+        "deny"
+    );
+    let digest = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+    let entry = format!("    - path: bin/helper\n      sha256: {digest}");
+    let raw = third_party_manifest()
+        .replace("checksum_only", "verified_official")
+        .replace(
+            "subprocess: deny",
+            &format!("subprocess: bundled_allowlist\n  bundled_allowlist:\n{entry}"),
+        );
+    for invalid in [
+        raw.replace("verified_official", "checksum_only"),
+        raw.replace("subprocess: bundled_allowlist", "subprocess: deny"),
+        raw.replace(&entry, "    []"),
+        raw.replace(&entry, &format!("{entry}\n{entry}")),
+        raw.replace(digest, "sha256:abc"),
+        raw.replace(digest, &format!("sha256:{}", "z".repeat(64))),
+        raw.replace("bin/helper", "../helper"),
+        raw.replace("bin/helper", "/bin/helper"),
+        raw.replace("bin/helper", "bin/./helper"),
+        raw.replace("bin/helper", "C:\\helper"),
+    ] {
+        assert!(parse_plugin_manifest(&invalid).is_err(), "{invalid}");
+    }
+    package.write("manifest.yaml", &raw);
+    let load = || NetworkEgressProviderPackage::load_from_dir(package.path());
+    assert!(load().is_err());
+    package.write("bin/helper", "abc");
+    load().unwrap();
+    package.write("bin/helper", "abd");
+    assert!(load().is_err());
+    #[cfg(unix)]
+    {
+        package.write("other", "abc");
+        fs::remove_file(package.path().join("bin/helper")).unwrap();
+        std::os::unix::fs::symlink("../other", package.path().join("bin/helper")).unwrap();
+        assert!(load().is_err());
+    }
+}

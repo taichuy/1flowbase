@@ -175,6 +175,13 @@ where
         let package_root = intake.extracted_root.clone();
         let install_result = async {
             let manifest = load_plugin_manifest(&package_root)?;
+            install::admit_bundled_subprocesses(
+                &manifest.permissions.bundled_subprocess_warnings(),
+                &installation.trust_level,
+                Some(installation.signature_status.as_str()),
+                actor.is_root,
+                &installation.metadata_json,
+            )?;
             let package_id = manifest
                 .versioned_plugin_id()
                 .map_err(map_framework_error)?;

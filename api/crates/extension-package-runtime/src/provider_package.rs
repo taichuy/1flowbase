@@ -158,6 +158,7 @@ impl ProviderPackage {
         let manifest = parse_manifest(&manifest_raw)?;
         let provider_code = provider_code_from_plugin_id(&manifest)?;
         validate_manifest(&manifest)?;
+        manifest.permissions.verify_bundled_subprocesses(&root)?;
 
         let runtime_entry = root.join(&manifest.runtime.entry);
         if !runtime_entry.is_file() {
