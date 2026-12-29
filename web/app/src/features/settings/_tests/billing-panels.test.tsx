@@ -258,6 +258,10 @@ describe('billing settings panels', () => {
           if (!checkbox.matches(':checked')) fireEvent.click(checkbox);
           fireEvent.keyDown(panel, { key: 'Escape' });
           expect(await screen.findByText(expected)).toBeInTheDocument();
+          if (locale === 'zh_Hans') {
+            await act(async () => { await appI18n.changeLanguage('en_US'); });
+            expect(await screen.findByRole('columnheader', { name: /Provider code/ })).toBeVisible();
+          }
         } finally {
           view.unmount();
         }
