@@ -118,3 +118,49 @@ async fn ac_005_database_error_preserves_postgresql_code_and_detail_shape() {
     );
     assert!(error.message.contains("missing_native_sql_table"));
 }
+
+#[tokio::test]
+async fn main_runtime_record_repository_executes_native_sql_and_preserves_provider_errors() {
+    use storage_durable::runtime_record_repository::RuntimeRecordRepository;
+
+    let database = PostgresTestSchema::create(&base_database_url())
+        .await
+        .expect("create isolated PostgreSQL schema");
+    let pool = database.connect().await.expect("connect isolated schema");
+    let store = crate::PgControlPlaneStore::new(pool);
+
+    let output = RuntimeRecordRepository::execute_native_sql(&store, "select 42::int4 as answer")
+        .await
+        .expect("main RuntimeRecordRepository must execute built-in native SQL");
+    assert_eq!(
+        serde_json::to_value(output).expect("serialize native SQL output"),
+        json!({
+            "results": [
+                {
+                    "kind": "row_batch",
+                    "columns": [
+                        {
+                            "name": "answer",
+                            "native_type": "INT4",
+                            "logical_type": "integer",
+                            "encoding": "json"
+                        }
+                    ],
+                    "rows": [[42]]
+                },
+                { "kind": "completion", "affected_rows": 1 }
+            ]
+        })
+    );
+
+    let error = RuntimeRecordRepository::execute_native_sql(
+        &store,
+        "select * from missing_native_sql_table",
+    )
+    .await
+    .expect_err("missing table must preserve ProviderRuntimeError for workflow mapping");
+    let provider_error = error
+        .downcast_ref::<extension_contracts::ProviderRuntimeError>()
+        .expect("native SQL error must downcast to ProviderRuntimeError");
+    assert_eq!(provider_error.provider_summary.as_deref(), Some("42P01"));
+}

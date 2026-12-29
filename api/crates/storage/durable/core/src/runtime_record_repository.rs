@@ -381,4 +381,11 @@ pub trait RuntimeRecordRepository: Send + Sync {
         owner_user_id: Option<uuid::Uuid>,
         record_id: &str,
     ) -> Result<bool>;
+    async fn execute_native_sql(
+        &self,
+        sql: &str,
+    ) -> Result<extension_contracts::NativeSqlExecutionOutput> {
+        let _ = sql;
+        Err(anyhow::anyhow!("data source runtime is not configured"))
+    }
 }

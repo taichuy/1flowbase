@@ -814,13 +814,15 @@ impl RuntimeEngine {
         data_source_instance_id: &str,
         sql: &str,
     ) -> Result<NativeSqlExecutionOutput> {
-        let backend = self
-            .data_source_records
-            .as_ref()
-            .ok_or_else(|| anyhow!("data source runtime is not configured"))?;
-        backend
-            .execute_sql(workspace_id, data_source_instance_id, sql)
-            .await
+        if let Some(backend) = self.data_source_records.as_ref() {
+            return backend
+                .execute_sql(workspace_id, data_source_instance_id, sql)
+                .await;
+        }
+        if data_source_instance_id == "main" {
+            return self.records.execute_native_sql(sql).await;
+        }
+        Err(anyhow!("data source runtime is not configured"))
     }
 
     pub async fn list_records(&self, input: RuntimeListInput) -> Result<RuntimeListResult> {
