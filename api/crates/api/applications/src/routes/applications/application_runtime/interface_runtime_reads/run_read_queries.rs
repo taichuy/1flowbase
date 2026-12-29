@@ -118,7 +118,11 @@ impl ApplicationRuntimeReadsAdapter {
         )
         .await?;
         // Keep the stable session header outside the paginated turn sequence.
-        let mut items = page.opening_contexts.into_iter().map(conversation_context_response).collect::<Vec<_>>();
+        let mut items = page
+            .opening_contexts
+            .into_iter()
+            .map(conversation_context_response)
+            .collect::<Vec<_>>();
         for run in page.items {
             let mut projection = <_ as OrchestrationRuntimeRepository>::list_application_run_conversation_message_items_page(
                 &self.store, application_id, run.id,

@@ -396,7 +396,10 @@ async fn issue_2035_task_projection_owns_list_and_converged_detail() {
     .fetch_one(store.pool())
     .await
     .unwrap();
-    assert_eq!(stored_contexts, 3, "projection must not discard trace facts");
+    assert_eq!(
+        stored_contexts, 3,
+        "projection must not discard trace facts"
+    );
     assert_eq!(member_messages.items.len(), 1);
     assert_eq!(member_messages.items[0].id, members[0]);
     assert_eq!(member_messages.items[0].detail_run_id, Some(members[0]));

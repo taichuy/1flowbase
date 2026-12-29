@@ -18,8 +18,14 @@ use uuid::Uuid;
 async fn root_2007_ac_002_009_contribution_authority() {
     let fixture = Fixture::new().await;
     let raw = include_str!("../../../extension-package-runtime/src/_tests/managed_manifest.yaml")
-        .replace("point_id: acme.compute", "point_id: 1flowbase.interface.model_definitions.create.admission")
-        .replace("contract_version: acme.compute/v1", "contract_version: 1\n        required_permissions: [hook.interface.admission]");
+        .replace(
+            "point_id: acme.compute",
+            "point_id: 1flowbase.interface.model_definitions.create.admission",
+        )
+        .replace(
+            "contract_version: acme.compute/v1",
+            "contract_version: 1\n        required_permissions: [hook.interface.admission]",
+        );
     let manifest = plugin_framework::parse_plugin_manifest(&raw).unwrap();
     let installation = fixture
         .store

@@ -57,7 +57,10 @@ impl HostContributionGrantPolicy {
                     }
                     "execution.gate" => Some("execution-gate"),
                     "event.subscribe" | "event.publish" => Some("managed-event"),
-                    extension_contracts::protocol_tap::PROTOCOL_TAP_READ | extension_contracts::protocol_tap::PROTOCOL_TAP_PAYLOAD => Some("protocol-tap"),
+                    extension_contracts::protocol_tap::PROTOCOL_TAP_READ
+                    | extension_contracts::protocol_tap::PROTOCOL_TAP_PAYLOAD => {
+                        Some("protocol-tap")
+                    }
                     "plugin_data.owned.read" | "plugin_data.owned.write" => Some("plugin-data"),
                     _ => plugin_framework::extension_bus::managed_interface_point_phase(
                         contribution.point_id.as_str(),

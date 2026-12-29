@@ -69,7 +69,10 @@ const PROVIDER_WORKER_QUIESCE_DEADLINE: std::time::Duration = std::time::Duratio
 #[derive(Debug, Default)]
 struct ProviderWorkerRegistryState {
     workers: HashMap<String, ProviderWorkerHandle>,
-    session_workers: crate::scoped_lease_pool::ScopedLeasePool<(String, String), session_workers::LogicalSessionWorker>,
+    session_workers: crate::scoped_lease_pool::ScopedLeasePool<
+        (String, String),
+        session_workers::LogicalSessionWorker,
+    >,
     session_capacity: SessionWorkerCapacity,
     shared_capacity: session_workers::SharedWorkerCapacity,
     epochs: HashMap<String, u64>,

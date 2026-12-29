@@ -126,8 +126,7 @@ fn validate_manifest(manifest: &PluginManifestV1) -> FrameworkResult<()> {
             "network egress provider package must declare contract_version={NETWORK_EGRESS_PROVIDER_CONTRACT}",
         )));
     }
-    if manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker
-    {
+    if manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker {
         return Err(PluginFrameworkError::invalid_provider_package(
             "network egress provider package must declare execution_mode=stateful_runtime_worker",
         ));

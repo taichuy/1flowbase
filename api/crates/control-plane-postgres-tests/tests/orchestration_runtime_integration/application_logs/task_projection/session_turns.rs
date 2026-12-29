@@ -63,9 +63,17 @@ async fn session_turns_preserve_input_group_and_bound_history_by_owner() {
     assert!(page.has_before);
     assert_eq!(page.opening_contexts.len(), 1);
     assert_eq!(page.opening_contexts[0].flow_run_id, ids[0]);
-    let native_rows: i64 = sqlx::query_scalar("select count(*) from application_run_native_projection_progress where flow_run_id=any($1)")
-        .bind(&ids).fetch_one(store.pool()).await.unwrap();
-    assert_eq!(native_rows, 0, "a log identity must not switch the projection writer");
+    let native_rows: i64 = sqlx::query_scalar(
+        "select count(*) from application_run_native_projection_progress where flow_run_id=any($1)",
+    )
+    .bind(&ids)
+    .fetch_one(store.pool())
+    .await
+    .unwrap();
+    assert_eq!(
+        native_rows, 0,
+        "a log identity must not switch the projection writer"
+    );
     assert_eq!(page.items[2].answer.as_deref(), Some("done"));
     let prev = read(page.before_cursor).await.unwrap();
     assert_eq!(

@@ -194,12 +194,10 @@ async fn test_app_with_config(mut config: ApiConfig) -> Router {
     );
     let runtime_registry = runtime_core::runtime_model_registry::RuntimeModelRegistry::default();
     runtime_registry.rebuild(store.list_runtime_model_metadata().await.unwrap());
-    let runtime_engine = std::sync::Arc::new(
-        runtime_core::runtime_engine::RuntimeEngine::new(
-            runtime_registry,
-            std::sync::Arc::new(store.clone()),
-        ),
-    );
+    let runtime_engine = std::sync::Arc::new(runtime_core::runtime_engine::RuntimeEngine::new(
+        runtime_registry,
+        std::sync::Arc::new(store.clone()),
+    ));
     let api_docs =
         std::sync::Arc::new(api_server::openapi_docs::build_default_api_docs_registry().unwrap());
     let infrastructure = std::sync::Arc::new(build_local_host_infrastructure());

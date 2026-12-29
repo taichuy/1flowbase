@@ -80,9 +80,12 @@ pub enum TransportPreference {
 
 impl TransportPreference {
     fn read(parameters: &BTreeMap<String, Value>) -> Result<Option<Self>, &'static str> {
-        if let Some(value) = parameters.get("transport_preference")
-            .or_else(|| parameters.get("responses_transport_policy")) {
-            return serde_json::from_value(value.clone()).map(Some)
+        if let Some(value) = parameters
+            .get("transport_preference")
+            .or_else(|| parameters.get("responses_transport_policy"))
+        {
+            return serde_json::from_value(value.clone())
+                .map(Some)
                 .map_err(|_| "invalid transport preference");
         }
         match parameters.get("use_responses_websocket") {
@@ -95,7 +98,8 @@ impl TransportPreference {
 
     pub fn project(parameters: &mut BTreeMap<String, Value>) -> Result<(), &'static str> {
         if let Some(preference) = Self::read(parameters)? {
-            let canonical = serde_json::to_value(preference).map_err(|_| "invalid transport preference")?;
+            let canonical =
+                serde_json::to_value(preference).map_err(|_| "invalid transport preference")?;
             parameters.remove("responses_transport_policy");
             parameters.remove("use_responses_websocket");
             parameters.insert("transport_preference".into(), canonical);
