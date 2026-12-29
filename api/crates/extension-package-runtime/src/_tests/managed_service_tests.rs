@@ -32,6 +32,74 @@ fn parse(value: &Value) -> crate::FrameworkResult<crate::PluginManifestV1> {
     parse_plugin_manifest(&serde_yaml::to_string(value).unwrap())
 }
 #[test]
+fn service_execution_modes_follow_worker_lifetime_at_both_levels() {
+    for (lifetime, expected, mismatch) in [
+        (None, "per_call", "scoped_lease"),
+        (Some("per_call"), "per_call", "scoped_lease"),
+        (Some("actor_scope"), "scoped_lease", "per_call"),
+        (Some("actor_workspace_scope"), "scoped_lease", "per_call"),
+    ] {
+        let mut value = fixture();
+        if let Some(lifetime) = lifetime {
+            value["managed_service"]["worker_lifetime"] = json!(lifetime);
+        }
+        let legacy = parse(&value).unwrap();
+        assert_eq!(legacy.execution_mode.as_str(), "process_per_call");
+        value["execution_mode"] = json!(expected);
+        value["managed"]["execution_bindings"][0]["execution_mode"] = json!(expected);
+        let parsed = parse(&value).unwrap();
+        let binding = &parsed.managed.as_ref().unwrap().execution_bindings[0];
+        assert_eq!(parsed.execution_mode.as_str(), expected);
+        assert_eq!(binding.execution_mode, parsed.execution_mode);
+        for pointer in [
+            "/execution_mode",
+            "/managed/execution_bindings/0/execution_mode",
+        ] {
+            let mut invalid = value.clone();
+            *invalid.pointer_mut(pointer).unwrap() = json!(mismatch);
+            assert!(parse(&invalid).is_err(), "{lifetime:?}: {pointer}");
+        }
+        value["managed"]["execution_bindings"][0]["execution_mode"] = json!(mismatch);
+        value["execution_mode"] = json!(mismatch);
+        assert!(parse(&value).is_err(), "{lifetime:?}: both modes wrong");
+    }
+}
+
+#[test]
+fn explicit_service_modes_preserve_unary_protocol_and_contribution_boundaries() {
+    for mode in ["per_call", "scoped_lease"] {
+        let mut value = fixture();
+        if mode == "scoped_lease" {
+            value["managed_service"]["worker_lifetime"] = json!("actor_scope");
+        }
+        value["execution_mode"] = json!(mode);
+        value["managed"]["execution_bindings"][0]["execution_mode"] = json!(mode);
+        for pointer in [
+            "/runtime/protocol",
+            "/managed/execution_bindings/0/runtime/protocol",
+        ] {
+            let mut unary = value.clone();
+            *unary.pointer_mut(pointer).unwrap() = json!("stdio_json");
+            assert_eq!(
+                parse(&unary).is_ok(),
+                mode == "per_call",
+                "{mode}: {pointer}"
+            );
+        }
+
+        for pointer in [
+            "/execution_mode",
+            "/managed/execution_bindings/0/execution_mode",
+        ] {
+            let mut other: Value =
+                serde_yaml::from_str(include_str!("managed_manifest.yaml")).unwrap();
+            *other.pointer_mut(pointer).unwrap() = json!(mode);
+            assert!(parse(&other).is_err(), "{mode}: {pointer}");
+        }
+    }
+}
+
+#[test]
 fn managed_system_service_registers_owned_operation_and_tsx() {
     let parsed = parse(&fixture()).unwrap();
     assert_eq!(

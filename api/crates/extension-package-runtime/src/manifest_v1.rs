@@ -32,16 +32,24 @@ use crate::{
 pub enum PluginExecutionMode {
     InProcess,
     ProcessPerCall,
+    PerCall,
+    ScopedLease,
     StatefulProviderWorker,
     StatefulRuntimeWorker,
     DeclarativeOnly,
 }
 
 impl PluginExecutionMode {
+    pub(crate) fn is_service_only(self) -> bool {
+        matches!(self, Self::PerCall | Self::ScopedLease)
+    }
+
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::InProcess => "in_process",
             Self::ProcessPerCall => "process_per_call",
+            Self::PerCall => "per_call",
+            Self::ScopedLease => "scoped_lease",
             Self::StatefulProviderWorker => "stateful_provider_worker",
             Self::StatefulRuntimeWorker => "stateful_runtime_worker",
             Self::DeclarativeOnly => "declarative_only",
@@ -682,6 +690,18 @@ fn validate_keywords(keywords: &[String]) -> FrameworkResult<()> {
 }
 
 fn validate_execution_runtime_pair(manifest: &PluginManifestV1) -> FrameworkResult<()> {
+    if manifest.execution_mode.is_service_only() {
+        if manifest.managed_service.is_none()
+            || !(manifest.runtime.protocol == extension_contracts::STDIO_JSON_MULTIPLEX_V1
+                || (manifest.execution_mode == PluginExecutionMode::PerCall
+                    && manifest.runtime.protocol == "stdio_json"))
+        {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "per_call and scoped_lease require managed_service with multiplex runtime or per_call stdio_json",
+            ));
+        }
+        return Ok(());
+    }
     if manifest.execution_mode == PluginExecutionMode::StatefulProviderWorker
         && manifest.runtime.protocol != "stdio_json_worker"
         && manifest.runtime.protocol != extension_contracts::STDIO_JSON_MULTIPLEX_V1
