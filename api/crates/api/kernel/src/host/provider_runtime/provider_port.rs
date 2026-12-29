@@ -108,7 +108,12 @@ impl ProviderRuntimePort for ApiProviderRuntime {
             "1flowbase.data_source/v1" => {
                 self.ensure_data_source_loaded(installation).await.map(Some)
             }
-            "1flowbase.capability/v1" => Ok(None),
+            "1flowbase.capability/v1" => {
+                if capability_is_declarative(installation).await? {
+                    return Ok(None);
+                }
+                self.ensure_capability_loaded(installation).await.map(Some)
+            }
             // Network egress workers receive their private configuration only through `sync`.
             // Installation activation is intentionally deferred so no worker can start without it.
             plugin_framework::NETWORK_EGRESS_PROVIDER_CONTRACT => Ok(None),
@@ -146,7 +151,14 @@ impl ProviderRuntimePort for ApiProviderRuntime {
                     .map_err(map_runtime_backend_error)?;
                 Ok(())
             }
-            "1flowbase.capability/v1" => Ok(()),
+            "1flowbase.capability/v1" => {
+                self.services
+                    .runtime_backend
+                    .deactivate_capability(&installation.plugin_id)
+                    .await
+                    .map_err(map_runtime_backend_error)?;
+                Ok(())
+            }
             // Network egress workers are provider-instance scoped. Artifact deactivation does not
             // identify an instance and therefore cannot own its worker lifecycle.
             plugin_framework::NETWORK_EGRESS_PROVIDER_CONTRACT => Ok(()),

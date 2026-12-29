@@ -295,6 +295,10 @@ fn prepare_installation_commit_blocking(
     // Live import resolution reads the verified provider schema from this durable projection.
     installation.metadata_json["description"] =
         serde_json::Value::String(manifest.description.clone());
+    if manifest.consumption_kind == PluginConsumptionKind::CapabilityPlugin {
+        installation.metadata_json["execution_mode"] =
+            serde_json::to_value(manifest.execution_mode)?;
+    }
     installation.metadata_json["slot_codes"] = serde_json::to_value(&manifest.slot_codes)?;
     installation.metadata_json["minimum_host_version"] =
         serde_json::Value::String(manifest.minimum_host_version.clone());

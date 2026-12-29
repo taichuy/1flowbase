@@ -1,6 +1,6 @@
 pub use domain::{LoadedRuntimeArtifactIdentity, RuntimeArtifactMarkerIdentity};
 
-use std::{fmt, sync::Arc};
+use std::{collections::BTreeSet, fmt, sync::Arc};
 
 use async_trait::async_trait;
 use extension_contracts::provider_contract::{
@@ -414,6 +414,12 @@ pub struct LoadedDataSourceActivation {
     pub templates: Vec<DataModelTemplateDescriptor>,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct RuntimeCapabilityExecutionOutcome {
+    pub output_payload: Value,
+    pub granted_credit_permissions: BTreeSet<String>,
+}
+
 #[async_trait]
 /// Provider operations are mandatory for every Runtime Backend.
 ///
@@ -668,6 +674,40 @@ pub trait CapabilityRuntimePort: Send + Sync {
         &self,
         request: RuntimeManagedCapabilityRequest,
     ) -> Result<Value, RuntimeBackendError>;
+
+    async fn activate_capability(
+        &self,
+        request: RuntimePackageActivation,
+    ) -> Result<LoadedRuntimeArtifactIdentity, RuntimeBackendError>;
+    async fn deactivate_capability(&self, plugin_id: &str) -> Result<(), RuntimeBackendError>;
+    async fn capability_validate(
+        &self,
+        target_id: &str,
+        contribution_code: &str,
+        config_payload: Value,
+    ) -> Result<Value, RuntimeBackendError>;
+
+    async fn capability_resolve_dynamic_options(
+        &self,
+        target_id: &str,
+        contribution_code: &str,
+        config_payload: Value,
+    ) -> Result<Value, RuntimeBackendError>;
+
+    async fn capability_resolve_output_schema(
+        &self,
+        target_id: &str,
+        contribution_code: &str,
+        config_payload: Value,
+    ) -> Result<Value, RuntimeBackendError>;
+
+    async fn capability_execute(
+        &self,
+        target_id: &str,
+        contribution_code: &str,
+        config_payload: Value,
+        input_payload: Value,
+    ) -> Result<RuntimeCapabilityExecutionOutcome, RuntimeBackendError>;
 }
 
 #[async_trait]

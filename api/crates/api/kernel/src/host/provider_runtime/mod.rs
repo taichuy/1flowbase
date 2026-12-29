@@ -4,6 +4,8 @@ use async_trait::async_trait;
 use control_plane::{
     capability_plugin_runtime::{
         CapabilityExecutionOutput, CapabilityPluginRuntimePort, ExecuteCapabilityNodeInput,
+        ResolveCapabilityOptionsInput, ResolveCapabilityOutputSchemaInput,
+        ValidateCapabilityConfigInput,
     },
     data_source::{collect_secret_strings, redact_value},
     errors::ControlPlaneError,
@@ -63,6 +65,7 @@ use crate::runtime_activity::{
 };
 
 mod capability_port;
+use capability_port::capability_is_declarative;
 mod distribution_registry;
 mod model_provider_slot;
 mod provider_port;
@@ -920,6 +923,20 @@ impl ApiProviderRuntime {
             "provider ensure_loaded finished"
         );
         result
+    }
+
+    async fn ensure_capability_loaded(
+        &self,
+        installation: &domain::LocalPluginInstallationRecord,
+    ) -> anyhow::Result<domain::LoadedRuntimeArtifactIdentity> {
+        self.services
+            .runtime_backend
+            .activate_capability(runtime_package_activation(
+                installation,
+                self.services.local_artifact_references,
+            )?)
+            .await
+            .map_err(map_runtime_backend_error)
     }
 
     async fn ensure_data_source_loaded(

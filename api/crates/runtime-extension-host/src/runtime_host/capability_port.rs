@@ -201,4 +201,111 @@ impl CapabilityRuntimePort for RuntimeExtensionHost {
     ) -> Result<serde_json::Value, RuntimeBackendError> {
         self.admit_managed_capability_execute(request).await?.await
     }
+
+    async fn activate_capability(
+        &self,
+        request: RuntimePackageActivation,
+    ) -> Result<LoadedRuntimeArtifactIdentity, RuntimeBackendError> {
+        self.ensure_activating()?;
+        let package_root = self.artifact_resolver.resolve(&request.artifact).await?;
+        let eligibility = request.legacy_eligibility.map(legacy_eligibility);
+        let mut host = self.capability_host.write().await;
+        host.load_if_needed(
+            &package_root,
+            &request.plugin_id,
+            request.expected_manifest_fingerprint.as_deref(),
+            eligibility.as_ref(),
+        )
+        .await
+        .map_err(Into::into)
+    }
+
+    async fn deactivate_capability(&self, plugin_id: &str) -> Result<(), RuntimeBackendError> {
+        self.capability_host
+            .write()
+            .await
+            .unload(plugin_id)
+            .await
+            .map_err(RuntimeBackendError::from)
+    }
+
+    async fn capability_validate(
+        &self,
+        target_id: &str,
+        contribution_code: &str,
+        config_payload: serde_json::Value,
+    ) -> Result<serde_json::Value, RuntimeBackendError> {
+        self.ensure_accepting()?;
+        let operation = self
+            .capability_host
+            .read()
+            .await
+            .validate_config_operation(target_id, contribution_code, config_payload)
+            .map_err(RuntimeBackendError::from)?;
+        operation
+            .await
+            .map(|value| value.output)
+            .map_err(Into::into)
+    }
+
+    async fn capability_resolve_dynamic_options(
+        &self,
+        target_id: &str,
+        contribution_code: &str,
+        config_payload: serde_json::Value,
+    ) -> Result<serde_json::Value, RuntimeBackendError> {
+        self.ensure_accepting()?;
+        let operation = self
+            .capability_host
+            .read()
+            .await
+            .resolve_dynamic_options_operation(target_id, contribution_code, config_payload)
+            .map_err(RuntimeBackendError::from)?;
+        operation
+            .await
+            .map(|value| value.output)
+            .map_err(Into::into)
+    }
+
+    async fn capability_resolve_output_schema(
+        &self,
+        target_id: &str,
+        contribution_code: &str,
+        config_payload: serde_json::Value,
+    ) -> Result<serde_json::Value, RuntimeBackendError> {
+        self.ensure_accepting()?;
+        let operation = self
+            .capability_host
+            .read()
+            .await
+            .resolve_output_schema_operation(target_id, contribution_code, config_payload)
+            .map_err(RuntimeBackendError::from)?;
+        operation
+            .await
+            .map(|value| value.output)
+            .map_err(Into::into)
+    }
+
+    async fn capability_execute(
+        &self,
+        target_id: &str,
+        contribution_code: &str,
+        config_payload: serde_json::Value,
+        input_payload: serde_json::Value,
+    ) -> Result<RuntimeCapabilityExecutionOutcome, RuntimeBackendError> {
+        self.ensure_accepting()?;
+        let operation = self
+            .capability_host
+            .read()
+            .await
+            .execute_operation(target_id, contribution_code, config_payload, input_payload)
+            .map_err(RuntimeBackendError::from)?;
+        operation
+            .await
+            .map(|value| RuntimeCapabilityExecutionOutcome {
+                output_payload: value.output_payload,
+                granted_credit_permissions: value.granted_credit_permissions,
+            })
+            .map_err(Into::into)
+    }
 }

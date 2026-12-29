@@ -1,12 +1,10 @@
 use super::{invalid, process::ManagedChild, LoadedManagedBinding};
-use crate::plugin_scope::PluginScopeLease;
-use extension_contracts::{
-    provider_contract::ProviderRuntimeError, CapabilityStdioError, CapabilityStdioRequest,
-    CapabilityStdioResponse,
+use crate::{
+    capability_stdio::{parse_stdio_response, CapabilityStdioRequest},
+    plugin_scope::PluginScopeLease,
 };
-use extension_package_runtime::{FrameworkResult, PluginFrameworkError};
+use extension_package_runtime::FrameworkResult;
 use serde_json::Value;
-use std::path::Path;
 use std::{process::Stdio, sync::Arc};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 const MAX_OUTPUT_BYTES: u64 = extension_contracts::CAPABILITY_STDIO_FRAME_BYTES;
@@ -67,51 +65,4 @@ pub(super) async fn exchange(
         return Err(invalid("managed capability worker exited unsuccessfully"));
     }
     parse_stdio_response(&binding.runtime_executable, &stdout, &stderr)
-}
-
-fn parse_stdio_response(
-    executable_path: &Path,
-    stdout: &[u8],
-    stderr: &[u8],
-) -> FrameworkResult<Value> {
-    let stdout = String::from_utf8_lossy(stdout).trim().to_string();
-    let stderr = String::from_utf8_lossy(stderr).trim().to_string();
-    if stdout.is_empty() {
-        return Err(PluginFrameworkError::runtime(
-            ProviderRuntimeError::normalize(
-                "capability_runtime",
-                if stderr.is_empty() {
-                    "capability runtime returned empty output"
-                } else {
-                    stderr.as_str()
-                },
-                None,
-            ),
-        ));
-    }
-
-    let envelope = serde_json::from_str::<CapabilityStdioResponse>(&stdout).map_err(|error| {
-        PluginFrameworkError::serialization(Some(executable_path), error.to_string())
-    })?;
-
-    if envelope.ok {
-        return Ok(envelope.result);
-    }
-
-    let error = envelope.error.unwrap_or_else(|| CapabilityStdioError {
-        message: if stderr.is_empty() {
-            "capability runtime execution failed".to_string()
-        } else {
-            stderr.clone()
-        },
-        provider_summary: None,
-    });
-
-    Err(PluginFrameworkError::runtime(
-        ProviderRuntimeError::normalize(
-            "capability_runtime",
-            error.message,
-            error.provider_summary.as_deref(),
-        ),
-    ))
 }

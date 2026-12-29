@@ -11,11 +11,12 @@ use extension_contracts::{
 use runtime_core::runtime_backend::{
     CapabilityRuntimePort, DataSourceRuntimePort, LoadedRuntimeArtifactIdentity,
     NetworkEgressRuntimePort, ProviderRuntimePort, RuntimeArtifactReference, RuntimeBackendError,
-    RuntimeBackendLifecycle, RuntimeBackendSnapshot, RuntimeCancelOutcome, RuntimeExecutionOutcome,
-    RuntimeExecutionPort, RuntimeExecutionRequest, RuntimeLegacyManifestEligibility,
-    RuntimeManagedActivation, RuntimeManagedCapabilityRequest, RuntimeNetworkEgressActivation,
-    RuntimeObservationPort, RuntimePackageActivation, RuntimeProviderDistributionRequest,
-    RuntimeRegistrySnapshot, RuntimeRequestId, RuntimeStreamEventSink, RuntimeStreamSinks,
+    RuntimeBackendLifecycle, RuntimeBackendSnapshot, RuntimeCancelOutcome,
+    RuntimeCapabilityExecutionOutcome, RuntimeExecutionOutcome, RuntimeExecutionPort,
+    RuntimeExecutionRequest, RuntimeLegacyManifestEligibility, RuntimeManagedActivation,
+    RuntimeManagedCapabilityRequest, RuntimeNetworkEgressActivation, RuntimeObservationPort,
+    RuntimePackageActivation, RuntimeProviderDistributionRequest, RuntimeRegistrySnapshot,
+    RuntimeRequestId, RuntimeStreamEventSink, RuntimeStreamSinks,
 };
 
 #[async_trait]
@@ -65,13 +66,15 @@ use time::OffsetDateTime;
 use tokio::sync::{mpsc, Mutex, RwLock};
 
 use crate::{
-    data_source_host::DataSourceHost, network_egress_host::NetworkEgressHost,
-    provider_distribution_host::ProviderDistributionHost, provider_host::ProviderHost,
+    capability_host::CapabilityHost, data_source_host::DataSourceHost,
+    network_egress_host::NetworkEgressHost, provider_distribution_host::ProviderDistributionHost,
+    provider_host::ProviderHost,
 };
 
 #[derive(Clone)]
 pub struct RuntimeExtensionHost {
     provider_host: Arc<RwLock<ProviderHost>>,
+    capability_host: Arc<RwLock<CapabilityHost>>,
     managed_workers: Arc<RwLock<crate::managed_worker::ManagedWorkers>>,
     data_source_host: Arc<RwLock<DataSourceHost>>,
     network_egress_host: Arc<RwLock<NetworkEgressHost>>,
@@ -120,6 +123,7 @@ impl RuntimeExtensionHost {
         Self::from_shared_registries_with_artifact_resolver(
             process_started_at,
             Arc::new(RwLock::new(ProviderHost::default())),
+            Arc::new(RwLock::new(CapabilityHost::default())),
             Arc::new(RwLock::new(DataSourceHost::default())),
             artifact_resolver,
             Arc::new(MissingPluginDataPort),
@@ -149,6 +153,7 @@ impl RuntimeExtensionHost {
         Self::from_shared_registries_with_artifact_resolver(
             process_started_at,
             Arc::new(RwLock::new(ProviderHost::default())),
+            Arc::new(RwLock::new(CapabilityHost::default())),
             Arc::new(RwLock::new(DataSourceHost::default())),
             artifact_resolver,
             plugin_data,
@@ -159,6 +164,7 @@ impl RuntimeExtensionHost {
     fn from_shared_registries_with_artifact_resolver(
         process_started_at: OffsetDateTime,
         provider_host: Arc<RwLock<ProviderHost>>,
+        capability_host: Arc<RwLock<CapabilityHost>>,
         data_source_host: Arc<RwLock<DataSourceHost>>,
         artifact_resolver: Arc<dyn RuntimeArtifactResolver>,
         plugin_data: Arc<dyn PluginDataPort>,
@@ -179,6 +185,7 @@ impl RuntimeExtensionHost {
         })?;
         Ok(Self {
             provider_host,
+            capability_host,
             managed_workers: Arc::new(
                 RwLock::new(crate::managed_worker::ManagedWorkers::default()),
             ),
@@ -410,6 +417,9 @@ impl RuntimeExtensionHost {
             first_error = Some(RuntimeBackendError::from(error));
         }
         if let Err(error) = self.data_source_host.write().await.stop_all().await {
+            first_error.get_or_insert_with(|| RuntimeBackendError::from(error));
+        }
+        if let Err(error) = self.capability_host.write().await.stop_all().await {
             first_error.get_or_insert_with(|| RuntimeBackendError::from(error));
         }
         if let Err(error) = self.network_egress_host.write().await.stop_all().await {
@@ -941,7 +951,8 @@ impl RuntimeExecutionPort for RuntimeExtensionHost {
 impl RuntimeObservationPort for RuntimeExtensionHost {
     async fn snapshot(&self) -> Result<RuntimeBackendSnapshot, RuntimeBackendError> {
         let providers = self.provider_host.read().await.loaded_count();
-        let capabilities = self.managed_workers.read().await.loaded_count();
+        let capabilities = self.capability_host.read().await.loaded_count();
+        let capabilities = capabilities + self.managed_workers.read().await.loaded_count();
         let data_sources = self.data_source_host.read().await.loaded_count();
         let network_egress_providers = self.network_egress_host.read().await.loaded_count();
         let mut active_request_ids = self

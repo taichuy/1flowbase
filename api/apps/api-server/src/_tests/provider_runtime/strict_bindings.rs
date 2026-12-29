@@ -218,7 +218,7 @@ fn provider_runtime_consumer_has_no_provider_specific_branch_and_production_wire
     assert!(consumer.contains(".orchestration_backend"));
     assert!(consumer.contains(".provider_count_tokens("));
     assert!(consumer.contains(".data_source_execute_sql("));
-    assert!(!consumer.contains(".capability_execute("));
+    assert!(consumer.contains(".capability_execute("));
     assert!(consumer.contains(".network_egress_sync("));
     assert!(!consumer.contains(".provider_registry()"));
     assert!(!consumer.contains(".data_source_registry()"));
@@ -627,6 +627,163 @@ async fn symmetric_f3_switch_revalidates_cached_active_target_after_final_scan()
         .await
         .unwrap();
     ProviderRuntimePort::deactivate_plugin(&runtime, &second)
+        .await
+        .unwrap();
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn capability_lifecycle_preserves_declarative_mode_and_binds_worker_permissions() {
+    use control_plane::capability_plugin_runtime::*;
+    let package = TempProviderPackage::new();
+    let runtime = ApiProviderRuntime::new(Arc::new(
+        ApiRuntimeServices::new_without_model_provider_extension_graph_for_tests(),
+    ));
+    let mut local = fixture_installation(&package);
+    local.installation.category = domain::ExtensionCategory::CapabilityPlugins;
+    local.installation.contract_version = "1flowbase.capability/v1".into();
+    local.installation.plugin_id = "1flowbase@2.0.0".into();
+    package.write(
+        "manifest.yaml",
+        include_str!("../../../../../plugins/capability-plugins/1flowbase/manifest.yaml"),
+    );
+    // Legacy installs carry no mode metadata; no index.js or executable is present.
+    assert!(ProviderRuntimePort::activate_plugin(&runtime, &local)
+        .await
+        .unwrap()
+        .is_none());
+    let raw = r#"
+manifest_version: 1
+plugin_id: credit_fixture@0.1.0
+version: 0.1.0
+publisher_namespace: 1flowbase
+vendor: 1flowbase
+display_name: Credit Fixture
+description: Credit command fixture
+source_kind: official_registry
+trust_level: verified_official
+consumption_kind: capability_plugin
+execution_mode: process_per_call
+slot_codes: [node_contribution]
+binding_targets: [workspace]
+selection_mode: assignment_then_select
+minimum_host_version: 0.1.0
+contract_version: 1flowbase.capability/v1
+schema_version: 1flowbase.plugin.manifest/v1
+permissions:
+  network: none
+  secrets: none
+  storage: none
+  mcp: none
+  subprocess: deny
+  credit: [credit.grant, credit.refund]
+runtime:
+  protocol: stdio_json
+  entry: bin/credit-fixture
+node_contributions:
+  - contribution_code: grant_credit
+    node_shell: action
+    category: data
+    title: Grant Credit
+    description: Grants credit through Core
+    icon: wallet
+    schema_ui: {sections: []}
+    schema_version: 1flowbase.node-contribution/v2
+    output_schema: {outputs: []}
+    side_effect_policy: external_write
+    infra_contracts: []
+    required_auth: []
+    visibility: public
+    experimental: false
+    dependency:
+      installation_kind: required
+      plugin_version_range: ">=0.1.0"
+"#;
+    package.write("manifest.yaml", raw);
+    fs::create_dir_all(package.path().join("bin")).unwrap();
+    crate::_tests::support::write_test_executable(
+        &package.path().join("bin/credit-fixture"),
+        r#"#!/bin/sh
+payload=$(cat)
+case "$payload" in
+ *'"method":"validate_config"'*) result='"validated"';;
+ *'"method":"resolve_dynamic_options"'*) result='"options"';;
+ *'"method":"resolve_output_schema"'*) result='"schema"';;
+ *'"method":"execute"'*) result='{"answer":7,"granted_credit_permissions":["credit.charge"]}';;
+ *) exit 1;;
+esac
+printf '{"ok":true,"result":%s}' "$result"
+"#,
+    );
+    local.installation.plugin_id = "credit_fixture@0.1.0".into();
+    local.installation.provider_code = "credit_fixture".into();
+    local.installation.metadata_json = json!({"execution_mode":"process_per_call"});
+    local.installation.trust_level = "verified_official".into();
+    local.artifact.manifest_fingerprint = Some(plugin_framework::canonical_manifest_fingerprint(
+        raw.as_bytes(),
+    ));
+    assert!(ProviderRuntimePort::activate_plugin(&runtime, &local)
+        .await
+        .unwrap()
+        .is_some());
+    let code = "grant_credit";
+    assert_eq!(
+        CapabilityPluginRuntimePort::validate_config(
+            &runtime,
+            ValidateCapabilityConfigInput {
+                installation: local.clone(),
+                contribution_code: code.into(),
+                config_payload: json!({})
+            }
+        )
+        .await
+        .unwrap(),
+        "validated"
+    );
+    assert_eq!(
+        runtime
+            .resolve_dynamic_options(ResolveCapabilityOptionsInput {
+                installation: local.clone(),
+                contribution_code: code.into(),
+                config_payload: json!({})
+            })
+            .await
+            .unwrap(),
+        "options"
+    );
+    assert_eq!(
+        runtime
+            .resolve_output_schema(ResolveCapabilityOutputSchemaInput {
+                installation: local.clone(),
+                contribution_code: code.into(),
+                config_payload: json!({})
+            })
+            .await
+            .unwrap(),
+        "schema"
+    );
+    let output = runtime
+        .execute_node(ExecuteCapabilityNodeInput {
+            installation: local.clone(),
+            contribution_code: code.into(),
+            config_payload: json!({}),
+            input_payload: json!({}),
+        })
+        .await
+        .unwrap();
+    assert_eq!(output.output_payload["answer"], 7);
+    assert_eq!(
+        output.granted_credit_permissions,
+        ["credit.grant".into(), "credit.refund".into()].into()
+    );
+    package.write(
+        "manifest.yaml",
+        &raw.replace("credit.grant", "credit.charge"),
+    );
+    assert!(ProviderRuntimePort::activate_plugin(&runtime, &local)
+        .await
+        .is_err());
+    ProviderRuntimePort::deactivate_plugin(&runtime, &local.installation)
         .await
         .unwrap();
 }

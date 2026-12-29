@@ -460,6 +460,36 @@ impl ProviderRuntimePort for InMemoryProviderRuntime {
 
 #[async_trait]
 impl CapabilityPluginRuntimePort for InMemoryProviderRuntime {
+    async fn validate_config(&self, input: ValidateCapabilityConfigInput) -> Result<Value> {
+        Ok(json!({
+            "installation_id": input.installation.id,
+            "plugin_id": input.installation.plugin_id,
+            "contribution_code": input.contribution_code,
+            "config_payload": input.config_payload,
+        }))
+    }
+
+    async fn resolve_dynamic_options(&self, input: ResolveCapabilityOptionsInput) -> Result<Value> {
+        Ok(json!({
+            "installation_id": input.installation.id,
+            "plugin_id": input.installation.plugin_id,
+            "contribution_code": input.contribution_code,
+            "config_payload": input.config_payload,
+        }))
+    }
+
+    async fn resolve_output_schema(
+        &self,
+        input: ResolveCapabilityOutputSchemaInput,
+    ) -> Result<Value> {
+        Ok(json!({
+            "installation_id": input.installation.id,
+            "plugin_id": input.installation.plugin_id,
+            "contribution_code": input.contribution_code,
+            "config_payload": input.config_payload,
+        }))
+    }
+
     async fn execute_node(
         &self,
         input: ExecuteCapabilityNodeInput,
@@ -476,6 +506,7 @@ impl CapabilityPluginRuntimePort for InMemoryProviderRuntime {
             output_payload: json!({
                 "answer": answer,
             }),
+            granted_credit_permissions: Default::default(),
         })
     }
 }

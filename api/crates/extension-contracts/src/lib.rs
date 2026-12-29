@@ -73,9 +73,8 @@ pub fn crate_name() -> &'static str {
 #[cfg(test)]
 mod _tests;
 
-#[path = "managed_contributions/managed_capability.rs"]
-mod managed_capability;
-pub use managed_capability::*;
+pub mod capability_contract;
+pub use capability_contract::*;
 
 #[path = "host_services/plugin_credential_contract.rs"]
 pub mod plugin_credential_contract;

@@ -23,10 +23,10 @@ use crate::runtime_backend::{
     CapabilityRuntimePort, DataSourceRuntimePort, LoadedDataSourceActivation,
     LoadedRuntimeArtifactIdentity, NetworkEgressRuntimePort, ProviderRuntimePort, RuntimeBackend,
     RuntimeBackendError, RuntimeBackendLifecycle, RuntimeBackendSlot, RuntimeBackendSnapshot,
-    RuntimeCancelOutcome, RuntimeExecutionOutcome, RuntimeExecutionPort, RuntimeExecutionRequest,
-    RuntimeNetworkEgressActivation, RuntimeObservationPort, RuntimePackageActivation,
-    RuntimeProviderDistributionRequest, RuntimeRegistrySnapshot, RuntimeRequestId,
-    RuntimeStreamSinks,
+    RuntimeCancelOutcome, RuntimeCapabilityExecutionOutcome, RuntimeExecutionOutcome,
+    RuntimeExecutionPort, RuntimeExecutionRequest, RuntimeNetworkEgressActivation,
+    RuntimeObservationPort, RuntimePackageActivation, RuntimeProviderDistributionRequest,
+    RuntimeRegistrySnapshot, RuntimeRequestId, RuntimeStreamSinks,
 };
 
 struct CompleteFakeBackend;
@@ -377,6 +377,56 @@ impl CapabilityRuntimePort for CompleteFakeBackend {
         &self,
         _request: crate::runtime_backend::RuntimeManagedCapabilityRequest,
     ) -> Result<Value, RuntimeBackendError> {
+        unreachable!("compile fixture is not executed")
+    }
+
+    async fn activate_capability(
+        &self,
+        _request: RuntimePackageActivation,
+    ) -> Result<LoadedRuntimeArtifactIdentity, RuntimeBackendError> {
+        Err(RuntimeBackendError::UnsupportedOperation(
+            "activate_capability",
+        ))
+    }
+
+    async fn deactivate_capability(&self, _plugin_id: &str) -> Result<(), RuntimeBackendError> {
+        Ok(())
+    }
+
+    async fn capability_validate(
+        &self,
+        _target_id: &str,
+        _contribution_code: &str,
+        _config_payload: Value,
+    ) -> Result<Value, RuntimeBackendError> {
+        unreachable!("compile fixture is not executed")
+    }
+
+    async fn capability_resolve_dynamic_options(
+        &self,
+        _target_id: &str,
+        _contribution_code: &str,
+        _config_payload: Value,
+    ) -> Result<Value, RuntimeBackendError> {
+        unreachable!("compile fixture is not executed")
+    }
+
+    async fn capability_resolve_output_schema(
+        &self,
+        _target_id: &str,
+        _contribution_code: &str,
+        _config_payload: Value,
+    ) -> Result<Value, RuntimeBackendError> {
+        unreachable!("compile fixture is not executed")
+    }
+
+    async fn capability_execute(
+        &self,
+        _target_id: &str,
+        _contribution_code: &str,
+        _config_payload: Value,
+        _input_payload: Value,
+    ) -> Result<RuntimeCapabilityExecutionOutcome, RuntimeBackendError> {
         unreachable!("compile fixture is not executed")
     }
 }

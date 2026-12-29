@@ -16,8 +16,10 @@ use extension_package_runtime::{FrameworkResult, PluginExecutionMode, PluginFram
 use runtime_core::runtime_backend::RuntimeManagedCapabilityRequest;
 use serde_json::{json, Value};
 
-use crate::plugin_scope::PluginScope;
-use extension_contracts::{CapabilityStdioMethod, CapabilityStdioRequest};
+use crate::{
+    capability_stdio::{CapabilityStdioMethod, CapabilityStdioRequest},
+    plugin_scope::PluginScope,
+};
 
 #[derive(Debug)]
 struct MountedContribution {

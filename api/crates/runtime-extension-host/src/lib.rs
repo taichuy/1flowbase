@@ -8,7 +8,11 @@
 //! use runtime_extension_host::provider_host::ProviderHost;
 //! ```
 
+mod capability_host;
+#[path = "stdio_runtime/capability_stdio.rs"]
+mod capability_stdio;
 mod data_source_host;
+#[path = "stdio_runtime/data_source_stdio.rs"]
 mod data_source_stdio;
 mod managed_worker;
 mod network_egress_host;

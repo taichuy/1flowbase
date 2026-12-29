@@ -1,12 +1,16 @@
 mod rating;
 use std::collections::BTreeMap;
 
-use crate::ports::BillingRepository;
+use crate::ports::{
+    BillingRepository, CreditCommandInput, CreditTransactionRecord, PluginCreditCommandRequest,
+    PluginCreditCommandResult, ReserveCreditInput, SettleCreditInput,
+};
 use anyhow::{anyhow, Result};
 use rust_decimal::Decimal;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use time::{OffsetDateTime, Weekday};
+use uuid::Uuid;
 
 pub use control_plane_contracts::billing::{
     PricingRule, CREDIT_UNIT_USD, GLOBAL_ZERO_MODEL_ID, GLOBAL_ZERO_PROVIDER_CODE,
@@ -15,6 +19,216 @@ pub use control_plane_contracts::billing::{
 pub fn pricing_rules_cache_key(provider_code: &str, upstream_model_id: &str) -> String {
     let digest = Sha256::digest(format!("{provider_code}\0{upstream_model_id}"));
     format!("model-pricing:rules:{:x}", base16ct::HexDisplay(&digest))
+}
+
+pub fn required_credit_permission(command: &str) -> Option<&'static str> {
+    match command {
+        "grant" => Some("credit.grant"),
+        "charge" => Some("credit.charge"),
+        "adjustment" => Some("credit.adjust"),
+        "enable_charge" | "disable_charge" => Some("credit.toggle"),
+        "refund" => Some("credit.refund"),
+        "reserve" => Some("credit.reserve"),
+        "settle" => Some("credit.settle"),
+        "release" => Some("credit.release"),
+        _ => None,
+    }
+}
+
+pub struct CreditCommandService<R> {
+    repository: R,
+}
+
+impl<R: BillingRepository> CreditCommandService<R> {
+    pub fn new(repository: R) -> Self {
+        Self { repository }
+    }
+
+    pub async fn execute_plugin_command(
+        &self,
+        plugin_id: &str,
+        granted_permissions: &std::collections::BTreeSet<String>,
+        mut input: CreditCommandInput,
+    ) -> Result<CreditTransactionRecord> {
+        let required = required_credit_permission(&input.command)
+            .ok_or_else(|| anyhow!("credit_command_not_supported"))?;
+        if !granted_permissions.contains(required) {
+            self.repository
+                .record_credit_command_rejected(
+                    input.workspace_id,
+                    plugin_id,
+                    &input.command,
+                    "credit_command_permission_denied",
+                    &input.idempotency_key,
+                )
+                .await?;
+            return Err(anyhow!("credit_command_permission_denied"));
+        }
+        if input.actor_user_id.is_some() {
+            return Err(anyhow!("plugin_credit_actor_invalid"));
+        }
+        input.actor_plugin_id = Some(plugin_id.to_string());
+        self.repository.execute_credit_command(&input).await
+    }
+
+    pub async fn execute_plugin_request(
+        &self,
+        workspace_id: Uuid,
+        plugin_id: &str,
+        granted_permissions: &std::collections::BTreeSet<String>,
+        request: PluginCreditCommandRequest,
+    ) -> Result<PluginCreditCommandResult> {
+        let command = request.command.clone();
+        let idempotency_key = request.idempotency_key.clone();
+        let result = self
+            .execute_verified_plugin_request(workspace_id, plugin_id, granted_permissions, request)
+            .await;
+        if let Err(error) = &result {
+            self.repository
+                .record_credit_command_rejected(
+                    workspace_id,
+                    plugin_id,
+                    &command,
+                    &error.to_string(),
+                    &idempotency_key,
+                )
+                .await?;
+        }
+        result
+    }
+
+    async fn execute_verified_plugin_request(
+        &self,
+        workspace_id: Uuid,
+        plugin_id: &str,
+        granted_permissions: &std::collections::BTreeSet<String>,
+        request: PluginCreditCommandRequest,
+    ) -> Result<PluginCreditCommandResult> {
+        let required = required_credit_permission(&request.command)
+            .ok_or_else(|| anyhow!("credit_command_not_supported"))?;
+        if !granted_permissions.contains(required) {
+            return Err(anyhow!("credit_command_permission_denied"));
+        }
+        if request.credit_unit != CREDIT_UNIT_USD
+            || request.reason.trim().is_empty()
+            || request.idempotency_key.trim().is_empty()
+            || request.source_type.is_some() != request.source_id.is_some()
+        {
+            return Err(anyhow!("credit_command_invalid"));
+        }
+        match request.command.as_str() {
+            "grant" | "charge" | "adjustment" | "enable_charge" | "disable_charge" | "refund" => {
+                // Let C be these six commands and i(r) the input below. At this point,
+                // V(r,P) := r.command in C && required(r.command) in P &&
+                // i(r).actor_user_id == None, with the request checks above satisfied.
+                // Command/permission checks dominate this branch; actor_user is fixed
+                // by construction. No await or mutable permission access intervenes.
+                // Under V, the old execute_plugin_command checks return success with
+                // no repository/audit calls, then set actor_plugin_id exactly as below.
+                // Thus F_old(r,P) == F_new(r,P): same repository input and result,
+                // and same ordered trace: [execute] on success; [execute, rejected]
+                // on repository error via execute_plugin_request. Audit failure still
+                // replaces that error. Outside V, the original rejection paths remain;
+                // the public execute_plugin_command keeps all independent checks.
+                let transaction = self
+                    .repository
+                    .execute_credit_command(&CreditCommandInput {
+                        workspace_id,
+                        user_id: request.user_id,
+                        amount: request.amount,
+                        credit_unit: request.credit_unit,
+                        command: request.command,
+                        reason: request.reason,
+                        source_type: request.source_type,
+                        source_id: request.source_id,
+                        idempotency_key: request.idempotency_key,
+                        actor_user_id: None,
+                        actor_plugin_id: Some(plugin_id.to_string()),
+                        metadata: request.metadata,
+                    })
+                    .await?;
+                Ok(PluginCreditCommandResult::Transaction { transaction })
+            }
+            "reserve" => {
+                let reservation = self
+                    .repository
+                    .reserve_credit(&ReserveCreditInput {
+                        workspace_id,
+                        user_id: request.user_id,
+                        amount: request.amount,
+                        flow_run_id: request.flow_run_id,
+                        provider_invocation_id: request
+                            .provider_invocation_id
+                            .ok_or_else(|| anyhow!("provider_invocation_id_required"))?,
+                        pricing_rule_id: request
+                            .pricing_rule_id
+                            .ok_or_else(|| anyhow!("pricing_rule_id_required"))?,
+                        charge_enabled_default: !self
+                            .repository
+                            .credit_target_is_root(request.user_id)
+                            .await?,
+                        reservation_expires_at: request.reservation_expires_at.unwrap_or_else(
+                            || OffsetDateTime::now_utc() + time::Duration::minutes(15),
+                        ),
+                    })
+                    .await?;
+                Ok(PluginCreditCommandResult::Reservation { reservation })
+            }
+            "settle" => {
+                let billing_session_id = request
+                    .billing_session_id
+                    .ok_or_else(|| anyhow!("billing_session_id_required"))?;
+                self.ensure_session_scope(workspace_id, request.user_id, billing_session_id)
+                    .await?;
+                let transaction = self
+                    .repository
+                    .settle_credit(&SettleCreditInput {
+                        billing_session_id,
+                        actual_amount: request.amount,
+                        cost_ledger_id: None,
+                        usage_ledger_id: None,
+                        price_snapshot: request.price_snapshot,
+                        usage_snapshot: request.usage_snapshot,
+                    })
+                    .await?;
+                Ok(PluginCreditCommandResult::Transaction { transaction })
+            }
+            "release" => {
+                let billing_session_id = request
+                    .billing_session_id
+                    .ok_or_else(|| anyhow!("billing_session_id_required"))?;
+                if request.amount.parse::<Decimal>()? != Decimal::ZERO {
+                    return Err(anyhow!("release_amount_must_be_zero"));
+                }
+                self.ensure_session_scope(workspace_id, request.user_id, billing_session_id)
+                    .await?;
+                let transaction = self
+                    .repository
+                    .release_credit(billing_session_id, &request.reason)
+                    .await?
+                    .ok_or_else(|| anyhow!("billing_session_not_releasable"))?;
+                Ok(PluginCreditCommandResult::Released { transaction })
+            }
+            _ => Err(anyhow!("credit_command_not_supported")),
+        }
+    }
+
+    async fn ensure_session_scope(
+        &self,
+        workspace_id: Uuid,
+        user_id: Uuid,
+        billing_session_id: Uuid,
+    ) -> Result<()> {
+        if self
+            .repository
+            .billing_session_scope(billing_session_id)
+            .await?
+            != Some((workspace_id, user_id))
+        {
+            return Err(anyhow!("billing_session_scope_mismatch"));
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]

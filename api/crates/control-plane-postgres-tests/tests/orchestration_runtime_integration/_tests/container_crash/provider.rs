@@ -99,6 +99,21 @@ impl ProviderRuntimePort for ReceiptProvider {
 }
 #[async_trait::async_trait]
 impl CapabilityPluginRuntimePort for ReceiptProvider {
+    async fn validate_config(&self, input: ValidateCapabilityConfigInput) -> anyhow::Result<Value> {
+        self.fallback.validate_config(input).await
+    }
+    async fn resolve_dynamic_options(
+        &self,
+        input: ResolveCapabilityOptionsInput,
+    ) -> anyhow::Result<Value> {
+        self.fallback.resolve_dynamic_options(input).await
+    }
+    async fn resolve_output_schema(
+        &self,
+        input: ResolveCapabilityOutputSchemaInput,
+    ) -> anyhow::Result<Value> {
+        self.fallback.resolve_output_schema(input).await
+    }
     async fn execute_node(
         &self,
         input: ExecuteCapabilityNodeInput,

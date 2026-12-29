@@ -37,7 +37,10 @@ where
         if installation.availability_status() != domain::PluginAvailabilityStatus::Available {
             return Err(ControlPlaneError::PluginUnavailable.into());
         }
-        let output = self
+        let plugin_id = installation.plugin_id.clone();
+        let credit_commands_allowed = installation.trust_level == "verified_official";
+
+        let mut output = self
             .runtime
             .execute_node(ExecuteCapabilityNodeInput {
                 installation,
@@ -46,6 +49,38 @@ where
                 input_payload,
             })
             .await?;
+
+        if let Some(command_value) = output
+            .output_payload
+            .as_object_mut()
+            .and_then(|payload| payload.remove("_1flowbase_credit_command"))
+        {
+            if !credit_commands_allowed {
+                return Err(ControlPlaneError::PermissionDenied(
+                    "plugin_credit_command_requires_verified_official_plugin",
+                )
+                .into());
+            }
+            let request: crate::ports::PluginCreditCommandRequest =
+                serde_json::from_value(command_value)
+                    .map_err(|_| ControlPlaneError::InvalidInput("plugin_credit_command"))?;
+            let result = crate::billing::CreditCommandService::new(self.repository.clone())
+                .execute_plugin_request(
+                    self.workspace_id,
+                    &plugin_id,
+                    &output.granted_credit_permissions,
+                    request,
+                )
+                .await?;
+            output
+                .output_payload
+                .as_object_mut()
+                .expect("credit command was extracted from an object payload")
+                .insert(
+                    "_1flowbase_credit_result".to_string(),
+                    serde_json::to_value(result)?,
+                );
+        }
 
         Ok(
             orchestration_runtime::execution_engine::CapabilityInvocationOutput {

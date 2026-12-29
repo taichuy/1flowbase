@@ -231,7 +231,7 @@ fn catalog_types_preserve_legacy_slots_and_reject_invalid_routes() {
 }
 
 #[test]
-fn builtin_frontend_block_remains_installable_but_legacy_workers_do_not() {
+fn capability_router_accepts_declarative_and_process_per_call_modes() {
     let raw = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../plugins/capability-plugins/1flowbase/manifest.yaml"
@@ -244,5 +244,8 @@ fn builtin_frontend_block_remains_installable_but_legacy_workers_do_not() {
     );
     assert_eq!(catalog_plugin_type(&manifest).unwrap(), "capability_plugin");
     manifest.execution_mode = plugin_framework::PluginExecutionMode::ProcessPerCall;
-    assert!(route_plugin_package(&manifest).is_err());
+    assert_eq!(
+        route_plugin_package(&manifest).unwrap(),
+        RoutedPluginPackageKind::CapabilityPlugin
+    );
 }

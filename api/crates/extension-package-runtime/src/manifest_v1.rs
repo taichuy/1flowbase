@@ -68,6 +68,8 @@ pub struct PluginPermissionManifest {
     pub subprocess: String,
     #[serde(default)]
     pub bundled_allowlist: Vec<BundledSubprocess>,
+    #[serde(default)]
+    pub credit: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -583,6 +585,15 @@ fn validate_plugin_manifest(
                 "invalid provider_distribution_rules contribution: {error}"
             ))
         })?;
+    }
+    if !manifest.permissions.credit.is_empty()
+        && (manifest.consumption_kind != PluginConsumptionKind::CapabilityPlugin
+            || manifest.execution_mode != PluginExecutionMode::ProcessPerCall
+            || manifest.trust_level != "verified_official")
+    {
+        return Err(PluginFrameworkError::invalid_provider_package(
+            "permissions.credit is only available to verified_official process_per_call capability plugins",
+        ));
     }
     validate_slot_codes(manifest)?;
     if let Some(preview) = &manifest.endpoint_preview {
@@ -1203,6 +1214,28 @@ fn validate_permission_values(permissions: &PluginPermissionManifest) -> Framewo
         &["none", "host_managed"],
     )?;
     validate_allowed(&permissions.mcp, "permissions.mcp", &["none"])?;
+    let mut credit_permissions = HashSet::new();
+    for permission in &permissions.credit {
+        validate_allowed(
+            permission,
+            "permissions.credit[]",
+            &[
+                "credit.grant",
+                "credit.charge",
+                "credit.adjust",
+                "credit.toggle",
+                "credit.refund",
+                "credit.reserve",
+                "credit.settle",
+                "credit.release",
+            ],
+        )?;
+        if !credit_permissions.insert(permission.as_str()) {
+            return Err(PluginFrameworkError::invalid_provider_package(format!(
+                "permissions.credit[] contains duplicate value: {permission}"
+            )));
+        }
+    }
     Ok(())
 }
 

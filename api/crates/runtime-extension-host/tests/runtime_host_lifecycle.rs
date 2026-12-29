@@ -537,6 +537,17 @@ async fn root_2007_ac_002_contribution_execution_identity() {
     let mut expired = request(second.clone(), "workspace-a");
     expired.principal.deadline_unix_ms = 0;
     assert!(host.managed_capability_execute(expired).await.is_err());
+    // The old package entry must not activate v2 and bypass per-contribution admission.
+    assert!(host
+        .activate_capability(RuntimePackageActivation {
+            expected_manifest_fingerprint: None,
+            plugin_id: "managed_fixture@0.1.0".into(),
+            artifact: RuntimeArtifactReference::new("installation-a").unwrap(),
+            source_identity: None,
+            legacy_eligibility: None,
+        })
+        .await
+        .is_err());
     assert_eq!(host.snapshot().await.unwrap().registries.capabilities, 3);
     host.stop().await.unwrap();
     assert_eq!(host.snapshot().await.unwrap().registries.capabilities, 0);

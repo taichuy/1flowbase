@@ -3,6 +3,8 @@ use std::sync::{Arc, Mutex};
 use async_trait::async_trait;
 use control_plane::capability_plugin_runtime::{
     CapabilityExecutionOutput, CapabilityPluginRuntimePort, ExecuteCapabilityNodeInput,
+    ResolveCapabilityOptionsInput, ResolveCapabilityOutputSchemaInput,
+    ValidateCapabilityConfigInput,
 };
 use domain::{
     ExtensionCategory, ExtensionSignatureStatus, LocalPluginInstallationRecord,
@@ -10,7 +12,7 @@ use domain::{
     PluginDesiredState, PluginRuntimeStatus,
 };
 use domain::{PluginInstallationRecord, PluginVerificationStatus};
-use serde_json::json;
+use serde_json::{json, Value};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -20,6 +22,24 @@ struct EchoCapabilityRuntime {
 
 #[async_trait]
 impl CapabilityPluginRuntimePort for EchoCapabilityRuntime {
+    async fn validate_config(&self, input: ValidateCapabilityConfigInput) -> anyhow::Result<Value> {
+        Ok(input.config_payload)
+    }
+
+    async fn resolve_dynamic_options(
+        &self,
+        input: ResolveCapabilityOptionsInput,
+    ) -> anyhow::Result<Value> {
+        Ok(input.config_payload)
+    }
+
+    async fn resolve_output_schema(
+        &self,
+        input: ResolveCapabilityOutputSchemaInput,
+    ) -> anyhow::Result<Value> {
+        Ok(input.config_payload)
+    }
+
     async fn execute_node(
         &self,
         input: ExecuteCapabilityNodeInput,
@@ -29,6 +49,7 @@ impl CapabilityPluginRuntimePort for EchoCapabilityRuntime {
             output_payload: json!({
                 "answer": input.input_payload["query"],
             }),
+            granted_credit_permissions: Default::default(),
         })
     }
 }
