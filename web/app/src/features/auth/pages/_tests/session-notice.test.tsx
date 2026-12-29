@@ -29,11 +29,11 @@ test('expiry feedback lasts three seconds without consuming the return path', ()
     </StrictMode>
   );
   act(() => vi.advanceTimersByTime(2999));
-  expect(screen.getByRole('status').textContent).toMatch(
+  expect(screen.getByRole('status')).toHaveTextContent(
     /登录已过期|Session expired/
   );
   act(() => vi.advanceTimersByTime(1));
-  expect(screen.queryByRole('status')).toBeNull();
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
   expect(useAuthStore.getState().expired).toEqual({
     actorId: 'user',
     workspaceId: 'workspace',
@@ -46,17 +46,17 @@ test.each(['pointerdown', 'keydown', 'wheel', 'scroll', 'click'])(
   (type) => {
     useAuthStore.getState().setAnonymous();
     const view = render(<SessionNotice />);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     act(() => useAuthStore.getState().setAnonymous('signed_out'));
-    expect(screen.getByRole('status').textContent).toMatch(
+    expect(screen.getByRole('status')).toHaveTextContent(
       /已退出登录|Signed out/
     );
     expect(
       fireEvent(document.body, new Event(type, { cancelable: true }))
     ).toBe(true);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     view.unmount();
     render(<SessionNotice />);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   }
 );

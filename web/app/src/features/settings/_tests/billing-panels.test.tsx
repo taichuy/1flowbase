@@ -556,7 +556,7 @@ describe('billing settings panels', () => {
     expect(await screen.findByText('加载失败，已保留加载的模型。')).toBeVisible();
     expect(screen.getByText('second-model')).toBeVisible();
     fireEvent.click(refresh);
-    await waitFor(() => expect(screen.queryByText('second-model')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('second-model')).not.toBeInTheDocument());
     expect(billingApi.getSettingsPricingCatalog.mock.calls.map(([args]) => args.page)).toEqual([1, 2, 1, 1]);
   });
 
