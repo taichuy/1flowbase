@@ -334,7 +334,12 @@ where
                 .runtime_internal_tool_started(node, call, &call_usage)
                 .await?;
             let mut output = internal_invoker
-                .invoke_runtime_internal_tool(node, registration, arguments)
+                .invoke_runtime_internal_tool_for_run(
+                    node,
+                    registration,
+                    arguments,
+                    runtime_context.runtime_tool_source,
+                )
                 .await?;
             let finished_at = OffsetDateTime::now_utc();
             let duration_ms = u64::try_from(timer.elapsed().as_millis()).unwrap_or(u64::MAX);

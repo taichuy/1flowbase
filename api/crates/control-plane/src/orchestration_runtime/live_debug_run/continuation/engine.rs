@@ -171,7 +171,8 @@ where
         Some(answer_presentation) => invoker.with_answer_presentation(answer_presentation.clone()),
         None => invoker,
     };
-    let mut runtime_context = service.execution_runtime_context(&compiled_plan, &variable_pool)?;
+    let mut runtime_context =
+        service.execution_runtime_context(flow_run, &compiled_plan, &variable_pool)?;
     runtime_context = service
         .attach_provider_protocol_context(flow_run.id, &flow_run.input_payload, runtime_context)
         .await;

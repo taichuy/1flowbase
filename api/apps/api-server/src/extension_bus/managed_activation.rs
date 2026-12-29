@@ -141,8 +141,9 @@ impl ManagedExtensionComposition {
         contribution_id: &ContributionId,
         principal: RuntimeExecutionPrincipal,
         mut invocation: extension_contracts::ManagedHookInvocation,
-        input: runtime_core::runtime_backend::RuntimeManagedHookInput,
+        input: impl Into<runtime_core::runtime_backend::RuntimeManagedHookInput> + Send,
     ) -> Result<extension_contracts::ManagedHookOutcome> {
+        let input = input.into();
         let _execution_reference = snapshot.freeze_reference()?;
         let binding = snapshot
             .bindings
@@ -151,6 +152,9 @@ impl ManagedExtensionComposition {
         validate_interface_protocol(binding.interface_protocol, &input)?;
         let workspace_id = Uuid::parse_str(binding.handle.identity().workspace_id().as_str())?;
         let point_id = match &input {
+            runtime_core::runtime_backend::RuntimeManagedHookInput::LegacyCreate(input) => {
+                input.point_id().to_owned()
+            }
             runtime_core::runtime_backend::RuntimeManagedHookInput::Interface {
                 interface_id,
                 input,
@@ -973,7 +977,8 @@ pub(crate) fn validate_interface_protocol(
     anyhow::ensure!(
         matches!(
             (selected, input),
-            (None | Some(InterfaceV1), Interface { .. })
+            (None, LegacyCreate(_) | Interface { .. })
+                | (Some(InterfaceV1), Interface { .. })
                 | (Some(ReferenceV2), InterfaceReference { .. })
         ),
         "managed hook protocol does not match frozen binding"

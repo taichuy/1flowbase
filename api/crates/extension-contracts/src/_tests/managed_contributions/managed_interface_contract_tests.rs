@@ -113,7 +113,7 @@ fn root_2014_managed_observers_cannot_deny_patch_or_replace_result() {
         host.validate().unwrap();
         let veto = matches!(
             host.input.phase(),
-            HookPhase::Authorization | HookPhase::Admission
+            HookPhase::Authorization | HookPhase::Admission | HookPhase::Before
         );
         let mut response = ManagedInterfaceWorkerFrame {
             protocol: MANAGED_INTERFACE_PROTOCOL_V1.into(),

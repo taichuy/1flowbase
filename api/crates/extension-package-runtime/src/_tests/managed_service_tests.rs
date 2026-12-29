@@ -299,6 +299,8 @@ fn operation_concurrency_defaults_to_serialized_and_parallel_is_explicit() {
     );
     assert!(default.requires_mutation_lock());
     assert!(!default.invalidates_workers);
+    assert!(!default.sensitive_payload);
+    value["managed_service"]["operations"][0]["sensitive_payload"] = json!(true);
     value["managed_service"]["operations"][0]["execution_concurrency"] = json!("parallel");
     value["managed_service"]["operations"][0]["invalidates_workers"] = json!(true);
     let parallel = parse(&value)
@@ -309,6 +311,7 @@ fn operation_concurrency_defaults_to_serialized_and_parallel_is_explicit() {
         .remove(0);
     assert!(!parallel.requires_mutation_lock());
     assert!(parallel.invalidates_workers);
+    assert!(parallel.sensitive_payload);
     assert_eq!(parallel.method, "POST");
     value["managed_service"]["operations"][0]["execution_concurrency"] = json!("unrestricted");
     assert!(

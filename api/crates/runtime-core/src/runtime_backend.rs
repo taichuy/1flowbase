@@ -331,9 +331,11 @@ pub struct RuntimeManagedHookRequest {
     pub input: RuntimeManagedHookInput,
 }
 
-/// Interface registrations select the protocol; the host supplies trusted identity.
+/// Existing versioned Create peers remain a regression consumer; new canonical registrations
+/// select an explicit interface protocol. No variant lets a worker supply trusted host identity.
 #[derive(Debug, Clone)]
 pub enum RuntimeManagedHookInput {
+    LegacyCreate(extension_contracts::ManagedCreateHookInput),
     Interface {
         interface_id: String,
         interface_version: String,
@@ -344,6 +346,12 @@ pub enum RuntimeManagedHookInput {
         interface_version: String,
         input: extension_contracts::ManagedInterfaceReferenceInput,
     },
+}
+
+impl From<extension_contracts::ManagedCreateHookInput> for RuntimeManagedHookInput {
+    fn from(input: extension_contracts::ManagedCreateHookInput) -> Self {
+        Self::LegacyCreate(input)
+    }
 }
 
 pub type AdmittedManagedEvent = std::pin::Pin<

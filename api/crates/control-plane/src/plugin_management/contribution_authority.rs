@@ -58,7 +58,23 @@ pub struct HostContributionGrantPolicy {
 
 impl HostContributionGrantPolicy {
     pub fn root_composition() -> Self {
-        let mut rules = Vec::new();
+        let mut rules = [
+            "authorization",
+            "admission",
+            "before",
+            "after",
+            "failure",
+            "completion",
+        ]
+        .into_iter()
+        .map(|phase| HostContributionPermissionRule {
+            point_id: format!("1flowbase.model-definitions.create.{phase}"),
+            permission: format!("hook.model_definitions.create.{phase}"),
+            permission_contract_id: "managed-hook",
+            point_contract_version: "1",
+            resource_scope: ContributionResourceScope::Workspace,
+        })
+        .collect::<Vec<_>>();
         for (point_id, permission) in [
             (
                 extension_contracts::NOTIFICATION_POINT,

@@ -876,6 +876,14 @@ async fn root_2014_r3_probe_reference_worker_roundtrip() {
                 workers.admit_hook(call).is_err(),
                 "installed v2 rejects old input before spawn"
             );
+        } else if handler == "attack.observer_deny" {
+            // A correlated Before denial is legal, unlike a terminal observer denial.
+            assert_eq!(
+                result.unwrap(),
+                ManagedHookOutcome::Deny {
+                    classification: "denied".into()
+                }
+            );
         } else {
             assert!(
                 result.is_err(),

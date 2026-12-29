@@ -106,13 +106,13 @@ fn model_calls_respect_type_even_for_allowlisted_parent() {
             "enabled":true,"debug":true,"request_type":kind,"filter_mode":"allowlist",
             "allowlist":["MCP /api/mcp/example"],"denylist":[]
         })));
-        let call = ModelCall::begin_observed(&observer, "example", "search", &json!({}));
+        let call = ModelCall::begin_observed(&observer, "example", "search", &json!({}), None);
         assert_eq!(call.is_some(), kind != "http");
         if let Some(call) = call {
             call.finish(None, false);
             let event = rx.try_recv().unwrap().1;
             assert_eq!(event["request_type"], "mcp");
-            assert!(event.get("source_type").is_none());
+            assert_eq!(event["source_type"], "model");
         }
         assert!(rx.try_recv().is_err());
     }
@@ -132,15 +132,23 @@ async fn delegated_workflow_is_consumed_once() {
     for (protocol, accepted) in [("http", true), ("mcp", false)] {
         observer.shared.replace(Policy::compile(json!({"enabled":true,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[],"request_type":protocol})));
         WORKFLOW
-            .scope(std::cell::RefCell::new(Some(observer.clone())), async {
-                for _ in 0..3 {
-                    let req = Request::post(path).body(Body::empty()).unwrap();
-                    assert_eq!(router.clone().oneshot(req).await.unwrap().status(), 200);
-                }
-            })
+            .scope(
+                std::cell::RefCell::new(Some((
+                    observer.clone(),
+                    Source("workflow", Some(uuid::Uuid::nil()), Some(uuid::Uuid::nil())),
+                ))),
+                async {
+                    for _ in 0..3 {
+                        let req = Request::post(path).body(Body::empty()).unwrap();
+                        assert_eq!(router.clone().oneshot(req).await.unwrap().status(), 200);
+                    }
+                },
+            )
             .await;
         if accepted {
             let record = rx.try_recv().unwrap().1;
+            assert_eq!(record["source_type"], "workflow");
+            assert_eq!(record["flow_run_id"], uuid::Uuid::nil().to_string());
             assert_eq!(record["capture_mode"], "basic");
         }
         assert!(rx.try_recv().is_err());
@@ -160,7 +168,7 @@ fn closed_gate_ignores_snapshot_contention_and_revocation_fences_existing_calls(
     observer.shared.replace(Policy::compile(
         json!({"enabled":true,"debug":true,"filter_mode":"all","allowlist":[],"denylist":[]}),
     ));
-    let call = ModelCall::begin_observed(&observer, "example", "search", &json!({})).unwrap();
+    let call = ModelCall::begin_observed(&observer, "example", "search", &json!({}), None).unwrap();
     std::thread::scope(|scope| {
         scope.spawn(|| observer.shared.replace(None));
     });
@@ -179,7 +187,7 @@ fn dropped_model_call_emits_exactly_one_interrupted_span() {
     observer.shared.replace(Policy::compile(
         json!({"enabled":true,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[]}),
     ));
-    drop(ModelCall::begin_observed(&observer, "example", "search", &json!({})).unwrap());
+    drop(ModelCall::begin_observed(&observer, "example", "search", &json!({}), None).unwrap());
     assert_eq!(rx.try_recv().unwrap().1["outcome"], "interrupted");
     assert!(rx.try_recv().is_err());
 }
@@ -256,6 +264,8 @@ fn subscription_union_preserves_installation_and_debug_boundaries() {
         predicate.subscribers.insert(
             owner,
             Policy::from(ProtocolTapSubscription {
+                source_types: Default::default(),
+                source_ids: Default::default(),
                 protocols: [TapProtocol::Http].into(),
                 mode: Mode::All,
                 route_keys: Default::default(),
@@ -298,6 +308,8 @@ impl Policy {
         };
         Some(
             ProtocolTapSubscription {
+                source_types: Default::default(),
+                source_ids: Default::default(),
                 protocols,
                 mode,
                 capture_payload: v["debug"].as_bool()?,
@@ -346,4 +358,67 @@ fn mcp_policy_is_union_of_instance_method_and_exact_tool() {
             }
         }
     }
+}
+
+#[test]
+fn source_constraints_intersect_and_only_match_trusted_facts() {
+    let s=serde_json::from_value::<ProtocolTapSubscription>(json!({"protocols":["http"],"mode":"all","route_keys":[],"capture_payload":false,"exclude_self":false,"source_types":["workflow"],"source_ids":["a"]})).unwrap();
+    let mut p = CompiledTapPredicate::default();
+    p.subscribers.insert(uuid::Uuid::nil(), s.into());
+    for (kind, id, count) in [
+        ("workflow", "a", 1),
+        ("model", "a", 0),
+        ("workflow", "b", 0),
+        ("unknown", "", 0),
+    ] {
+        let row = json!({"source_type":kind,"source_id":id});
+        assert_eq!(p.recipients(&row, None).count(), count);
+    }
+}
+
+#[tokio::test]
+async fn managed_sensitive_policy_blocks_both_directions_and_ignores_spoofed_source() {
+    use axum::{
+        body::{to_bytes, Body},
+        http::Request,
+        middleware::from_fn_with_state,
+        routing::post,
+        Router,
+    };
+    use tower::ServiceExt;
+    let (send, mut rx) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
+    let shared = Arc::new(Shared {
+        sensitive: [canonical("POST /custom/{id}")].into(),
+        ..Default::default()
+    });
+    shared.replace(Policy::compile(
+        json!({"enabled":true,"debug":true,"filter_mode":"all","allowlist":[],"denylist":[]}),
+    ));
+    let app = Router::new()
+        .route(
+            "/custom/{id}",
+            post(|axum::Json(v): axum::Json<Value>| async move {
+                identify_application(uuid::Uuid::nil(), None);
+                axum::Json(v)
+            }),
+        )
+        .layer(from_fn_with_state(
+            Observer { shared, send },
+            capture::observe,
+        ));
+    let request = Request::post("/custom/123?hint=private")
+        .header("content-type", "application/json")
+        .body(Body::from(
+            r#"{"source_type":"model","source_id":"forged","hint":"private"}"#,
+        ))
+        .unwrap();
+    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status(), 200);
+    to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    let record = rx.try_recv().unwrap().1;
+    assert_eq!(record["capture_mode"], "basic");
+    assert_eq!(record["source_type"], "application");
+    assert_eq!(record["source_id"], uuid::Uuid::nil().to_string());
+    assert!(!record.to_string().contains("private"));
+    assert!(record["request_payload"].is_null() && record["response_payload"].is_null());
 }

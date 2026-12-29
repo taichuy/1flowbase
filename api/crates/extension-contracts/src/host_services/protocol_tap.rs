@@ -28,6 +28,10 @@ pub enum TapMode {
 pub struct ProtocolTapSubscription {
     pub protocols: BTreeSet<TapProtocol>,
     pub mode: TapMode,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub source_types: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub source_ids: BTreeSet<String>,
     pub route_keys: BTreeSet<String>,
     pub capture_payload: bool,
     pub exclude_self: bool,
@@ -65,6 +69,23 @@ pub struct ProtocolTapResponse {
     #[serde(deserialize_with = "Deserialize::deserialize")]
     pub subscription: Option<ProtocolTapSubscription>,
     pub targets: Vec<String>,
+}
+
+/// Additive host projection on each span. Never accepted as callback authority.
+#[derive(Default, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ProtocolTapEvent {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_type: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub application_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flow_run_id: Option<String>,
+    #[serde(flatten)]
+    pub fields: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Input to the host-initiated managed operation TELEMETRY_INGEST_BATCH.

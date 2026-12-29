@@ -104,7 +104,27 @@ pub(super) async fn run(state: Weak<ApiState>, shared: Arc<Shared>, mut rx: queu
             .expect("tap predicate poisoned")
             .clone();
         let mut batches: BTreeMap<Uuid, Vec<Value>> = BTreeMap::new();
-        for (p, span) in batch.drain(..) {
+        // Resolve each application snapshot once per microbatch, off ingress.
+        let ids: std::collections::BTreeSet<_> = batch
+            .iter()
+            .filter_map(|(_, r)| Uuid::parse_str(r["application_id"].as_str()?).ok())
+            .collect();
+        let mut names = BTreeMap::new();
+        if !ids.is_empty() {
+            let ids: Vec<_> = ids.into_iter().collect();
+            if let Ok(Ok(rows)) = tokio::time::timeout(
+                Duration::from_secs(1),
+                host.store.request_source_names(&ids),
+            )
+            .await
+            {
+                names.extend(rows.into_iter().map(|(id, name)| (id.to_string(), name)));
+            }
+        }
+        for (p, mut span) in batch.drain(..) {
+            if let Some(name) = span["application_id"].as_str().and_then(|s| names.get(s)) {
+                span["source_name"] = name.clone().into();
+            }
             let target = span["route_template"]
                 .as_str()
                 .and_then(|path| {

@@ -8,6 +8,7 @@ fn application_runtime_target(
     binding_id: &interface_runtime::BindingId,
     application_id: Uuid,
 ) -> interface_runtime::ExecutionTargetPin {
+    api_host_kernel::request_observation::identify_application(application_id,None);
     let plan = registry
         .plan(binding_id)
         .expect("published Native binding must own a plan");
@@ -128,6 +129,7 @@ pub(super) async fn start_native_run_event_channel_with_dependencies(
     ));
 
     let background_dependencies = dependencies.clone();
+    api_host_kernel::request_observation::identify_application(run.application_id, Some(run.id));
     let background_run = run.clone();
     tokio::spawn(async move {
         let _execution_activity = background_dependencies.runtime_activity.start(

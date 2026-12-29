@@ -1,6 +1,12 @@
 use super::*;
 
 impl InterfaceContract for ModelDefinitionsInput {
+    fn legacy_hook_projection(&self) -> Option<serde_json::Value> {
+        let Self::Create(body) = self else {
+            return None;
+        };
+        (body.scope_kind=="workspace").then(||serde_json::json!({"code":body.code,"template_provider":body.template_provider,"template_code":body.template_code,"template_version":body.template_version}))
+    }
     fn allows_workspace_hooks(&self) -> bool {
         !matches!(self, Self::Create(body) if body.scope_kind != "workspace")
     }

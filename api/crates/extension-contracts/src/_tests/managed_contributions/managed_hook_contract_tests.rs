@@ -67,7 +67,7 @@ fn root_2007_ac_003_004_hook_transport_phase_and_identity_contract() {
         host.validate().unwrap();
         let observer = !matches!(
             host.input.phase(),
-            HookPhase::Authorization | HookPhase::Admission
+            HookPhase::Authorization | HookPhase::Admission | HookPhase::Before
         );
         let mut response = ManagedInterfaceWorkerFrame {
             protocol: MANAGED_INTERFACE_PROTOCOL_V1.into(),
@@ -77,7 +77,10 @@ fn root_2007_ac_003_004_hook_transport_phase_and_identity_contract() {
         };
         assert_eq!(response.validate_for(&host).is_ok(), !observer);
         response.outcome = ManagedHookOutcome::Observed;
-        assert_eq!(response.validate_for(&host).is_ok(), observer);
+        assert_eq!(
+            response.validate_for(&host).is_ok(),
+            observer || host.input.phase() == HookPhase::Before
+        );
         response.outcome = ManagedHookOutcome::Deny {
             classification: "plugin.denied".into(),
         };

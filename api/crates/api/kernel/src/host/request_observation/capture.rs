@@ -142,15 +142,13 @@ pub async fn observe(
     });
     let method = req.method().as_str();
     let http_key = format!("{method} {template}");
-    let target = observer
-        .shared
-        .targets
-        .get(&super::canonical(&http_key))
-        .copied();
+    let canonical = super::canonical(&http_key);
+    let target = observer.shared.targets.get(&canonical).copied();
     let Some(debug) = policy.capture(mcp, &http_key, target) else {
         return next.run(req).await;
     };
-    let sensitive = req.extensions().get::<super::SensitivePayload>().is_some()
+    let sensitive = observer.shared.sensitive.contains(&canonical)
+        || req.extensions().get::<super::SensitivePayload>().is_some()
         || super::SensitivePayload::registered(template);
     let debug = debug && !sensitive && route.is_some();
     let start = Instant::now();
@@ -168,6 +166,10 @@ pub async fn observe(
         "capture_mode":if debug {"debug"} else {"basic"},
         "capture_metadata":{},
     });
+    let delegated = req.extensions().get::<super::Source>().copied();
+    delegated
+        .unwrap_or(super::Source("unknown", None, None))
+        .write(&mut record);
     let capture = debug;
     if capture {
         if let Some(query) = uri.query() {
@@ -203,7 +205,10 @@ pub async fn observe(
             start,
             record: Some(record),
         };
-        let (response, identity) = super::mcp::scope_protocol(next.run(req)).await;
+        let (response, identity, application) = super::mcp::scope_protocol(next.run(req)).await;
+        if let Some(source) = delegated.or(application) {
+            source.write(pending.record.as_mut().expect("pending span"));
+        }
         (
             response,
             identity,

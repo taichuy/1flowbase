@@ -900,6 +900,7 @@ async fn resume_llm_tool_results_rejects_missing_tool_results() {
 }
 #[derive(Default)]
 struct StubRuntimeInternalToolInvoker {
+    sources: Mutex<Vec<Option<(uuid::Uuid, uuid::Uuid)>>>,
     calls: Mutex<Vec<Value>>,
 }
 
@@ -976,6 +977,18 @@ impl RuntimeInternalToolInvoker for StubRuntimeInternalToolInvoker {
                 "source": {"kind": "run", "key": "0"}
             }),
         }]
+    }
+
+    async fn invoke_runtime_internal_tool_for_run(
+        &self,
+        node: &CompiledNode,
+        registration: &RuntimeInternalToolRegistration,
+        arguments: Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
+    ) -> Result<RuntimeInternalToolOutput> {
+        self.sources.lock().unwrap().push(source);
+        self.invoke_runtime_internal_tool(node, registration, arguments)
+            .await
     }
 
     async fn invoke_runtime_internal_tool(

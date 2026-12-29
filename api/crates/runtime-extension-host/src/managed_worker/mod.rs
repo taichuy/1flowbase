@@ -568,12 +568,9 @@ impl ManagedWorkers {
         {
             return Err(invalid("managed event binding requires typed event admission").into());
         }
-        if mounted
-            .binding
-            .contribution
-            .point_id
-            .as_str()
-            .starts_with("1flowbase.interface.")
+        let point = mounted.binding.contribution.point_id.as_str();
+        if point.starts_with("1flowbase.interface.")
+            || point.starts_with("1flowbase.model-definitions.create.")
         {
             return Err(invalid("managed Hook binding requires typed Hook admission").into());
         }

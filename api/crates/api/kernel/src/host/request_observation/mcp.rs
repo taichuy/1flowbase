@@ -11,6 +11,7 @@ pub(super) struct McpIdentity {
 }
 #[derive(Default)]
 struct ActiveProtocolSpan {
+    source: std::cell::Cell<Option<Source>>,
     identity: RefCell<Option<McpIdentity>>,
 }
 // Presence is the nonzero depth state. Nested console dispatch never pushes
@@ -19,11 +20,16 @@ tokio::task_local! {static ACTIVE:ActiveProtocolSpan;}
 pub(super) fn active() -> bool {
     ACTIVE.try_with(|_| ()).is_ok()
 }
-pub(super) async fn scope_protocol<F: Future>(future: F) -> (F::Output, Option<McpIdentity>) {
+pub(super) fn identify_source(source: Source) {
+    let _ = ACTIVE.try_with(|s| s.source.set(Some(source)));
+}
+pub(super) async fn scope_protocol<F: Future>(
+    future: F,
+) -> (F::Output, Option<McpIdentity>, Option<Source>) {
     ACTIVE
         .scope(Default::default(), async move {
             let output = future.await;
-            ACTIVE.with(|span| (output, span.identity.take()))
+            ACTIVE.with(|span| (output, span.identity.take(), span.source.get()))
         })
         .await
 }
@@ -94,8 +100,17 @@ impl ModelCall {
         name: &str,
         arguments: &Value,
     ) -> Option<Self> {
+        Self::begin_for_run(boot, instance, name, arguments, None)
+    }
+    pub fn begin_for_run(
+        boot: &ExtensionBootSnapshot,
+        instance: &str,
+        name: &str,
+        arguments: &Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
+    ) -> Option<Self> {
         let observer = boot.request_observer.get()?;
-        Self::begin_observed(observer, instance, name, arguments)
+        Self::begin_observed(observer, instance, name, arguments, source)
     }
 
     pub(super) fn begin_observed(
@@ -103,6 +118,7 @@ impl ModelCall {
         instance: &str,
         name: &str,
         arguments: &Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
     ) -> Option<Self> {
         let policy = observer.policy()?;
         let tool = tool_name(name, arguments);
@@ -127,6 +143,7 @@ impl ModelCall {
             "requested_at":OffsetDateTime::now_utc().format(&Rfc3339).ok()?,
             "capture_metadata":{"origin":"model"}
         });
+        Source("model", source.map(|s| s.0), source.map(|s| s.1)).write(&mut record);
         if debug {
             sample(&mut record, "request", arguments);
         }

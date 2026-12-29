@@ -62,7 +62,7 @@ async fn thousand_per_second_microbatch() {
     for _ in 0..1000 {
         tick.tick().await;
         let now = Instant::now();
-        ModelCall::begin_observed(&observer, "sample", "tool", &Value::Null)
+        ModelCall::begin_observed(&observer, "sample", "tool", &Value::Null, None)
             .unwrap()
             .finish(None, false);
         elapsed.push(now.elapsed());

@@ -242,6 +242,9 @@ pub struct ManagedServiceStream {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ManagedServiceOperation {
+    /// Host-enforced exclusion of query, request and response samples.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sensitive_payload: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub record_permission: Option<ManagedServiceRecordPermission>,
     pub interface_id: String,

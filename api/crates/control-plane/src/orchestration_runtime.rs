@@ -577,6 +577,7 @@ where
 
     pub(super) fn execution_runtime_context(
         &self,
+        flow_run: &domain::FlowRunRecord,
         plan: &orchestration_runtime::compiled_plan::CompiledPlan,
         variable_pool: &serde_json::Map<String, Value>,
     ) -> Result<orchestration_runtime::execution_engine::ExecutionRuntimeContext> {
@@ -584,7 +585,8 @@ where
             orchestration_runtime::execution_engine::ExecutionRuntimeContext::from_plan_input(
                 plan,
                 variable_pool,
-            )?;
+            )?
+            .with_runtime_tool_source(flow_run.application_id, flow_run.id);
         let context = match &self.llm_routing_counter_store {
             Some(store) => context.with_llm_routing_counter_store(store.clone()),
             None => context,
@@ -871,8 +873,11 @@ where
             }
             None => invoker,
         };
-        let mut runtime_context =
-            self.execution_runtime_context(input.compiled_plan, &input.snapshot.variable_pool)?;
+        let mut runtime_context = self.execution_runtime_context(
+            input.flow_run,
+            input.compiled_plan,
+            &input.snapshot.variable_pool,
+        )?;
         runtime_context = self
             .attach_provider_protocol_context(
                 input.flow_run.id,

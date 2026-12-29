@@ -11,7 +11,7 @@ fn subscription_is_closed_and_cannot_assert_identity_or_payload_grants() {
         .is_ok());
     for (name, data) in [
         ("installation_id", json!("self")),
-        ("source_ids", json!([])),
+        ("source_ids", json!([1])),
         ("protocols", json!(["smtp"])),
         ("mode", json!("unknown")),
     ] {

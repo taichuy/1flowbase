@@ -17,8 +17,10 @@ async fn runtime_internal_tool_executes_inline_and_continues_llm() {
     let lifecycle = RecordingExecutionLifecycle::default();
     let input = json!({"node-start": {"query": "lookup"}});
     let variable_pool = input.as_object().unwrap().clone();
+    let source = (uuid::Uuid::from_u128(1), uuid::Uuid::from_u128(2));
     let context = ExecutionRuntimeContext::from_plan_input(&plan, &variable_pool)
         .unwrap()
+        .with_runtime_tool_source(source.0, source.1)
         .with_runtime_internal_tool_invoker(internal.clone());
 
     let outcome = start_flow_debug_run_with_runtime_context_and_lifecycle(
@@ -31,6 +33,7 @@ async fn runtime_internal_tool_executes_inline_and_continues_llm() {
         outcome.stop_reason,
         ExecutionStopReason::Completed
     ));
+    assert_eq!(*internal.sources.lock().unwrap(), vec![Some(source)]);
     assert_eq!(internal.calls.lock().unwrap().len(), 1);
     let inputs = captured_inputs.lock().unwrap();
     assert_eq!(inputs.len(), 2);
@@ -163,6 +166,7 @@ async fn runtime_internal_tool_continues_after_eight_rounds() {
         outcome.stop_reason,
         ExecutionStopReason::Completed
     ));
+    assert_eq!(*internal.sources.lock().unwrap(), vec![None; 9]);
     assert_eq!(internal.calls.lock().unwrap().len(), 9);
     assert_eq!(captured_inputs.lock().unwrap().len(), 10);
     assert_eq!(

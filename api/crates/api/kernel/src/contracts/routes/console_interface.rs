@@ -868,17 +868,11 @@ pub fn console_invocation_kernel(
 
 fn console_invocation_error(error: interface_runtime::InterfaceInvocationError) -> ApiError {
     match error {
-        interface_runtime::InterfaceInvocationError::AuthorizationContributionRejected(error)
-            if error.classification() == "managed-interface-rejected" =>
-        {
-            control_plane::errors::ControlPlaneError::PermissionDenied("managed_interface_rejected")
-                .into()
-        }
-        interface_runtime::InterfaceInvocationError::AdmissionContributionRejected(error)
-            if error.classification() == "managed-interface-rejected" =>
-        {
-            control_plane::errors::ControlPlaneError::PermissionDenied("managed_interface_rejected")
-                .into()
+        rejected @ (interface_runtime::InterfaceInvocationError::AuthorizationContributionRejected(_)
+        | interface_runtime::InterfaceInvocationError::AdmissionContributionRejected(_)
+        | interface_runtime::InterfaceInvocationError::BeforeHookRejected(_)) if matches!(rejected.classification(),"managed-create-rejected"|"managed-interface-rejected")=>{
+          let code=if rejected.classification()=="managed-create-rejected"{"managed_create_rejected"}else{"managed_interface_rejected"};
+          control_plane::errors::ControlPlaneError::PermissionDenied(code).into()
         }
         interface_runtime::InterfaceInvocationError::TargetFailed(error) => error
             .into_source::<ConsoleInterfaceTargetError>()

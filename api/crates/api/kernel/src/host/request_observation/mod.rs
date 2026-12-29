@@ -29,6 +29,8 @@ use std::{
 use extension_contracts::protocol_tap::{TapMode as Mode, TapProtocol};
 #[derive(PartialEq, Eq)]
 struct Policy {
+    source_types: HashSet<String>,
+    source_ids: HashSet<String>,
     exclude_self: bool,
     protocols: std::collections::BTreeSet<TapProtocol>,
     debug: bool,
@@ -92,6 +94,7 @@ struct Shared {
     enabled: AtomicBool,
     current: RwLock<Arc<CompiledTapPredicate>>,
     refresh: tokio::sync::Mutex<()>,
+    sensitive: HashSet<String>,
     targets: std::collections::HashMap<String, uuid::Uuid>,
     lost: AtomicU64,
 }
@@ -156,7 +159,14 @@ pub fn attach(router: axum::Router, state: &Arc<ApiState>) -> axum::Router {
                 })
             })
             .collect();
+        let sensitive = services
+            .iter()
+            .flat_map(|s| s.declaration.operations.iter())
+            .filter(|op| op.sensitive_payload)
+            .map(|op| canonical(&format!("{} {}", op.method, op.path)))
+            .collect();
         let shared = Arc::new(Shared {
+            sensitive,
             targets,
             ..Default::default()
         });
@@ -173,24 +183,47 @@ pub fn attach(router: axum::Router, state: &Arc<ApiState>) -> axum::Router {
     ))
 }
 
-tokio::task_local! { static WORKFLOW: std::cell::RefCell<Option<Observer>>; }
+#[derive(Clone, Copy)]
+struct Source(&'static str, Option<uuid::Uuid>, Option<uuid::Uuid>);
+impl Source {
+    fn write(self, row: &mut Value) {
+        row["source_type"] = self.0.into();
+        if let Some(app) = self.1 {
+            let id = app.to_string();
+            row["application_id"] = id.clone().into();
+            row["source_id"] = id.into();
+        }
+        if let Some(run) = self.2 {
+            row["flow_run_id"] = run.to_string().into();
+        }
+    }
+}
+pub fn identify_application(app: uuid::Uuid, run: Option<uuid::Uuid>) {
+    mcp::identify_source(Source("application", Some(app), run));
+}
+tokio::task_local! { static WORKFLOW: std::cell::RefCell<Option<(Observer,Source)>>; }
 /// Scope the validated delegation, not the entire workflow or its virtual MCP dispatches.
 pub async fn observe_workflow<F: std::future::Future>(
     boot: Option<&crate::extension_bus::ExtensionBootSnapshot>,
+    app: uuid::Uuid,
+    run: uuid::Uuid,
     future: F,
 ) -> F::Output {
-    let pair = boot.and_then(|b| b.request_observer.get()).cloned();
+    let pair = boot
+        .and_then(|b| b.request_observer.get())
+        .map(|o| (o.clone(), Source("workflow", Some(app), Some(run))));
     WORKFLOW.scope(std::cell::RefCell::new(pair), future).await
 }
 pub fn workflow_router(router: axum::Router) -> axum::Router {
     router.layer(axum::middleware::from_fn(workflow_entry))
 }
 async fn workflow_entry(
-    req: axum::extract::Request,
+    mut req: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> axum::response::Response {
-    let Some(observer) = WORKFLOW.try_with(|slot| slot.take()).ok().flatten() else {
+    let Some((observer, source)) = WORKFLOW.try_with(|slot| slot.take()).ok().flatten() else {
         return next.run(req).await;
     };
+    req.extensions_mut().insert(source);
     capture::observe(axum::extract::State(observer), req, next).await
 }

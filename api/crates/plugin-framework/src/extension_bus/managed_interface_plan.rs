@@ -38,6 +38,11 @@ pub fn managed_interface_point_phase(point: &str) -> Option<HookPhase> {
         .find(|phase| managed_interface_permission(*phase).rsplit('.').next() == Some(suffix))
 }
 
+pub fn legacy_create_point(phase: HookPhase) -> String {
+    let suffix = managed_interface_permission(phase).trim_start_matches("hook.interface.");
+    format!("1flowbase.model-definitions.create.{suffix}")
+}
+
 pub fn compile_managed_interface_module<'a>(
     interfaces: impl IntoIterator<Item = &'a str>,
 ) -> Result<ModuleDescriptor, DescriptorValueError> {
@@ -70,6 +75,18 @@ pub fn compile_managed_interface_module<'a>(
                     .collect(),
                 override_policy: OverridePolicy::Sealed,
             });
+            if interface == "model_definitions.create" {
+                let mut legacy = points.last().expect("canonical point").clone();
+                legacy.point_id = ExtensionPointId::new(legacy_create_point(phase))?;
+                legacy.contract = ContractDescriptor::new("managed-hook", "1")?;
+                legacy.allowed_permissions = [PermissionCode::new(
+                    managed_interface_permission(phase)
+                        .replace("hook.interface.", "hook.model_definitions.create."),
+                )?]
+                .into_iter()
+                .collect();
+                points.push(legacy);
+            }
         }
     }
     points.sort_by(|a, b| a.point_id.cmp(&b.point_id));
@@ -84,4 +101,28 @@ pub fn compile_managed_interface_module<'a>(
         extension_points: points,
         contributions: Vec::new(),
     })
+}
+
+#[test]
+fn legacy_create_preserves_exact_six_permissions_only_on_create() {
+    let m =
+        compile_managed_interface_module(["model_definitions.create", "model_definitions.update"])
+            .unwrap();
+    assert_eq!(m.extension_points.len(), 18);
+    for phase in MANAGED_INTERFACE_PHASES {
+        let id = legacy_create_point(phase);
+        let point = m
+            .extension_points
+            .iter()
+            .find(|p| p.point_id.as_str() == id)
+            .unwrap();
+        assert_eq!(point.allowed_permissions.len(), 1);
+        assert_eq!(
+            point.allowed_permissions.iter().next().unwrap().as_str(),
+            format!(
+                "hook.model_definitions.create.{}",
+                id.rsplit('.').next().unwrap()
+            )
+        );
+    }
 }

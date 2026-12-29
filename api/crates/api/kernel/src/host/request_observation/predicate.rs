@@ -10,6 +10,8 @@ pub(super) struct CompiledTapPredicate {
 impl From<ProtocolTapSubscription> for Policy {
     fn from(s: ProtocolTapSubscription) -> Self {
         Self {
+            source_types: s.source_types.into_iter().collect(),
+            source_ids: s.source_ids.into_iter().collect(),
             protocols: s.protocols,
             mode: s.mode,
             keys: s.route_keys.iter().map(|k| canonical(k)).collect(),
@@ -34,7 +36,7 @@ impl CompiledTapPredicate {
     }
     pub(super) fn recipients<'a>(
         &'a self,
-        row: &Value,
+        row: &'a Value,
         target: Option<Uuid>,
     ) -> impl Iterator<Item = (Uuid, bool)> + 'a {
         let mcp = row["request_type"] == "mcp";
@@ -55,6 +57,17 @@ impl CompiledTapPredicate {
         };
         self.eligible(mcp, target)
             .filter(move |(_, p)| {
+                if (!p.source_types.is_empty()
+                    && !row["source_type"]
+                        .as_str()
+                        .is_some_and(|v| p.source_types.contains(v)))
+                    || (!p.source_ids.is_empty()
+                        && !row["source_id"]
+                            .as_str()
+                            .is_some_and(|v| p.source_ids.contains(v)))
+                {
+                    return false;
+                }
                 if mcp {
                     p.matches_mcp(&path, &key)
                 } else {
