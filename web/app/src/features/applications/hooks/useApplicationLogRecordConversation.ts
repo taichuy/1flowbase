@@ -120,14 +120,13 @@ export function useApplicationLogRecordConversation(
           setRecords((current) => mergeRecords(current, forward.items));
           // Commit only successfully received edges. A failed or interrupted request
           // retries from this position; the newest summary never skips a backlog.
-          const next = forward.page.has_after
-            ? forward.page.after_cursor
-            : forward.page.newest_cursor;
+          const { has_after, after_cursor, newest_cursor } = forward.page;
+          const next = has_after ? after_cursor : newest_cursor;
           if (!next || next === after) break;
-          livePageStart.current = forward.page.has_after ? null : after;
+          livePageStart.current = has_after ? null : after;
           newestEdge.current = next;
           after = next;
-          if (!forward.page.has_after) break;
+          if (!has_after) break;
         }
       } catch {
         if (mounted.current && generation === conversationGeneration.current)

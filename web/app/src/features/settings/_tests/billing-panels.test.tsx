@@ -599,10 +599,18 @@ describe('billing settings panels', () => {
     expect(within(comparison).getAllByRole('rowheader').map(th => th.textContent)).toEqual([
       '基础价格', '最低', '最高', '涨幅'
     ]);
-    expect(comparison.compareDocumentPosition(drawer.getByText('价格走势')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(drawer.getByText('价格走势')).toBeVisible();
+    const trend = drawer.getByRole('heading', { name: '价格走势' });
+    expect(comparison).toAppearBefore(trend);
+    expect(trend).toBeVisible();
     fireEvent.click(drawer.getByText('7 天'));
-    expect(drawer.getByRole('slider')).toBeVisible();
+    const slider = drawer.getByRole('slider', { name: '时段' });
+    expect(slider).toBeVisible();
+    const prices = ['1', '2'].map((value) => {
+      fireEvent.change(slider, { target: { value } });
+      expect(slider).toHaveValue(value);
+      return slider.getAttribute('aria-valuetext')?.split(' ').at(-1);
+    });
+    expect(prices.sort()).toEqual(['$0', '$0.30']);
     expect(drawer.getAllByText('$0.30').length).toBeGreaterThan(0);
     expect(drawer.queryByText('目录版本')).not.toBeInTheDocument();
     fireEvent.click(drawer.getByText(/计费规则/));

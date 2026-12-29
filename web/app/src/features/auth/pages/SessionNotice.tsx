@@ -5,11 +5,11 @@ import { useAuthTranslation } from '../lib/auth-i18n';
 // The anonymous entry has no console message provider.
 export function SessionNotice() {
   const notice = useAuthStore((state) => state.sessionNotice);
-  const dismiss = useAuthStore((state) => state.dismissSessionNotice);
   const { t } = useAuthTranslation();
 
   useEffect(() => {
     if (!notice) return;
+    const dismiss = () => useAuthStore.getState().dismissSessionNotice();
     const controller = new AbortController();
     for (const type of ['pointerdown', 'click', 'keydown', 'wheel', 'scroll']) {
       window.addEventListener(type, dismiss, {
@@ -23,7 +23,7 @@ export function SessionNotice() {
       controller.abort();
       window.clearTimeout(timeout);
     };
-  }, [notice, dismiss]);
+  }, [notice]);
 
   if (!notice) return null;
   return (

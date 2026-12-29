@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { Segmented, Select } from 'antd';
 import { i18nText } from '../../../../../shared/i18n/text';
 import type { CatalogModel } from '../PricingCatalogCard';
@@ -96,7 +96,7 @@ function Plot({
     timed
       ? `${dateLabel(p.start, utc, 'both')} – ${dateLabel(p.end, utc, 'both')}`
       : contextName(p.start, Number.isFinite(p.end) ? p.end : undefined);
-  function inspect(e: React.PointerEvent<HTMLDivElement>) {
+  function inspect(e: React.PointerEvent<HTMLInputElement>) {
     const r = e.currentTarget.getBoundingClientRect();
     const pct = ((e.clientX - r.left) / r.width) * 100;
     setHover(
@@ -106,16 +106,15 @@ function Plot({
   const ticks = timed
     ? Array.from({ length: week ? 8 : 5 }, (_, i) => {
         const ratio = i / (week ? 7 : 4);
+        const start = first.start + (last.end - first.start) * ratio;
         return {
+          start,
           pos: ratio * 100,
-          label: dateLabel(
-            first.start + (last.end - first.start) * ratio,
-            utc,
-            week ? 'date' : 'time'
-          )
+          label: dateLabel(start, utc, week ? 'date' : 'time')
         };
       })
     : points.map((p, i) => ({
+        start: p.start,
         pos: (left(i) + right(i)) / 2,
         label: `≥${formatTokenUnit(p.start)}`
       }));
@@ -133,41 +132,31 @@ function Plot({
             <span>{usd(low)}</span>
           )}
         </div>
-        <div
-          className="price-trend__plot"
-          data-week={timed && week}
-          role="slider"
-          aria-label={
-            timed
-              ? i18nText('settingsBilling', 'trend.time')
-              : i18nText('settingsBilling', 'trend.tokens')
-          }
-          aria-valuemin={1}
-          aria-valuemax={points.length}
-          aria-valuenow={selected + 1}
-          aria-valuetext={`${describe(point)} ${usd(point.rates[meter])}`}
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-              e.preventDefault();
-              setHover(
-                Math.max(
-                  0,
-                  Math.min(
-                    points.length - 1,
-                    selected + (e.key === 'ArrowRight' ? 1 : -1)
-                  )
-                )
-              );
+        <div className="price-trend__plot" data-week={timed && week}>
+          <input
+            type="range"
+            aria-label={
+              timed
+                ? i18nText('settingsBilling', 'trend.time')
+                : i18nText('settingsBilling', 'auto.tokens')
             }
-          }}
-          onPointerMove={inspect}
-          onPointerDown={inspect}
-          onPointerLeave={(e) => {
-            if (e.pointerType === 'mouse') setHover(undefined);
-          }}
-          onBlur={() => setHover(undefined)}
-        >
+            min={1}
+            max={points.length}
+            value={selected + 1}
+            aria-valuetext={`${describe(point)} ${usd(point.rates[meter])}`}
+            onChange={(e) => setHover(e.currentTarget.valueAsNumber - 1)}
+            onPointerMove={inspect}
+            onPointerDown={(e) => {
+              // Keyboard steps are uniform; pointer hits follow actual interval widths.
+              e.preventDefault();
+              e.currentTarget.focus({ preventScroll: true });
+              inspect(e);
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'mouse') setHover(undefined);
+            }}
+            onBlur={() => setHover(undefined)}
+          />
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
             {[16, 50, 84].map((v) => (
               <line
@@ -212,9 +201,9 @@ function Plot({
           {current >= 0 && (
             <i style={{ left: `${x(now)}%`, top: `${y(points[current]!)}%` }} />
           )}
-          {ticks.map(({ pos, label }, i) => (
+          {ticks.map(({ start, pos, label }) => (
             <small
-              key={i}
+              key={start}
               style={{
                 left: `${pos}%`,
                 transform: `translateX(-${timed ? pos : 50}%)`
@@ -389,6 +378,27 @@ function Comparison({
   );
 }
 
+type TrendControls = {
+  week: boolean;
+  utc: boolean;
+  axis?: Axis;
+  fixed: number;
+  choice: Meter;
+};
+
+const initialControls: TrendControls = {
+  week: false,
+  utc: false,
+  fixed: 0,
+  choice: 'input'
+};
+
+function updateControls(state: TrendControls, change: Partial<TrendControls>) {
+  // A fixed token count is not a TTL, and vice versa.
+  if (change.axis) return { ...state, ...change, fixed: 0 };
+  return { ...state, ...change };
+}
+
 export function PricingTrend({
   row,
   names
@@ -397,11 +407,10 @@ export function PricingTrend({
   names: Record<Meter, string>;
 }) {
   const [now, setNow] = useState(Date.now);
-  const [week, setWeek] = useState(false);
-  const [utc, setUtc] = useState(false);
-  const [axis, setAxis] = useState<Axis>();
-  const [fixed, setFixed] = useState(0);
-  const [choice, setChoice] = useState<Meter>('input');
+  const [{ week, utc, axis, fixed, choice }, dispatch] = useReducer(
+    updateControls,
+    initialControls
+  );
   // Include the current hour and one preceding hour. Time zone only changes labels.
   const hour = dayMs / 24;
   const anchor = Math.floor(now / hour) * hour;
@@ -457,7 +466,7 @@ export function PricingTrend({
             <Segmented
               size="small"
               value={week ? 'week' : 'day'}
-              onChange={(v) => setWeek(v === 'week')}
+              onChange={(v) => dispatch({ week: v === 'week' })}
               options={[
                 {
                   label: i18nText('settingsBilling', 'trend.day'),
@@ -473,10 +482,9 @@ export function PricingTrend({
             <Segmented
               size="small"
               value={report.axis}
-              onChange={(v) => {
-                setAxis(v === 'ttl' ? 'ttl' : 'context');
-                setFixed(0);
-              }}
+              onChange={(v) =>
+                dispatch({ axis: v === 'ttl' ? 'ttl' : 'context' })
+              }
               options={[
                 { label: context, value: 'context' },
                 { label: duration, value: 'ttl' }
@@ -493,7 +501,7 @@ export function PricingTrend({
                 key={m}
                 type="button"
                 aria-pressed={m === meter}
-                onClick={() => setChoice(m)}
+                onClick={() => dispatch({ choice: m })}
               >
                 {names[m]}
               </button>
@@ -504,7 +512,7 @@ export function PricingTrend({
               size="small"
               aria-label={i18nText('settingsBilling', 'trend.zone')}
               value={utc ? 'utc' : 'local'}
-              onChange={(v) => setUtc(v === 'utc')}
+              onChange={(v) => dispatch({ utc: v === 'utc' })}
               options={[
                 {
                   label: i18nText('settingsBilling', 'trend.local'),
@@ -519,7 +527,7 @@ export function PricingTrend({
                 size="small"
                 value={fixed}
                 aria-label={ttl ? context : duration}
-                onChange={setFixed}
+                onChange={(value) => dispatch({ fixed: value })}
                 options={
                   ttl
                     ? contexts.map((x, i) => ({

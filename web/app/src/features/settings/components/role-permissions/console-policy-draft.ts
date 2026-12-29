@@ -101,7 +101,7 @@ export function policyGroupKey(group: Pick<ConsolePolicyGroup, 'kind' | 'group_i
   return `${group.kind}:${group.group_id}`;
 }
 
-export function sameConsolePolicyGroup(
+function sameConsolePolicyGroup(
   left: Pick<ConsolePolicyGroup, 'kind' | 'group_id'>,
   right: Pick<ConsolePolicyGroup, 'kind' | 'group_id'>
 ) {
