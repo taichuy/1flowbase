@@ -12,7 +12,6 @@ pub(super) struct McpIdentity {
 #[derive(Default)]
 struct ActiveProtocolSpan {
     identity: RefCell<Option<McpIdentity>>,
-    application: std::cell::Cell<Option<Source>>,
 }
 // Presence is the nonzero depth state. Nested console dispatch never pushes
 // another frame; a cancelled future restores the parent scope automatically.
@@ -20,16 +19,13 @@ tokio::task_local! {static ACTIVE:ActiveProtocolSpan;}
 pub(super) fn active() -> bool {
     ACTIVE.try_with(|_| ()).is_ok()
 }
-pub(super) fn identify_application(source: Source) {
-    let _ = ACTIVE.try_with(|span| span.application.set(Some(source)));
-}
 pub(super) async fn scope_protocol<F: Future>(
     future: F,
-) -> (F::Output, Option<McpIdentity>, Option<Source>) {
+) -> (F::Output, Option<McpIdentity>) {
     ACTIVE
         .scope(Default::default(), async move {
             let output = future.await;
-            ACTIVE.with(|span| (output, span.identity.take(), span.application.get()))
+            ACTIVE.with(|span| (output, span.identity.take()))
         })
         .await
 }
@@ -100,17 +96,8 @@ impl ModelCall {
         name: &str,
         arguments: &Value,
     ) -> Option<Self> {
-        Self::begin_for_run(boot, instance, name, arguments, None)
-    }
-    pub fn begin_for_run(
-        boot: &ExtensionBootSnapshot,
-        instance: &str,
-        name: &str,
-        arguments: &Value,
-        source: Option<(uuid::Uuid, uuid::Uuid)>,
-    ) -> Option<Self> {
         let observer = boot.request_observer.get()?;
-        Self::begin_observed(observer, instance, name, arguments, source)
+        Self::begin_observed(observer, instance, name, arguments)
     }
 
     pub(super) fn begin_observed(
@@ -118,16 +105,10 @@ impl ModelCall {
         instance: &str,
         name: &str,
         arguments: &Value,
-        source: Option<(uuid::Uuid, uuid::Uuid)>,
     ) -> Option<Self> {
-        let source = Source {
-            kind: "model",
-            app: source.map(|s| s.0),
-            run: source.map(|s| s.1),
-        };
         let policy = observer
             .policy()
-            .filter(|p| p.accepts_type(true) && source.matches(p))?;
+            .filter(|p| p.accepts_type(true))?;
         let tool = tool_name(name, arguments);
         let path = format!("/api/mcp/{instance}");
         let tool = if capture::safe_tool(tool) {
@@ -145,7 +126,6 @@ impl ModelCall {
             "requested_at":OffsetDateTime::now_utc().format(&Rfc3339).ok()?,
             "capture_metadata":{"origin":"model"}
         });
-        source.write(&mut record);
         if policy.debug {
             sample(&mut record, "request", arguments);
         }

@@ -646,7 +646,6 @@ pub(crate) async fn execute_blocking_native_run_for_actor_with_dependencies(
     transport_connection_scope: Option<String>,
     observation_context: Option<control_plane_contracts::ports::WorkflowObservationContext>,
 ) -> Result<NativeRunResult, NativeApiError> {
-    api_host_kernel::request_observation::identify_application(run.application_id, Some(run.id));
     let _execution_activity = dependencies.runtime_activity.start(
         run.application_id,
         ApplicationActivityKind::ApplicationExecution,

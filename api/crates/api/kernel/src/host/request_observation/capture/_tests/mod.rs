@@ -310,7 +310,7 @@ async fn cleanup_is_one_basic_event_and_other_self_routes_stay_silent() {
         assert_eq!(app.clone().oneshot(req).await.unwrap().status(), 200);
     }
     let (_, record) = rx.try_recv().unwrap();
-    assert_eq!(record["source_type"], "unknown");
+    assert!(record.get("source_type").is_none());
     assert!(record["source_id"].is_null());
     assert_eq!(record["capture_mode"], "basic");
     assert!(record["response_payload"].is_null());

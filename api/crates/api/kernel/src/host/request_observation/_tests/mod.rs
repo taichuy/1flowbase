@@ -132,20 +132,20 @@ fn model_calls_respect_type_even_for_allowlisted_parent() {
             "enabled":true,"debug":true,"request_type":kind,"filter_mode":"allowlist",
             "allowlist":["MCP /api/mcp/example"],"denylist":[]
         })));
-        let call = ModelCall::begin_observed(&observer, "example", "search", &json!({}), None);
+        let call = ModelCall::begin_observed(&observer, "example", "search", &json!({}));
         assert_eq!(call.is_some(), kind != "http");
         if let Some(call) = call {
             call.finish(None, false);
             let event = rx.try_recv().unwrap().1;
             assert_eq!(event["request_type"], "mcp");
-            assert_eq!(event["source_type"], "model");
+            assert!(event.get("source_type").is_none());
         }
         assert!(rx.try_recv().is_err());
     }
 }
 
 #[tokio::test]
-async fn delegated_workflow_is_consumed_once_and_filtered_by_trusted_app() {
+async fn delegated_workflow_is_consumed_once() {
     use axum::{body::Body, http::Request, routing::post, Router};
     use tower::ServiceExt;
     let (send, mut rx) = queue::channel(extension_contracts::MULTIPLEX_CALL_EVENT_BUDGET_BYTES);
@@ -153,25 +153,13 @@ async fn delegated_workflow_is_consumed_once_and_filtered_by_trusted_app() {
         shared: Arc::default(),
         send,
     };
-    let app = uuid::Uuid::from_u128(5);
-    let run = uuid::Uuid::from_u128(6);
-    let path = "/api/console/managed-services/request-logger/logs/purge";
+    let path = "/api/console/fixture";
     let router = workflow_router(Router::new().route(path, post(|| async { "done" })));
-    for (kind, id, protocol, accepted) in [
-        ("workflow", app, "http", true),
-        ("model", app, "http", false),
-        ("workflow", run, "http", false),
-        ("workflow", app, "mcp", false),
-    ] {
-        observer.shared.replace(Policy::compile(json!({"enabled":true,"debug":true,"filter_mode":"allowlist","allowlist":[format!("POST {path}")],"denylist":[],"source_types":[kind],"source_ids":[id],"request_type":protocol})));
-        let source = Source {
-            kind: "workflow",
-            app: Some(app),
-            run: Some(run),
-        };
+    for (protocol, accepted) in [("http",true),("mcp",false)] {
+        observer.shared.replace(Policy::compile(json!({"enabled":true,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[],"request_type":protocol})));
         WORKFLOW
             .scope(
-                std::cell::RefCell::new(Some((observer.clone(), source))),
+                std::cell::RefCell::new(Some(observer.clone())),
                 async {
                     for _ in 0..3 {
                         let req = Request::post(path).body(Body::empty()).unwrap();
@@ -182,9 +170,6 @@ async fn delegated_workflow_is_consumed_once_and_filtered_by_trusted_app() {
             .await;
         if accepted {
             let record = rx.try_recv().unwrap().1;
-            assert_eq!(record["source_type"], "workflow");
-            assert_eq!(record["source_id"], app.to_string());
-            assert_eq!(record["source_run_id"], run.to_string());
             assert_eq!(record["capture_mode"], "basic");
         }
         assert!(rx.try_recv().is_err());
@@ -204,7 +189,7 @@ fn closed_gate_ignores_snapshot_contention_and_revocation_fences_existing_calls(
     observer.shared.replace(Policy::compile(
         json!({"enabled":true,"debug":true,"filter_mode":"all","allowlist":[],"denylist":[]}),
     ));
-    let call = ModelCall::begin_observed(&observer, "example", "search", &json!({}), None).unwrap();
+    let call = ModelCall::begin_observed(&observer, "example", "search", &json!({})).unwrap();
     std::thread::scope(|scope| {
         scope.spawn(|| observer.shared.replace(None));
     });
@@ -223,7 +208,7 @@ fn dropped_model_call_emits_exactly_one_interrupted_span() {
     observer.shared.replace(Policy::compile(
         json!({"enabled":true,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[]}),
     ));
-    drop(ModelCall::begin_observed(&observer, "example", "search", &json!({}), None).unwrap());
+    drop(ModelCall::begin_observed(&observer, "example", "search", &json!({})).unwrap());
     assert_eq!(rx.try_recv().unwrap().1["outcome"], "interrupted");
     assert!(rx.try_recv().is_err());
 }
@@ -290,3 +275,4 @@ fn byte_budget_is_inclusive_and_recovered_after_dequeue() {
     assert_eq!(rx.try_recv().unwrap().1, row);
     assert_eq!(observer.shared.lost.load(Ordering::Relaxed), 2);
 }
+

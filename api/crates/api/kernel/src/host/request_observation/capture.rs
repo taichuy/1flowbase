@@ -194,8 +194,7 @@ pub async fn observe(
         return next.run(req).await;
     }
     let mcp = req.method() == Method::POST && is_mcp(path);
-    let trusted = req.extensions().get::<super::Source>().copied();
-    if !policy.accepts_type(mcp) || trusted.is_some_and(|s| !s.matches(&policy)) {
+    if !policy.accepts_type(mcp) {
         return next.run(req).await;
     }
     let mcp_path = mcp.then(|| path.to_owned());
@@ -252,17 +251,7 @@ pub async fn observe(
     } else {
         None
     };
-    let (response, identity, application) = super::mcp::scope_protocol(next.run(req)).await;
-    let source = trusted.or(application);
-    let source = source.unwrap_or(super::Source {
-        kind: "unknown",
-        app: None,
-        run: None,
-    });
-    if !source.matches(&policy) {
-        return response;
-    }
-    source.write(&mut record);
+    let (response, identity) = super::mcp::scope_protocol(next.run(req)).await;
     let mut failed = response.status().is_client_error() || response.status().is_server_error();
     if let Some(identity) = identity {
         let method = if identifier(&identity.method) && !payload::sensitive_text(&identity.method) {

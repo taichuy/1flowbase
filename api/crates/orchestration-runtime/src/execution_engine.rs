@@ -414,17 +414,6 @@ pub trait RuntimeInternalToolInvoker: Send + Sync {
         registration: &RuntimeInternalToolRegistration,
         arguments: Value,
     ) -> Result<RuntimeInternalToolOutput>;
-
-    async fn invoke_runtime_internal_tool_for_run(
-        &self,
-        node: &CompiledNode,
-        registration: &RuntimeInternalToolRegistration,
-        arguments: Value,
-        _source: Option<(uuid::Uuid, uuid::Uuid)>,
-    ) -> Result<RuntimeInternalToolOutput> {
-        self.invoke_runtime_internal_tool(node, registration, arguments)
-            .await
-    }
 }
 
 #[async_trait]

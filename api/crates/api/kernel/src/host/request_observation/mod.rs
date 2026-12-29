@@ -45,8 +45,6 @@ struct Configuration {
 }
 #[derive(PartialEq, Eq)]
 struct Policy {
-    source_types: HashSet<String>,
-    source_ids: HashSet<String>,
     protocols: std::collections::BTreeSet<TapProtocol>,
     debug: bool,
     mode: Mode,
@@ -78,11 +76,7 @@ fn canonical(key: &str) -> String {
 impl Policy {
     fn compile(value: Value) -> Option<Self> {
         let c: Configuration = serde_json::from_value(value).ok()?;
-        if !c.enabled
-            || c.source_types
-                .iter()
-                .any(|s| !matches!(s.as_str(), "application" | "workflow" | "model" | "unknown"))
-        {
+        if !c.enabled || !c.source_types.is_empty() || !c.source_ids.is_empty() {
             return None;
         }
         let list = match c.filter_mode {
@@ -91,8 +85,6 @@ impl Policy {
             Mode::Denylist => c.denylist,
         };
         Some(Self {
-            source_types: c.source_types,
-            source_ids: c.source_ids,
             protocols: match c.request_type {
                 RequestType::All => [TapProtocol::Http, TapProtocol::Mcp].into(),
                 RequestType::Http => [TapProtocol::Http].into(),
@@ -217,71 +209,24 @@ pub fn attach(
     ))
 }
 
-#[derive(Clone, Copy)]
-struct Source {
-    kind: &'static str,
-    app: Option<uuid::Uuid>,
-    run: Option<uuid::Uuid>,
-}
-impl Source {
-    fn matches(self, policy: &Policy) -> bool {
-        (policy.source_types.is_empty() || policy.source_types.contains(self.kind))
-            && (policy.source_ids.is_empty()
-                || self
-                    .app
-                    .is_some_and(|id| policy.source_ids.contains(&id.to_string())))
-    }
-    fn write(self, record: &mut Value) {
-        record["source_type"] = self.kind.into();
-        if let Some(id) = self.app {
-            record["source_id"] = id.to_string().into();
-        }
-        if let Some(id) = self.run {
-            record["source_run_id"] = id.to_string().into();
-        }
-    }
-}
-tokio::task_local! {
-
-    static WORKFLOW: std::cell::RefCell<Option<(Observer,Source)>>;
-}
-/// Only called after the public gateway has resolved a trusted application.
-pub fn identify_application(app: uuid::Uuid, run: Option<uuid::Uuid>) {
-    mcp::identify_application(Source {
-        kind: "application",
-        app: Some(app),
-        run,
-    });
-}
+tokio::task_local! { static WORKFLOW: std::cell::RefCell<Option<Observer>>; }
 /// Scope the validated delegation, not the entire workflow or its virtual MCP dispatches.
 pub async fn observe_workflow<F: std::future::Future>(
     boot: Option<&crate::extension_bus::ExtensionBootSnapshot>,
-    app: uuid::Uuid,
-    run: uuid::Uuid,
     future: F,
 ) -> F::Output {
-    let pair = boot.and_then(|b| b.request_observer.get()).map(|observer| {
-        (
-            observer.clone(),
-            Source {
-                kind: "workflow",
-                app: Some(app),
-                run: Some(run),
-            },
-        )
-    });
+    let pair = boot.and_then(|b| b.request_observer.get()).cloned();
     WORKFLOW.scope(std::cell::RefCell::new(pair), future).await
 }
 pub fn workflow_router(router: axum::Router) -> axum::Router {
     router.layer(axum::middleware::from_fn(workflow_entry))
 }
 async fn workflow_entry(
-    mut req: axum::extract::Request,
+    req: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> axum::response::Response {
-    let Some((observer, source)) = WORKFLOW.try_with(|slot| slot.take()).ok().flatten() else {
+    let Some(observer) = WORKFLOW.try_with(|slot| slot.take()).ok().flatten() else {
         return next.run(req).await;
     };
-    req.extensions_mut().insert(source);
     capture::observe(axum::extract::State(observer), req, next).await
 }
