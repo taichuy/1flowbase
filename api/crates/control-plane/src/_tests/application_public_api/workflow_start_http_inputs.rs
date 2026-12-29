@@ -236,3 +236,28 @@ fn schedule_defaults_reject_target_selectors_and_invalid_values() {
         }
     );
 }
+
+#[test]
+fn explicit_optional_http_inputs_are_selectable_without_masking_unknown_paths() {
+    use orchestration_runtime::binding_runtime::lookup_selector_value;
+    let document = workflow_document(json!([
+        {"key":"started_from", "valueType":"string", "source":"query", "required":false},
+        {"key":"started_to", "valueType":"string", "source":"query", "required":false},
+        {"key":"limit", "valueType":"number", "source":"query", "required":false, "defaultValue":5}
+    ]));
+    let contract = parse_workflow_start_http_inputs(&document).unwrap();
+    let payload = build_workflow_start_node_input_payload(&contract, &Default::default()).unwrap();
+    let select = |key: &str| {
+        lookup_selector_value(
+            payload.as_object().unwrap(),
+            &[contract.start_node_id().into(), key.into()],
+        )
+    };
+    assert_eq!(select("started_from").unwrap(), json!(null));
+    assert_eq!(select("started_to").unwrap(), json!(null));
+    assert_eq!(select("limit").unwrap(), json!(5));
+    assert_eq!(
+        select("started_form").unwrap_err().to_string(),
+        "selector path not found: node-workflow-start.started_form"
+    );
+}
