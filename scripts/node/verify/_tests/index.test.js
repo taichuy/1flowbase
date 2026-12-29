@@ -122,6 +122,7 @@ test('three tiers reuse the existing scoped and release commands without layerin
   const { buildPrVerifyPlan } = require('../../gate-router/core.js');
   const options = { repoRoot: '/repo-root', env: { PATH: process.env.PATH } };
   const fast = buildRepoCommands({ ...options, target: 'level1' });
+  assert.deepEqual(fast.at(-1).args.slice(1), ['scripts', 'gate-router', 'testing/resources', '.test.cjs', 'plugin-hygiene.test.js']);
   assert.deepEqual(fast.map(({ label }) => label), ['repo-gate-router', 'repo-hygiene', 'repo-i18n-hygiene',
     'repo-pagination-hygiene',
     'repo-vite-lazy-deps-gate', 'repo-backend-static', 'repo-backend-fmt', 'repo-fast-script-tests']);

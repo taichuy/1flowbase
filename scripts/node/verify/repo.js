@@ -139,7 +139,7 @@ function buildRepoCommands({ repoRoot, env = process.env, target = 'all', plan, 
       viteLazyDepsCommand,
       nodeCommand('repo-backend-static', 'tooling', 'check-rust-backend'),
       nodeCommand('repo-backend-fmt', 'verify', 'backend', 'fmt'),
-      nodeCommand('repo-fast-script-tests', 'test', 'scripts', 'gate-router', 'testing/resources'),
+      nodeCommand('repo-fast-script-tests', 'test', 'scripts', 'gate-router', 'testing/resources', '.test.cjs', 'plugin-hygiene.test.js'),
     ];
   }
   if (target === 'level2') {
