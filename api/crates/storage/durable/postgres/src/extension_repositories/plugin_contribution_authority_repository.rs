@@ -4,7 +4,11 @@ mod partition;
 mod switch_lease;
 
 use crate::managed_authority_artifacts::{lock_node_artifacts, verify_managed_artifact};
-use crate::{plugin_repository::family_instances, PgControlPlaneStore};
+use crate::{
+    plugin_repository::family_instances,
+    repositories::{PluginCleanup, PluginLifecycleCleanup},
+    PgControlPlaneStore,
+};
 use anyhow::Result;
 use async_trait::async_trait;
 use control_plane_contracts::{
@@ -35,9 +39,7 @@ struct PgContributionAuthorityLease {
     quarantined_installations: BTreeSet<Uuid>,
     lifecycle_observer:
         Option<std::sync::Arc<dyn control_plane_contracts::ports::LifecycleFactObserver>>,
-    privacy_masking_invalidation_observer: Option<
-        std::sync::Arc<dyn control_plane_contracts::ports::PrivacyMaskingInvalidationObserver>,
-    >,
+    plugin_cleanup: PluginCleanup,
     managed_operations:
         std::sync::Arc<dyn control_plane_contracts::ports::ManagedOperationLifetime>,
     transaction: Transaction<'static, Postgres>,
@@ -804,7 +806,7 @@ async fn read_resource_authority(
         runtime_partition: None,
         quarantined_installations: BTreeSet::new(),
         lifecycle_observer: store.lifecycle_observer.clone(),
-        privacy_masking_invalidation_observer: store.privacy_masking_invalidation_observer.clone(),
+        plugin_cleanup: store.plugin_cleanup.clone(),
         managed_operations: store.managed_operations.clone(),
         transaction,
         snapshots: vec![snapshot],
@@ -990,9 +992,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
                     .copied()
                     .collect(),
                 lifecycle_observer: self.lifecycle_observer.clone(),
-                privacy_masking_invalidation_observer: self
-                    .privacy_masking_invalidation_observer
-                    .clone(),
+                plugin_cleanup: self.plugin_cleanup.clone(),
                 managed_operations: self.managed_operations.clone(),
                 transaction,
                 snapshots,
@@ -1049,9 +1049,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
             runtime_partition: None,
             quarantined_installations: BTreeSet::new(),
             lifecycle_observer: self.lifecycle_observer.clone(),
-            privacy_masking_invalidation_observer: self
-                .privacy_masking_invalidation_observer
-                .clone(),
+            plugin_cleanup: self.plugin_cleanup.clone(),
             managed_operations: self.managed_operations.clone(),
             transaction,
             snapshots: vec![snapshot],
@@ -1125,14 +1123,11 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
             control_plane_contracts::ports::LifecycleDeliveryPauseReason::AuthorityRevoked,
         )
         .await?;
-        let invalidate_privacy =
-            revoked_permission == extension_contracts::PRIVACY_POLICY_SYNC_PERMISSION;
-        if invalidate_privacy {
-            crate::privacy_masking_repository::delete_policies_for_installations_in_tx(
-                &mut transaction,
-                &[input.installation_id],
-            )
-            .await?;
+        let cleanup_required = self.plugin_cleanup.handles_revocation(&revoked_permission);
+        if cleanup_required {
+            self.plugin_cleanup
+                .remove_in_tx(&mut transaction, &[input.installation_id])
+                .await?;
         }
         append_audit(&mut transaction, &input.audit_log, revision).await?;
         let snapshot = snapshot(
@@ -1143,8 +1138,9 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
         )
         .await?;
         transaction.commit().await?;
-        if invalidate_privacy {
-            self.observe_privacy_installation_invalidation(input.installation_id);
+        if cleanup_required {
+            self.plugin_cleanup
+                .invalidate_after_commit(input.installation_id);
         }
         Ok(snapshot)
     }
@@ -1189,9 +1185,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
             runtime_partition: None,
             quarantined_installations: BTreeSet::new(),
             lifecycle_observer: self.lifecycle_observer.clone(),
-            privacy_masking_invalidation_observer: self
-                .privacy_masking_invalidation_observer
-                .clone(),
+            plugin_cleanup: self.plugin_cleanup.clone(),
             managed_operations: self.managed_operations.clone(),
             transaction,
             snapshots: vec![snapshot],
@@ -1261,9 +1255,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
             runtime_partition: None,
             quarantined_installations: BTreeSet::new(),
             lifecycle_observer: self.lifecycle_observer.clone(),
-            privacy_masking_invalidation_observer: self
-                .privacy_masking_invalidation_observer
-                .clone(),
+            plugin_cleanup: self.plugin_cleanup.clone(),
             managed_operations: self.managed_operations.clone(),
             transaction,
             snapshots: vec![snapshot],

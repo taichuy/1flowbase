@@ -22,7 +22,7 @@ use crate::{
         StoredPluginAssignmentRow, StoredPluginInstallationRow,
         StoredPluginPackageCatalogProjectionRow, StoredPluginTaskRow,
     },
-    repositories::PgControlPlaneStore,
+    repositories::{PgControlPlaneStore, PluginLifecycleCleanup},
 };
 
 pub(crate) fn map_installation(
@@ -783,15 +783,14 @@ impl PluginRepository for PgControlPlaneStore {
             .await?;
         let installation = write_plugin_desired_state(&mut transaction, input).await?;
         if input.desired_state == domain::PluginDesiredState::Disabled {
-            crate::privacy_masking_repository::delete_policies_for_installations_in_tx(
-                &mut transaction,
-                &[input.installation_id],
-            )
-            .await?;
+            self.plugin_cleanup
+                .remove_in_tx(&mut transaction, &[input.installation_id])
+                .await?;
         }
         transaction.commit().await?;
         if input.desired_state == domain::PluginDesiredState::Disabled {
-            self.observe_privacy_installation_invalidation(input.installation_id);
+            self.plugin_cleanup
+                .invalidate_after_commit(input.installation_id);
         }
         Ok(installation)
     }

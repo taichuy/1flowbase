@@ -719,3 +719,52 @@ mod notification_switch;
 
 #[path = "authority_partition.rs"]
 mod authority_partition;
+
+#[tokio::test]
+async fn plugin_lifecycle_cleanup_rolls_back_and_notifies_only_on_committed_disable() {
+    use crate::repositories::PluginLifecycleCleanup;
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Default)]
+    struct Observer(Mutex<Vec<Uuid>>);
+    impl PrivacyMaskingInvalidationObserver for Observer {
+        fn invalidate_installation(&self, id: Uuid) {
+            self.0.lock().unwrap().push(id);
+        }
+        fn invalidate_workspace(&self, _: Uuid) {
+            panic!("installation cleanup must not invalidate the whole workspace");
+        }
+    }
+
+    let observer = Arc::new(Observer::default());
+    let store = store()
+        .await
+        .with_privacy_masking_invalidation_observer(observer.clone());
+    let actor = actor(&store).await;
+    let input = managed_input(actor, "1.0.0");
+    let id = store.commit_plugin_installation(&input).await.unwrap().id;
+    std::fs::remove_dir_all(input.artifact_instance.local_path.unwrap()).unwrap();
+    sqlx::query("INSERT INTO privacy_masking_runtime_policies (installation_id, workspace_id, policy_json) VALUES ($1, $2, '{}')")
+        .bind(id).bind(Uuid::now_v7()).execute(store.pool()).await.unwrap();
+    let count = || {
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM privacy_masking_runtime_policies WHERE installation_id=$1",
+        )
+        .bind(id)
+    };
+    let hook = &store.plugin_cleanup;
+    assert!(!hook.handles_revocation("privacy.policy.sync.other"));
+    assert!(hook.handles_revocation(extension_contracts::PRIVACY_POLICY_SYNC_PERMISSION));
+    let mut tx = store.pool().begin().await.unwrap();
+    hook.remove_in_tx(&mut tx, &[id]).await.unwrap();
+    assert_eq!(count().fetch_one(&mut *tx).await.unwrap(), 0);
+    tx.rollback().await.unwrap();
+    assert_eq!(count().fetch_one(store.pool()).await.unwrap(), 1);
+    assert!(observer.0.lock().unwrap().is_empty());
+
+    desired(&store, id, actor, PluginDesiredState::Disabled)
+        .await
+        .unwrap();
+    assert_eq!(count().fetch_one(store.pool()).await.unwrap(), 0);
+    assert_eq!(*observer.0.lock().unwrap(), [id]);
+}

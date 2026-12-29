@@ -603,11 +603,9 @@ impl PgControlPlaneStore {
             .bind(&installation_ids)
             .execute(&mut *transaction)
             .await?;
-        crate::privacy_masking_repository::delete_policies_for_installations_in_tx(
-            &mut transaction,
-            &installation_ids,
-        )
-        .await?;
+        self.plugin_cleanup
+            .remove_in_tx(&mut transaction, &installation_ids)
+            .await?;
         for cleanup in &input.artifact_cleanups {
             sqlx::query(
                 r#"
@@ -661,7 +659,7 @@ impl PgControlPlaneStore {
         .await?;
         transaction.commit().await?;
         for installation_id in installation_ids {
-            self.observe_privacy_installation_invalidation(installation_id);
+            self.plugin_cleanup.invalidate_after_commit(installation_id);
         }
         Ok(())
     }

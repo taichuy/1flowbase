@@ -1,9 +1,9 @@
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use control_plane_contracts::ports::{
-    AppendPrivacyMaskingLogInput, ListPrivacyMaskingLogsQuery, PrivacyMaskingLogsQueryPage,
-    PrivacyMaskingRepository, PrivacyMaskingRuntimePolicyRecord, PrivacyRunPayloadMask,
-    UpsertPrivacyMaskingRuntimePolicyInput,
+    AppendPrivacyMaskingLogInput, ListPrivacyMaskingLogsQuery, PrivacyMaskingInvalidationObserver,
+    PrivacyMaskingLogsQueryPage, PrivacyMaskingRepository, PrivacyMaskingRuntimePolicyRecord,
+    PrivacyRunPayloadMask, UpsertPrivacyMaskingRuntimePolicyInput,
 };
 use extension_contracts::{
     PrivacyMaskingLogEntryDto, PrivacyMaskingLogMatchDto, PrivacyMaskingSubjectKind,
@@ -13,67 +13,99 @@ use sqlx::{Postgres, QueryBuilder, Row, Transaction};
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 use uuid::Uuid;
 
-use crate::PgControlPlaneStore;
+use crate::{repositories::PluginLifecycleCleanup, PgControlPlaneStore};
 
-pub(crate) async fn delete_policies_for_installations_in_tx(
-    transaction: &mut Transaction<'_, Postgres>,
-    installation_ids: &[Uuid],
-) -> Result<u64> {
-    if installation_ids.is_empty() {
-        return Ok(0);
+#[derive(Clone, Default)]
+pub(crate) struct PrivacyMaskingCleanup {
+    observer: Option<std::sync::Arc<dyn PrivacyMaskingInvalidationObserver>>,
+}
+
+impl PrivacyMaskingCleanup {
+    pub(crate) fn new(observer: std::sync::Arc<dyn PrivacyMaskingInvalidationObserver>) -> Self {
+        Self {
+            observer: Some(observer),
+        }
     }
-    let result =
+
+    fn invalidate_workspace(&self, workspace_id: Uuid) {
+        if let Some(observer) = &self.observer {
+            observer.invalidate_workspace(workspace_id);
+        }
+    }
+}
+
+impl PluginLifecycleCleanup for PrivacyMaskingCleanup {
+    fn handles_revocation(&self, permission: &str) -> bool {
+        permission == PRIVACY_POLICY_SYNC_PERMISSION
+    }
+
+    fn invalidate_after_commit(&self, installation_id: Uuid) {
+        if let Some(observer) = &self.observer {
+            observer.invalidate_installation(installation_id);
+        }
+    }
+
+    async fn remove_in_tx(
+        &self,
+        transaction: &mut Transaction<'_, Postgres>,
+        installation_ids: &[Uuid],
+    ) -> Result<()> {
+        if installation_ids.is_empty() {
+            return Ok(());
+        }
         sqlx::query("DELETE FROM privacy_masking_runtime_policies WHERE installation_id = ANY($1)")
             .bind(installation_ids)
             .execute(&mut **transaction)
             .await?;
-    Ok(result.rows_affected())
-}
-
-/// The switch lease already fences both installations and verifies family and bus identity.
-/// Move the snapshot itself so publication order, version and editor remain unchanged.
-pub(crate) async fn transfer_policies_for_switch_in_tx(
-    transaction: &mut Transaction<'_, Postgres>,
-    current: Uuid,
-    target: Uuid,
-    snapshots: &[domain::PluginContributionAuthoritySnapshot],
-) -> Result<()> {
-    let compatible = [current, target].into_iter().all(|id| {
-        snapshots.iter().any(|scope| {
-            scope.installation_id == id
-                && scope.workspace_id == domain::SYSTEM_SCOPE_ID
-                && scope.authorizations.iter().any(|grant| {
-                    grant.status == domain::ContributionAuthorizationStatus::Active
-                        && grant.permission == PRIVACY_POLICY_SYNC_PERMISSION
-                        && grant.permission_contract_id
-                            == extension_contracts::PRIVACY_MASKING_CONTRACT_ID
-                        && grant.permission_contract_version
-                            == extension_contracts::PRIVACY_MASKING_CONTRACT_V1
-                        && grant.resource_scope == domain::ContributionResourceScope::System
-                })
-        })
-    });
-    if compatible {
-        sqlx::query("UPDATE privacy_masking_runtime_policies SET installation_id=$2 WHERE installation_id=$1")
-            .bind(current)
-            .bind(target)
-            .execute(&mut **transaction)
-            .await?;
-    } else if sqlx::query_scalar::<_, bool>(
-        "SELECT EXISTS (SELECT 1 FROM privacy_masking_runtime_policies WHERE installation_id=$1)",
-    )
-    .bind(current)
-    .fetch_one(&mut **transaction)
-    .await?
-    {
-        return Err(
-            control_plane_contracts::ControlPlaneContractError::Conflict(
-                "privacy_policy_migration_incompatible",
-            )
-            .into(),
-        );
+        Ok(())
     }
-    Ok(())
+
+    /// The switch lease already fences both installations and verifies family and bus identity.
+    /// Move the snapshot itself so publication order, version and editor remain unchanged.
+    async fn transfer_in_tx(
+        &self,
+        transaction: &mut Transaction<'_, Postgres>,
+        current: Uuid,
+        target: Uuid,
+        snapshots: &[domain::PluginContributionAuthoritySnapshot],
+    ) -> Result<()> {
+        let compatible = [current, target].into_iter().all(|id| {
+            snapshots.iter().any(|scope| {
+                scope.installation_id == id
+                    && scope.workspace_id == domain::SYSTEM_SCOPE_ID
+                    && scope.authorizations.iter().any(|grant| {
+                        grant.status == domain::ContributionAuthorizationStatus::Active
+                            && grant.permission == PRIVACY_POLICY_SYNC_PERMISSION
+                            && grant.permission_contract_id
+                                == extension_contracts::PRIVACY_MASKING_CONTRACT_ID
+                            && grant.permission_contract_version
+                                == extension_contracts::PRIVACY_MASKING_CONTRACT_V1
+                            && grant.resource_scope == domain::ContributionResourceScope::System
+                    })
+            })
+        });
+        if compatible {
+            sqlx::query("UPDATE privacy_masking_runtime_policies SET installation_id=$2 WHERE installation_id=$1")
+                .bind(current)
+                .bind(target)
+                .execute(&mut **transaction)
+                .await?;
+        } else if sqlx::query_scalar::<_, bool>(
+            "SELECT EXISTS (SELECT 1 FROM privacy_masking_runtime_policies WHERE installation_id=$1)",
+        )
+        .bind(current)
+        .fetch_one(&mut **transaction)
+        .await?
+        {
+            return Err(
+                control_plane_contracts::ControlPlaneContractError::Conflict(
+                    "privacy_policy_migration_incompatible",
+                )
+                .into(),
+            );
+        }
+        Ok(())
+    }
 }
 
 #[async_trait]
@@ -111,7 +143,7 @@ impl PrivacyMaskingRepository for PgControlPlaneStore {
         .fetch_one(self.pool())
         .await?;
 
-        self.observe_privacy_workspace_invalidation(input.workspace_id);
+        self.plugin_cleanup.invalidate_workspace(input.workspace_id);
         map_policy_row(row)
     }
 
@@ -160,7 +192,7 @@ impl PrivacyMaskingRepository for PgControlPlaneStore {
                 .bind(installation_id)
                 .execute(self.pool())
                 .await?;
-        self.observe_privacy_installation_invalidation(installation_id);
+        self.plugin_cleanup.invalidate_after_commit(installation_id);
         Ok(result.rows_affected())
     }
 
