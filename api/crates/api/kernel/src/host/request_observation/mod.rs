@@ -67,12 +67,11 @@ impl Policy {
         })
     }
     fn matches_mcp(&self, path: &str, key: &str) -> bool {
-        let parent = self.keys.contains(&format!("MCP {path}"));
-        if parent {
-            self.mode != Mode::Denylist
-        } else {
-            self.matches(key)
-        }
+        self.mode == Mode::All
+            || (self.mode == Mode::Allowlist)
+                == (self.keys.contains(key)
+                    || (key.starts_with("MCP tools/call ") && self.keys.contains("MCP tools/call"))
+                    || self.keys.contains(&format!("MCP {path}")))
     }
     fn matches(&self, key: &str) -> bool {
         if self.mode == Mode::All {

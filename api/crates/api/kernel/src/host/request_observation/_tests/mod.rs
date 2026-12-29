@@ -318,3 +318,32 @@ impl Policy {
 }
 mod conformance_echo;
 mod load;
+
+#[test]
+fn mcp_policy_is_union_of_instance_method_and_exact_tool() {
+    let keys = ["MCP /api/mcp/a", "MCP tools/call", "MCP tools/call abc"];
+    for mask in 0..8 {
+        let selected: Vec<_> = (0..3)
+            .filter(|i| mask & (1 << i) != 0)
+            .map(|i| keys[i])
+            .collect();
+        for mode in ["all", "allowlist", "denylist"] {
+            let policy = Policy::compile(json!({"enabled":true,"debug":false,"filter_mode":mode,
+                "allowlist":selected,"denylist":selected}))
+            .unwrap();
+            for (path, key, eligible) in [
+                ("/api/mcp/a", "MCP tools/call abc", 7),
+                ("/api/mcp/b", "MCP tools/call abcd", 2),
+                ("/api/mcp/a", "MCP tools/list", 1),
+                ("/api/mcp/b", "MCP unknown", 0),
+            ] {
+                let hit = mask & eligible != 0;
+                assert_eq!(
+                    policy.matches_mcp(path, key),
+                    mode == "all" || (mode == "allowlist") == hit,
+                    "{mode} {mask} {path} {key}"
+                );
+            }
+        }
+    }
+}
