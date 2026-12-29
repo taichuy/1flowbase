@@ -26,8 +26,19 @@ enum Mode {
     Allowlist,
     Denylist,
 }
+#[derive(Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+enum RequestType {
+    #[default]
+    All,
+    Http,
+    Mcp,
+}
+
 #[derive(Deserialize)]
 struct Configuration {
+    #[serde(default)]
+    request_type: RequestType,
     enabled: bool,
     debug: bool,
     filter_mode: Mode,
@@ -36,6 +47,7 @@ struct Configuration {
 }
 #[derive(PartialEq, Eq)]
 struct Policy {
+    request_type: RequestType,
     debug: bool,
     mode: Mode,
     keys: HashSet<String>,
@@ -75,10 +87,18 @@ impl Policy {
             Mode::Denylist => c.denylist,
         };
         Some(Self {
+            request_type: c.request_type,
             debug: c.debug,
             mode: c.filter_mode,
             keys: list.iter().map(|s| canonical(s)).collect(),
         })
+    }
+    fn accepts_type(&self, is_mcp: bool) -> bool {
+        match self.request_type {
+            RequestType::All => true,
+            RequestType::Http => !is_mcp,
+            RequestType::Mcp => is_mcp,
+        }
     }
     fn matches_mcp(&self, path: &str, key: &str) -> bool {
         let parent = self.keys.contains(&format!("MCP {path}"));

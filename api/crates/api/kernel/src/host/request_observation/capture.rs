@@ -179,6 +179,9 @@ pub async fn observe(
         return next.run(req).await;
     }
     let mcp = req.method() == Method::POST && is_mcp(path);
+    if !policy.accepts_type(mcp) {
+        return next.run(req).await;
+    }
     let mcp_path = mcp.then(|| path.to_owned());
     let template = route.unwrap_or(if mcp {
         "/api/mcp/{instance_id}"

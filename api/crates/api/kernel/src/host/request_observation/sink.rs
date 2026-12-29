@@ -292,6 +292,7 @@ pub(super) fn resolve_loaded_policy(row: Option<ResultRow>) -> Option<Policy> {
         Some(ResultRow::OptionalRow { row: None }) => Policy::compile(serde_json::json!({
             "enabled": true,
             "debug": false,
+            "request_type": "all",
             "filter_mode": "all",
             "allowlist": [],
             "denylist": []

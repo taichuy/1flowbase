@@ -232,3 +232,46 @@ async fn router_observes_safe_debug_fields_once_and_classifies_unauthenticated_m
         }
     }
 }
+
+#[tokio::test]
+async fn type_and_list_filters_intersect_without_changing_responses() {
+    use super::super::{Observer, Policy, Shared};
+    use axum::{middleware::from_fn_with_state, routing::post, Router};
+    use tower::ServiceExt;
+    let (send, mut rx) = tokio::sync::mpsc::channel(4);
+    let shared = Arc::new(Shared::default());
+    let app = Router::new()
+        .route("/users", post(|| async { "ok" }))
+        .route("/api/mcp/{instance_id}", post(|| async { "ok" }))
+        .layer(from_fn_with_state(
+            Observer {
+                shared: shared.clone(),
+                send,
+            },
+            observe,
+        ));
+    for mode in ["all", "allowlist", "denylist"] {
+        for kind in ["all", "http", "mcp", "invalid"] {
+            let keys = ["MCP /api/mcp/test"];
+            shared.replace(Policy::compile(json!({"enabled":true,"debug":true,"request_type":kind,"filter_mode":mode,"allowlist":keys,"denylist":keys})));
+            for (uri, actual) in [("/users", "http"), ("/api/mcp/test", "mcp")] {
+                let req = axum::http::Request::post(uri).body(Body::empty()).unwrap();
+                let response = app.clone().oneshot(req).await.unwrap();
+                assert_eq!(
+                    to_bytes(response.into_body(), usize::MAX).await.unwrap(),
+                    "ok"
+                );
+                let expected = (kind == "all" || kind == actual)
+                    && (mode == "all" || (mode == "allowlist") == (actual == "mcp"));
+                assert_eq!(
+                    rx.try_recv()
+                        .ok()
+                        .map(|(_, row)| row["request_type"].clone()),
+                    expected.then(|| json!(actual)),
+                    "{kind} {mode} {uri}"
+                );
+                assert!(rx.try_recv().is_err());
+            }
+        }
+    }
+}

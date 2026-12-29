@@ -78,7 +78,16 @@ impl ModelCall {
         arguments: &Value,
     ) -> Option<Self> {
         let observer = boot.request_observer.get()?;
-        let policy = observer.policy()?;
+        Self::begin_observed(observer, instance, name, arguments)
+    }
+
+    pub(super) fn begin_observed(
+        observer: &Observer,
+        instance: &str,
+        name: &str,
+        arguments: &Value,
+    ) -> Option<Self> {
+        let policy = observer.policy().filter(|p| p.accepts_type(true))?;
         let tool = tool_name(name, arguments);
         let path = format!("/api/mcp/{instance}");
         let tool = if capture::safe_tool(tool) {

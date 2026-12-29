@@ -110,10 +110,34 @@ fn missing_settings_row_defaults_to_basic_capture_while_explicit_disable_stays_o
         row: Some(PluginDataRow {
             values: BTreeMap::from([(
                 "definition".into(),
-                Data::Json(json!({"enabled":false,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[]})),
+                Data::Json(
+                    json!({"enabled":false,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[]}),
+                ),
             )]),
         }),
     }));
     assert!(disabled.is_none());
     assert!(sink::resolve_loaded_policy(None).is_none());
+}
+
+#[test]
+fn model_calls_respect_type_even_for_allowlisted_parent() {
+    let (send, mut rx) = mpsc::channel(1);
+    let observer = Observer {
+        shared: Arc::default(),
+        send,
+    };
+    for kind in ["mcp", "http", "all"] {
+        observer.shared.replace(Policy::compile(json!({
+            "enabled":true,"debug":true,"request_type":kind,"filter_mode":"allowlist",
+            "allowlist":["MCP /api/mcp/example"],"denylist":[]
+        })));
+        let call = ModelCall::begin_observed(&observer, "example", "search", &json!({}));
+        assert_eq!(call.is_some(), kind != "http");
+        if let Some(call) = call {
+            call.finish(None, false);
+            assert_eq!(rx.try_recv().unwrap().1["request_type"], "mcp");
+        }
+        assert!(rx.try_recv().is_err());
+    }
 }
