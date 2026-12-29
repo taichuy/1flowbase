@@ -140,7 +140,7 @@ function Plot({
           aria-label={
             timed
               ? i18nText('settingsBilling', 'trend.time')
-              : i18nText('settingsBilling', 'trend.tokens')
+              : i18nText('settingsBilling', 'auto.tokens')
           }
           aria-valuemin={1}
           aria-valuemax={points.length}

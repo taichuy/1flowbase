@@ -80,6 +80,7 @@ fn selective_inventory_covers_new_configuration_and_execution_owners() {
 
 #[tokio::test]
 async fn selective_extension_backup_separates_privacy_policy_from_runtime_logs() {
+    const SUBSCRIPTIONS: &str = "protocol_tap_subscriptions";
     const POLICIES: &str = "privacy_masking_runtime_policies";
     const LOGS: &str = "privacy_masking_logs";
     let (db, _) = fixture().await;
@@ -90,6 +91,7 @@ async fn selective_extension_backup_separates_privacy_policy_from_runtime_logs()
         .find(|category| category.feature_id == "system.extension-center")
         .unwrap();
     let contains = |tables: &[String], name: &str| tables.iter().any(|table| table == name);
+    assert!(contains(&extensions.structure_tables, SUBSCRIPTIONS));
     assert!(contains(&extensions.structure_tables, POLICIES));
     assert!(!contains(&extensions.data_tables, POLICIES));
     assert!(contains(&extensions.data_tables, LOGS));
@@ -104,6 +106,7 @@ async fn selective_extension_backup_separates_privacy_policy_from_runtime_logs()
         .await;
         let preview = repo.preflight(reader(bytes), "key", "key").await.unwrap();
         assert!(preview.failures.is_empty(), "{:?}", preview.failures);
+        assert!(contains(&preview.selected_tables, SUBSCRIPTIONS));
         assert!(contains(&preview.selected_tables, POLICIES));
         assert_eq!(contains(&preview.selected_tables, LOGS), include_logs);
     }

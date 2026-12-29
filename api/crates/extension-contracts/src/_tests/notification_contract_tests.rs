@@ -525,7 +525,7 @@ fn subscription_failures_keep_account_authorized_and_round_trip_fixed_codes() {
     ] {
         for status in ["authorized", "unauthorized", "invalid", "pending"] {
             let authorization = if status == "pending" {
-                json!({"status":status,"user_action":{"kind":"qr_code","qr_code_url":"https://example.com/qr","poll_interval_seconds":2}})
+                json!({"status":status,"user_action":{"kind":"qr_code","uri":"https://example.com/qr","poll_interval_seconds":2}})
             } else {
                 json!({"status":status})
             };

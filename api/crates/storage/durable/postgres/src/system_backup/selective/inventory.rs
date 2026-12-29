@@ -81,7 +81,7 @@ const GROUPS: &[(&str, &str, &str)] = &[
     // The installed privacy plugin's synced policy is configuration; masking observations are data.
     (
         "extension-center",
-        "extension_installations plugin_assignments plugin_contribution_authorizations plugin_contribution_authorization_revisions plugin_settings_template_defaults plugin_settings_template_applications node_contribution_registry plugin_schema_ownership plugin_schema_version_objects plugin_credentials privacy_masking_runtime_policies",
+        "extension_installations plugin_assignments plugin_contribution_authorizations plugin_contribution_authorization_revisions protocol_tap_subscriptions plugin_settings_template_defaults plugin_settings_template_applications node_contribution_registry plugin_schema_ownership plugin_schema_version_objects plugin_credentials privacy_masking_runtime_policies",
         "plugin_schema_reconcile_receipts plugin_data_idempotency_receipts lifecycle_outbox lifecycle_outbox_deliveries native_plugin_application_requests native_plugin_targets privacy_masking_logs",
     ),
     ("docs", "", ""),
