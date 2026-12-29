@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
+const { inspect: inspectPluginBoundary } = require("../verify/plugin-hygiene.js");
 const OUTPUT_ROOT = path.join("tmp", "test-governance");
 const REPORT_FILE = "repo-hygiene.json";
 const TRACKED_WARNINGS_FILE = path.join(
@@ -524,6 +525,16 @@ function scanSourceFile({ relativePath, content, reportSourceDebt = true, today 
   const lines = content.split(/\r?\n/u);
   const findings = [];
   const testPath = isTestPath(relativePath);
+  if (!testPath && /^(?:api\/(?:apps|crates)|web\/(?:app|packages))\/.*\bsrc\/.*\.(?:rs|[jt]sx?)$/u.test(relativePath)) {
+    for (const hit of inspectPluginBoundary(relativePath, content)) {
+      findings.push(createFinding({
+        ...hit,
+        severity: hit.observation ? "warning" : "error",
+        message: hit.observation ? "Existing branding binding; do not extend" : "Keep host logic plugin-neutral and launch workers only through WorkerSupervisor",
+        snippet: lines[hit.line - 1],
+      }));
+    }
+  }
   const structuralLines = testPath ? lines.map(stripStringLiterals) : [];
   let debtMarkerCommentState = { inBlockComment: false };
 
