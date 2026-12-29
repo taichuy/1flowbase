@@ -101,24 +101,23 @@ impl Policy {
         }
     }
     fn matches_mcp(&self, path: &str, key: &str) -> bool {
-        let parent = self.keys.contains(&format!("MCP {path}"));
-        if parent {
-            self.mode != Mode::Denylist
-        } else {
-            self.matches(key)
-        }
+        self.accepts(|| {
+            self.keys.contains(key)
+                || (key.starts_with("MCP tools/call ") && self.keys.contains("MCP tools/call"))
+                || self.keys.contains(&format!("MCP {path}"))
+        })
     }
     fn matches(&self, key: &str) -> bool {
-        if self.mode == Mode::All {
-            return true;
-        }
-        let normalized = canonical(key);
-        let found = self.keys.contains(&normalized)
-            || normalized.split_once(' ').is_some_and(|(method, path)| {
-                method != "MCP" && self.keys.contains(&format!("ANY {path}"))
-            })
-            || (key.starts_with("MCP tools/call ") && self.keys.contains("MCP tools/call"));
-        (self.mode == Mode::Allowlist) == found
+        self.accepts(|| {
+            let normalized = canonical(key);
+            self.keys.contains(&normalized)
+                || normalized.split_once(' ').is_some_and(|(method, path)| {
+                    method != "MCP" && self.keys.contains(&format!("ANY {path}"))
+                })
+        })
+    }
+    fn accepts(&self, hit: impl FnOnce() -> bool) -> bool {
+        self.mode == Mode::All || (self.mode == Mode::Allowlist) == hit()
     }
 }
 
