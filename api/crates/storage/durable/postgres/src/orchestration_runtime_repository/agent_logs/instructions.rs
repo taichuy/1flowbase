@@ -58,29 +58,10 @@ impl PgControlPlaneStore {
                 "developer" => "developer",
                 _ => "context",
             };
-            // Older Codex collectors joined injected and human parts into one user
-            // message. Keep only its typed human parts when showing context separately.
+            // A legacy mixed user event already contains the client context.
+            // Keep its complete masked message, without a second copy of the context.
             if event.kind == AgentLogEventKind::User && role == "context" {
-                let payload = &event.raw["payload"];
-                let parts = payload["content"].as_array().into_iter().flatten();
-                let kinds = payload["internal_chat_message_metadata_passthrough"]
-                    ["content_item_kinds"]
-                    .as_array()
-                    .into_iter()
-                    .flatten();
-                let human = parts
-                    .zip(kinds)
-                    .filter(|(_, kind)| kind.as_str().is_some_and(|k| k.starts_with("user.")))
-                    .filter_map(|(part, _)| part["text"].as_str())
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                turn.retain_mut(|m| {
-                    if m.role != "user" || m.sequence != event.sequence {
-                        return true;
-                    }
-                    m.content = human.clone();
-                    !m.content.trim().is_empty()
-                });
+                return;
             }
             turn.push(AgentLogMessage {
                 role: role.into(),

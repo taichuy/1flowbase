@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use axum::{
     body::Body,
-    extract::{Multipart, Path, Query, State},
+    extract::{Multipart, OriginalUri, Path, Query, State},
     http::{header::CONTENT_TYPE, HeaderMap, StatusCode},
     response::Response,
     Json, Router,
@@ -68,7 +68,26 @@ pub struct ImportRemoteFileBody {
     pub file: RemoteFileReference,
 }
 
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CreateFileUploadLinkInput {
+    pub file_table_id: Option<String>,
+    pub expires_in_seconds: Option<i64>,
+}
+#[derive(Serialize, ToSchema)]
+pub struct FileUploadLinkResponse {
+    pub file_table_id: String,
+    pub upload_path: String,
+    pub upload_url: String,
+    pub expires_at: String,
+}
+
 enum BusinessFilesInput {
+    CreateUploadLink {
+        file_table_id: Option<Uuid>,
+        expires_in_seconds: i64,
+        origin: String,
+    },
     Upload {
         file_table_id: Option<Uuid>,
         original_filename: String,
@@ -95,6 +114,14 @@ impl InterfaceContract for BusinessFilesInput {
     fn managed_projection_schema() -> Option<serde_json::Value> {
         use crate::extension_bus::managed_projection as mp;
         Some(mp::union_schema(vec![
+            mp::object_schema([
+                ("variant", mp::tag_schema("CreateUploadLink")),
+                (
+                    "file_table_id",
+                    serde_json::json!({"anyOf":[mp::text_schema(),{"type":"null"}]}),
+                ),
+                ("expires_in_seconds", mp::count_schema()),
+            ]),
             mp::object_schema([
                 ("variant", mp::tag_schema("CreateShareLink")),
                 ("file_table_id", mp::text_schema()),
@@ -135,6 +162,13 @@ impl InterfaceContract for BusinessFilesInput {
     fn project_for_managed_hook(&self) -> Option<serde_json::Value> {
         use crate::extension_bus::managed_projection as mp;
         Some(match self {
+            Self::CreateUploadLink {
+                file_table_id,
+                expires_in_seconds,
+                ..
+            } => {
+                serde_json::json!({"variant":"CreateUploadLink","file_table_id":file_table_id,"expires_in_seconds":expires_in_seconds})
+            }
             Self::CreateShareLink {
                 file_table_id,
                 record_id,
@@ -210,6 +244,7 @@ impl InterfaceContract for BusinessFilesInput {
 type FileContentOutput = control_plane::file_management::FileContent;
 
 enum BusinessFilesOutput {
+    UploadLink(FileUploadLinkResponse),
     Uploaded(UploadedFileResponse),
     Content(FileContentOutput),
     ShareLink(FileShareLinkResponse),
@@ -219,6 +254,7 @@ impl InterfaceContract for BusinessFilesOutput {
     fn managed_projection_schema() -> Option<serde_json::Value> {
         use crate::extension_bus::managed_projection as mp;
         Some(mp::union_schema(vec![
+            mp::object_schema([("variant", mp::tag_schema("UploadLink"))]),
             mp::object_schema([("variant", mp::tag_schema("ShareLink"))]),
             mp::object_schema([
                 ("variant", mp::tag_schema("Uploaded")),
@@ -237,6 +273,7 @@ impl InterfaceContract for BusinessFilesOutput {
     fn project_for_managed_hook(&self) -> Option<serde_json::Value> {
         use crate::extension_bus::managed_projection as mp;
         Some(match self {
+            Self::UploadLink(_) => serde_json::json!({"variant":"UploadLink"}),
             Self::ShareLink(_) => mp::object_value([("variant", serde_json::json!("ShareLink"))]),
             Self::Uploaded(_field_0) => mp::object_value([
                 ("variant", serde_json::Value::String("Uploaded".to_owned())),
@@ -282,6 +319,10 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
                 ConsoleOperation("files.access_links.create".to_owned()),
             ),
         )
+        .route(
+            "/files/upload-links",
+            console_post(create_file_upload_link, Authenticated),
+        )
         .route("/files/upload", console_post(upload_file, Authenticated))
         .route(
             "/files/import-remote",
@@ -299,6 +340,13 @@ const DECLARATIONS: &[ConsoleInterfaceDeclaration] = &[
         binding_id: "http.console.files.access-links.create.v1",
         method: "POST",
         path: "/api/console/files/:file_table_id/records/:record_id/access-links",
+        mutating: true,
+    },
+    ConsoleInterfaceDeclaration {
+        interface_id: "files.upload_links.create",
+        binding_id: "http.console.files.upload-links.create.v1",
+        method: "POST",
+        path: "/api/console/files/upload-links",
         mutating: true,
     },
     ConsoleInterfaceDeclaration {
@@ -424,6 +472,16 @@ impl BusinessFilesAdapter {
         )
     }
 
+    fn upload_service(
+        &self,
+    ) -> control_plane::file_management::FileUploadService<MainDurableStore> {
+        control_plane::file_management::FileUploadService::new(
+            self.store.clone(),
+            self.file_storage_registry.clone(),
+            self.runtime_engine.clone(),
+        )
+    }
+
     async fn upload_bytes(
         &self,
         actor: domain::ActorContext,
@@ -432,23 +490,20 @@ impl BusinessFilesAdapter {
         content_type: Option<String>,
         bytes: Vec<u8>,
     ) -> Result<BusinessFilesOutput, ApiError> {
-        let uploaded = control_plane::file_management::FileUploadService::new(
-            self.store.clone(),
-            self.file_storage_registry.clone(),
-            self.runtime_engine.clone(),
-        )
-        .upload(control_plane::file_management::UploadFileCommand {
-            actor,
-            target: file_table_id.map_or(
-                control_plane::file_management::FileUploadTarget::Default,
-                control_plane::file_management::FileUploadTarget::Table,
-            ),
-            original_filename,
-            content_type,
-            bytes,
-        })
-        .await
-        .map_err(map_runtime_error)?;
+        let uploaded = self
+            .upload_service()
+            .upload(control_plane::file_management::UploadFileCommand {
+                actor,
+                target: file_table_id.map_or(
+                    control_plane::file_management::FileUploadTarget::Default,
+                    control_plane::file_management::FileUploadTarget::Table,
+                ),
+                original_filename,
+                content_type,
+                bytes,
+            })
+            .await
+            .map_err(map_runtime_error)?;
         Ok(BusinessFilesOutput::Uploaded(UploadedFileResponse {
             file_table_id: uploaded.file_table_id.to_string(),
             storage_id: uploaded.storage_id.to_string(),
@@ -463,6 +518,29 @@ impl BusinessFilesAdapter {
     ) -> Result<BusinessFilesOutput, ApiError> {
         let actor = principal.actor().clone();
         match input {
+            BusinessFilesInput::CreateUploadLink {
+                file_table_id,
+                expires_in_seconds,
+                origin,
+            } => {
+                use control_plane::file_management::FileUploadTarget;
+                let link = self
+                    .upload_service()
+                    .create_upload_link(
+                        self.grants.as_ref(),
+                        actor,
+                        file_table_id.map_or(FileUploadTarget::Default, FileUploadTarget::Table),
+                        expires_in_seconds,
+                    )
+                    .await
+                    .map_err(map_runtime_error)?;
+                Ok(BusinessFilesOutput::UploadLink(FileUploadLinkResponse {
+                    file_table_id: link.file_table_id.to_string(),
+                    upload_url: format!("{origin}{}", link.upload_path),
+                    upload_path: link.upload_path,
+                    expires_at: link.expires_at,
+                }))
+            }
             BusinessFilesInput::Upload {
                 file_table_id,
                 original_filename,
@@ -569,16 +647,67 @@ impl ConsoleInterfacePort<BusinessFilesInput, BusinessFilesOutput> for BusinessF
 
 #[utoipa::path(
     post,
-    path = "/api/console/files/upload",
-    description = "Upload file data to the selected file table.",
-    request_body(content = inline(UploadFileMultipartBody), content_type = "multipart/form-data"),
-    responses((status = 201, body = UploadedFileResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
+    operation_id = "files.upload_links.create",
+    path = "/api/console/files/upload-links",
+    summary = "Create a single-use file upload link",
+    description = "Authorize one multipart POST with a file field to upload_url. Defaults to the workspace file table and expires after 300 seconds unless specified.",
+    request_body = CreateFileUploadLinkInput,
+    responses((status = 201, body = FileUploadLinkResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
 )]
-pub async fn upload_file(
+pub async fn create_file_upload_link(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
-    mut multipart: Multipart,
-) -> Result<(StatusCode, Json<ApiSuccess<UploadedFileResponse>>), ApiError> {
+    OriginalUri(uri): OriginalUri,
+    Json(input): Json<CreateFileUploadLinkInput>,
+) -> Result<
+    (
+        StatusCode,
+        HeaderMap,
+        Json<ApiSuccess<FileUploadLinkResponse>>,
+    ),
+    ApiError,
+> {
+    use api_host_kernel::error_response::UploadOriginRequiredError;
+
+    let mut origins = url::form_urlencoded::parse(uri.query().unwrap_or_default().as_bytes())
+        .filter(|(name, _)| name == "origin");
+    let origin = match origins.next() {
+        Some((_, value)) if origins.next().is_none() => {
+            api_host_kernel::routes::request_origin::explicit_origin(&value)
+                .map(|url| url.origin().ascii_serialization())
+        }
+        Some(_) => None,
+        None => api_host_kernel::mcp_client_context::current_client_context().explicit_origin,
+    }
+    .ok_or(UploadOriginRequiredError)?;
+    let output = console_interface::invoke(
+        Arc::clone(&state),
+        "http.console.files.upload-links.create.v1",
+        crate::extension_bus::ConsoleAuthenticationCredential::ProtocolWithCsrf { state, headers },
+        BusinessFilesInput::CreateUploadLink {
+            file_table_id: input
+                .file_table_id
+                .as_deref()
+                .map(|v| parse_uuid(v, "file_table_id"))
+                .transpose()?,
+            expires_in_seconds: input.expires_in_seconds.unwrap_or(300),
+            origin,
+        },
+    )
+    .await?;
+    let BusinessFilesOutput::UploadLink(link) = output else {
+        unreachable!("upload link binding returned a different output")
+    };
+    Ok(created_no_store(link))
+}
+
+struct MultipartFile {
+    file_table_id: Option<String>,
+    original_filename: String,
+    content_type: Option<String>,
+    bytes: Vec<u8>,
+}
+async fn parse_multipart(mut multipart: Multipart) -> Result<MultipartFile, ApiError> {
     let mut file_table_id = None;
     let mut filename = None;
     let mut content_type = None;
@@ -598,6 +727,32 @@ pub async fn upload_file(
         }
     }
 
+    Ok(MultipartFile {
+        file_table_id,
+        original_filename: filename.unwrap_or_else(|| "upload.bin".into()),
+        content_type,
+        bytes: bytes.ok_or_else(|| invalid_input("file"))?,
+    })
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/console/files/upload",
+    description = "Upload file data to the selected file table.",
+    request_body(content = inline(UploadFileMultipartBody), content_type = "multipart/form-data"),
+    responses((status = 201, body = UploadedFileResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
+)]
+pub async fn upload_file(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    multipart: Multipart,
+) -> Result<(StatusCode, Json<ApiSuccess<UploadedFileResponse>>), ApiError> {
+    let MultipartFile {
+        file_table_id,
+        original_filename,
+        content_type,
+        bytes,
+    } = parse_multipart(multipart).await?;
     let file_table_id = file_table_id
         .as_deref()
         .map(|value| parse_uuid(value, "file_table_id"))
@@ -608,9 +763,9 @@ pub async fn upload_file(
         crate::extension_bus::ConsoleAuthenticationCredential::ProtocolWithCsrf { state, headers },
         BusinessFilesInput::Upload {
             file_table_id,
-            original_filename: filename.unwrap_or_else(|| "upload.bin".into()),
+            original_filename,
             content_type,
-            bytes: bytes.ok_or_else(|| invalid_input("file"))?,
+            bytes,
         },
     )
     .await?;
@@ -723,12 +878,15 @@ pub async fn create_file_share_link(
     let BusinessFilesOutput::ShareLink(link) = output else {
         unreachable!("file link binding returned a different output")
     };
+    Ok(created_no_store(link))
+}
+fn created_no_store<T>(link: T) -> (StatusCode, HeaderMap, Json<ApiSuccess<T>>) {
     let mut headers = HeaderMap::new();
     headers.insert(
         axum::http::header::CACHE_CONTROL,
         axum::http::HeaderValue::from_static("no-store"),
     );
-    Ok((StatusCode::CREATED, headers, Json(ApiSuccess::new(link))))
+    (StatusCode::CREATED, headers, Json(ApiSuccess::new(link)))
 }
 
 pub(crate) fn content_response(content: FileContentOutput) -> Result<Response, ApiError> {

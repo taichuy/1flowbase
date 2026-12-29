@@ -29,6 +29,17 @@ pub(super) struct LlmDebugInvocation<'a> {
 }
 
 impl LlmInvocationDebugContext {
+    pub(super) fn pipeline(
+        &self,
+    ) -> Option<&crate::provider_input_pipeline::PipelineExecutionReceipt> {
+        self.provider_input_pipeline_receipt.as_ref()
+    }
+
+    pub(super) fn record_rebuild(&mut self, input: &ProviderInvocationInput) {
+        self.previous_response_id = None;
+        self.replace_persisted_prompt_snapshot(input);
+    }
+
     fn from_provider_context(
         context_policy: Value,
         previous_response_id: Option<String>,
@@ -194,7 +205,14 @@ where
         .get("sys")
         .and_then(|sys| sys.get("native_inference_recovery"))
         .filter(|grant| grant.get("node_id").and_then(Value::as_str) == Some(node.node_id.as_str()))
-        .filter(|_| pending_llm_tool_callback_state(variable_pool, &node.node_id).is_none())
+        .filter(|grant| {
+            let pending = pending_llm_tool_callback_state(variable_pool, &node.node_id);
+            if grant.get("semantic_rebuild") == Some(&Value::Bool(true)) {
+                pending.and_then(|state| state.get("semantic_rebuild")) == Some(&Value::Bool(true))
+            } else {
+                pending.is_none()
+            }
+        })
     {
         run_context.insert("native_inference_recovery".to_string(), recovery.clone());
         if let Some(deadline) = recovery.get("absolute_deadline_unix_ms") {

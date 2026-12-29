@@ -933,20 +933,25 @@ async fn invoke_typed_stream_with_principal_inner(
 }
 
 /// Responses client evidence is correlated here; content is captured at the HTTP body.
-pub(crate) async fn invoke_client_stream_with_principal(
+// Build the large invocation future out of line. In debug builds the HTTP route
+// otherwise reserves space for every start/resume branch on the worker stack.
+// Poll in the caller's task to preserve task-local context and cancellation.
+pub(crate) fn invoke_client_stream_with_principal(
     state: Arc<ApiState>,
     binding_id: &'static str,
     principal: impl Into<ApplicationInvocationAuthentication>,
     input: CompatibilityBlockingInput,
     recorder: Option<ClientTrajectoryRecorder>,
     projection: crate::routes::application_public_api::compat_sse::CompatibleProtocolProjection,
-) -> Result<Response, NativeApiError> {
-    let principal = principal.into();
-    let application_id = principal.principal().application_id();
-    let invocation =
-        invoke_typed_stream_with_principal(Arc::clone(&state), binding_id, principal, input)
-            .await?;
-    project_stream_invocation(state, application_id, invocation, projection, recorder)
+) -> Pin<Box<impl Future<Output = Result<Response, NativeApiError>>>> {
+    Box::pin(async move {
+        let principal = principal.into();
+        let application_id = principal.principal().application_id();
+        let invocation =
+            invoke_typed_stream_with_principal(Arc::clone(&state), binding_id, principal, input)
+                .await?;
+        project_stream_invocation(state, application_id, invocation, projection, recorder)
+    })
 }
 
 fn project_stream_invocation(
@@ -1124,30 +1129,38 @@ pub(crate) async fn invoke_blocking(
     Ok(outcome.into_value())
 }
 
-pub(crate) async fn invoke_blocking_with_principal(
+// Like the streaming entry point, keep this future off the protocol handler's stack.
+pub(crate) fn invoke_blocking_with_principal(
     state: Arc<ApiState>,
     binding_id: &'static str,
     principal: impl Into<ApplicationInvocationAuthentication>,
     input: CompatibilityBlockingInput,
-) -> Result<CompatibilityProtocolOutput, CompatibilityProtocolTargetError> {
-    let release = match &input.command {
-        CompatibilityInvocationCommand::Resume {
-            reservation: Some(reservation),
-            ..
-        } => reservation.release_ticket(),
-        _ => None,
-    };
-    let result = invoke_blocking_with_principal_inner(state, binding_id, principal, input).await;
-    if result
-        .as_ref()
-        .err()
-        .is_some_and(|error| error.run().is_none())
-    {
-        if let Some(release) = release {
-            release.release().await;
+) -> Pin<
+    Box<
+        impl Future<Output = Result<CompatibilityProtocolOutput, CompatibilityProtocolTargetError>>,
+    >,
+> {
+    Box::pin(async move {
+        let release = match &input.command {
+            CompatibilityInvocationCommand::Resume {
+                reservation: Some(reservation),
+                ..
+            } => reservation.release_ticket(),
+            _ => None,
+        };
+        let result =
+            invoke_blocking_with_principal_inner(state, binding_id, principal, input).await;
+        if result
+            .as_ref()
+            .err()
+            .is_some_and(|error| error.run().is_none())
+        {
+            if let Some(release) = release {
+                release.release().await;
+            }
         }
-    }
-    result
+        result
+    })
 }
 
 async fn invoke_blocking_with_principal_inner(

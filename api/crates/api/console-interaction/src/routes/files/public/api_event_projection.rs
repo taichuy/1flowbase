@@ -29,3 +29,18 @@ impl ApiOutput for TemporaryFileOutput {
 #[cfg(test)]
 #[path = "_tests/api_event_projection.rs"]
 mod api_event_tests;
+impl ApiInput for TemporaryUploadInput {
+    fn document_input_unavailable(
+        _: &ApiOperationContext,
+    ) -> Option<domain::event_center::ApiEventUnavailableReason> {
+        Some(domain::event_center::ApiEventUnavailableReason::BinaryRequest)
+    }
+    fn project_document_input(&self, _: &ApiOperationContext) -> Result<Value, Arc<str>> {
+        Err(Arc::from("multipart upload has no JSON request view"))
+    }
+}
+impl ApiOutput for TemporaryUploadOutput {
+    fn project_document_output(&self, _: &ApiOperationContext) -> Result<Value, Arc<str>> {
+        crate::openapi_interface::contract::to_value(&self.0)
+    }
+}

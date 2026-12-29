@@ -18,6 +18,7 @@ pub struct NativeInferenceRecoveryGrant {
     pub(crate) node_run_id: Uuid,
     pub(crate) binding: Value,
     pub(crate) history: Value,
+    pub(crate) semantic_rebuild: bool,
     pub(crate) frozen_input_payload: Value,
 }
 
@@ -42,7 +43,8 @@ impl NativeInferenceRecoveryGrant {
         json!({"callback_task_id":self.callback_task_id,"failed_flow_run_id":self.failed_flow_run_id,
             "remaining_attempts":self.remaining_attempts,"absolute_deadline_unix_ms":self.absolute_deadline_unix_ms,
             "provider_instance_id":self.provider_instance_id, "node_id":self.node_id,
-            "node_run_id":self.node_run_id, "binding":self.binding, "history":self.history})
+            "node_run_id":self.node_run_id, "binding":self.binding, "history":self.history,
+            "semantic_rebuild": self.semantic_rebuild})
     }
 }
 
@@ -109,9 +111,24 @@ pub(super) fn qualify(
     let audit = error
         .get("ai_native_recovery")
         .ok_or_else(|| reject("native_recovery_missing_receipt"))?;
-    // NonReproducible is emitted only after the Native semantic barrier and provider receipt
-    // validation. A false first-token flag alone does not authorize replay.
-    if audit["decision"] != "non_reproducible"
+    // A semantic cursor can exhaust its outer retry slot before spending
+    // the total budget. Committed outputs and rate-limited decisions stay terminal.
+    let semantic = command.responses_continuation.as_ref();
+    let eligible = if semantic.is_some() {
+        // A fresh client request may spend leftover budget only after the
+        // engine proved and actually sent a complete replay of this callback.
+        audit["decision"] == "attempt_budget_exhausted"
+            && error["semantic_cursor_rebuilt"] == true
+            && error["native_inference_callback_id"] == json!(callback.id)
+            && error["native_inference_binding"]["provider_instance_id"]
+                == error["provider_instance_id"]
+            && error["native_inference_binding"]["protocol"] == "openai_responses"
+            && callback.flow_run_id == flow.id
+            && command.source == PublishedCallbackResumeSource::OpenAiResponses
+    } else {
+        audit["decision"] == "non_reproducible"
+    };
+    if !eligible
         || error["failed_after_first_token"] != false
         || audit["provider_final_commit"] != "lifecycle_only"
     {
@@ -149,15 +166,29 @@ pub(super) fn qualify(
     if now_ms >= deadline {
         return Err(reject("native_recovery_deadline_exceeded"));
     }
-    validate_context(flow, callback, command)?;
+    if semantic.is_some() {
+        if !matches!(
+            directive.policy,
+            extension_contracts::provider_contract::RecoveryPolicy::SemanticMapped { .. }
+        ) || receipt.transport
+            != extension_contracts::provider_contract::RecoveryTransport::AiNativeWebSocket
+            || command.native_transport.is_some()
+            || receipt.reason != RecoveryReason::TransportDisconnected
+        {
+            return Err(reject("semantic_recovery_invalid_receipt"));
+        }
+    } else {
+        validate_context(flow, callback, command)?;
+    }
     let binding = error
         .get("native_inference_binding")
         .filter(|value| value.is_object())
         .ok_or_else(|| reject("native_recovery_binding_missing"))?;
-    if callback
-        .request_payload
-        .pointer("/provider_metadata/native_response/binding")
-        != Some(binding)
+    if semantic.is_none()
+        && callback
+            .request_payload
+            .pointer("/provider_metadata/native_response/binding")
+            != Some(binding)
     {
         return Err(reject("native_recovery_configuration_mismatch"));
     }
@@ -170,8 +201,13 @@ pub(super) fn qualify(
         node_id: node_id.to_owned(),
         node_run_id: callback.node_run_id,
         binding: binding.clone(),
-        history: callback.request_payload["provider_metadata"]["native_response"]["history"]
-            .clone(),
+        semantic_rebuild: semantic.is_some(),
+        history: match semantic {
+            Some(verified) => verified.input_history().clone(),
+            None => {
+                callback.request_payload["provider_metadata"]["native_response"]["history"].clone()
+            }
+        },
         frozen_input_payload: flow.input_payload.clone(),
         callback_task_id: callback.id,
         failed_flow_run_id: flow.id,

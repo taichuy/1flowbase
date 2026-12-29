@@ -3713,6 +3713,16 @@
         "authorization_operation_id": null
       },
       {
+        "interface_id": "files.upload_links.create",
+        "route": {
+          "method": "POST",
+          "path": "/api/console/files/upload-links"
+        },
+        "summary": "Create a single-use file upload link",
+        "description": "Authorize one multipart file upload to the selected or default file table using the caller's current create permission.",
+        "authorization_operation_id": null
+      },
+      {
         "interface_id": "files.access_links.create",
         "route": {
           "method": "POST",
@@ -7494,6 +7504,10 @@
           {
             "method": "POST",
             "path": "/api/console/files/upload"
+          },
+          {
+            "method": "POST",
+            "path": "/api/console/files/upload-links"
           },
           {
             "method": "POST",
@@ -21251,6 +21265,15 @@
       "ownership": {
         "kind": "console_operation",
         "operation_id": "files.access_links.create"
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/api/console/files/upload-links"
+      },
+      "ownership": {
+        "kind": "authenticated"
       }
     },
     {

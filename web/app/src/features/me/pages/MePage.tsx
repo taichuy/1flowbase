@@ -72,9 +72,9 @@ export function MePage({
     }
   });
 
-  const endSession = async () => {
+  const endSession = async (notice?: 'signed_out') => {
     queryClient.removeQueries({ queryKey: ['me'] });
-    setAnonymous();
+    setAnonymous(notice);
     await navigate({ to: '/sign-in', search: { login_entry_id: undefined } });
   };
 
@@ -86,7 +86,7 @@ export function MePage({
 
       await changeMyPassword(input, csrfToken);
     },
-    onSuccess: endSession
+    onSuccess: () => endSession()
   });
 
   const currentProfile = profileQuery.data ?? me;
@@ -166,7 +166,7 @@ export function MePage({
             onSwitchAccount={async () => {
               if (!csrfToken) throw new Error('missing csrf token');
               await signOut(csrfToken);
-              await endSession();
+              await endSession('signed_out');
             }}
           />
         </div>

@@ -97,16 +97,27 @@ async fn handle_mcp_request(
     headers: HeaderMap,
     request: Result<Json<JsonRpcRequest>, JsonRejection>,
 ) -> Result<(StatusCode, Json<JsonRpcResponse>), ApiError> {
-    let public_origin = if url::form_urlencoded::parse(uri.query().unwrap_or("").as_bytes())
-        .any(|(name, _)| name == "origin")
-    {
-        Some(
-            crate::routes::mcp_oauth::request_public_origin(&headers, &uri)
-                .map_err(ApiError::from)?,
-        )
-    } else {
-        None
-    };
+    if let Ok(Json(r)) = &request {
+        api_host_kernel::request_observation::identify_mcp(&r.method, &r.params);
+    }
+    let mut origins = url::form_urlencoded::parse(uri.query().unwrap_or_default().as_bytes())
+        .filter(|(name, _)| name == "origin");
+    let explicit = origins
+        .next()
+        .map(|(_, value)| {
+            api_host_kernel::routes::request_origin::explicit_origin(&value)
+                .ok_or_else(control_plane::mcp_oauth::OAuthError::invalid)
+        })
+        .transpose()?;
+    if origins.next().is_some() {
+        return Err(control_plane::mcp_oauth::OAuthError::invalid().into());
+    }
+    let public_origin = explicit
+        .as_ref()
+        .map(|url| crate::routes::mcp_oauth::PublicOrigin {
+            origin: url.origin().ascii_serialization(),
+            explicit: true,
+        });
     let boot_snapshot = state
         .extension_boot_snapshot
         .as_ref()
@@ -218,6 +229,9 @@ async fn handle_mcp_request(
     sanitized_headers.remove(COOKIE);
     sanitized_headers.remove("x-csrf-token");
     if let McpInvocationInput::ToolCall { context, .. } = &mut input {
+        context.client_context.explicit_origin = explicit
+            .as_ref()
+            .map(|url| url.origin().ascii_serialization());
         context.headers = sanitized_headers
             .iter()
             .map(|(name, value)| McpForwardHeader {
@@ -473,8 +487,19 @@ fn bounded_jsonrpc_response(
 ) -> (StatusCode, Json<JsonRpcResponse>) {
     if response_envelope_bytes(&response).is_some_and(|bytes| bytes <= JSON_RPC_RESPONSE_MAX_BYTES)
     {
+        if response.error.is_some()
+            || response
+                .result
+                .as_ref()
+                .and_then(|r| r.get("isError"))
+                .and_then(Value::as_bool)
+                == Some(true)
+        {
+            api_host_kernel::request_observation::fail_mcp();
+        }
         return (status, Json(response));
     }
+    api_host_kernel::request_observation::fail_mcp();
     (
         StatusCode::OK,
         Json(JsonRpcResponse {

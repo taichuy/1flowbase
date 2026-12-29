@@ -18,6 +18,14 @@ pub const LOCAL_TERMINAL_DISABLED_CODE: &str = "local_terminal_disabled";
 pub const LOCAL_TERMINAL_DISABLED_MESSAGE: &str =
     "Local command and terminal interfaces are disabled because API_LOCAL_TERMINAL_DISABLED=true.";
 
+pub const UPLOAD_ORIGIN_REQUIRED_CODE: &str = "upload_origin_required";
+pub const UPLOAD_ORIGIN_REQUIRED_MESSAGE: &str =
+    "Missing required `?origin=` query parameter. Configure the MCP endpoint URL with `?origin=<scheme>://<host>[:<port>]` (for example: `/api/mcp/<instance_id>?origin=https://example.com`) and retry.";
+
+#[derive(Debug, thiserror::Error)]
+#[error("{UPLOAD_ORIGIN_REQUIRED_MESSAGE}")]
+pub struct UploadOriginRequiredError;
+
 #[derive(Debug)]
 pub struct ApiError(pub anyhow::Error);
 
@@ -54,6 +62,23 @@ where
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
+        if self.0.is::<UploadOriginRequiredError>() {
+            let status = StatusCode::BAD_REQUEST;
+            return (
+                status,
+                Json(ErrorBody {
+                    status: status.as_u16(),
+                    code: UPLOAD_ORIGIN_REQUIRED_CODE.to_string(),
+                    message: UPLOAD_ORIGIN_REQUIRED_MESSAGE.to_owned(),
+                    inventory: None,
+                    details: Some(serde_json::json!({
+                        "required_query_parameter": "origin",
+                        "example": "/api/mcp/<instance_id>?origin=https://example.com"
+                    })),
+                }),
+            )
+                .into_response();
+        }
         if let Some(error) = self
             .0
             .downcast_ref::<control_plane::auth::WorkspacePolicyRejection>()

@@ -275,7 +275,8 @@ function McpClientConfigurationVisit({
     }
   });
 
-  const endpoint = `${window.location.origin}/api/mcp/${encodeURIComponent(instanceId)}`;
+  const origin = window.location.origin;
+  const endpoint = `${origin}/api/mcp/${encodeURIComponent(instanceId)}?origin=${encodeURIComponent(origin)}`;
   const configuration = useMemo(
     () =>
       instanceId

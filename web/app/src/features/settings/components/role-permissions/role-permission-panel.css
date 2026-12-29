@@ -348,3 +348,14 @@
   gap: 12px;
   min-width: 0;
 }
+
+.role-policy-grid {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.role-policy-grid:disabled .role-permission-catalog :is(.ant-switch, .ant-select, .role-permission-catalog__details) {
+  visibility: hidden;
+}

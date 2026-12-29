@@ -261,6 +261,7 @@ describe('AccountMenuBase', () => {
       expect(navigateTo).toHaveBeenCalledWith('/sign-in');
     });
     expect(useAuthStore.getState().sessionStatus).toBe('anonymous');
+    expect(useAuthStore.getState().sessionNotice).toBe('signed_out');
   });
 
   test('switches active role and stores the projected me response', async () => {

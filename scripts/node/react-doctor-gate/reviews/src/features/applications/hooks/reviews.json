@@ -28,26 +28,26 @@
     {
       "file": "web/app/src/features/applications/hooks/useApplicationLogRecordConversation.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "2a42a5cde0bd7b461f9f282540d8bb7ad5bc11ab19d6bce7eb399494c4d0e356",
+      "sourceSha256": "c0317e5b80f22d509f6ad39443cf785b8f8c7e651cf05e75c07fc041588f99a2",
       "reason": "RunConversation is keyed by application and record/run, and the hook additionally resets its paging receipts on identity changes. Rerendering a single hook proves late older and forward pages cannot change or unlock another record’s in-flight load. Clearing forwardFailed belongs to a retry from the last committed cursor, not a mirror of incoming props.",
       "evidenceSet": 0,
-      "targets": ["09d5c0fa2e9abb3d5389e8d2c22db87e3c8dad02eef0b8c3a493ac7202e1a164"]
+      "targets": ["af9a35aebc36bd689039eead0829d0700130e9175724b81b52b5e9a8a066aaa4"]
     },
     {
       "file": "web/app/src/features/applications/hooks/useApplicationLogRecordConversation.ts",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "2a42a5cde0bd7b461f9f282540d8bb7ad5bc11ab19d6bce7eb399494c4d0e356",
+      "sourceSha256": "c0317e5b80f22d509f6ad39443cf785b8f8c7e651cf05e75c07fc041588f99a2",
       "reason": "The first effect resets one conversation generation. The second responds to polled pages, merging receipts and starting at most one forward catch-up. These are related updates in the same effect, not a chain of user actions. The deferred-forward test polls while an after request is pending and checks that pages drain without parallel requests.",
       "evidenceSet": 0,
-      "targets": ["09d5c0fa2e9abb3d5389e8d2c22db87e3c8dad02eef0b8c3a493ac7202e1a164"]
+      "targets": ["af9a35aebc36bd689039eead0829d0700130e9175724b81b52b5e9a8a066aaa4"]
     },
     {
       "file": "web/app/src/features/applications/hooks/useApplicationLogRecordConversation.ts",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "2a42a5cde0bd7b461f9f282540d8bb7ad5bc11ab19d6bce7eb399494c4d0e356",
+      "sourceSha256": "c0317e5b80f22d509f6ad39443cf785b8f8c7e651cf05e75c07fc041588f99a2",
       "reason": "A latest-page refresh cannot reconstruct prepended history, the original history anchor, or forward pages received since it. record-history retains loaded turns across a failed older-page request; imported-forward drains later pages from committed cursors.",
       "evidenceSet": 0,
-      "targets": ["09d5c0fa2e9abb3d5389e8d2c22db87e3c8dad02eef0b8c3a493ac7202e1a164"]
+      "targets": ["af9a35aebc36bd689039eead0829d0700130e9175724b81b52b5e9a8a066aaa4"]
     }
   ]
 }

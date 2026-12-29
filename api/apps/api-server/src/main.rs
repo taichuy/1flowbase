@@ -103,9 +103,12 @@ async fn run(
         println!("Native startup check passed");
         return Ok(());
     }
-    let served = axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown)
-        .await;
+    let served = axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown)
+    .await;
     runtime_host.stop().await?;
     served?;
 

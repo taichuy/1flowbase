@@ -275,6 +275,25 @@ async fn role_data_policy_migration_seeds_builtin_roles_and_new_roles_get_restri
     .await
     .unwrap();
 
+    // Compare the list projection against the independent single-role reader.
+    use control_plane_contracts::ports::RoleRepository;
+    let roles = store.list_roles(workspace_id).await.unwrap();
+    assert!(roles.windows(2).all(|pair| pair[0].code < pair[1].code));
+    assert!(roles
+        .iter()
+        .any(|role| role.code == "auditor" && role.permissions.is_empty()));
+    assert!(roles.iter().any(|role| !role.permissions.is_empty()));
+    for role in roles {
+        assert_eq!(
+            role.permissions,
+            store
+                .list_role_permissions(workspace_id, &role.code)
+                .await
+                .unwrap()
+        );
+    }
+    assert!(store.list_roles(Uuid::now_v7()).await.unwrap().is_empty());
+
     let auditor_policy: (bool, bool, bool, bool, String, String, String) = sqlx::query_as(
         r#"
         select

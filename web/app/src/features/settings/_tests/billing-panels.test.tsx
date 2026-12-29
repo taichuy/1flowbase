@@ -258,6 +258,10 @@ describe('billing settings panels', () => {
           if (!checkbox.matches(':checked')) fireEvent.click(checkbox);
           fireEvent.keyDown(panel, { key: 'Escape' });
           expect(await screen.findByText(expected)).toBeInTheDocument();
+          if (locale === 'zh_Hans') {
+            await act(async () => { await appI18n.changeLanguage('en_US'); });
+            expect(await screen.findByRole('columnheader', { name: /Provider code/ })).toBeVisible();
+          }
         } finally {
           view.unmount();
         }
@@ -338,6 +342,19 @@ describe('billing settings panels', () => {
       expect(billingApi.updateSettingsPricingRule).not.toHaveBeenCalled();
     }
   );
+
+  test('opens installed pricing read-only without requesting the remote catalog', async () => {
+    await renderWithProviders(<PricingRulesPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: 'gpt-test' }));
+    const drawer = within(await screen.findByRole('dialog'));
+    const table = within(drawer.getByRole('table', { name: '价格对比' }));
+    expect(table.getAllByRole('columnheader')).toHaveLength(5);
+    expect(table.getAllByRole('rowheader')).toHaveLength(1);
+    expect(table.getByText('$12.50')).toBeVisible();
+    expect(table.queryByText('最低')).not.toBeInTheDocument();
+    expect(drawer.queryByText('价格走势')).not.toBeInTheDocument();
+    expect(billingApi.getSettingsPricingCatalog).not.toHaveBeenCalled();
+  });
 
   test('shows fixed pricing columns and opens the validated rule editor', async () => {
     await renderWithProviders(<PricingRulesPanel canManage />);
@@ -425,8 +442,8 @@ describe('billing settings panels', () => {
     seedAccessFixture(permissions as string[]);
     await renderWithProviders(<PricingCatalogPanel />);
     await screen.findByText('zero');
-    if (canImport) expect(screen.getByRole('button', { name: /安装当前页/ })).toBeEnabled();
-    else expect(screen.getByRole('button', { name: /安装当前页/ })).toBeDisabled();
+    if (canImport) expect(screen.getByRole('button', { name: /安装已加载/ })).toBeEnabled();
+    else expect(screen.getByRole('button', { name: /安装已加载/ })).toBeDisabled();
     if (canSync) expect(screen.getByRole('button', { name: /同\s*步/ })).toBeEnabled();
     else expect(screen.getByRole('button', { name: /同\s*步/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /刷新远程目录/ })).toBeEnabled();
@@ -438,15 +455,15 @@ describe('billing settings panels', () => {
     await renderWithProviders(<PricingCatalogPanel />);
     expect(await screen.findByText('zero')).toBeInTheDocument();
     expect(
-      screen.getByRole('columnheader', { name: '缓存写入单价' })
+      screen.getByText('缓存写入单价')
     ).toBeInTheDocument();
     expect(screen.getAllByText('1M / 0$')).toHaveLength(3);
     expect(screen.getByText('1M / 12.50$')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /刷新远程目录/ }));
     await waitFor(() =>
-      expect(billingApi.getSettingsPricingCatalog).toHaveBeenCalledTimes(4)
+      expect(billingApi.getSettingsPricingCatalog).toHaveBeenCalledTimes(2)
     );
-    fireEvent.click(screen.getByRole('button', { name: /安装当前页/ }));
+    fireEvent.click(screen.getByRole('button', { name: /安装已加载/ }));
     await waitFor(() =>
       expect(billingApi.importSettingsPricingCatalog).toHaveBeenCalledWith(
         ['10000000-0000-4000-8000-000000000001'],
@@ -472,19 +489,18 @@ describe('billing settings panels', () => {
     );
   });
 
-  test('loads totals before rows and retains the successful page through paging and refresh failures', async () => {
+  test('loads totals with rows and retains the successful page through paging and refresh failures', async () => {
     const first = await billingApi.getSettingsPricingCatalog();
     let rejectNext: ((error: Error) => void) | undefined;
     billingApi.getSettingsPricingCatalog.mockReset().mockImplementation((filter) => {
-      if (filter.metadata_only) return Promise.resolve({ ...first, items: [], total_count: 41 });
       if (filter.page === 2) return new Promise((_resolve, reject) => { rejectNext = reject; });
       return Promise.resolve({ ...first, total_count: 41 });
     });
     await renderWithProviders(<PricingCatalogPanel />);
     expect(await screen.findByText('zero')).toBeInTheDocument();
-    expect(screen.getByText('共 41 条 / 3 页，每页 20 条')).toBeInTheDocument();
-    expect(billingApi.getSettingsPricingCatalog.mock.calls[0][0]).toMatchObject({ metadata_only: true });
-    fireEvent.click(screen.getByRole('button', { name: /^(页|Page) 2$/i }));
+    expect(screen.getByText('已加载 1 / 41 个模型')).toBeInTheDocument();
+    expect(billingApi.getSettingsPricingCatalog.mock.calls).toEqual([[{ page: 1, page_size: 20 }]]);
+    fireEvent.click(screen.getByRole('button', { name: /加载更多/ }));
     await waitFor(() =>
       expect(billingApi.getSettingsPricingCatalog).toHaveBeenLastCalledWith({
         page: 2,
@@ -492,37 +508,131 @@ describe('billing settings panels', () => {
       })
     );
     expect(screen.getByText('zero')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /安装当前页/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /安装已加载/ })).toBeDisabled();
     rejectNext!(new Error('page unavailable'));
-    expect(await screen.findByText('加载失败，保留上次成功加载的第 1 页；请重试。')).toBeInTheDocument();
+    expect(await screen.findByText('加载失败，已保留加载的模型。')).toBeInTheDocument();
     expect(screen.getByText('zero')).toBeInTheDocument();
-    expect(screen.getByText('共 41 条 / 3 页，每页 20 条')).toBeInTheDocument();
+    expect(screen.getByText('已加载 1 / 41 个模型')).toBeInTheDocument();
     billingApi.getSettingsPricingCatalog.mockRejectedValue(new Error('offline'));
     fireEvent.click(screen.getByRole('button', { name: /刷新远程目录/ }));
     await waitFor(() => expect(screen.getByRole('button', { name: /刷新远程目录/ })).not.toHaveClass('ant-btn-loading'));
     expect(screen.getByText('zero')).toBeInTheDocument();
-    expect(screen.getByText('共 41 条 / 3 页，每页 20 条')).toBeInTheDocument();
+    expect(screen.getByText('已加载 1 / 41 个模型')).toBeInTheDocument();
     billingApi.getSettingsPricingCatalog.mockImplementation((filter) => Promise.resolve({
       ...first, page: filter.page ?? 1, total_count: 41,
-      items: filter.metadata_only ? [] : [{ ...first.items[0], upstream_model_id: 'recovered-page-two' }]
+      items: [{ ...first.items[0], id: 'second', upstream_model_id: 'refreshed-model' }]
     }));
     fireEvent.click(screen.getByRole('button', { name: /刷新远程目录/ }));
-    expect(await screen.findByText('recovered-page-two')).toBeInTheDocument();
+    expect(await screen.findByText('refreshed-model')).toBeInTheDocument();
     expect(screen.queryByText('any')).not.toBeInTheDocument();
   });
 
-  test('keeps totals when the first rule page fails and does not call an error an empty catalog', async () => {
+  test('retries just the failed batch, retaining the first cards and installing their combined IDs', async () => {
     const first = await billingApi.getSettingsPricingCatalog();
-    billingApi.getSettingsPricingCatalog.mockReset().mockImplementation((filter) =>
-      filter.metadata_only
-        ? Promise.resolve({ ...first, items: [], total_count: 2442 })
-        : Promise.reject(new Error('page offline'))
-    );
+    const initial = { ...first, total_count: 21 };
+    billingApi.getSettingsPricingCatalog.mockReset()
+      .mockResolvedValueOnce(initial)
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ ...initial, page: 2, items: [{ ...first.items[0], id: 'second', upstream_model_id: 'second-model' }] });
     await renderWithProviders(<PricingCatalogPanel />);
-    expect(await screen.findByText('共 2442 条 / 123 页，每页 20 条')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: /加载更多/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /重\s*试/ }));
+    expect(await screen.findByText('second-model')).toBeVisible();
+    expect(screen.getByText('any')).toBeVisible();
+    expect(billingApi.getSettingsPricingCatalog.mock.calls.map(([args]) => args.page)).toEqual([1, 2, 2]);
+    fireEvent.click(screen.getByRole('button', { name: /安装已加载/ }));
+    await waitFor(() => expect(billingApi.importSettingsPricingCatalog).toHaveBeenCalledWith([first.items[0].id, 'second'], 'csrf-123'));
+  });
+
+  test('refreshes only page one and replaces previous batches only after success', async () => {
+    const first = await billingApi.getSettingsPricingCatalog();
+    const initial = { ...first, total_count: 21 };
+    billingApi.getSettingsPricingCatalog.mockReset()
+      .mockResolvedValueOnce(initial)
+      .mockResolvedValueOnce({ ...initial, page: 2, items: [{ ...first.items[0], id: 'second', upstream_model_id: 'second-model' }] })
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ ...initial, catalog_version: 'new' });
+    await renderWithProviders(<PricingCatalogPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: /加载更多/ }));
+    expect(await screen.findByText('second-model')).toBeVisible();
+    const refresh = screen.getByRole('button', { name: /刷新远程目录/ });
+    fireEvent.click(refresh);
+    expect(await screen.findByText('加载失败，已保留加载的模型。')).toBeVisible();
+    expect(screen.getByText('second-model')).toBeVisible();
+    fireEvent.click(refresh);
+    await waitFor(() => expect(screen.queryByText('second-model')).not.toBeInTheDocument());
+    expect(billingApi.getSettingsPricingCatalog.mock.calls.map(([args]) => args.page)).toEqual([1, 2, 1, 1]);
+  });
+
+  test('never appends a different catalog version to the loaded models', async () => {
+    const first = await billingApi.getSettingsPricingCatalog();
+    billingApi.getSettingsPricingCatalog.mockImplementation(async (filter) => ({
+      ...first, total_count: 23, page: filter.page ?? 1,
+      catalog_version: filter.page === 2 ? 'new' : 'old',
+      items: filter.page === 2 ? [{ ...first.items[0], id: 'second', upstream_model_id: 'should-not-append' }] : first.items
+    }));
+    await renderWithProviders(<PricingCatalogPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: /加载更多/ }));
+    expect(await screen.findByText('远程目录已更新，请刷新后继续。')).toBeVisible();
+    expect(screen.queryByText('should-not-append')).not.toBeInTheDocument();
+    expect(screen.getByText('any')).toBeVisible();
+  });
+
+  test('shows version and conditional prices without fetching again for detail', async () => {
+    const first = await billingApi.getSettingsPricingCatalog();
+    billingApi.getSettingsPricingCatalog.mockResolvedValue({ ...first, items: [{
+      ...first.items[0], upstream_model_id: 'deepseek-flash',
+      extensions: { upstream_model: { name: 'DeepSeek V4.1 Flash 1214', canonical_model_id: 'deepseek/deepseek-v4.1-flash-1214' } },
+      rules: [['01:00:00', '04:00:00'], ['06:00:00', '10:00:00']].map(([local_time_start, local_time_end]) => ({
+        when: { timezone: 'UTC', local_time_start, local_time_end },
+        overrides: { input_token_unit_price: '0.3' }
+      }))
+    }] });
+    await renderWithProviders(<PricingCatalogPanel />);
+    const title = await screen.findByText('DeepSeek V4.1 Flash 1214');
+    expect(screen.getByText('deepseek-flash')).toBeVisible();
+    const requests = billingApi.getSettingsPricingCatalog.mock.calls.length;
+    fireEvent.click(title);
+    const drawer = within(await screen.findByRole('dialog'));
+    expect(drawer.getByRole('separator', { name: '调整详情宽度' })).toBeInTheDocument();
+    const comparison = drawer.getByRole('table', { name: '价格对比' });
+    expect(within(comparison).getByText('$12.50')).toBeVisible();
+    expect(within(comparison).getAllByRole('columnheader').slice(1).map(th => th.childNodes[0]?.textContent)).toEqual([
+      '输入价格', '输出价格', '缓存命中价格', '缓存写入单价'
+    ]);
+    expect(within(comparison).getAllByRole('rowheader').map(th => th.textContent)).toEqual([
+      '基础价格', '最低', '最高', '涨幅'
+    ]);
+    const trend = drawer.getByRole('heading', { name: '价格走势' });
+    expect(comparison).toAppearBefore(trend);
+    expect(trend).toBeVisible();
+    fireEvent.click(drawer.getByText('7 天'));
+    const slider = drawer.getByRole('slider', { name: '时段' });
+    expect(slider).toBeVisible();
+    const prices = ['1', '2'].map((value) => {
+      fireEvent.change(slider, { target: { value } });
+      expect(slider).toHaveValue(value);
+      return slider.getAttribute('aria-valuetext')?.split(' ').at(-1);
+    });
+    expect(prices.sort()).toEqual(['$0', '$0.30']);
+    expect(drawer.getAllByText('$0.30').length).toBeGreaterThan(0);
+    expect(drawer.queryByText('目录版本')).not.toBeInTheDocument();
+    fireEvent.click(drawer.getByText(/计费规则/));
+    expect(drawer.getByText(/01:00.*04:00/)).toBeVisible();
+    expect(drawer.getByText(/06:00.*10:00/)).toBeVisible();
+    expect(drawer.getAllByText('$0.30')).toHaveLength(2);
+    fireEvent.click(drawer.getByText('模型信息'));
+    expect(drawer.getByText('deepseek/deepseek-v4.1-flash-1214')).toBeVisible();
+    expect(drawer.getByText('2026-08-17 00:00:00 UTC')).toBeVisible();
+    expect(billingApi.getSettingsPricingCatalog).toHaveBeenCalledTimes(requests);
+  });
+
+  test('does not present an unavailable first page as an empty catalog', async () => {
+    billingApi.getSettingsPricingCatalog.mockReset().mockRejectedValue(new Error('page offline'));
+    await renderWithProviders(<PricingCatalogPanel />);
     await waitFor(() => expect(screen.getAllByText('远程计费目录暂时不可用').length).toBeGreaterThan(0));
     expect(screen.queryByText(/当前内置目录没有可导入规则/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /安装当前页/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /安装已加载/ })).toBeDisabled();
   });
 
   test('AC-001 submits and reports success when crypto.randomUUID is unavailable', async () => {

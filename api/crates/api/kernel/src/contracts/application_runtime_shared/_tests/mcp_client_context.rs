@@ -17,6 +17,7 @@ fn codex_metadata_resolves_thread_turn_and_distinct_session() {
             thread_id: Some("thread-a".into()),
             turn_id: Some("turn-a".into()),
             session_id: Some("session-a".into()),
+            explicit_origin: None,
             error: None,
         }
     );

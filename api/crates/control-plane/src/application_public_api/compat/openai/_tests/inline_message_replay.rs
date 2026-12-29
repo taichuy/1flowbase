@@ -428,7 +428,7 @@ fn semantic_message_validator_does_not_bypass_unknown_or_invalid_delivery_fields
         message[field] = value;
         let body = message_request(message);
         let mut report = TranslationReportBuilder::new(TranslationProtocol::OpenAiResponses);
-        validate_responses_input(&body["input"], false, &mut report)
+        validate_responses_input(&body["input"], false, 0, &mut report)
             .expect_err("delivery metadata is not a general unknown-field exemption");
         report.ensure_consistent().expect("valid receipt");
     }
@@ -496,4 +496,157 @@ fn native_request_or_sibling_keeps_complete_inline_messages_byte_equivalent() {
     body["input"].as_array_mut().expect("input array").insert(2,
         json!({"type": "unknown_native_item", "id": "opaque-sibling", "provider_extension": {"retain": true}}));
     assert_native_replay(body);
+}
+
+#[test]
+fn codex_inline_input_ids_do_not_require_provider_storage() {
+    for role in ["developer", "user", "system"] {
+        let mut item = json!({"type":"message","id":"msg_client","role":role,
+            "content":[{"type":"input_text","text":"inline"}]});
+        let mut with_id = translate_response_request(message_request(item.clone())).unwrap();
+        assert_eq!(
+            with_id.request.metadata.responses_transport_requirement(),
+            ResponsesTransportRequirement::SemanticCompatible
+        );
+        let transport = with_id.request.metadata.take_provider_transport_payload();
+        if role == "user" {
+            assert!(transport.is_none());
+        } else {
+            assert!(transport.unwrap().is_preferred());
+        }
+        assert!(with_id
+            .report
+            .has_decision("$.input[1].id", TranslationDecisionKind::Dropped));
+        item.as_object_mut().unwrap().remove("id");
+        let plain = translate_response_request(message_request(item)).unwrap();
+        assert_eq!(with_id.request.history, plain.request.history);
+        assert_eq!(with_id.request.query, plain.request.query);
+        assert_eq!(with_id.request.system, plain.request.system);
+    }
+    for extra in [
+        json!({"id":""}),
+        json!({"id":"ref","status":"in_progress"}),
+        json!({"id":"ref","content":[]}),
+        json!({"id":"ref","provider_extension":true}),
+    ] {
+        let mut item = json!({"type":"message","role":"developer","content":[{"type":"input_text","text":"inline"}]});
+        item.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        assert_native_replay(message_request(item));
+    }
+}
+
+#[test]
+fn codex_projected_reasoning_round_trips_with_its_assistant_answer() {
+    let reasoning = output_item(
+        Uuid::from_u128(2),
+        OutputKind::Reasoning,
+        Some("trace".into()),
+    );
+    let mut request = message_request(inline_message("answer"));
+    request["input"]
+        .as_array_mut()
+        .unwrap()
+        .insert(1, reasoning.clone());
+    let translated = translate_response_request(request.clone()).unwrap();
+    assert_eq!(
+        translated
+            .request
+            .metadata
+            .responses_transport_requirement(),
+        ResponsesTransportRequirement::SemanticCompatible
+    );
+    assert_eq!(translated.request.history.len(), 2);
+    assert_eq!(
+        translated.request.history[1]["content_blocks"],
+        json!([
+            {"type":"reasoning","text":"trace"},{"type":"text","text":"answer"}
+        ])
+    );
+    for (field, value) in [
+        ("encrypted_content", json!("opaque")),
+        ("summary", json!([{"type":"summary_text","text":"partial"}])),
+        ("content", json!([])),
+        ("content", json!([{"type":"unknown"}])),
+        ("extra", json!(true)),
+    ] {
+        let mut native = request.clone();
+        native["input"][1][field] = value;
+        assert_native_replay(native);
+    }
+}
+
+#[test]
+fn codex_tool_output_delivery_id_preserves_inline_result_during_compaction() {
+    let mut body = json!({"model":"deepseek-4.1f", "store":false, "input":[
+        {"role":"user", "content":"Inspect the job"},
+        {"type":"function_call", "id":"fc_1", "status":"completed", "name":"probe", "call_id":"call_1", "arguments":"{}"},
+        {"type":"function_call_output", "id":"fco_1", "call_id":"call_1", "output":"result\n"},
+        {"role":"user", "content":"Summarize our work"}
+    ]});
+    for output in ["result\n", ""] {
+        body["input"][2]["output"] = json!(output);
+        let translated = translate_response_request(body.clone()).unwrap();
+        assert_eq!(
+            translated
+                .request
+                .metadata
+                .responses_transport_requirement(),
+            ResponsesTransportRequirement::SemanticCompatible
+        );
+        assert_eq!(
+            translated.request.history[2],
+            json!({"role":"tool", "tool_call_id":"call_1", "content":output})
+        );
+        assert_eq!(translated.request.query, "Summarize our work");
+        translated.report.ensure_consistent().unwrap();
+    }
+    for extra in [
+        json!({"id":" "}),
+        json!({"id":null}),
+        json!({"status":"in_progress"}),
+        json!({"output":[{"type":"input_image","image_url":"opaque"}]}),
+        json!({"provider_extension":true}),
+    ] {
+        let mut native = body.clone();
+        native["input"][2]
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        assert_native_replay(native);
+    }
+}
+
+#[test]
+fn ordered_instruction_replay_matches_verified_suffix_and_keeps_prefix() {
+    for role in ["system", "developer"] {
+        let instruction = json!({"type":"message","role":role,"content":[
+            {"type":"input_text","text":"<command_sessions>running 52416</command_sessions>"}
+        ]});
+        let output = json!({"type":"function_call_output","call_id":"c","output":"running"});
+        let suffix = vec![output.clone(), instruction.clone()];
+        let body = json!({"model":"fixture","store":false,"input":[
+            {"role":"developer","content":"stable"},
+            {"role":"user","content":"run"},
+            {"type":"function_call","call_id":"c","name":"shell","arguments":"{}"},
+            output, instruction
+        ]});
+        let mut translated = translate_response_request(body.clone()).unwrap();
+        let request = &mut translated.request;
+        let (system, history) =
+            crate::application_public_api::native::split_system_context_from_history(request)
+                .unwrap();
+        assert_eq!(
+            system,
+            vec![extension_contracts::provider_contract::NativePromptBlock::text("stable")]
+        );
+        let delta = continuation_messages(&suffix).unwrap();
+        assert_eq!(&history[2..], delta.as_slice());
+        assert_eq!(history[3]["role"], "system");
+        assert_eq!(history[3]["__ordered_instruction"], true);
+        let transport = request.metadata.take_provider_transport_payload().unwrap();
+        assert!(transport.is_preferred());
+        assert_eq!(transport.wire_body(), &body);
+    }
 }

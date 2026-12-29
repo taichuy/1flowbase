@@ -633,7 +633,7 @@ async fn prepare_compatible_resume_for_actor(
                             if !retried_reservation_race
                                 && ((command.source
                                     == PublishedCallbackResumeSource::OpenAiResponses
-                                    && command.native_transport.is_some())
+                                    && (command.native_transport.is_some() || command.responses_continuation.is_some()))
                                     || command.anthropic_continuation.is_some())
                                 && error
                                     .downcast_ref::<control_plane::errors::ControlPlaneError>()
@@ -681,11 +681,12 @@ fn compatible_resume_plan(
     if let Some(metadata) = initial_run.metadata.as_object_mut() {
         metadata.remove("responses_round");
     }
-    let round_id = callback_task_id_from_resume_command(&command);
-    if initial_run.metadata["native_inference_recovery_replay"] != true {
-        initial_run.metadata["response_round_id"] = json!(round_id);
+    let successor = initial_run.metadata["native_inference_recovery_replay"] == true;
+    if !successor {
+        initial_run.metadata["response_round_id"] =
+            json!(callback_task_id_from_resume_command(&command));
     }
-    if attach_active {
+    if attach_active && !successor {
         initial_run.metadata["active_callback_attach"] = json!(true);
     }
     CompatibleResumeAdmission::Resume(Box::new(CompatibleResumePlan {

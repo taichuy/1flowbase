@@ -96,6 +96,9 @@ test('auth icons keep the actual installed Antd SVG geometry without loading its
     const view = render(element);
     const svg = view.container.querySelector('svg');
     expect(svg).toHaveAttribute('viewBox', icon.icon.attrs.viewBox);
+    expect(svg).toHaveAttribute('focusable', icon.icon.attrs.focusable);
+    expect(svg?.getAttribute('fill-rule')).toBe(icon.icon.attrs['fill-rule'] ?? null);
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
     expect(Array.from(svg?.querySelectorAll('path') ?? [], (path) => path.getAttribute('d')))
       .toEqual(icon.icon.children?.map((child) => child.attrs.d));
     view.unmount();

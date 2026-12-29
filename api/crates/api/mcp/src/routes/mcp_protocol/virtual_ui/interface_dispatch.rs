@@ -423,14 +423,19 @@ pub(super) fn target_failure(
         ("outcome".to_string(), json!("failed")),
         ("retry_original".to_string(), json!(false)),
     ]);
-    let message =
-        if target_code.as_deref() == Some(crate::error_response::LOCAL_TERMINAL_DISABLED_CODE) {
-            let message = crate::error_response::LOCAL_TERMINAL_DISABLED_MESSAGE;
-            data.insert("reason".to_string(), json!(message));
-            message
-        } else {
-            "Tool execution failed"
-        };
+    let reason = match target_code.as_deref() {
+        Some(crate::error_response::LOCAL_TERMINAL_DISABLED_CODE) => {
+            Some(crate::error_response::LOCAL_TERMINAL_DISABLED_MESSAGE)
+        }
+        Some(crate::error_response::UPLOAD_ORIGIN_REQUIRED_CODE) => {
+            Some(crate::error_response::UPLOAD_ORIGIN_REQUIRED_MESSAGE)
+        }
+        _ => None,
+    };
+    if let Some(reason) = reason {
+        data.insert("reason".to_string(), json!(reason));
+    }
+    let message = reason.unwrap_or("Tool execution failed");
     if let Some(code) = target_code {
         data.insert("target_code".to_string(), json!(code));
     }

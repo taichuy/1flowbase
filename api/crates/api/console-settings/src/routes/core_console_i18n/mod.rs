@@ -2,9 +2,6 @@ use access_control::{
     ConsoleLocaleCatalogContribution, ConsoleLocaleText, ConsoleOperationOwner,
     ConsoleOtherPolicyGroupDisplay, SettingsFeatureLifecycle, SettingsFeatureOwnerKind,
 };
-use domain::CatalogLocale;
-
-use crate::error_response::ApiError;
 
 #[derive(Debug, Clone, Copy)]
 pub(super) struct CoreConsoleDisplayText {
@@ -164,24 +161,11 @@ fn core_console_static_reference_inventory() -> Vec<&'static str> {
 }
 }
 
-fn dynamic_display_key(key: &str) -> Option<&'static str> {
+pub(crate) fn dynamic_display_key(key: &str) -> Option<&'static str> {
     catalog::TEXTS
         .iter()
         .find(|text| text.key == key)
         .map(|text| text.key)
-}
-
-pub(crate) async fn resolve_core_console_display_with(
-    store: &storage_durable_postgres::MainDurableStore,
-    bootstrap_workspace_id: uuid::Uuid,
-    locale: &CatalogLocale,
-    key: &str,
-) -> Result<String, ApiError> {
-    let Some(resolved_key) = dynamic_display_key(key) else {
-        return Ok(key.to_string());
-    };
-    crate::app_state::resolve_request_text_with(store, bootstrap_workspace_id, locale, resolved_key)
-        .await
 }
 
 #[cfg(test)]

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { StrictMode } from 'react';
+import { StrictMode, useEffect } from 'react';
 import {
   act,
   fireEvent,
@@ -36,7 +36,11 @@ vi.mock('../components/public-runtime/CustomAuthRuntime', () => {
   return {
     CustomAuthRuntime: (props: PublicAuthBlockProps) => {
       fixture.custom(props.instance.public_ui_block);
-      fixture.callbacks.push(props.onAuthenticated);
+      // The route activates the selected entry in a passive effect. Never
+      // publish a callback from a speculative or not-yet-mounted render.
+      useEffect(() => {
+        fixture.callbacks.push(props.onAuthenticated);
+      }, [props.onAuthenticated]);
       return (
         <form aria-label="Custom form">
           <button
@@ -215,6 +219,7 @@ test('stale custom callbacks and in-flight canonical hydration cannot sign in af
   );
   const view = render(<PublicRouterProvider />);
   await screen.findByRole('button', { name: 'Custom sign in' });
+  await waitFor(() => expect(fixture.callbacks.at(-1)).toBeTypeOf('function'));
   const callback = fixture.callbacks.at(-1)!;
   const session = {
     csrf_token: 'stale',
@@ -223,6 +228,7 @@ test('stale custom callbacks and in-flight canonical hydration cannot sign in af
   };
   const pending = callback(session);
   expect(fixture.me).toHaveBeenCalledTimes(1);
+  expect(fixture.session).toHaveBeenCalledTimes(1);
   view.unmount();
   await act(async () => {
     finish({ id: 'stale' });
@@ -231,4 +237,5 @@ test('stale custom callbacks and in-flight canonical hydration cannot sign in af
   });
   expect(useAuthStore.getState().sessionStatus).toBe('anonymous');
   expect(fixture.me).toHaveBeenCalledTimes(1);
+  expect(fixture.session).toHaveBeenCalledTimes(1);
 });

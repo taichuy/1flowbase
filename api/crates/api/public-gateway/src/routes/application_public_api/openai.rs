@@ -22,9 +22,9 @@ use control_plane::application_public_api::{
     },
     compat::openai::{
         classify_response_envelope_operation, response_id_from_run_id, run_id_from_response_id,
-        translate_chat_completion_request, translate_response_envelope_with_decision_and_previous,
-        OpenAiCompatError, OpenAiCompatibleModel, OpenAiPreviousResponseContext,
-        OpenAiResponsesEndpoint, OpenAiResponsesEnvelope,
+        translate_chat_completion_request, translate_recovery_envelope, OpenAiCompatError,
+        OpenAiCompatibleModel, OpenAiPreviousResponseContext, OpenAiResponsesEndpoint,
+        OpenAiResponsesEnvelope,
     },
     native::{NativeRunResult, NativeRunStatus, NativeRunValidationError},
     protocol_translation::{
@@ -987,6 +987,7 @@ async fn load_previous_response_context_for_actor(
             ))
         })?;
     Ok(Some(LoadedOpenAiPreviousResponseContext {
+        status: context.status,
         flow_run_id: context.flow_run_id,
         session_identity: provider_continuation
             .as_ref()
@@ -1017,6 +1018,7 @@ fn ensure_previous_response_is_usable(
 }
 
 struct LoadedOpenAiPreviousResponseContext {
+    status: domain::FlowRunStatus,
     flow_run_id: Uuid,
     session_identity: Option<String>,
     translation: OpenAiPreviousResponseContext,

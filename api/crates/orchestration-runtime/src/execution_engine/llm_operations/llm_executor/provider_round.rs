@@ -15,8 +15,38 @@ struct AutomaticTransportReplay {
     selected: SelectedLlmInvocation,
 }
 
+impl SelectedLlmInvocation {
+    fn rebuild_semantic(
+        &mut self,
+        state: &Map<String, Value>,
+        route: &ResolvedProviderRoute,
+    ) -> Option<ProviderGenerateTranslationReceipt> {
+        if self.input_mode != RecoveryInputMode::SemanticMapped
+            || state.get("history")?.as_array()? != &self.tool_prompt_transcript.messages
+            || self.invocation.input.system != self.tool_prompt_transcript.system
+        {
+            return None;
+        }
+        let full = semantic_replay::materialize(
+            &self.invocation.input,
+            self.invocation.debug_context.pipeline(),
+            state,
+        )?;
+        let projection = llm_route_preflight::preflight_llm_route_candidate(
+            &route.runtime_capabilities,
+            &full.required_capabilities,
+            Some(&full),
+        )
+        .ok()??;
+        self.invocation.debug_context.record_rebuild(&full);
+        self.invocation.input = full;
+        Some(projection.receipt)
+    }
+}
+
 struct NativeReplayRecovery<'a, I: ProviderInvoker + ?Sized> {
     ledger: &'a mut AiNativeRecoveryLedger,
+    callback: Option<&'a Map<String, Value>>,
     invoker: &'a I,
     replay: &'a mut AutomaticTransportReplay,
     rebuild_attempted: &'a mut bool,
@@ -34,6 +64,7 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
     ) -> ai_native_recovery::AiNativeRecoveryReceipt {
         let Self {
             ledger,
+            callback,
             invoker,
             replay,
             rebuild_attempted,
@@ -61,7 +92,42 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
                             .get("previous_response_id")
                             .is_some_and(|id| !id.is_null())
                 });
-        if owner_loss && !materializable {
+        // Authorize precisely one transformation. Even a rejected replay must
+        // leave configured retries unable to rebuild a new request from the cursor.
+        let semantic = failed
+            && !*rebuild_attempted
+            && replay.selected.input_mode == RecoveryInputMode::SemanticMapped
+            && replay
+                .selected
+                .invocation
+                .input
+                .previous_response_id
+                .is_some()
+            && !ledger.semantic_replay_blocked()
+            && receipt.as_ref().is_some_and(|receipt| {
+                receipt.transport == extension_contracts::RecoveryTransport::AiNativeWebSocket
+                    && receipt.commit_level == extension_contracts::CommitLevel::LifecycleOnly
+                    && receipt.disposition
+                        == extension_contracts::RecoveryDisposition::LogicalInvocationRetry
+                    && (owner_loss
+                        || receipt.reason
+                            == extension_contracts::RecoveryReason::TransportDisconnected)
+                    && receipt
+                        .validate_against(&ledger.provider_directive())
+                        .is_ok()
+            });
+        let rebuilt_projection = if semantic {
+            callback.and_then(|state| {
+                replay
+                    .selected
+                    .rebuild_semantic(state, replay.resolved.route.as_ref().ok()?)
+            })
+        } else {
+            None
+        };
+        if rebuilt_projection.is_some() {
+            ledger.select_input_representation(RecoveryInputMode::SemanticMapped, true);
+        } else if owner_loss && !materializable {
             // A repeated owner failure cannot reopen generic opaque reconstruction.
             ledger.select_input_representation(replay.selected.input_mode, false);
         }
@@ -82,6 +148,18 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
                 outer_attempt,
             )
         };
+        if let Some(projection) = rebuilt_projection {
+            ledger.select_input_representation(RecoveryInputMode::SemanticMapped, false);
+            if decision.decision == OuterReplayDecision::Retry {
+                *rebuild_attempted = true;
+                replay.resolved.generate_projection_receipt = Some(projection);
+                wait_before_llm_retry(LlmRetryClass::AutomaticTransport, 0, 0).await;
+                if unix_millis(OffsetDateTime::now_utc()) >= ledger.absolute_deadline_unix_ms() {
+                    decision.decision = OuterReplayDecision::DeadlineExceeded;
+                    decision.original_terminal_preserved = true;
+                }
+            }
+        }
         if materializable && decision.decision == OuterReplayDecision::Retry {
             *rebuild_attempted = true;
             let mut input = replay.selected.invocation.input.clone();
@@ -254,6 +332,29 @@ where
     } else {
         required_capabilities
     };
+    let callback = pending_llm_tool_callback_state(variable_pool, &node.node_id);
+    let semantic_successor =
+        callback.and_then(|state| state.get("semantic_rebuild")) == Some(&Value::Bool(true));
+    let grant = routing_probe
+        .input
+        .run_context
+        .get("native_inference_recovery");
+    let remaining_attempts = grant
+        .and_then(|value| value.get("remaining_attempts"))
+        .and_then(Value::as_u64)
+        .and_then(|remaining| u32::try_from(remaining).ok());
+    if semantic_successor
+        && (remaining_attempts.is_none()
+            || !grant.is_some_and(|value| {
+                value.get("semantic_rebuild") == Some(&Value::Bool(true))
+                    && value
+                        .get("absolute_deadline_unix_ms")
+                        .and_then(Value::as_i64)
+                        .is_some()
+            }))
+    {
+        return Err(anyhow!("semantic recovery grant missing or incomplete"));
+    }
     let recovery_deadline =
         recovery_absolute_deadline(&routing_probe.input, OffsetDateTime::now_utc());
     let configured_request_count = llm_request_count(node);
@@ -263,23 +364,17 @@ where
         u16::try_from(AUTOMATIC_TRANSPORT_RETRY_LIMIT).unwrap_or(u16::MAX),
         false,
         RecoveryInputMode::NativeOpaque,
-        routing_probe
-            .input
-            .run_context
-            .get("native_inference_recovery")
-            .and_then(|grant| grant.get("remaining_attempts"))
-            .and_then(Value::as_u64)
-            .and_then(|remaining| u32::try_from(remaining).ok())
-            .unwrap_or_else(|| {
-                AiNativeRecoveryLedger::attempt_budget_for_invocations(request_count)
-            }),
+        remaining_attempts.unwrap_or_else(|| {
+            AiNativeRecoveryLedger::attempt_budget_for_invocations(request_count)
+        }),
     )
     .map_err(anyhow::Error::msg)?;
-    let retry_enabled = node
-        .config
-        .get("retry_enabled")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
+    let retry_enabled = !semantic_successor
+        && node
+            .config
+            .get("retry_enabled")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
     let retry_interval_ms = node
         .config
         .get("retry_interval_ms")
@@ -294,7 +389,7 @@ where
     // An automatic replay belongs to the selected logical invocation. In particular, rerunning
     // distribution/route resolution could choose another account even at the same queue index.
     let mut automatic_replay: Option<AutomaticTransportReplay> = None;
-    let mut native_rebuild_attempted = false;
+    let mut rebuild_attempted = false;
 
     for attempt_index in 0..request_count {
         let (resolved_attempt, replay_selected) = if let Some(replay) = automatic_replay.take() {
@@ -342,7 +437,7 @@ where
                 None,
             )
         };
-        let generate_projection_receipt = resolved_attempt.generate_projection_receipt.clone();
+        let mut generate_projection_receipt = resolved_attempt.generate_projection_receipt.clone();
         let distribution_selection_receipt =
             resolved_attempt.distribution_selection_receipt.clone();
         let attempt_runtime = &resolved_attempt.runtime;
@@ -487,13 +582,30 @@ where
                 &resolved_route,
                 &mut invocation.input,
             )?;
-            SelectedLlmInvocation {
+            let mut selected = SelectedLlmInvocation {
                 invocation,
                 input_mode,
                 tool_prompt_transcript,
                 invocation_tools,
+            };
+            if semantic_successor {
+                generate_projection_receipt = Some(
+                    selected
+                        .rebuild_semantic(callback.expect("successor callback"), &resolved_route)
+                        .ok_or_else(|| {
+                            anyhow!("semantic recovery checkpoint is not reproducible")
+                        })?,
+                );
             }
+            selected
         };
+        let cursor_round = selected.input_mode == RecoveryInputMode::SemanticMapped
+            && (semantic_successor
+                || rebuild_attempted
+                || selected.invocation.input.previous_response_id.is_some());
+        // Only an actual cursorless resend has proved this transformation.
+        // A normal full request may exhaust its automatic retry slot as well.
+        let semantic_cursor_rebuilt = cursor_round && rebuild_attempted;
         let replay_selected_snapshot = selected.clone();
         let SelectedLlmInvocation {
             mut invocation,
@@ -613,6 +725,9 @@ where
         if let Some(communication) = &runtime_context.communication {
             communication.check_active().await?;
         }
+        if cursor_round && unix_millis(OffsetDateTime::now_utc()) >= recovery_deadline {
+            return Err(anyhow!("semantic recovery deadline exceeded"));
+        }
         let mut replay_attempt = AutomaticTransportReplay {
             resolved: llm_route_preflight::ResolvedLlmRequestRuntime {
                 runtime: attempt_runtime.clone(),
@@ -678,9 +793,10 @@ where
                 let provider_recovery_receipt = parse_provider_recovery_receipt(&provider_error);
                 let recovery_receipt = NativeReplayRecovery {
                     ledger: &mut recovery_ledger,
+                    callback,
                     invoker,
                     replay: &mut replay_attempt,
-                    rebuild_attempted: &mut native_rebuild_attempted,
+                    rebuild_attempted: &mut rebuild_attempted,
                 }
                 .decide(
                     &provider_recovery_receipt,
@@ -703,6 +819,9 @@ where
                 );
                 attach_ai_native_recovery_receipt(&mut attempt, &recovery_receipt);
                 error_payload["ai_native_recovery"] = json!(recovery_receipt);
+                if semantic_cursor_rebuilt {
+                    error_payload["semantic_cursor_rebuilt"] = json!(true);
+                }
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
                 let billing_allows_retry = fee_details
@@ -711,7 +830,8 @@ where
                     != Some("reconciliation_failed");
                 let retry_class = if recovery_receipt.decision == OuterReplayDecision::Retry {
                     Some(LlmRetryClass::AutomaticTransport)
-                } else if billing_allows_retry
+                } else if !cursor_round
+                    && billing_allows_retry
                     && !native_responses_passthrough
                     && retry_enabled
                     && provider_error_allows_retry(&provider_error)
@@ -756,8 +876,14 @@ where
                         .get("error_code")
                         .and_then(Value::as_str)
                         .map(str::to_string);
-                    wait_before_llm_retry(retry_class, automatic_retry_ordinal, retry_interval_ms)
+                    if !cursor_round || !rebuild_attempted {
+                        wait_before_llm_retry(
+                            retry_class,
+                            automatic_retry_ordinal,
+                            retry_interval_ms,
+                        )
                         .await;
+                    }
                     continue;
                 }
 
@@ -957,13 +1083,17 @@ where
             &mut attempt,
             Some(&output.result.provider_metadata),
         );
+        if cursor_round && error_payload.is_some() {
+            recovery_ledger.observe_failed_result(&output.result, &output.events);
+        }
         let ai_native_recovery = Some({
             let outer_attempt = u16::try_from(attempt_index).unwrap_or(u16::MAX);
             NativeReplayRecovery {
                 ledger: &mut recovery_ledger,
+                callback,
                 invoker,
                 replay: &mut replay_attempt,
-                rebuild_attempted: &mut native_rebuild_attempted,
+                rebuild_attempted: &mut rebuild_attempted,
             }
             .decide(
                 &provider_recovery_receipt,
@@ -985,6 +1115,9 @@ where
             attach_ai_native_recovery_receipt(&mut attempt, receipt);
             if let Some(payload) = error_payload.as_mut() {
                 payload["ai_native_recovery"] = json!(receipt);
+                if semantic_cursor_rebuilt {
+                    payload["semantic_cursor_rebuilt"] = json!(true);
+                }
             }
         }
         attempt_metrics.push(attempt.clone());
@@ -1000,7 +1133,8 @@ where
                         | OuterReplayDecision::StaleEpochNoop
                 )
             });
-            let configured_retry_allowed = retry_enabled
+            let configured_retry_allowed = !cursor_round
+                && retry_enabled
                 && !native_responses_passthrough
                 && (output_protocol_failure.is_some()
                     || retryable_invalid_finish_reason
@@ -1056,8 +1190,10 @@ where
                 if let Some(failure) = output_protocol_failure.as_ref() {
                     retry_feedback = Some(failure.retry_feedback.clone());
                 }
-                wait_before_llm_retry(retry_class, automatic_retry_ordinal, retry_interval_ms)
-                    .await;
+                if !cursor_round || !rebuild_attempted {
+                    wait_before_llm_retry(retry_class, automatic_retry_ordinal, retry_interval_ms)
+                        .await;
+                }
                 continue;
             }
             return build_failed_llm_execution(
@@ -1111,6 +1247,16 @@ where
             &execution.output_payload,
             &tool_prompt_transcript,
         )?;
+        if !native_responses_passthrough && output.result.mcp_calls.is_empty() {
+            if let Some(wait) = execution.pending_callback.as_mut() {
+                let _ = semantic_replay::seal(
+                    wait,
+                    &replay_attempt.selected.invocation,
+                    &tool_prompt_transcript,
+                    callback,
+                );
+            }
+        }
         if native_responses_passthrough {
             if let Some(wait) = execution.pending_callback.as_mut() {
                 if pending_llm_tool_callback_state(variable_pool, &node.node_id)

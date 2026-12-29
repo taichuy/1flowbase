@@ -774,6 +774,23 @@ async fn ac_004_resolution_projection_is_exact_locale_and_supports_custom_identi
     .await
     .unwrap();
 
+    let keys = ["Settings", "Custom key", "Unknown", "Settings"].map(identity);
+    let locale = CatalogLocale::new("zh_Hans").unwrap();
+    let rows = store
+        .find_catalog_resolution_candidates(workspace.id, &keys, &locale)
+        .await
+        .unwrap();
+    assert_eq!(rows.len(), keys.len());
+    assert_eq!(rows[0], overridden);
+    assert_eq!(rows[1], custom);
+    assert_eq!(rows[2], alternate);
+    assert_eq!(rows[3], overridden);
+    let isolated = store
+        .find_catalog_resolution_candidates(Uuid::now_v7(), &keys, &locale)
+        .await
+        .unwrap();
+    assert_eq!(isolated, vec![alternate.clone(); keys.len()]);
+
     assert_eq!(custom.root_override.as_deref(), Some("自定义"));
     assert_eq!(custom.active_official, None);
     assert_eq!(overridden.root_override.as_deref(), Some("根覆盖"));

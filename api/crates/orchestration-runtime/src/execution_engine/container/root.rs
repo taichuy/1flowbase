@@ -351,7 +351,6 @@ where
         .get_mut(node_id)
         .expect("root recovery node")
         .terminal_trace = None;
-    state.root_variable_pool.remove(node_id);
     if let Some(grant) = checkpoint
         .variable_pool
         .get("sys")
@@ -365,6 +364,10 @@ where
             .ok_or_else(|| anyhow!("invalid root system scope"))?
             .insert("native_inference_recovery".to_owned(), grant.clone());
     }
+    super::super::native_inference_recovery::prepare_recovery_pool(
+        &mut state.root_variable_pool,
+        node_id,
+    )?;
     state.root_next_node_index = plan
         .topological_order
         .iter()

@@ -1,6 +1,73 @@
 //! Re-enter one proven failed inference; never traverse the workflow prefix again.
 use super::*;
 
+/// Restore the *already consumed* callback into its own frame. This is a pure
+/// checkpoint transformation, with no callback reservation or tool dispatch.
+pub fn restore_semantic_recovery_input(
+    snapshot: &mut CheckpointSnapshot,
+    node_id: &str,
+    execution_id: Option<uuid::Uuid>,
+    accepted: &Value,
+) -> Result<()> {
+    let pool = match (&mut snapshot.container_state, execution_id) {
+        (Some(state), Some(id))
+            if !state
+                .root_nodes
+                .values()
+                .any(|n| n.identity.execution_id == id) =>
+        {
+            &mut state
+                .frames
+                .values_mut()
+                .flat_map(|frame| frame.rounds.values_mut())
+                .find(|round| {
+                    round
+                        .nodes
+                        .get(node_id)
+                        .is_some_and(|n| n.identity.execution_id == id)
+                })
+                .ok_or_else(|| anyhow!("semantic_recovery_scope_missing"))?
+                .variable_pool
+        }
+        _ => &mut snapshot.variable_pool,
+    };
+    let state = pending_llm_tool_callback_state(pool, node_id)
+        .ok_or_else(|| anyhow!("semantic_recovery_checkpoint_missing"))?;
+    if state
+        .get("semantic_replay_digest")
+        .and_then(Value::as_str)
+        .is_none()
+        || state.contains_key("delta_messages")
+        || accepted.get("responses_continuation").is_none()
+    {
+        bail!("semantic_recovery_checkpoint_unverified");
+    }
+    append_llm_tool_result_messages(pool, node_id, accepted)?;
+    pool.get_mut(node_id)
+        .and_then(|node| node.get_mut(LLM_TOOL_CALLBACK_STATE_KEY))
+        .ok_or_else(|| anyhow!("semantic_recovery_checkpoint_missing"))?["semantic_rebuild"] =
+        json!(true);
+    Ok(())
+}
+
+/// Opaque requests already carry their outputs. Semantic recovery needs the sealed transcript.
+pub(super) fn prepare_recovery_pool(pool: &mut Map<String, Value>, node_id: &str) -> Result<()> {
+    if pool
+        .get("sys")
+        .and_then(|sys| sys.pointer("/native_inference_recovery/semantic_rebuild"))
+        == Some(&Value::Bool(true))
+    {
+        if pending_llm_tool_callback_state(pool, node_id).and_then(|s| s.get("semantic_rebuild"))
+            != Some(&Value::Bool(true))
+        {
+            bail!("semantic_recovery_checkpoint_missing");
+        }
+    } else {
+        pool.remove(node_id);
+    }
+    Ok(())
+}
+
 /// Validates the complete possible tail, including error edges, before any invocation.
 pub fn validate_native_inference_recovery_scope(plan: &CompiledPlan, node_id: &str) -> Result<()> {
     if let Some(node) = plan
@@ -144,10 +211,8 @@ where
     }
     // Admission-only graph views need not remain in the future during provider I/O.
     drop(scope);
-    // The full, admitted native request already carries the consumed outputs. Dropping the
-    // pending state prevents cursor reuse, callback re-consumption and tool delivery replay.
     let mut variables = checkpoint.variable_pool.clone();
-    variables.remove(node_id);
+    prepare_recovery_pool(&mut variables, node_id)?;
     execute_from(
         plan,
         checkpoint.next_node_index,

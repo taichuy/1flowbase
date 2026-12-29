@@ -26,7 +26,12 @@ async function createMock(mode) {
       const ordinal = ++requestCount;
       trace.push({ kind: 'request', ordinal, type: request.type, model: request.model,
         previous_response_id: request.previous_response_id,
-        reasoning: request.reasoning, input_types: (Array.isArray(request.input) ? request.input : []).map(x => x.type) });
+        reasoning: request.reasoning,
+        paired: request.input?.[1]?.call_id === 'call_resume_seed'
+          && request.input[1].input === 'fixture:'.padEnd(58, 'x')
+          && request.input[2]?.call_id === request.input[1].call_id
+          && request.input[2].output === 'fixture tool result',
+        input_types: (Array.isArray(request.input) ? request.input : []).map(x => x.type) });
       function emit(value) {
         value.sequence_number = sequence++;
         trace.push({ kind: 'sent', ordinal, ...value });

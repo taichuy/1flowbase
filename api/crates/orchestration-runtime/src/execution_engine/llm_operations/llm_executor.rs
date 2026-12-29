@@ -523,6 +523,9 @@ where
 #[path = "../../_tests/llm_recovery_deadline.rs"]
 mod recovery_deadline_tests;
 
+#[path = "llm_executor/semantic_replay.rs"]
+mod semantic_replay;
+
 #[path = "llm_executor/provider_round.rs"]
 mod provider_round;
 

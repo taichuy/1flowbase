@@ -273,6 +273,14 @@ fn application_run_log_current_input_text(
     row: &sqlx::postgres::PgRow,
     field: &str,
 ) -> Result<Option<String>> {
+    application_run_log_input_text(row, field, false)
+}
+
+fn application_run_log_input_text(
+    row: &sqlx::postgres::PgRow,
+    field: &str,
+    chat: bool,
+) -> Result<Option<String>> {
     let raw = match row.try_get::<Option<String>, _>(format!("{field}_raw_source").as_str()) {
         Ok(Some(raw)) => raw,
         Ok(None) | Err(sqlx::Error::ColumnNotFound(_)) => {
@@ -289,10 +297,17 @@ fn application_run_log_current_input_text(
             .ok_or_else(|| anyhow!("native current input original path is missing"))
     })?;
     match mode.as_str() {
-        "string" => value
-            .as_str()
-            .map(|text| Some(text.to_owned()))
-            .ok_or_else(|| anyhow!("native current input original is not text")),
+        "string" => {
+            let text = value
+                .as_str()
+                .ok_or_else(|| anyhow!("native current input original is not text"))?;
+            if chat && path.last().is_some_and(|key| key == "query") {
+                if let Some(group) = chat_task_query(&original, text) {
+                    return Ok(Some(group));
+                }
+            }
+            Ok(Some(text.to_owned()))
+        }
         "text_array" => {
             let parts = value
                 .as_array()
@@ -308,3 +323,58 @@ fn application_run_log_current_input_text(
         _ => Err(anyhow!("native current input original mode is invalid")),
     }
 }
+
+fn application_run_log_message_query(row: &sqlx::postgres::PgRow) -> Result<Option<String>> {
+    // Current-run (non-task) reads do not select Chat columns.
+    match row.try_get::<Option<bool>, _>("is_chat") {
+        Ok(Some(true)) => {}
+        Ok(_) | Err(sqlx::Error::ColumnNotFound(_)) => {
+            return application_run_log_current_input_text(row, "query")
+        }
+        Err(error) => return Err(error.into()),
+    }
+    let current = application_run_log_input_text(row, "query", true)?;
+    if let (Some(query), Some(raw)) = (
+        current.as_deref(),
+        row.try_get::<Option<&str>, _>("chat_input")?,
+    ) {
+        if let Some(group) = chat_task_query(&serde_json::from_str(raw)?, query) {
+            return Ok(Some(group));
+        }
+    }
+    Ok(current)
+}
+
+fn chat_task_query(input: &Value, query: &str) -> Option<String> {
+    // The mapped history and native prompt context can be copies, not two streams.
+    let source = [Some(input), input.get("node-start"), input.get("start")]
+        .into_iter()
+        .flatten()
+        .find(|v| v.get("query").and_then(Value::as_str) == Some(query))?;
+    let history = source
+        .get("history")
+        .or_else(|| input.pointer("/__native_model_prompt_context/messages"))?
+        .as_array()?;
+    let mut parts = vec![query];
+    // The translator mirrors only a rich final message. Preserve repeated plain inputs.
+    let last = history.last()?;
+    let embedded = last.get("content_blocks").is_some_and(Value::is_array)
+        && last.get("content")?.as_str()? == query;
+    for message in history
+        .iter()
+        .rev()
+        .take_while(|m| m.get("role").and_then(Value::as_str) == Some("user"))
+        .skip(usize::from(embedded))
+    {
+        parts.push(message.get("content")?.as_str()?);
+    }
+    if parts.len() == 1 {
+        return None;
+    }
+    parts.reverse();
+    Some(parts.join("\n"))
+}
+
+#[cfg(test)]
+#[path = "_tests/chat_task_query.rs"]
+mod chat_task_query_tests;

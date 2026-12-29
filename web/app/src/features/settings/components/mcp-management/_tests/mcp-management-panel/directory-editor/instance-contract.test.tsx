@@ -253,7 +253,7 @@ describe('McpManagementPanel', () => {
     const expectedConfiguration = (token: string) => ({
       mcpServers: {
         ops_mcp: {
-          url: `${window.location.origin}/api/mcp/ops_mcp`,
+          url: `${window.location.origin}/api/mcp/ops_mcp?origin=${encodeURIComponent(window.location.origin)}`,
           headers: { Authorization: `Bearer ${token}` }
         }
       }

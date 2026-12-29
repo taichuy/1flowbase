@@ -258,7 +258,23 @@ where
                 .await?;
         }
         if let Some(existing) = existing {
-            if anthropic_successor::is_new_user_turn(&context, &existing, command)? {
+            if command
+                .responses_continuation
+                .as_ref()
+                .is_some_and(|verified| {
+                    context.callback_task.status == domain::CallbackTaskStatus::Completed
+                        && matches!(
+                            context.flow_run.status,
+                            domain::FlowRunStatus::Succeeded
+                                | domain::FlowRunStatus::Failed
+                                | domain::FlowRunStatus::Incomplete
+                        )
+                        && existing.source == command.source.as_str()
+                        && existing.status == domain::FlowRunCallbackResumeAttemptStatus::Succeeded
+                        && verified.extends_with_user_input(&existing.response_payload)
+                })
+                || anthropic_successor::is_new_user_turn(&context, &existing, command)?
+            {
                 return Ok(PreparedPublishedCallbackResume::StartNewTurnFromHistory);
             }
             if self
@@ -283,7 +299,8 @@ where
                     initial_run: Box::new(initial_run),
                 });
             }
-            if command.anthropic_continuation.is_some()
+            if (command.anthropic_continuation.is_some()
+                || command.responses_continuation.is_some())
                 && matches!(
                     existing.status,
                     domain::FlowRunCallbackResumeAttemptStatus::Processing
@@ -314,6 +331,40 @@ where
                 );
             }
             ensure_existing_callback_resume_matches(&context.callback_task, &existing, command)?;
+            if command.responses_continuation.is_some()
+                && context.flow_run.status == domain::FlowRunStatus::Failed
+                && existing.status == domain::FlowRunCallbackResumeAttemptStatus::Succeeded
+            {
+                // One durable successor per consumed tool receipt across all client transports.
+                if let Some(successor) = self
+                    .repository
+                    .find_published_flow_run_by_idempotency_key(
+                        context.actor.application_id,
+                        Some(context.actor.api_key_id),
+                        &inference_recovery::recovery_key(context.callback_task.id),
+                    )
+                    .await?
+                {
+                    let mut replay = self.native_result_for_flow_run(&successor).await?;
+                    replay.metadata["native_inference_recovery_replay"] = json!(true);
+                    replay.metadata["response_round_id"] = json!(successor.id);
+                    // This run has its own stream and never reserves the original tool again.
+                    return Ok(PreparedPublishedCallbackResume::Attach {
+                        initial_run: Box::new(replay),
+                    });
+                }
+                if let Ok(grant) = inference_recovery::qualify(
+                    &context.flow_run,
+                    &context.callback_task,
+                    command,
+                    (OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000) as i64,
+                ) {
+                    return Ok(PreparedPublishedCallbackResume::RecoverInference {
+                        grant: Box::new(grant),
+                    });
+                }
+                // Without a trusted precommit receipt preserve the original terminal.
+            }
             if command.responses_continuation.is_none()
                 && command.source == PublishedCallbackResumeSource::OpenAiResponses
                 && (command.native_transport.is_some()

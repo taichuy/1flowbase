@@ -30,6 +30,7 @@ const BuiltinPasswordSignIn = lazy(() =>
 );
 
 import { useLoginEntrySelection } from '../hooks/use-login-entry-selection';
+import { SessionNotice } from './SessionNotice';
 import { SignInPanel } from '../components/hero/SignInPanel';
 import { HeroAnimation } from '../components/HeroAnimation';
 
@@ -58,7 +59,6 @@ interface SignInPageProps {
 
 export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
   const { data: metadata } = usePublicSystemMetadata();
-  const expired = useAuthStore((state) => state.expired);
   const navigate = navigatePublicRoute;
   const location = usePublicLocation();
   const { t } = useAuthTranslation();
@@ -219,6 +219,7 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
 
   return (
     <div className="auth-sign-in-page">
+      <SessionNotice />
       <HeroAnimation
         hide_login_tagline={metadata?.hide_login_tagline !== false}
         login_hero_title={metadata?.login_hero_title}
@@ -233,11 +234,6 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
           }
           filing_html={metadata?.filing_html}
         >
-          {expired && (
-            <output className="auth-sign-in-invite-banner">
-              {t('sign_in.expired')}
-            </output>
-          )}
           {urlInviteToken ? (
             <output
               className="auth-sign-in-invite-banner"

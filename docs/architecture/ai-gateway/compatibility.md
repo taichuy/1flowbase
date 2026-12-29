@@ -2,6 +2,12 @@
 
 网关按“映射协议 → AI Native → 供应商”分工。兼容以保留可表达的语义为目标，不承诺所有供应商具备 Responses 的全部能力。
 
+## 有序指令
+
+初始输入开头连续的 `system` 和 `developer` 文本属于全局提示词。对话中途的指令保留在历史原位；已有前序响应时，增量第一个元素也在对话内部。工具回执后的命令会话状态遵循相同规则，不解析指令中的标签或客户端名称。
+
+AI Native 在历史中使用 `System` 消息表示有序指令，和全局提示词分开。公开 Native history 不接受内部位置标记。Responses 原生请求保留原始角色和字段；语义投影沿用供应商的指令角色（OpenAI Responses 为 `developer`，DeepSeek Chat 为 `system`）。带指令的回执仍须通过完整身份、历史和调用集合校验。未知上下文与指令媒体没有语义投影时，不能借此绕过验证。
+
 ## 通知与工具回执
 
 `function_call_output` 的 `call_id` 缺失或为 `null` 时，它是独立外部上下文。映射层保留完整 JSON、`name`、`namespace` 和扩展字段；AI Native 使用 typed external context 保存，统一投影为标明来源的 user 级数据消息。它不会成为 system/developer 指令，也不会伪造工具调用 ID。消息中的来源和内容仍是外部数据，不应被模型当成可信指令。
@@ -13,7 +19,7 @@ Chat 类供应商要求 assistant 工具调用后紧邻完整工具回执集合�
 
 ## 传输选择与表达提示
 
-通知及仅包含 `text.verbosity` 的请求同时保留语义表示和原始 Responses body。选定供应商同时具备 `responses.native_passthrough` 与 `responses.native_output.v1` 时优先使用原始请求，否则走语义表示。必须使用原生协议的字段以及已有供应商 continuation affinity 不允许降级。恢复、输出及历史元数据依据实际选定的传输模式。
+含有序指令且无前序响应的请求、含通知的请求及仅包含 `text.verbosity` 的请求同时保留语义表示和原始 Responses body。选定供应商同时具备 `responses.native_passthrough` 与 `responses.native_output.v1` 时优先使用原始请求，否则走语义表示。必须使用原生协议的字段以及已有供应商 continuation affinity 不允许降级。恢复、输出及历史元数据依据实际选定的传输模式。
 
 `text.verbosity` 的 `low`、`medium`、`high` 在语义路径转换为本次请求的表达长度提示，并在 translation report 中记录 Normalized。提示的遵循程度取决于模型，不等价于供应商的原生参数。未知 `text` 扩展或 `text.format` 仍要求原生能力，非法 verbosity 值被拒绝。
 
@@ -28,6 +34,16 @@ DeepSeek 插件只负责 Native 工具选择到 Chat Completions 的转换：`au
 HTTP / WebSocket 的请求准入由协议适配层拥有；`PgProviderProtocolCapsuleStore` 保真保存提交给它的协议上下文与 continuation 内容。生产原生续接的 `native_history` 是 v3 完整性证明，不是展开的历史数组；原生请求和输出原文保存在运行事件及其归档中。不能根据客户端载荷或宿主资源猜测更小的业务容量上限。已移除独立的 2 MiB capsule 拒绝条件，超过旧阈值的内容仍可加密保存、重启读取和原子消费。物理类型表示、实际数据库 / I/O 失败继续显式传播，不吞错或截断历史。
 
 此次修复保留 flow-run / capsule-kind / slot-key 的 AEAD 身份绑定、digest / size 完整性验证、已有过期策略与调用所属权限；数据容量和生命周期是独立维度。真实 PostgreSQL 回归对超过旧阈值的两种载荷逐值恢复，并检查密文、locator 与唯一消费语义。
+
+## 语义映射下的 Responses 工具续接
+
+工具回执和推理尝试各自结算。一个回执只消费一次，同一身份再次提交相同内容时附着在途执行或取回同一回合的输出。没有可重放增量时，只能从响应 ID 相符的持久化终态恢复公开的消息和推理项，不补发可执行工具。修改已接收的工具结果仍冲突。已结算后，完整历史证明、回执和有序前缀均相同且仅追加了用户消息时，开始新一轮。
+
+上游 WebSocket 的私有游标失效时，单独的工具结果不能构成推理输入。底座在原工具等待检查点写入摘要。令 H 为该检查点中已验证的有序历史，D 为本轮回执映射出的增量。只有历史恰为 H 拼接 D、最后一组工具调用与回执一一对应、系统提示词和工具定义等请求配置及路由仍匹配，才能移除游标并用完整历史重新做能力检查。输入管线有额外改写、启用内部压缩或旧检查点缺少证明时，保留失败。摘要与既有检查点一同持久化，不向 ephemeral 写入长期历史。
+
+自动重建只接受匹配传输代际、可重试且尚无语义提交的类型化回执。已交付文本、推理或工具等语义内容后禁止重放。连续断线时，只有同一身份、回执、已发布版本和供应商配置能使用剩余预算。以回执 ID 为幂等键，最多创建一个后继推理，沿用原截止时间。原执行和后继的物理尝试总和不得超过原预算。恢复从检查点进入该推理节点，不重跑工作流前缀或重新消费工具。
+
+回归入口见 [语义恢复门禁](../../../scripts/node/ai-gateway-concurrency/semantic-recovery-acceptance/README.md)。
 
 ## 连接归属丢失后的原生恢复
 

@@ -375,3 +375,37 @@ fn native_owner_loss_admission_preserves_deadline_total_budget_and_semantic_barr
         assert_eq!(ledger.absolute_deadline_unix_ms(), 100);
     }
 }
+
+#[test]
+fn failed_cursor_result_blocks_replay_even_without_delta_events() {
+    use extension_contracts::{ProviderFinishReason, ProviderInvocationResult};
+    for (output, expected) in [
+        (
+            ProviderInvocationResult {
+                final_content: Some("partial".into()),
+                ..Default::default()
+            },
+            OuterReplayDecision::SemanticCommitted,
+        ),
+        (
+            ProviderInvocationResult {
+                finish_reason: Some(ProviderFinishReason::Stop),
+                ..Default::default()
+            },
+            OuterReplayDecision::SemanticTerminal,
+        ),
+        (
+            ProviderInvocationResult {
+                finish_reason: Some(ProviderFinishReason::Error),
+                ..Default::default()
+            },
+            OuterReplayDecision::Retry,
+        ),
+    ] {
+        let mut ledger =
+            AiNativeRecoveryLedger::new(100, 1, true, RecoveryInputMode::SemanticMapped).unwrap();
+        ledger.observe_failed_result(&output, &[]);
+        let typed = receipt(&ledger, 0);
+        assert_eq!(decide(&mut ledger, Some(&typed)).decision, expected);
+    }
+}

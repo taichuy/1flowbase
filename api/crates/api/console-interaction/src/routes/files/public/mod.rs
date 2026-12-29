@@ -14,6 +14,13 @@ use crate::{app_state::ApiState, error_response::ApiError};
 test_support_item! { pub(crate), []
 mod interface;
 }
+use super::{
+    ApiSuccess, HeaderMap, Json, Multipart, StatusCode, UploadFileMultipartBody,
+    UploadedFileResponse,
+};
+use control_plane::file_management::{
+    FileUploadKey, FileUploadService, FileUploadTarget, UploadFileCommand,
+};
 use interface::*;
 
 #[derive(Deserialize)]
@@ -24,19 +31,55 @@ pub struct TemporaryFileQuery {
 }
 
 pub fn route_assembly() -> crate::external_route_assembly::ExternalRouteAssembly<Arc<ApiState>> {
-    crate::external_route_assembly::ExternalRouteAssembly::new().route(
-        "/api/public/files/content",
-        crate::external_route_assembly::get(read_temporary_file),
-    )
+    crate::external_route_assembly::ExternalRouteAssembly::new()
+        .route(
+            "/api/public/files/content",
+            crate::external_route_assembly::get(read_temporary_file),
+        )
+        .route(
+            "/api/public/files/upload",
+            crate::external_route_assembly::post(upload_temporary_file),
+        )
 }
 
 struct TemporaryFileAdapter {
+    uploads: FileUploadService<storage_durable_postgres::MainDurableStore>,
+    grants: Arc<dyn control_plane::ports::EphemeralKvStore>,
     service: control_plane::file_management::FileAccessService<
         storage_durable_postgres::MainDurableStore,
     >,
 }
 
 impl TemporaryFilePort for TemporaryFileAdapter {
+    fn upload(
+        &self,
+        input: TemporaryUploadInput,
+    ) -> TemporaryFileFuture<'_, TemporaryUploadOutput> {
+        Box::pin(async move {
+            let TemporaryUploadInput(key, file) = input;
+            let (actor, table) = self
+                .uploads
+                .claim_upload(self.grants.as_ref(), key, file.file_table_id.as_deref())
+                .await
+                .map_err(super::map_runtime_error)?;
+            let uploaded = self
+                .uploads
+                .upload(UploadFileCommand {
+                    actor,
+                    target: FileUploadTarget::Table(table),
+                    original_filename: file.original_filename,
+                    content_type: file.content_type,
+                    bytes: file.bytes,
+                })
+                .await
+                .map_err(super::map_runtime_error)?;
+            Ok(TemporaryUploadOutput(UploadedFileResponse {
+                file_table_id: uploaded.file_table_id.to_string(),
+                storage_id: uploaded.storage_id.to_string(),
+                record: uploaded.record,
+            }))
+        })
+    }
     fn download(&self, input: TemporaryFileInput) -> TemporaryFileFuture<'_> {
         Box::pin(async move {
             self.service
@@ -55,6 +98,12 @@ pub fn compile_registry(
     interface_runtime::RegistryCompilationError,
 > {
     interface::compile_registry(Arc::new(TemporaryFileAdapter {
+        uploads: FileUploadService::new(
+            state.store.clone(),
+            state.file_storage_registry.clone(),
+            state.runtime_engine.clone(),
+        ),
+        grants: state.infrastructure.ephemeral_kv_store(),
         service: control_plane::file_management::FileAccessService::new(
             state.store.clone(),
             state.file_storage_registry.clone(),
@@ -71,6 +120,50 @@ pub async fn read_temporary_file(
 ) -> Result<Response, ApiError> {
     let key = control_plane::file_management::FileAccessKey::from_token(&query.token)
         .map_err(super::map_runtime_error)?;
+    let output: TemporaryFileOutput =
+        invoke(&state, BINDING_ID, TemporaryFileInput(key, query.preview)).await?;
+    super::content_response(output.0)
+}
+
+#[derive(Deserialize)]
+pub struct UploadQuery {
+    token: String,
+}
+
+#[utoipa::path(
+    post,
+    operation_id = "public.files.temporary.upload",
+    path = "/api/public/files/upload",
+    params(("token" = String, Query, description = "Single-use upload capability")),
+    request_body(content = inline(UploadFileMultipartBody), content_type = "multipart/form-data"),
+    responses((status = 201, body = UploadedFileResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
+)]
+pub async fn upload_temporary_file(
+    State(state): State<Arc<ApiState>>,
+    Query(query): Query<UploadQuery>,
+    multipart: Multipart,
+) -> Result<
+    (
+        StatusCode,
+        HeaderMap,
+        Json<ApiSuccess<UploadedFileResponse>>,
+    ),
+    ApiError,
+> {
+    let key = FileUploadKey::from_token(&query.token).map_err(super::map_runtime_error)?;
+    let file = super::parse_multipart(multipart).await?;
+    let output: TemporaryUploadOutput =
+        invoke(&state, UPLOAD_BINDING_ID, TemporaryUploadInput(key, file)).await?;
+    Ok(super::created_no_store(output.0))
+}
+async fn invoke<
+    I: interface_runtime::InterfaceContract,
+    O: interface_runtime::InterfaceContract,
+>(
+    state: &ApiState,
+    binding: &'static str,
+    input: I,
+) -> Result<O, ApiError> {
     let boot = state
         .extension_boot_snapshot
         .as_ref()
@@ -79,7 +172,7 @@ pub async fn read_temporary_file(
         .interface_registry()
         .ok_or_else(|| anyhow::anyhow!("interface registry unavailable"))?
         .snapshot();
-    let binding = interface_runtime::BindingId::new(BINDING_ID).expect("static binding");
+    let binding = interface_runtime::BindingId::new(binding).expect("static binding");
     let authenticated = boot
         .authenticate_invocation::<_, PublicPrincipal>(
             snapshot.clone(),
@@ -89,10 +182,7 @@ pub async fn read_temporary_file(
         )
         .await?;
     let outcome = InterfaceInvocationKernel::new(Arc::new(TemporaryFileAuthorization))
-        .invoke::<TemporaryFileInput, TemporaryFileOutput, TemporaryFileTargetError>(
-            snapshot,
-            authenticated.into_envelope(TemporaryFileInput(key, query.preview)),
-        )
+        .invoke::<I, O, TemporaryFileTargetError>(snapshot, authenticated.into_envelope(input))
         .await
         .map_err(|failure| match failure.into_error() {
             InterfaceInvocationError::TargetFailed(error) => error
@@ -102,5 +192,5 @@ pub async fn read_temporary_file(
             error => anyhow::anyhow!(error.to_string()).into(),
         })?;
     let _receipt = outcome.receipt().clone().projected();
-    super::content_response(outcome.into_value().0)
+    Ok(outcome.into_value())
 }

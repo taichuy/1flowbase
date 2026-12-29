@@ -195,6 +195,17 @@ async fn prepare_response(
         .as_ref()
         .and_then(|previous| previous.session_identity.as_deref())
         .map(str::to_owned);
+    let mapped_predecessor = previous_response.as_ref().and_then(|previous| {
+        if !matches!(
+            previous.status,
+            domain::FlowRunStatus::Succeeded | domain::FlowRunStatus::Incomplete
+        ) {
+            return None;
+        }
+        let context = &previous.translation;
+        context.answer.as_ref()?;
+        Some((previous.flow_run_id, context.history.clone()?))
+    });
     let previous_translation_context = previous_response.map(|previous| previous.translation);
     let mut inference_recovery = None;
     if endpoint == OpenAiResponsesEndpoint::Responses
@@ -331,10 +342,11 @@ async fn prepare_response(
             }
         }
     }
-    let translated = match translate_response_envelope_with_decision_and_previous(
+    let translated = match translate_recovery_envelope(
         responses_envelope,
         operation_decision,
         previous_translation_context,
+        inference_recovery.as_ref(),
     ) {
         Ok(translated) => translated,
         Err(error) => {
@@ -349,6 +361,39 @@ async fn prepare_response(
     };
     let translation_decision_count = translated.report.decisions.len();
     let mut request = translated.request;
+    let mut provider_transport_payload = request.metadata.take_provider_transport_payload();
+    // Native transport owns its continuation. Callback resumes have already
+    // returned; inference recovery uses frozen inputs, not a new transcript.
+    if provider_transport_payload.is_none()
+        && inference_recovery.is_none()
+        && endpoint == OpenAiResponsesEndpoint::Responses
+        && !is_local_summary
+    {
+        if let (Some((run_id, proof)), Some(response_id)) =
+            (mapped_predecessor, previous_response_id.as_deref())
+        {
+            let (messages, query) = state
+                .store
+                .load_mapped_responses_inputs(
+                    application_actor.workspace_id,
+                    application_actor.application_id,
+                    application_actor.api_key_id,
+                    application_actor.creator_user_id,
+                    run_id,
+                    response_id,
+                    &proof,
+                )
+                .await
+                .map_err(native::service_error)?
+                .ok_or_else(|| {
+                    openai_invalid_request(
+                        "previous_response_id",
+                        "previous_response_history_unavailable",
+                    )
+                })?;
+            prepend_mapped_inputs(&mut request.history, messages, query);
+        }
+    }
     if let Some(grant) = inference_recovery {
         request.metadata.set_inference_recovery(grant);
     }
@@ -382,7 +427,6 @@ async fn prepare_response(
             }
         }));
     let operation = *request.execution.execution_operation();
-    let mut provider_transport_payload = request.metadata.take_provider_transport_payload();
     if let Some(previous_flow_run_id) = previous_flow_run_id {
         if let Some(payload) = provider_transport_payload.take() {
             let round_id = previous_response_id
@@ -480,4 +524,23 @@ async fn prepare_response(
             provider_transport_payload,
         },
     )))
+}
+
+// The translator already prepends the previous answer to the new input.
+// A rich final user message occupies both history and query in NativeInputMapper.
+pub(super) fn prepend_mapped_inputs(
+    history: &mut Vec<Value>,
+    mut messages: Vec<Value>,
+    query: String,
+) {
+    let embedded = messages.last().is_some_and(|message| {
+        message["role"] == "user"
+            && message.get("content_blocks").is_some()
+            && message["content"].as_str() == Some(query.as_str())
+    });
+    if !query.is_empty() && !embedded {
+        messages.push(json!({"role":"user", "content":query}));
+    }
+    messages.append(history);
+    *history = messages;
 }

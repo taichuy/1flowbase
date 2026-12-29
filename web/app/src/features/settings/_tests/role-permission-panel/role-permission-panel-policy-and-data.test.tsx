@@ -1,3 +1,4 @@
+import { deferred } from './fixtures';
 import { describe, test, expect } from 'vitest';
 import {
   createMemoryHistory,
@@ -10,7 +11,6 @@ import { App } from 'antd';
 import type { ReactElement } from 'react';
 import { AppProviders } from '../../../../app/AppProviders';
 import type { RolePermissionTab } from '../../components/RolePermissionPanel';
-import { SettingsSectionBody } from '../../pages/settings-page/shell/SettingsSectionBody';
 import {
   permissionsApi,
   renderPanel,
@@ -33,16 +33,6 @@ import {
   waitFor,
   within
 } from '@testing-library/react';
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (reason: Error) => void;
-  const promise = new Promise<T>((fulfill, fail) => {
-    resolve = fulfill;
-    reject = fail;
-  });
-  return { promise, resolve, reject };
-}
 
 describe('RolePermissionPanel', () => {
   test('AC-004 renders a catalog group absent from stored policy as disabled and enables it as full', async () => {
@@ -345,7 +335,9 @@ describe('RolePermissionPanel', () => {
 
     const { container } = renderPanel();
     fireEvent.click(await screen.findByRole('tab', { name: '其他' }));
-    fireEvent.click(screen.getByRole('button', { name: '详细配置 受限范围' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: '详细配置 受限范围' })
+    );
     const drawer = await screen.findByRole('dialog');
 
     fireEvent.mouseDown(
@@ -374,6 +366,10 @@ describe('RolePermissionPanel', () => {
   ])(
     'reconciles the $initialTab history entry only after the catalog resolves',
     async ({ initialTab, selectedLabel, replace }) => {
+      // Load the shell's RoleDirectory only after the shared API mocks are registered.
+      const { SettingsSectionBody } = await import(
+        '../../pages/settings-page/shell/SettingsSectionBody'
+      );
       const catalog = deferred<ReturnType<typeof consolePolicyCatalog>>();
       permissionsApi.fetchSettingsConsolePolicyCatalog.mockReturnValue(
         catalog.promise
@@ -520,7 +516,7 @@ describe('RolePermissionPanel', () => {
     renderPanel();
     fireEvent.click(await screen.findByRole('tab', { name: '动态路由' }));
     const group = () => screen.getByRole('checkbox', { name: /工作台/ });
-    expect(group()).not.toBeChecked();
+    await waitFor(() => expect(group()).not.toBeChecked());
     rolesApi.fetchSettingsRoleFrontstageRoutes.mockClear();
 
     fireEvent.click(group());

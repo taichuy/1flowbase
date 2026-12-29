@@ -20,7 +20,9 @@ interface AuthState {
   me: ConsoleMe | null;
   availableRoles: ConsoleAvailableRole[];
   setAuthenticated: (payload: AuthSnapshot) => void;
-  setAnonymous: () => void;
+  setAnonymous: (notice?: 'signed_out') => void;
+  sessionNotice: 'expired' | 'signed_out' | null;
+  dismissSessionNotice: () => void;
   expired: {
     actorId: string;
     workspaceId?: string | null;
@@ -31,6 +33,7 @@ interface AuthState {
 }
 
 const initialState = {
+  sessionNotice: null,
   expired: null,
   sessionStatus: 'unknown' as const,
   csrfToken: null,
@@ -43,6 +46,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   ...initialState,
   setAuthenticated: ({ csrfToken, actor, me, availableRoles }) =>
     set({
+      sessionNotice: null,
       expired: null,
       sessionStatus: 'authenticated',
       csrfToken,
@@ -54,6 +58,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     set(({ actor }) => ({
       ...initialState,
       sessionStatus: 'anonymous',
+      sessionNotice: actor ? 'expired' : null,
       expired: actor
         ? {
             actorId: actor.id,
@@ -62,15 +67,13 @@ export const useAuthStore = create<AuthState>((set) => ({
           }
         : null
     })),
-  setAnonymous: () =>
+  setAnonymous: (notice) =>
     set({
-      expired: null,
+      ...initialState,
       sessionStatus: 'anonymous',
-      csrfToken: null,
-      actor: null,
-      me: null,
-      availableRoles: []
+      sessionNotice: notice ?? null
     }),
+  dismissSessionNotice: () => set({ sessionNotice: null }),
   setMe: (me) =>
     set((state) => ({
       me,

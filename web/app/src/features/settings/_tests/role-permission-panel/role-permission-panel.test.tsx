@@ -257,7 +257,7 @@ describe('RolePermissionPanel', () => {
     ]);
 
     expect(
-      screen.getByRole('columnheader', { name: '名称' })
+      await screen.findByRole('columnheader', { name: '名称' })
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('columnheader', { name: '开放权限' })
@@ -341,7 +341,7 @@ describe('RolePermissionPanel', () => {
       'aria-selected',
       'true'
     );
-    expect(screen.getByText('其他已注册操作')).toBeInTheDocument();
+    expect(await screen.findByText('其他已注册操作')).toBeInTheDocument();
   });
 
   test('AC-004 toggles group mode and saves simple/resource scopes from the detail drawer', async () => {

@@ -32,6 +32,7 @@ const SETTINGS_NAMESPACES: Record<string, readonly ApplicationNamespace[]> = {
     'settingsSystemTemplates',
     'settingsUiManagement'
   ],
+  'model-providers': ['settingsBilling'],
   billing: ['settingsBilling']
 };
 

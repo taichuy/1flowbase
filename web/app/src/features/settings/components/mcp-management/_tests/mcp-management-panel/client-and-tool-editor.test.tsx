@@ -64,7 +64,7 @@ describe('McpManagementPanel', () => {
       'fixed-height-modal__scroll-body',
       'mcp-management__client-configuration-scroll-body'
     );
-    const endpoint = `${window.location.origin}/api/mcp/ops_mcp`;
+    const endpoint = `${window.location.origin}/api/mcp/ops_mcp?origin=${encodeURIComponent(window.location.origin)}`;
 
     await domEvents.click(within(dialog).getByRole('tab', { name: 'Codex' }));
     const codexInstallPreview = await within(dialog).findByRole(
@@ -90,16 +90,21 @@ describe('McpManagementPanel', () => {
     expect(codexRemovePreview).toHaveTextContent("codex mcp remove 'ops_mcp'");
     expect(codexRemovePreview).not.toHaveTextContent('test-secret-key');
     expect(within(codexInstallPreview).getByRole('heading', { name: 'macOS / Linux Shell' })).toBeInTheDocument();
-    for (const language of ['bash', 'powershell']) {
-      const code = codexInstallPreview.querySelector(`pre code.language-${language}`);
-      expect(code?.textContent).toContain(endpoint);
-      expect(code).toHaveTextContent('test-secret-key');
+    function expectInstallEndpoint(preview: HTMLElement) {
+      for (const language of ['bash', 'powershell']) {
+        const code = preview.querySelector(`pre code.language-${language}`);
+        expect(code?.textContent).toContain(endpoint);
+        expect(code).toHaveTextContent('test-secret-key');
+      }
     }
+    expectInstallEndpoint(codexInstallPreview);
     const cmd = codexInstallPreview.querySelector('code.language-bat')?.textContent;
     const commandPattern = /^powershell -NoProfile -EncodedCommand ([\w+/=]+)\s*$/u;
     expect(cmd).toMatch(commandPattern);
     const encoded = cmd!.match(commandPattern)![1];
-    expect(Buffer.from(encoded!, 'base64').toString('utf16le')).toBe(
+    const decoded = Buffer.from(encoded!, 'base64').toString('utf16le');
+    expect(decoded).toContain(endpoint);
+    expect(decoded).toBe(
       codexInstallPreview.querySelector('code.language-powershell')?.textContent?.trim()
     );
 
@@ -109,21 +114,13 @@ describe('McpManagementPanel', () => {
     const claudeCodePanel = within(dialog).getByRole('tabpanel', {
       name: 'Claude Code'
     });
-    expect(
-      within(claudeCodePanel).getByRole('region', {
-        name: '安装 / 更新命令预览'
-      })
-    ).toHaveTextContent('claude mcp add --scope user');
-    expect(
-      within(claudeCodePanel).getByRole('region', {
-        name: '安装 / 更新命令预览'
-      })
-    ).toHaveTextContent('Authorization: Bearer test-secret-key');
-    expect(
-      within(claudeCodePanel).getByRole('region', {
-        name: '安装 / 更新命令预览'
-      })
-    ).not.toHaveTextContent('--env');
+    const claudeCodeInstall = within(claudeCodePanel).getByRole('region', {
+      name: '安装 / 更新命令预览'
+    });
+    expectInstallEndpoint(claudeCodeInstall);
+    expect(claudeCodeInstall).toHaveTextContent('claude mcp add --scope user');
+    expect(claudeCodeInstall).toHaveTextContent('Authorization: Bearer test-secret-key');
+    expect(claudeCodeInstall).not.toHaveTextContent('--env');
     const claudeRemovePreview = within(claudeCodePanel).getByRole('region', {
       name: '移除命令预览'
     });
@@ -138,21 +135,13 @@ describe('McpManagementPanel', () => {
     const openCodePanel = within(dialog).getByRole('tabpanel', {
       name: 'OpenCode'
     });
-    expect(
-      within(openCodePanel).getByRole('region', {
-        name: '安装 / 更新命令预览'
-      })
-    ).toHaveTextContent('opencode mcp add');
-    expect(
-      within(openCodePanel).getByRole('region', {
-        name: '安装 / 更新命令预览'
-      })
-    ).toHaveTextContent('Authorization=Bearer test-secret-key');
-    expect(
-      within(openCodePanel).getByRole('region', {
-        name: '安装 / 更新命令预览'
-      })
-    ).not.toHaveTextContent('FLOWBASE_MCP_API_KEY');
+    const openCodeInstall = within(openCodePanel).getByRole('region', {
+      name: '安装 / 更新命令预览'
+    });
+    expectInstallEndpoint(openCodeInstall);
+    expect(openCodeInstall).toHaveTextContent('opencode mcp add');
+    expect(openCodeInstall).toHaveTextContent('Authorization=Bearer test-secret-key');
+    expect(openCodeInstall).not.toHaveTextContent('FLOWBASE_MCP_API_KEY');
     expect(openCodePanel).not.toHaveTextContent('opencode mcp remove');
     expect(
       within(openCodePanel).getByText(

@@ -22,6 +22,7 @@ use super::{
     published_plan::load_published_plan,
     published_publication::load_active_publication,
 };
+mod client_session_log;
 mod conversation_history;
 mod native_results;
 mod repository_contracts;
@@ -374,6 +375,10 @@ where
                 context,
                 &envelope.headers,
             );
+        }
+
+        if application_run_log_context.is_none() && recovery.is_none() {
+            application_run_log_context = client_session_log::capture(&client_request, protocol);
         }
 
         let request = self

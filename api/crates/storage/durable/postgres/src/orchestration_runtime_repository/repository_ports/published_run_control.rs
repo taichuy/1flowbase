@@ -1,6 +1,8 @@
 use super::*;
 #[path = "responses_context.rs"]
 mod responses_context;
+#[path = "responses_mapped_inputs.rs"]
+mod responses_mapped_inputs;
 #[path = "responses_raw_answer.rs"]
 mod responses_raw_answer;
 
@@ -486,5 +488,51 @@ impl ApplicationPublishedRunControlRepository for PgControlPlaneStore {
             usage_totals: self.read_flow_run_usage_totals(flow_run_id).await?,
             latest_pending_callback,
         }))
+    }
+}
+
+impl PgControlPlaneStore {
+    /// Only for an already translated semantic follow-up. Recheck the exact
+    /// public output proof; neither callback nor provider aliases own this read.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn load_mapped_responses_inputs(
+        &self,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        api_key_id: Uuid,
+        actor_user_id: Uuid,
+        flow_run_id: Uuid,
+        response_id: &str,
+        proof: &domain::orchestration::ResponsesHistoryProof,
+    ) -> Result<Option<(Vec<Value>, String)>> {
+        // Use the publication version that produced the input. Resolve only the
+        // two selected Merkle subtrees when possible, never both history copies.
+        let row = sqlx::query(include_str!("mapped_responses_inputs.sql"))
+            .bind(workspace_id)
+            .bind(application_id)
+            .bind(api_key_id)
+            .bind(actor_user_id)
+            .bind(flow_run_id)
+            .bind(response_id)
+            .bind(sqlx::types::Json(proof))
+            .fetch_optional(self.pool())
+            .await?;
+        let Some(row) = row else { return Ok(None) };
+        if let Some(original) = row.try_get::<Option<&str>, _>("original")? {
+            let Some(target) = row.try_get::<Option<&str>, _>("target")? else {
+                return Ok(None);
+            };
+            return responses_mapped_inputs::decode(original.as_bytes(), target);
+        }
+        let Some(sqlx::types::Json(query)) =
+            row.try_get::<Option<sqlx::types::Json<String>>, _>("query")?
+        else {
+            return Ok(None);
+        };
+        let messages = row
+            .try_get::<Option<sqlx::types::Json<Vec<Value>>>, _>("messages")?
+            .map(|v| v.0)
+            .unwrap_or_default();
+        Ok(Some((messages, query)))
     }
 }

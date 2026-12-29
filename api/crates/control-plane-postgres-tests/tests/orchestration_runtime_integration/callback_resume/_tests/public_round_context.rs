@@ -208,11 +208,42 @@ async fn semantic_cursor_producer_persists_discoverable_tool_round() {
         .history
         .clone()
         .expect("full producer persisted compact proof");
+    let mapped = |key, user, proof| {
+        store.load_mapped_responses_inputs(
+            seeded.workspace_id,
+            seeded.application_id,
+            key,
+            user,
+            first_run.id,
+            &first_id,
+            proof,
+        )
+    };
+    assert_eq!(
+        mapped(key, seeded.actor_user_id, &original_proof)
+            .await
+            .unwrap(),
+        Some((vec![], "first".to_owned()))
+    );
+    assert!(mapped(Uuid::nil(), seeded.actor_user_id, &original_proof)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(mapped(key, Uuid::nil(), &original_proof)
+        .await
+        .unwrap()
+        .is_none());
+    let mut stale = original_proof.clone();
+    stale.item_count += 1;
+    assert!(mapped(key, seeded.actor_user_id, &stale)
+        .await
+        .unwrap()
+        .is_none());
     let second = translate_response_request_with_context_and_previous(
         json!({"model":"1flowbase","previous_response_id":first_id,"input":[{"role":"user","content":"use child"}],"tools":tools}),
         OpenAiResponsesRequestContext::responses(),
         Some(OpenAiPreviousResponseContext {
-            history: context.history, provider_continuation: None, response_id: first_id,
+            history: context.history, provider_continuation: None, response_id: first_id.clone(),
             external_user: context.external_user, external_conversation_id: context.external_conversation_id,
             answer: context.answer,
         }),
@@ -320,6 +351,77 @@ async fn semantic_cursor_producer_persists_discoverable_tool_round() {
         .unwrap()
         .iter()
         .all(|input| input.native_transport.is_none()));
+
+    // Exercise both storage representations after the producer chain has finished.
+    let query = "  查询\0\\u0000\n";
+    let messages = vec![
+        json!({"role":"user","content":"x".repeat(256 * 1024)}),
+        json!({"role":"assistant","content":[{"text":"\0\\u0000🦀"}]}),
+    ];
+    let original = json!({
+        "node-start":{"query":query, "history":messages},
+        "__native_model_prompt_context":{"messages":messages},
+        "sys": {"responses_input_history":original_proof},
+    });
+    sqlx::query("update flow_runs set input_payload=$2, raw_json_payloads=jsonb_set(coalesce(raw_json_payloads,'{}'::jsonb),'{input_payload}',to_jsonb($3::text)) where id=$1")
+        .bind(first_run.id)
+        .bind(json!({"node-start":{"query":"lossy"},"sys":{"responses_input_history":original_proof}}))
+        .bind(original.to_string()).execute(store.pool()).await.unwrap();
+    assert_eq!(
+        mapped(key, seeded.actor_user_id, &original_proof)
+            .await
+            .unwrap(),
+        Some((messages.clone(), query.to_owned()))
+    );
+    assert!(mapped(key, seeded.actor_user_id, &stale)
+        .await
+        .unwrap()
+        .is_none());
+
+    // Exercise the real object-page encoder, including shared large subtrees.
+    let mut tx = store.pool().begin().await.unwrap();
+    let scope = sqlx::query_scalar::<_, Uuid>("select scope_id from flow_runs where id=$1")
+        .bind(first_run.id)
+        .fetch_one(&mut *tx)
+        .await
+        .unwrap();
+    let packet = PgControlPlaneStore::merkle_json_parameter_in_tx(
+        &mut tx,
+        scope,
+        seeded.application_id,
+        first_run.id,
+        &original,
+        &["sys"],
+    )
+    .await
+    .unwrap();
+    sqlx::query("update flow_runs set input_payload=$2, raw_json_payloads=jsonb_set(raw_json_payloads,'{input_payload}',$3) where id=$1")
+        .bind(first_run.id).bind(&packet[0]).bind(&packet[1]).execute(&mut *tx).await.unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(
+        mapped(key, seeded.actor_user_id, &original_proof)
+            .await
+            .unwrap(),
+        Some((messages, query.to_owned()))
+    );
+    sqlx::query("update flow_runs set raw_json_payloads=jsonb_set(raw_json_payloads,'{input_payload,scope_id}',to_jsonb($2::uuid)) where id=$1")
+        .bind(first_run.id).bind(Uuid::nil()).execute(store.pool()).await.unwrap();
+    assert!(mapped(key, seeded.actor_user_id, &original_proof)
+        .await
+        .unwrap()
+        .is_none());
+
+    let projected = vec![json!({"role":"user","content":"literal \\u0000"})];
+    sqlx::query("update flow_runs set input_payload=$2, raw_json_payloads=raw_json_payloads - 'input_payload' where id=$1")
+        .bind(first_run.id)
+        .bind(json!({"node-start":{"query":"projected"},"sys":{"responses_input_history":original_proof},"__native_model_prompt_context":{"messages":projected}}))
+        .execute(store.pool()).await.unwrap();
+    assert_eq!(
+        mapped(key, seeded.actor_user_id, &original_proof)
+            .await
+            .unwrap(),
+        Some((projected, "projected".to_owned()))
+    );
 }
 
 #[tokio::test]

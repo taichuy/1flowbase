@@ -75,13 +75,7 @@ export function Button({
         onClick?.(event);
       }}
     >
-      {loading ? (
-        <span className="auth-password-button-icon auth-password-loading">
-          <Glyph name="loading" />
-        </span>
-      ) : icon ? (
-        <span className="auth-password-button-icon">{icon}</span>
-      ) : null}
+      {loading ? <Glyph name="loading" /> : icon}
       {children ? <span>{children}</span> : null}
     </button>
   );
@@ -97,14 +91,8 @@ export function Alert({
 }) {
   return (
     <div className="auth-password-alert" role="alert">
-      {showIcon ? (
-        <span className="auth-password-alert-icon">
-          <Glyph name="error" />
-        </span>
-      ) : null}
-      <div className="auth-password-alert-section">
-        <div className="auth-password-alert-title">{message}</div>
-      </div>
+      {showIcon && <Glyph name="error" />}
+      <div>{message}</div>
     </div>
   );
 }

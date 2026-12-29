@@ -24,3 +24,5 @@ pub mod runtime_profile_client;
 pub mod runtime_registry_sync;
 
 pub mod workspace_policy_runtime;
+
+pub mod request_observation;

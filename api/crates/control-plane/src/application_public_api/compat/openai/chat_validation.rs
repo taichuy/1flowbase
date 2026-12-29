@@ -685,24 +685,31 @@ pub(super) fn responses_input_requires_native_passthrough(input: &Value) -> bool
     })
 }
 
+fn complete_delivery_metadata(item: &Map<String, Value>, allow_status: bool) -> bool {
+    item.get("id")
+        .is_none_or(|id| id.as_str().is_some_and(|id| !id.trim().is_empty()))
+        && item
+            .get("status")
+            .is_none_or(|status| allow_status && status.as_str() == Some("completed"))
+}
+
 // Complete inline text owns its replay content. Delivery metadata does not imply a
 // persisted-item lookup; share this boundary with semantic message validation.
-pub(super) fn responses_complete_inline_assistant_message(item: &Map<String, Value>) -> bool {
+pub(super) fn responses_complete_inline_message(item: &Map<String, Value>) -> bool {
+    let assistant = match item.get("role").and_then(Value::as_str) {
+        Some("assistant") => true,
+        Some("user" | "developer" | "system") => false,
+        _ => return false,
+    };
     item.get("type")
         .is_none_or(|kind| kind.as_str() == Some("message"))
-        && item.get("role").and_then(Value::as_str) == Some("assistant")
         && item.keys().all(|field| {
             matches!(
                 field.as_str(),
                 "type" | "role" | "content" | "id" | "status"
             )
         })
-        && item
-            .get("id")
-            .is_none_or(|id| id.as_str().is_some_and(|id| !id.trim().is_empty()))
-        && item
-            .get("status")
-            .is_none_or(|status| status.as_str() == Some("completed"))
+        && complete_delivery_metadata(item, assistant)
         && item.get("content").is_some_and(|content| match content {
             Value::String(_) => true,
             Value::Array(parts) => {
@@ -712,7 +719,8 @@ pub(super) fn responses_complete_inline_assistant_message(item: &Map<String, Val
                             return false;
                         };
                         let kind = part.get("type").and_then(Value::as_str);
-                        matches!(kind, Some("text" | "input_text" | "output_text"))
+                        (matches!(kind, Some("text" | "input_text"))
+                            || (assistant && kind == Some("output_text")))
                             && part.get("text").is_some_and(Value::is_string)
                             && part.iter().all(|(field, value)| {
                                 matches!(field.as_str(), "type" | "text")
@@ -729,6 +737,38 @@ pub(super) fn responses_empty_output_text_metadata(field: &str, value: &Value) -
     matches!(field, "annotations" | "logprobs") && value.as_array().is_some_and(Vec::is_empty)
 }
 
+// The gateway emits plaintext reasoning items with a delivery ID. An ID alone
+// is not a reference when every reasoning part is present and unencrypted.
+pub(super) fn inline_reasoning_parts(item: &Map<String, Value>) -> Option<&[Value]> {
+    if item.get("type")?.as_str()? != "reasoning"
+        || item.keys().any(|key| {
+            !matches!(
+                key.as_str(),
+                "type" | "id" | "content" | "summary" | "encrypted_content"
+            )
+        })
+        || item
+            .get("id")
+            .is_some_and(|id| id.as_str().is_none_or(|s| s.trim().is_empty()))
+        || item
+            .get("encrypted_content")
+            .is_some_and(|value| !value.is_null())
+        || item
+            .get("summary")
+            .is_some_and(|value| !value.as_array().is_some_and(Vec::is_empty))
+    {
+        return None;
+    }
+    let parts = item.get("content")?.as_array()?;
+    (!parts.is_empty()
+        && parts.iter().all(|part| {
+            part.as_object().is_some_and(|object| object.len() == 2)
+                && part["type"] == "reasoning_text"
+                && part["text"].is_string()
+        }))
+    .then_some(parts.as_slice())
+}
+
 pub(super) fn responses_input_item_requires_native_passthrough(item: &Value) -> bool {
     if super::is_standalone_function_output(item) {
         // Standalone notifications have a canonical external-context owner.
@@ -739,7 +779,7 @@ pub(super) fn responses_input_item_requires_native_passthrough(item: &Value) -> 
     };
     match item.get("type").and_then(Value::as_str) {
         None | Some("message") => {
-            let complete_inline_message = responses_complete_inline_assistant_message(item);
+            let complete_inline_message = responses_complete_inline_message(item);
             item.keys().any(|field| {
                 !matches!(field.as_str(), "type" | "role" | "content")
                     && !(complete_inline_message && matches!(field.as_str(), "id" | "status"))
@@ -757,26 +797,35 @@ pub(super) fn responses_input_item_requires_native_passthrough(item: &Value) -> 
                     .and_then(Value::as_str)
                     .is_some_and(|value| !value.trim().is_empty())
             }) && item.get("arguments").is_some_and(Value::is_string)
-                && item
-                    .get("id")
-                    .is_none_or(|id| id.as_str().is_some_and(|id| !id.trim().is_empty()))
-                && item
-                    .get("status")
-                    .is_none_or(|status| status.as_str() == Some("completed"));
+                && complete_delivery_metadata(item, true);
             item.keys().any(|field| {
                 !matches!(field.as_str(), "type" | "call_id" | "name" | "arguments")
                     && !(complete_inline_call && matches!(field.as_str(), "id" | "status"))
             })
         }
-        Some("function_call_output") => item
-            .keys()
-            .any(|field| !matches!(field.as_str(), "type" | "call_id" | "output")),
-        Some("reasoning") => item.keys().any(|field| {
-            !matches!(
-                field.as_str(),
-                "type" | "summary" | "content" | "encrypted_content"
-            )
-        }),
+        Some("function_call_output") => {
+            // Codex includes the output item's delivery ID on compact replay.
+            // Only a complete text result can be paired by call_id alone.
+            let inline = item
+                .get("call_id")
+                .and_then(Value::as_str)
+                .is_some_and(|id| !id.trim().is_empty())
+                && item.get("output").is_some_and(Value::is_string)
+                && complete_delivery_metadata(item, true);
+            item.keys().any(|field| {
+                !matches!(field.as_str(), "type" | "call_id" | "output")
+                    && !(inline && matches!(field.as_str(), "id" | "status"))
+            })
+        }
+        Some("reasoning") => {
+            inline_reasoning_parts(item).is_none()
+                && item.keys().any(|field| {
+                    !matches!(
+                        field.as_str(),
+                        "type" | "summary" | "content" | "encrypted_content"
+                    )
+                })
+        }
         Some("compaction_trigger") => item.keys().any(|field| field != "type"),
         Some(_) => true,
     }

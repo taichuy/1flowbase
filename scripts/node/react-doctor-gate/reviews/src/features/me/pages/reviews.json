@@ -4,10 +4,10 @@
     {
       "file": "web/app/src/features/me/pages/MePage.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "c228c70d622c051e15ba164472f0b044148a0af48b8847b684886f6128d30326",
+      "sourceSha256": "0ae6be24452fe6ce5c45e6e07cb4ec87bf8ded2c29e55069dda9d43a6c637791",
       "reason": "Successful password rotation delegates to endSession: remove the me query family, clear the auth owner and navigate to sign-in, rather than refetching the ended session. Profile success separately writes the returned record to query cache and auth state. The changed witness uses the policy fingerprint and seeds profile-edit authority from the operation projection; it still verifies edit persistence, read-only denial, and sign-in navigation after password change.",
       "evidenceSet": 0,
-      "targets": ["7c1c4512b51a99238f70da1e0f2ebb43042dfbe176c8452125a0203a2d71a358"]
+      "targets": ["f0a6548c9469fa9b1639023e0d086ea751ff09eb9229177af357a88b9c06a9ee"]
     }
   ],
   "evidenceSets": [
@@ -19,8 +19,8 @@
       },
       {
         "file": "web/app/src/state/auth-store.ts",
-        "sha256": "3c2739978670b89e08fae8397d2c5e4bab31cb510ef0a616a4add7eedb02008a",
-        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","bf10d545e32872c842fc1912443fd2c48e547979142c8ddccd721f1bd14d2e98","ca95db7fbcbc5959412fa9f4d37c384701066623735ee50fa03db1ee587d6208"]
+        "sha256": "a8450f07be081cd54c31caf3012b2f6437abe4a1988de94fe1fc1b7073c2eff6",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","9faa9e13ee3f3905c627de89412bb6d857ea826dfdc39a2324cb442c955663c5","c3bce7c81f9eb3b6326cdba23954a8e57b00804039005d04c552f5ab456ea155"]
       },
       {
         "file": "web/app/src/features/me/api/me.ts",

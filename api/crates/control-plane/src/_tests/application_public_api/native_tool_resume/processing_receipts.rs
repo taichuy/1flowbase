@@ -437,6 +437,36 @@ async fn semantic_owned_round_verifies_full_delta_and_rejects_crossed_or_modifie
         grant.payload()["responses_continuation"]["ordered_messages"][2]["content"],
         "after"
     );
+    for role in ["developer", "system"] {
+        let instruction = json!({"type":"message","role":role,"content":[
+            {"type":"input_text","text":"<command_sessions>running 52416</command_sessions>"}
+        ]});
+        let mut changed = delta.clone();
+        changed["input"] = json!([suffix[1], instruction]);
+        let recovered = correlate_semantic_responses_callback(
+            &repository,
+            &actor,
+            &OpenAiResponsesEnvelope::capture(changed).unwrap(),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        let continuation = &recovered.payload()["responses_continuation"];
+        assert_eq!(continuation["ordered_input"][1], instruction);
+        assert_eq!(
+            continuation["ordered_messages"][0]["tool_call_id"],
+            "call_semantic"
+        );
+        assert_eq!(continuation["ordered_messages"][1]["role"], "system");
+        assert_eq!(
+            continuation["ordered_messages"][1]["__ordered_instruction"],
+            true
+        );
+        assert_eq!(
+            continuation["ordered_messages"][1]["content"],
+            instruction["content"][0]["text"]
+        );
+    }
     let mut compact_delta = delta.clone();
     compact_delta["input"]
         .as_array_mut()
@@ -529,6 +559,29 @@ async fn semantic_owned_round_verifies_full_delta_and_rejects_crossed_or_modifie
     .unwrap()
     .unwrap();
     assert_eq!(grant.payload(), full_grant.payload());
+    // Only complete history can distinguish an appended user turn from
+    // conflicting edits to an already consumed receipt.
+    let mut accepted = grant.payload().clone();
+    accepted["responses_continuation"]["ordered_input"]
+        .as_array_mut()
+        .unwrap()
+        .pop();
+    accepted["responses_continuation"]["ordered_messages"]
+        .as_array_mut()
+        .unwrap()
+        .pop();
+    assert!(full_grant.extends_with_user_input(&accepted));
+    assert!(!grant.extends_with_user_input(&accepted));
+    assert!(!full_grant.extends_with_user_input(grant.payload()));
+    let mut changed = accepted.clone();
+    changed["tool_results"][0]["content"] = json!("different");
+    assert!(!full_grant.extends_with_user_input(&changed));
+    let mut reordered = accepted;
+    reordered["responses_continuation"]["ordered_input"]
+        .as_array_mut()
+        .unwrap()
+        .reverse();
+    assert!(!full_grant.extends_with_user_input(&reordered));
     let mut compact_full = full.clone();
     compact_full["input"]
         .as_array_mut()
@@ -611,8 +664,7 @@ async fn semantic_owned_round_verifies_full_delta_and_rejects_crossed_or_modifie
         json!({"role":7,"content":"context"}),
         json!({"role":"user","content":[{"type":"input_text","text":"context","unknown_extension":true}]}),
         json!({"role":"user","content":[{"type":"input_image","image_url":{"url":"https://example.test/image.png","unknown_extension":true}}]}),
-        json!({"role":"system","content":"new policy"}),
-        json!({"role":"developer","content":"new policy"}),
+        json!({"role":"developer","content":[{"type":"input_image","image_url":"https://example.test/a.png"}]}),
         json!({"type":"reasoning","summary":[]}),
     ] {
         let mut changed = delta.clone();

@@ -98,8 +98,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/pages/SignInPage.tsx",
-          "sha256": "ad6eee986f71775438f37174600bc123f879cf93dc122ef97c5027c34700ed24",
-          "witnesses": ["180d1aa029fa23dcbdb15071fe28d1321ed8db9a276b08a116828ce9fb6095e8"]
+          "sha256": "6e00618e000311448b3745678450ef0b86ca345e7a934f96c999935f1f1cd3a9",
+          "witnesses": ["79390b775745b21ac74ee7bd180d488621169f50b6bd270f6a9ce143ba99d8d9"]
         },
         {
           "file": "web/app/src/features/auth/lib/public-system-metadata.ts",
@@ -232,7 +232,7 @@
     {
       "file": "web/app/src/features/auth/components/default-password/primitives.tsx",
       "rule": "react-doctor/no-array-index-key",
-      "sourceSha256": "0816060f76855f79a7ddd9f9205c8296228691f63626107a81c6db8c30ba244a",
+      "sourceSha256": "714d65ca11cde91c8f657b346348e5cc75600a07fa7a8add07e4457337bb5b1f",
       "reason": "These wrappers reproduce the official sign-in template’s fixed ordered Space slots, not user-reorderable records. A keyed fragment change would not replicate the expected wrapper metrics, and the aliases are not exposed to arbitrary login blocks.",
       "evidenceSet": 1,
       "targets": ["5e36587a37265554151a3175a120bf416c725f9e29545854dd04f677f5b1fce8"]
@@ -240,7 +240,7 @@
     {
       "file": "web/app/src/features/auth/components/default-password/primitives.tsx",
       "rule": "react-doctor/no-array-index-as-key",
-      "sourceSha256": "0816060f76855f79a7ddd9f9205c8296228691f63626107a81c6db8c30ba244a",
+      "sourceSha256": "714d65ca11cde91c8f657b346348e5cc75600a07fa7a8add07e4457337bb5b1f",
       "reason": "These wrappers reproduce the official sign-in template’s fixed ordered Space slots, not user-reorderable records. A keyed fragment change would not replicate the expected wrapper metrics, and the aliases are not exposed to arbitrary login blocks.",
       "evidenceSet": 1,
       "targets": ["5e36587a37265554151a3175a120bf416c725f9e29545854dd04f677f5b1fce8"]
@@ -248,7 +248,7 @@
     {
       "file": "web/app/src/features/auth/components/default-password/primitives.tsx",
       "rule": "react-doctor/button-has-type",
-      "sourceSha256": "0816060f76855f79a7ddd9f9205c8296228691f63626107a81c6db8c30ba244a",
+      "sourceSha256": "714d65ca11cde91c8f657b346348e5cc75600a07fa7a8add07e4457337bb5b1f",
       "reason": "The flagged native button receives type={htmlType}, where the destructuring default is button. The official credential form separately opts into submit; the native-control and selector witnesses distinguish form submission from selection.",
       "evidence": [
         {
@@ -257,7 +257,7 @@
           "witnesses": ["0ae68d1df194e32633aef8a074d9910a04df2e4a4eef1ffa3063e95559c2ec7e","1fba45268754c87a7edaf5d4e4e3105a423f03175786c665efc5be7865b8e1eb","4fc2c1f6df757c2d03ad8f93ee96335f9fbfd881dfb948009286892d66ec74fa","5dffa28067342b9dbb8943bf2b8b4ec6f8660d7299a086168492d1feb6d4e9b5","8d0d385ce7027698f083cb43bce179f44abb49ee3913d16b224ddd366f23db5c","95a0e6556f8e4a4f8c3a0495d3b4367b5cf55a44d8bab8264ba92fbfe816f27e","a28b539cc31a286e8706e61a4a0e7b9fb21342491a37cde084fdd34ffe3a52b3","a4be805f927320de3ee95d63d9d0b3e41c7db32cbfba1bf4aeb85447b6040074","b0adaac0ee0005794ad2e6fa00910e6efb9a05408b14f410f827b9614269af5b","c5bf177fb267346eabab747ba92df54420455f9b5120502846cce80a3b6ce18f","e789853d54137fcb9ef6edd016024e5440bd78ee7dd5364dac2e99215bdd7960","f6033f9867b1d6ad614c098fbb31aeb66224be9db5ec4da510681fe38a0d7531"]
         }
       ],
-      "targets": ["52b11fa2d396947cf7aadd16d334f312a27874f68e62988e4b8bbdc2bd67e7e1"]
+      "targets": ["13b95117d074aaab15b6f55e9fe690f17627c673ad5fe09e07c10c08e682646a"]
     },
     {
       "file": "web/app/src/features/auth/components/BuiltinPasswordSignIn.tsx",

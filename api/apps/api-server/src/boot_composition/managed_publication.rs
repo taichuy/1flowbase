@@ -312,7 +312,7 @@ impl ManagedGenerationPublisher {
             stream_generation: crate::managed_services::stream_ticket::generation(&state)
                 .map_err(|error| error.0)?,
             permission_catalog,
-            router: crate::configured_http_router(router, &self.config),
+            router: crate::configured_http_router(router, &self.config, &state),
         })
     }
 

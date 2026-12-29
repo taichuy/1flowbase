@@ -637,6 +637,7 @@ pub(super) fn provider_context_from_prompt_messages(
 
         if role == ProviderMessageRole::System
             && message.get("__communication_session") != Some(&Value::Bool(true))
+            && message.get("__ordered_instruction") != Some(&Value::Bool(true))
         {
             let blocks = system_prompt_blocks_from_value(message.get("content"), index)?;
             if blocks.is_empty() {
