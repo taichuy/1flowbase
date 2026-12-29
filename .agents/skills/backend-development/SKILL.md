@@ -19,6 +19,10 @@ description: 实现或审查 1flowbase api/ 的协议适配六域、统一调用
 
 ## Core Invariants
 
+**底座能力准入双条件律**：$x \in E_{\text{invariant}} \lor k(x) \ge 2 \lor x \in \partial\mathcal{P}$。仅接纳平台安全/一致性不变量（走通用生命周期钩子），或至少两个独立插件实用且净降复杂度的能力、仅底座可达的协议边界；其余留在插件。
+
+**开源生态平权**：官方与第三方启用包的设置页同权，签名仅透明展示；`bundled_allowlist` 同验相对路径、拒绝符号链接、SHA-256 完整性与 Root 显式批准。
+
 1. **三态独立与装配同源**：`api-server` 合并冻结 Registry 快照；实际 HTTP mount 与 Catalog 同源。调用终态（Kernel）、业务事务（`control-plane`/PG）与协议交付（Adapter）严格独立，断连不自动等于取消业务。
 2. **原生栈优先与依赖禁令**：优先使用 Rust 标准库/既有 workspace 能力与 PostgreSQL 原生特性；**未经用户明确授权，禁止引入新的第三方依赖**。外部 HTTP 必须走 Host-owned Network Egress，禁业务模块裸建 `reqwest::Client`。
 3. **热冷存储与零猜测容量上限**：`storage/ephemeral` 仅存短期高频（TTL 约 `5m`）、小型可重建启动/运行热数据；持久化上下文留存 PostgreSQL 按主键/索引按需读取。不对客户端载荷或表体积预设猜测性业务容量硬上限，也不在规则或代码中写死机器资源数值。
