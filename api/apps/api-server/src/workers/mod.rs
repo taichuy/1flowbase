@@ -1,3 +1,5 @@
+pub(crate) mod companion;
+mod companion_install;
 pub mod application_deletion;
 pub mod application_log_deletion;
 pub mod billing;

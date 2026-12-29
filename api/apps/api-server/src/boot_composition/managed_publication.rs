@@ -334,6 +334,9 @@ impl ManagedGenerationPublisher {
         };
         // Release the old router outside the publication lock; active requests own their clones.
         drop(previous);
+        if let Some(lease) = self.current_generation() {
+            crate::workers::companion::after_publication(&lease.state);
+        }
     }
 }
 

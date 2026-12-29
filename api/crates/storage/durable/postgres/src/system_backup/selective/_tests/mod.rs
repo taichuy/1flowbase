@@ -66,6 +66,7 @@ fn selective_inventory_covers_new_configuration_and_execution_owners() {
         ("plugin_record_permission_policies", "roles", false),
         ("plugin_record_permission_grants", "roles", false),
         ("plugin_record_permission_scope_revisions", "roles", true),
+        ("plugin_workflow_bindings", "applications", false),
         ("workflow_run_identity_snapshots", "applications", true),
     ] {
         assert_eq!(

@@ -1,3 +1,5 @@
+mod companion;
+
 use anyhow::Result;
 use async_trait::async_trait;
 use control_plane_contracts::{
@@ -150,6 +152,16 @@ impl WorkflowScheduleTriggerRepository for PgControlPlaneStore {
             from workflow_schedule_triggers
             join applications on applications.lifecycle_state = 'active' and applications.id = workflow_schedule_triggers.application_id
             where workflow_schedule_triggers.enabled
+              and not exists (
+                  select from plugin_workflow_bindings b
+                  where b.application_id = applications.id and (
+                      not exists (select from active_plugin_workflows a where a.application_id = b.application_id)
+                      or exists (
+                          select from flow_runs r where r.application_id = b.application_id
+                            and r.run_mode = 'workflow_schedule_run' and r.status in ('queued', 'running')
+                      )
+                  )
+              )
             order by workflow_schedule_triggers.application_id
             "#,
         )

@@ -225,6 +225,7 @@ async fn run_workflow_schedule_dispatch_loop(source: WeakSource) {
                 continue;
             }
         };
+        super::companion::reconcile(state).await;
         let task_queue = state.infrastructure.registered_task_queue();
         let service = WorkflowScheduleTriggerService::new(state.store.clone())
             .with_published_plan_cache(state.infrastructure.published_plan_cache());
