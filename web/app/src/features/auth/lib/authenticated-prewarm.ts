@@ -1,12 +1,9 @@
 import { useEffect, type RefObject } from 'react';
-import authenticatedRuntimeUrl from 'virtual:1flowbase-authenticated-preload';
 import {
   resolveRuntimeConcurrencyProfile,
   type RuntimeConcurrencyProfile
 } from '../../../shared/utils/runtime-concurrency-profile';
 import { canPrefetchPublicAuth } from './public-auth-loading';
-
-import { createLowPriorityPreload, hasModulePreload } from './preload-link';
 
 let prewarmEpoch = 0;
 const pendingDeltaLinks = new Set<HTMLLinkElement>();
@@ -37,8 +34,10 @@ export function useAuthenticatedPrewarm(
     let idle: number | undefined;
     let started = false;
     const epoch = prewarmEpoch;
-    const isActive = () => !cancelled && target.isConnected;
+    const isActive = () =>
+      !cancelled && target.isConnected && prewarmEpoch === epoch;
     const form = () => target.querySelector('form');
+    const canStart = () => isActive() && form() && canPrefetchPublicAuth();
     const onSubmit = () =>
       pauseAuthenticatedPrewarm({
         removePendingLinks: profile.removePendingPrewarmOnSubmit
@@ -54,35 +53,15 @@ export function useAuthenticatedPrewarm(
       performance.mark?.('anonymous:form-committed');
       idle = window.requestIdleCallback(() => {
         idle = undefined;
-        if (!isActive() || !form() || !canPrefetchPublicAuth()) return;
+        if (!canStart()) return;
         started = true;
-        const link = createLowPriorityPreload(authenticatedRuntimeUrl);
-        if (hasModulePreload(link.href)) return;
-        link.addEventListener(
-          'load',
-          () => {
-            performance.mark?.('anonymous:authenticated-prewarm-end');
-            void import('./prewarm-queue')
-              .then(({ streamTransitionDeltaPreloads }) => {
-                const active = () => isActive() && prewarmEpoch === epoch;
-                if (active())
-                  streamTransitionDeltaPreloads(
-                    active,
-                    pendingDeltaLinks,
-                    profile
-                  );
-              })
-              .catch(() => undefined);
-          },
-          { once: true }
-        );
-        link.addEventListener(
-          'error',
-          () => performance.mark?.('anonymous:authenticated-prewarm-failed'),
-          { once: true }
-        );
-        performance.mark?.('anonymous:authenticated-prewarm-start');
-        document.head.append(link);
+        // Submission or an entry change can retire the form during the import.
+        void import('./prewarm-queue')
+          .then(({ preloadAuthenticatedRuntime }) => {
+            if (canStart())
+              preloadAuthenticatedRuntime(isActive, pendingDeltaLinks, profile);
+          })
+          .catch(() => undefined);
       });
     };
     const observer = new MutationObserver(observe);
