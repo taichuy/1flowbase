@@ -1,6 +1,9 @@
-use anyhow::{Context, Result};
+use anyhow::Result;
 use control_plane::{
-    application::{ApplicationService, CreateApplicationCommand},
+    application::{
+        ApplicationArchiveApplication, ApplicationArchiveEntry, ApplicationArchiveService,
+        ImportApplicationArchiveCommand,
+    },
     application_public_api::{
         mapping::ApplicationApiMappingConfig,
         publications::{ApplicationPublicationService, PublishApplicationCommand},
@@ -8,10 +11,10 @@ use control_plane::{
             ReplaceWorkflowScheduleTriggerCommand, WorkflowScheduleTriggerService,
         },
     },
-    flow::{FlowService, SaveFlowDraftCommand},
     ports::AuthRepository,
 };
-use domain::{ApplicationType, FlowChangeKind, WorkflowTriggerType};
+use domain::{ApplicationType, WorkflowTriggerType};
+use plugin_framework::ManagedApplicationContribution;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -20,7 +23,7 @@ use crate::app_state::ApiState;
 pub(super) async fn provision(
     state: &ApiState,
     actor_user_id: Uuid,
-    app: &plugin_framework::ManagedApplicationContribution,
+    app: &ManagedApplicationContribution,
     store: &storage_durable_postgres::MainDurableStore,
 ) -> Result<Uuid> {
     // Do not discover or impersonate a more privileged user on behalf of an installer.
@@ -30,35 +33,15 @@ pub(super) async fn provision(
         "companion requires a root workspace installer"
     );
     let store = store.for_actor(actor);
-    let application_id = ApplicationService::new(store.clone())
-        .create_application(CreateApplicationCommand {
-            actor_user_id,
-            application_type: ApplicationType::Workflow,
-            workflow_trigger_type: Some(WorkflowTriggerType::Schedule),
-            // Write the configuration once through replace_trigger's cron validation.
-            workflow_trigger_config: None,
-            name: app.name.clone(),
-            description: app.description.clone(),
-            icon: None,
-            icon_type: None,
-            icon_background: None,
-        })
-        .await?
-        .id;
-
-    let flows = FlowService::new(store.clone());
-    let editor = flows
-        .get_or_create_editor_state(actor_user_id, application_id)
+    let imported = ApplicationArchiveService::new(store.clone())
+        .import_archive(archive_command(actor_user_id, app))
         .await?;
-    flows
-        .save_draft(SaveFlowDraftCommand {
-            actor_user_id,
-            application_id,
-            document: bind_flow(&app.flow_document, editor.flow.id)?,
-            change_kind: FlowChangeKind::Logical,
-            summary: format!("Install managed workflow {}", app.code),
-        })
-        .await?;
+    // Unlike editable archive imports, signed companions cannot publish placeholders.
+    anyhow::ensure!(
+        imported.preview.unresolved_nodes.is_empty(),
+        "unresolved companion workflow nodes"
+    );
+    let application_id = imported.application.id;
     let (publish, schedule) =
         activation_commands(actor_user_id, application_id, &app.cron, &app.input_payload);
     ApplicationPublicationService::new(store.clone())
@@ -70,14 +53,37 @@ pub(super) async fn provision(
     Ok(application_id)
 }
 
-fn bind_flow(source: &Value, flow_id: Uuid) -> Result<Value> {
-    let mut document = source.clone();
-    let meta = document
-        .get_mut("meta")
-        .and_then(Value::as_object_mut)
-        .context("companion workflow requires a meta object")?;
-    meta.insert("flowId".into(), Value::String(flow_id.to_string()));
-    Ok(document)
+fn archive_command(
+    actor_user_id: Uuid,
+    app: &ManagedApplicationContribution,
+) -> ImportApplicationArchiveCommand {
+    ImportApplicationArchiveCommand {
+        actor_user_id,
+        name: None,
+        description: None,
+        // Companion ownership is frozen by register_companion, not a template release.
+        source_extension_installation_id: None,
+        resources: Default::default(),
+        entry: ApplicationArchiveEntry {
+            template_id: String::new(),
+            release_version: 0,
+            exported_from_system_version: String::new(),
+            exported_at: String::new(),
+            application: ApplicationArchiveApplication {
+                application_type: ApplicationType::Workflow.as_str().into(),
+                workflow_trigger_type: Some(WorkflowTriggerType::Schedule.as_str().into()),
+                name: app.name.clone(),
+                description: app.description.clone(),
+                icon: None,
+                icon_type: None,
+                icon_background: None,
+            },
+            flow_document: app.flow_document.clone(),
+            dependencies: Vec::new(),
+            // Write once via replace_trigger so cron validation is not bypassed.
+            workflow_trigger_config: None,
+        },
+    }
 }
 
 fn activation_commands(
