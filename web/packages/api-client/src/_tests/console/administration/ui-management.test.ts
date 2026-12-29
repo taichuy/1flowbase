@@ -13,6 +13,7 @@ import {
   searchConsoleUiCatalog,
   fetchConsoleUiTemplates,
   fetchConsolePluginSettingsPage,
+  grantConsolePluginSettingsOrigin,
   fetchConsolePluginSettingsModuleAsset,
   type ConsolePluginSettingsPage,
   type ConsoleUiManagedTemplate,
@@ -44,6 +45,27 @@ describe('console UI management client', () => {
     });
   });
 
+  test('grants only the settings origin contract for the projected installation and scope', async () => {
+    await expect(
+      grantConsolePluginSettingsOrigin(
+        { installation_id: 'id', resource_scope: 'workspace' },
+        'acme.preferences',
+        'csrf'
+      )
+    ).resolves.toMatchObject({
+      path: '/api/console/settings/extension-center/installed/id/contribution-authorizations',
+      method: 'POST',
+      csrfToken: 'csrf',
+      body: {
+        contribution_id: 'acme.preferences',
+        permission: 'settings.same_origin',
+        resource_scope: { kind: 'workspace' },
+        permission_contract_id: 'plugin-settings',
+        permission_contract_version: '1'
+      }
+    });
+  });
+
   test('AC-009 reads an authorized registered page using the original route_id', async () => {
     await expect(
       fetchConsolePluginSettingsPage(
@@ -59,6 +81,7 @@ describe('console UI management client', () => {
 
   test('AC-009/012 preserves published page and managed ownership field names', async () => {
     const page: ConsolePluginSettingsPage = {
+      render_mode: 'native_trusted',
       route_id: 'acme.settings',
       feature_id: 'acme.preferences',
       template_id: 'template-1',

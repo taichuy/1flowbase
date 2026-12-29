@@ -51,7 +51,7 @@ fn catalog_download_projects_json_while_retained_asset_is_non_json() {
 #[test]
 fn plugin_settings_permissions_are_http_only() {
     use super::super::super::ui_management::{
-        PluginSettingsPageDocument, PluginSettingsPageResponse,
+        PluginSettingsPageDocument, PluginSettingsPageResponse, PluginSettingsRenderMode,
     };
     use interface_runtime::InterfaceContract;
     use serde_json::json;
@@ -75,9 +75,17 @@ fn plugin_settings_permissions_are_http_only() {
         overwrite_on_plugin_upgrade: true,
         code_modules: vec![],
     };
-    let response = PluginSettingsPageResponse::for_actor(document, &actor);
+    let response = PluginSettingsPageResponse::for_actor(
+        document,
+        PluginSettingsRenderMode::Restricted,
+        None,
+        &actor,
+    );
     let wire = serde_json::to_value(&response).unwrap();
     assert_eq!(wire["route_id"], "settings.plugin");
+    assert_eq!(wire["render_mode"], "restricted");
+    assert_eq!(wire["source"], "");
+    assert!(wire.get("origin_grant").is_none());
     assert_eq!(
         wire["permissions"],
         json!(["settings.read", "settings.write"])
@@ -107,4 +115,23 @@ fn plugin_settings_permissions_are_http_only() {
         assert!(!projection.contains("access_scope"));
         assert!(!projection.contains("policy-fingerprint"));
     }
+}
+
+#[test]
+fn only_host_verification_or_explicit_origin_authority_enables_native_settings() {
+    use super::super::super::ui_management::PluginSettingsRenderMode as Mode;
+    use domain::ExtensionSignatureStatus::*;
+    for signature in [Missing, UnknownKey, Invalid, Verified] {
+        let expected = if signature == Verified {
+            Mode::NativeTrusted
+        } else {
+            Mode::Restricted
+        };
+        assert_eq!(Mode::from_authority(signature, false), expected);
+        assert_eq!(Mode::from_authority(signature, true), Mode::NativeTrusted);
+    }
+    assert_eq!(
+        serde_json::to_value(Mode::NativeTrusted).unwrap(),
+        "native_trusted"
+    );
 }

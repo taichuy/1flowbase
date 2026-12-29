@@ -814,6 +814,72 @@ mod service_activation_tests {
     }
 
     #[tokio::test]
+    async fn settings_same_origin_requires_separate_exact_root_grant() {
+        let (mut repository, manifest, root) = repository();
+        let feature = "managed_fixture.settings";
+        repository.installation.metadata_json["managed_service"]["feature"] =
+            json!({"feature_id":feature});
+        let id = repository.installation.id;
+        let service = PluginContributionAuthorityService::new(
+            repository,
+            HostContributionGrantPolicy::root_composition(),
+        );
+        service
+            .prepare_activation_authority(&root, id, &manifest)
+            .await
+            .unwrap();
+        let approved = |snapshot: &PluginContributionAuthoritySnapshot| {
+            settings_origin_approved(snapshot, id, domain::SYSTEM_SCOPE_ID, feature)
+        };
+        assert!(!approved(&service.query(&root, id).await.unwrap()));
+        let request = GrantContributionPermission {
+            contribution_id: feature.into(),
+            permission: SETTINGS_ORIGIN_PERMISSION.into(),
+            resource_scope: ContributionResourceScope::System,
+            permission_contract_id: SETTINGS_ORIGIN_CONTRACT.into(),
+            permission_contract_version: "1".into(),
+        };
+        let mut member = root.clone();
+        member.is_root = false;
+        assert!(service.grant(&member, id, request.clone()).await.is_err());
+        let mut wrong = request.clone();
+        wrong.contribution_id = "other".into();
+        assert!(service.grant(&root, id, wrong).await.is_err());
+        let granted = service.grant(&root, id, request).await.unwrap();
+        assert!(approved(&granted));
+        assert!(!settings_origin_approved(
+            &granted,
+            Uuid::now_v7(),
+            domain::SYSTEM_SCOPE_ID,
+            feature
+        ));
+        assert!(!settings_origin_approved(
+            &granted,
+            id,
+            root.current_workspace_id,
+            feature
+        ));
+        assert!(!settings_origin_approved(
+            &granted,
+            id,
+            domain::SYSTEM_SCOPE_ID,
+            "other"
+        ));
+        let revoked = service
+            .revoke(
+                &root,
+                id,
+                RevokeContributionPermission {
+                    authorization_id: granted.authorizations.last().unwrap().id,
+                    expected_revision: granted.revision,
+                },
+            )
+            .await
+            .unwrap();
+        assert!(!approved(&revoked));
+    }
+
+    #[tokio::test]
     async fn explicit_root_enable_grants_once_nonroot_reuses_but_cannot_resurrect_revoke() {
         let (repository, manifest, root) = repository();
         let id = repository.installation.id;
