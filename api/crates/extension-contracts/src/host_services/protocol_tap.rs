@@ -44,6 +44,66 @@ impl ProtocolTapSubscription {
         Ok(())
     }
 }
+/// Only subscription management travels from worker to host. The operation
+/// discriminator is carried alongside the input fields on the callback wire.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "operation", deny_unknown_fields)]
+pub enum ProtocolTapRequest {
+    #[serde(rename = "telemetry.set_subscription")]
+    SetSubscription {
+        // Missing is invalid; only an explicit JSON null may unsubscribe.
+        #[serde(deserialize_with = "Deserialize::deserialize")]
+        subscription: Option<ProtocolTapSubscription>,
+    },
+    #[serde(rename = "telemetry.get_subscription")]
+    GetSubscription {},
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProtocolTapResponse {
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    pub subscription: Option<ProtocolTapSubscription>,
+    pub targets: Vec<String>,
+}
+
+/// Input to the host-initiated managed operation TELEMETRY_INGEST_BATCH.
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProtocolTapIngestBatch {
+    pub spans: Vec<serde_json::Value>,
+    pub dropped_total: u64,
+}
+
+/// Host-only identity and declared permission ceiling, not live authority.
+#[derive(Clone, Debug)]
+pub struct ProtocolTapBinding {
+    pub subject: crate::ManagedContributionSubject,
+    pub publisher_namespace: String,
+    pub plugin_code: String,
+    pub plugin_version: String,
+    pub can_capture_payload: bool,
+    pub deadline_unix_ms: i64,
+}
+
+pub type ProtocolTapFuture<'a> = std::pin::Pin<
+    Box<
+        dyn std::future::Future<Output = Result<ProtocolTapResponse, crate::HostServiceError>>
+            + Send
+            + 'a,
+    >,
+>;
+
+/// Implementations must check the live subject grants and deadline on each
+/// request, including reads and unsubscribe, before accessing host state.
+pub trait ProtocolTapPort: Send + Sync {
+    fn execute<'a>(
+        &'a self,
+        binding: &'a ProtocolTapBinding,
+        request: &'a ProtocolTapRequest,
+    ) -> ProtocolTapFuture<'a>;
+}
+
 #[cfg(test)]
 #[path = "_tests/protocol_tap.rs"]
 mod tests;

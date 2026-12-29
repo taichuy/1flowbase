@@ -53,7 +53,7 @@ pub use extension_contracts::{
     MULTIPLEX_CALL_EVENT_BUDGET_BYTES, MULTIPLEX_OUTPUT_BUDGET_BYTES, STDIO_JSON_MULTIPLEX_V1,
 };
 pub use extension_contracts::{
-    NotificationActivityState, NotificationAttachmentDownloadOutcome,
+    AuthChallenge, NotificationActivityState, NotificationAttachmentDownloadOutcome,
     NotificationAttachmentReference, NotificationAuthorizationAction,
     NotificationAuthorizationActionKind, NotificationAuthorizationDescriptor,
     NotificationAuthorizationOperation, NotificationAuthorizationStatus,
@@ -148,6 +148,15 @@ pub use extension_contracts::{
 pub use plugin_execution_gate::{
     PluginExecutionGateClient, PluginExecutionGateClientError, PluginExecutionGatePermit,
 };
+
+#[path = "host_services/protocol_tap.rs"]
+mod protocol_tap;
+pub use extension_contracts::protocol_tap::{
+    ProtocolTapIngestBatch, ProtocolTapRequest, ProtocolTapResponse, ProtocolTapSubscription,
+    TapMode, TapProtocol, PROTOCOL_TAP_PAYLOAD, PROTOCOL_TAP_READ, PROTOCOL_TAP_V1,
+    TELEMETRY_GET_SUBSCRIPTION, TELEMETRY_INGEST_BATCH, TELEMETRY_SET_SUBSCRIPTION,
+};
+pub use protocol_tap::{ProtocolTapClient, ProtocolTapClientError};
 
 #[path = "host_services/workspace_governance.rs"]
 mod workspace_governance;

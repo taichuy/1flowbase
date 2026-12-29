@@ -135,6 +135,7 @@ impl CapabilityRuntimePort for RuntimeExtensionHost {
                 crate::managed_worker::ManagedHostServices {
                     plugin_data: Arc::clone(&self.plugin_data),
                     plugin_credentials: self.plugin_credentials.clone(),
+                    protocol_tap: self.protocol_tap.clone(),
                     workspace_governance: self.workspace_governance.clone(),
                     privacy_masking: self.privacy_masking.clone(),
                     execution_gate: self

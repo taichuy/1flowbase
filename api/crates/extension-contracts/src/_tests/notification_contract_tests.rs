@@ -366,6 +366,14 @@ fn notification_authorization_pending_qr_and_declared_patch_are_checked() {
     },"managed_secret_patch":{"qr_credential":"host-only"}});
     let valid: NotificationRuntimeResult = serde_json::from_value(response.clone()).unwrap();
     valid.validate_for(&input, &descriptor).unwrap();
+    let canonical = serde_json::to_value(&valid).unwrap();
+    assert_eq!(
+        canonical["authorization"]["user_action"]["uri"],
+        "https://example.com/qr"
+    );
+    assert!(canonical["authorization"]["user_action"]
+        .get("qr_code_url")
+        .is_none());
     // Public DTO has no way to carry a managed credential or raw provider error.
     assert!(
         serde_json::from_value::<crate::NotificationAuthorizationView>(
@@ -535,3 +543,56 @@ fn subscription_failures_keep_account_authorized_and_round_trip_fixed_codes() {
 
 #[path = "notification/log_tests.rs"]
 mod log_tests;
+
+#[test]
+fn display_challenges_are_closed_and_require_secure_destinations() {
+    use crate::NotificationAuthorizationView;
+    let pending = |mut action: serde_json::Value| {
+        action["poll_interval_seconds"] = json!(2);
+        serde_json::from_value::<NotificationAuthorizationView>(
+            json!({"status":"pending","user_action":action}),
+        )
+    };
+    for action in [
+        json!({"kind":"qr_code","uri":"https://example.com/q"}),
+        json!({"kind":"external_link","url":"https://example.com/link"}),
+        json!({"kind":"user_code","code":"AB-CD","verification_uri":"https://example.com/device"}),
+    ] {
+        let view = pending(action.clone()).unwrap();
+        view.validate().unwrap();
+        assert_eq!(
+            serde_json::to_value(view).unwrap()["user_action"]["kind"],
+            action["kind"]
+        );
+    }
+    for action in [
+        json!({"kind":"external_link","url":"javascript:alert(1)"}),
+        json!({"kind":"external_link","url":"https://user@example.com"}),
+        json!({"kind":"external_link","url":"https://example.com","code":"secret"}),
+        json!({"kind":"user_code","code":"  ","verification_uri":"https://example.com"}),
+        json!({"kind":"other","uri":"https://example.com"}),
+    ] {
+        assert!(!pending(action).is_ok_and(|view| view.validate().is_ok()));
+    }
+}
+
+#[test]
+fn begin_challenge_must_match_the_selected_action_and_display_cache_must_be_declared() {
+    let mut descriptor = authorizable_descriptor();
+    let input = serde_json::from_value(
+        json!({"operation":{"type":"authorize","operation":{"type":"begin","action":"qr"}}}),
+    )
+    .unwrap();
+    let result: crate::NotificationRuntimeResult = serde_json::from_value(json!({"type":"authorization","authorization":{"status":"pending","user_action":{"kind":"external_link","url":"https://example.org","poll_interval_seconds":1}},"managed_secret_patch":{}})).unwrap();
+    assert!(result.validate_for(&input, &descriptor).is_err());
+    descriptor.authorization.as_mut().unwrap().actions[0].kind =
+        crate::NotificationAuthorizationActionKind::ExternalLink;
+    result.validate_for(&input, &descriptor).unwrap();
+    descriptor
+        .authorization
+        .as_mut()
+        .unwrap()
+        .display_challenge
+        .insert("missing".into(), "missing".into());
+    assert!(descriptor.validate().is_err());
+}

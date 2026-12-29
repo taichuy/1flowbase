@@ -61,6 +61,7 @@ pub(super) fn context(port: Arc<Credentials>) -> ProviderHostCallContext {
         file_import: None,
         plugin_credentials: Some((binding, port)),
         execution_gate: None,
+        protocol_tap: None,
         workspace_governance: None,
         privacy_masking: None,
         plugin_ephemeral: None,

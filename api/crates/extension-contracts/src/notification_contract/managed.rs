@@ -17,6 +17,9 @@ use super::{
 pub struct NotificationAuthorizationDescriptor {
     pub actions: Vec<NotificationAuthorizationAction>,
     pub managed_secret_keys: Vec<String>,
+    /// Displayable secret -> managed key holding the exact public challenge value.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub display_challenge: BTreeMap<String, String>,
     /// Encrypted account identities, not credentials. Only exact values in validated
     /// send-receipt recipient/conversation fields may be projected by Host.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -38,6 +41,8 @@ pub struct NotificationAuthorizationAction {
 #[serde(rename_all = "snake_case")]
 pub enum NotificationAuthorizationActionKind {
     QrCode,
+    ExternalLink,
+    UserCode,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -140,14 +145,41 @@ pub struct NotificationAuthorizationView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+// The flattened tagged enum rejects every unknown remaining field.
 pub struct NotificationAuthorizationUserAction {
-    pub kind: NotificationAuthorizationActionKind,
-    /// Displayable QR URL only. Internal polling credentials belong in managed_secret_patch.
-    pub qr_code_url: String,
+    #[serde(flatten)]
+    pub challenge: AuthChallenge,
     pub poll_interval_seconds: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum AuthChallenge {
+    QrCode {
+        // @field-contract-compat source=uri alias=qr_code_url remove_by=2027-06-30
+        #[serde(alias = "qr_code_url")]
+        uri: String,
+    },
+    ExternalLink {
+        url: String,
+    },
+    UserCode {
+        code: String,
+        verification_uri: String,
+    },
+}
+
+impl AuthChallenge {
+    pub fn kind(&self) -> NotificationAuthorizationActionKind {
+        use NotificationAuthorizationActionKind as Kind;
+        match self {
+            Self::QrCode { .. } => Kind::QrCode,
+            Self::ExternalLink { .. } => Kind::ExternalLink,
+            Self::UserCode { .. } => Kind::UserCode,
+        }
+    }
 }
 
 /// Host-injected secrets are separate from user config and never client supplied.
@@ -382,6 +414,15 @@ impl NotificationAuthorizationDescriptor {
         {
             return Err(invalid("authorization requires unique managed secret keys"));
         }
+        if self.display_challenge.iter().any(|(key, cached)| {
+            !keys.contains(key)
+                || self.display_challenge.get(cached) != Some(cached)
+                || self.managed_identity_keys.contains(key)
+        }) {
+            return Err(invalid(
+                "display challenges require declared managed display values",
+            ));
+        }
         let mut identities = BTreeSet::new();
         if self
             .managed_identity_keys
@@ -425,8 +466,21 @@ impl NotificationAuthorizationView {
             return Err(invalid("only pending authorization requires a user action"));
         }
         if let Some(action) = &self.user_action {
-            let url = url::Url::parse(&action.qr_code_url)
-                .map_err(|_| invalid("QR action requires a displayable URL"))?;
+            let target = match &action.challenge {
+                AuthChallenge::QrCode { uri } => uri,
+                AuthChallenge::ExternalLink { url } => url,
+                AuthChallenge::UserCode {
+                    code,
+                    verification_uri,
+                } => {
+                    if code.trim().is_empty() || code.chars().any(char::is_control) {
+                        return Err(invalid("user code must be displayable"));
+                    }
+                    verification_uri
+                }
+            };
+            let url = url::Url::parse(target)
+                .map_err(|_| invalid("authorization requires a displayable URL"))?;
             if url.scheme() != "https"
                 || url.host_str().is_none()
                 || !url.username().is_empty()
@@ -434,7 +488,7 @@ impl NotificationAuthorizationView {
                 || action.poll_interval_seconds == 0
             {
                 return Err(invalid(
-                    "QR action requires a displayable URL and positive polling interval",
+                    "authorization requires a displayable URL and positive polling interval",
                 ));
             }
         }
@@ -570,6 +624,26 @@ impl NotificationRuntimeResult {
         descriptor: &NotificationTypeDescriptor,
     ) -> ContractResult {
         input.validate(descriptor)?;
+        let validate_view = |view: &NotificationAuthorizationView| -> ContractResult {
+            view.validate()?;
+            if let Some(action) = &view.user_action {
+                let selected = match &input.operation {
+                    NotificationOperation::Authorize {
+                        operation: NotificationAuthorizationOperation::Begin { action },
+                    } => Some(action),
+                    _ => None,
+                };
+                if !descriptor.authorization.as_ref().is_some_and(|auth| {
+                    auth.actions.iter().any(|candidate| {
+                        candidate.kind == action.challenge.kind()
+                            && selected.is_none_or(|code| code == &candidate.code)
+                    })
+                }) {
+                    return Err(invalid("undeclared authorization challenge"));
+                }
+            }
+            Ok(())
+        };
         let validate_patch = |patch: &BTreeMap<String, Value>| -> ContractResult {
             if descriptor.receive.is_some() && patch.contains_key("cursor") {
                 return Err(invalid(
@@ -605,7 +679,7 @@ impl NotificationRuntimeResult {
                     batch.validate(*max_messages)?;
                 }
                 if let Some(view) = authorization {
-                    view.validate()?;
+                    validate_view(view)?;
                 }
                 validate_patch(managed_secret_patch)
             }
@@ -622,7 +696,7 @@ impl NotificationRuntimeResult {
                 },
                 NotificationOperation::Authorize { .. },
             ) => {
-                authorization.validate()?;
+                validate_view(authorization)?;
                 validate_patch(managed_secret_patch)
             }
             (
@@ -652,7 +726,7 @@ impl NotificationRuntimeResult {
                     _ => {}
                 }
                 if let Some(view) = authorization {
-                    view.validate()?;
+                    validate_view(view)?;
                     let expected = match outcome {
                         NotificationSendOutcome::Succeeded { .. } => {
                             Some(NotificationAuthorizationStatus::Authorized)

@@ -153,7 +153,7 @@ Capability `result` contains `NotificationRuntimeResult`, rather than the legacy
 provider output. An authorization response example:
 
 ```json
-{"ok":true,"result":{"type":"authorization","authorization":{"status":"pending","user_action":{"kind":"qr_code","qr_code_url":"https://example.com/qr","poll_interval_seconds":2,"expires_at":"2026-10-15T01:00:00Z"}},"managed_secret_patch":{"qr_credential":"HOST_ONLY"}}}
+{"ok":true,"result":{"type":"authorization","authorization":{"status":"pending","user_action":{"kind":"qr_code","uri":"https://example.com/qr","poll_interval_seconds":2,"expires_at":"2026-10-15T01:00:00Z"}},"managed_secret_patch":{"qr_credential":"HOST_ONLY"}}}
 ```
 
 `NotificationAuthorizationView` is the canonical public DTO: `status` is
@@ -208,10 +208,13 @@ context token, cursor and recipient binding in separate managed-secret storage.
 Bind pending attempts to a persisted revision/challenge; discard a delayed poll
 response after cancel/re-begin instead of overwriting newer state. Do provider
 I/O outside a database transaction lock. Cancel removes the pending challenge.
-Cache a displayable QR URL as `qr_code_url` and its encoded challenge as
-`qr_credential`. The Host allows those two values only in the exact cached
-`user_action.qr_code_url`; reflection into another output field is rejected.
-This exception never permits bot tokens or other managed secrets in a QR URL.
+Pending `user_action` has a positive `poll_interval_seconds`, optional `expires_at`,
+and exactly one challenge: `qr_code` (`uri`), `external_link` (`url`), or
+`user_code` (`code`, `verification_uri`). Destinations require HTTPS without userinfo.
+When a managed value is intentionally visible, declare `authorization.display_challenge`:
+map each displayable managed key to the managed key caching its exact public value,
+including a self-mapping for the cache. For example `{"nonce":"link","link":"link"}`
+allows the nonce only inside the cached link. Never declare private tokens.
 Never log raw config/input/result envelopes, QR credentials, tokens or provider errors.
 The optional descriptor `log` selects public business input fields into title/content and
 input/result fields into extra information. The Host checks credentials before storage,

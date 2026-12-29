@@ -37,3 +37,42 @@ mod invocation;
 mod operations;
 mod runtime_output;
 mod transport_recovery;
+
+#[test]
+fn model_intent_has_one_owner_and_transport_is_explicit() {
+    use extension_contracts::{ReasoningIntent, TransportPreference};
+    let mut input = ProviderInvocationInput::default();
+    input.model_parameters.insert("reasoning_effort".into(), json!("high"));
+    input.model_parameters.insert("responses_transport_policy".into(), json!("force_websocket"));
+    let external = json!({"mode":"enabled", "effort":"low", "budget_tokens":512});
+    ReasoningIntent::project(&mut input.model_parameters, Some(&external)).unwrap();
+    TransportPreference::project(&mut input.model_parameters).unwrap();
+    assert_eq!(input.model_parameters["reasoning"], json!({"mode":"enabled", "effort":"high", "budget_tokens":512}));
+    assert!(!input.model_parameters.contains_key("reasoning_effort"));
+    assert!(!input.model_parameters.contains_key("responses_transport_policy"));
+    assert_eq!(input.transport_preference().unwrap(), TransportPreference::ForceWebsocket);
+    assert!(serde_json::from_value::<ReasoningIntent>(json!({"budget_tokens":0})).is_err());
+    assert!(serde_json::from_value::<ReasoningIntent>(json!({"native":true})).is_err());
+}
+
+#[test]
+fn model_intent_projection_is_idempotent_and_invalid_input_is_not_consumed() {
+    use extension_contracts::{ReasoningIntent, TransportPreference};
+    let mut parameters = BTreeMap::from([
+        ("reasoning_effort".into(), json!("none")),
+        ("use_responses_websocket".into(), json!(false)),
+    ]);
+    let external = json!({"mode":"enabled", "effort":"high", "budget_tokens":512});
+    for _ in 0..2 {
+        ReasoningIntent::project(&mut parameters, Some(&external)).unwrap();
+        TransportPreference::project(&mut parameters).unwrap();
+        assert_eq!(parameters["reasoning"], json!({"mode":"disabled"}));
+        assert_eq!(parameters["transport_preference"], "inherit");
+    }
+    parameters.insert("transport_preference".into(), json!(false));
+    parameters.insert("reasoning_effort".into(), json!(123));
+    let before = parameters.clone();
+    assert!(TransportPreference::project(&mut parameters).is_err());
+    assert!(ReasoningIntent::project(&mut parameters, None).is_err());
+    assert_eq!(parameters, before);
+}

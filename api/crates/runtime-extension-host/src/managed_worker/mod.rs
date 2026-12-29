@@ -34,6 +34,7 @@ struct MountedContribution {
 pub(crate) struct ManagedHostServices {
     pub(crate) plugin_data: Arc<dyn extension_contracts::PluginDataPort>,
     pub(crate) plugin_credentials: Option<Arc<dyn extension_contracts::PluginCredentialPort>>,
+    pub(crate) protocol_tap: Option<Arc<dyn extension_contracts::protocol_tap::ProtocolTapPort>>,
     pub(crate) workspace_governance: Option<Arc<dyn extension_contracts::WorkspaceGovernancePort>>,
     pub(crate) privacy_masking: Option<Arc<dyn extension_contracts::PrivacyMaskingPort>>,
     pub(crate) execution_gate: Option<(
@@ -233,6 +234,7 @@ impl ManagedWorkers {
             plugin_data,
             plugin_credentials,
             execution_gate,
+            protocol_tap,
             workspace_governance,
             privacy_masking,
             plugin_ephemeral,
@@ -422,6 +424,24 @@ impl ManagedWorkers {
             } else {
                 None
             },
+            protocol_tap: protocol_tap.and_then(|port| {
+                use extension_contracts::protocol_tap::{
+                    ProtocolTapBinding, PROTOCOL_TAP_PAYLOAD, PROTOCOL_TAP_READ,
+                };
+                permissions.contains(PROTOCOL_TAP_READ).then(|| {
+                    (
+                        ProtocolTapBinding {
+                            subject: request.handle.identity().subject().clone(),
+                            publisher_namespace: binding.publisher_namespace.clone(),
+                            plugin_code: binding.plugin_code.clone(),
+                            plugin_version: binding.plugin_version.clone(),
+                            can_capture_payload: permissions.contains(PROTOCOL_TAP_PAYLOAD),
+                            deadline_unix_ms: request.principal.deadline_unix_ms,
+                        },
+                        port,
+                    )
+                })
+            }),
             workspace_governance: workspace_governance.and_then(|port| {
                 let can_read =
                     permissions.contains(extension_contracts::WORKSPACE_GOVERNANCE_READ_PERMISSION);
@@ -589,13 +609,25 @@ impl ManagedWorkers {
             .scope
             .admit_generation(request.handle.generation().get())?;
         let shared = if let Some(pool) = &mounted.service_workers {
-            let actor = request
-                .principal
-                .actor_id
-                .as_ref()
-                .filter(|actor| !actor.is_empty())
-                .ok_or_else(|| invalid("actor_scope service requires a trusted actor"))?
-                .clone();
+            let actor = if mounted.binding.handler
+                == extension_contracts::protocol_tap::TELEMETRY_INGEST_BATCH
+            {
+                if request.principal.actor_id.is_some() || request.principal.caller.is_some() {
+                    return Err(invalid("tap ingestion requires system dispatch").into());
+                }
+                format!(
+                    "system:{}",
+                    request.handle.identity().installation_id().as_str()
+                )
+            } else {
+                request
+                    .principal
+                    .actor_id
+                    .as_ref()
+                    .filter(|actor| !actor.is_empty())
+                    .ok_or_else(|| invalid("actor_scope service requires a trusted actor"))?
+                    .clone()
+            };
             // JSON tuple encoding is unambiguous even if identity formats change.
             let key = if let Some(context) = &call_context {
                 serde_json::to_string(&(&context.actor_id, &context.workspace_id))

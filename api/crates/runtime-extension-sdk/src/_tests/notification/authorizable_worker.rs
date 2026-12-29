@@ -17,6 +17,7 @@ fn descriptor() -> NotificationTypeDescriptor {
             .expect("fixture descriptor");
     value.authorization = Some(serde_json::from_value(json!({
         "actions":[{"code":"qr","label":"Scan QR code","kind":"qr_code"}],
+        "display_challenge":{"qr_code_url":"qr_code_url","qr_credential":"qr_code_url"},
         "managed_secret_keys":["qr_credential","qr_code_url","bot_token","bound_user_id","context_token","cursor"]
     })).expect("fixture authorization"));
     value
@@ -36,7 +37,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let response = execute_authorizable_notification(request, &descriptor(), |config, input| async move {
             let result = match input.operation {
                 NotificationOperation::Authorize { operation: NotificationAuthorizationOperation::Begin { .. } } => json!({
-                    "type":"authorization","authorization":{"status":"pending","user_action":{"kind":"qr_code","qr_code_url":if config["channel"]=="unsafe-qr" {"https://example.com/fixture-qr-credential"} else {"https://example.com/fixture-qr"},"poll_interval_seconds":2}},"managed_secret_patch":{"qr_credential":"fixture-qr-credential","qr_code_url":"https://example.com/fixture-qr"}
+                    "type":"authorization","authorization":{"status":"pending","user_action":{"kind":"qr_code","uri":if config["channel"]=="unsafe-qr" {"https://example.com/fixture-qr-credential"} else {"https://example.com/fixture-qr"},"poll_interval_seconds":2}},"managed_secret_patch":{"qr_credential":"fixture-qr-credential","qr_code_url":"https://example.com/fixture-qr"}
                 }),
                 NotificationOperation::Authorize { operation: NotificationAuthorizationOperation::Poll } => {
                     if !input.managed_secrets.contains_key("qr_credential") {

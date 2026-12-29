@@ -97,6 +97,10 @@ pub(crate) struct ProviderHostCallContext {
         runtime_core::runtime_backend::FileImportBinding,
         Arc<dyn runtime_core::runtime_backend::FileImportPort>,
     )>,
+    pub protocol_tap: Option<(
+        extension_contracts::protocol_tap::ProtocolTapBinding,
+        Arc<dyn extension_contracts::protocol_tap::ProtocolTapPort>,
+    )>,
     pub workspace_governance: Option<(
         extension_contracts::WorkspaceGovernanceBinding,
         Arc<dyn extension_contracts::WorkspaceGovernancePort>,
