@@ -6,6 +6,7 @@ use crate::errors::ControlPlaneError;
 pub enum RoutedPluginPackageKind {
     HostExtension,
     ModelProviderRuntime,
+    DataSourceRuntime,
     NetworkEgressProviderRuntime,
     ProviderDistributionRuleRuntime,
     CapabilityPlugin,
@@ -16,6 +17,7 @@ impl RoutedPluginPackageKind {
     pub fn as_plugin_type(self) -> &'static str {
         match self {
             Self::HostExtension => "host_extension",
+            Self::DataSourceRuntime => "data_source",
             Self::ModelProviderRuntime => "model_provider",
             Self::NetworkEgressProviderRuntime => "network_egress_provider",
             Self::ProviderDistributionRuleRuntime => "provider_distribution_rule",
@@ -60,6 +62,7 @@ pub fn route_plugin_package(
             Ok(RoutedPluginPackageKind::CapabilityPlugin)
         }
         PluginConsumptionKind::RuntimeExtension => match manifest.slot_codes.as_slice() {
+            [slot] if slot == "data_source" => Ok(RoutedPluginPackageKind::DataSourceRuntime),
             [slot] if slot == "model_provider" => Ok(RoutedPluginPackageKind::ModelProviderRuntime),
             [slot] if slot == "network_egress_provider" => {
                 Ok(RoutedPluginPackageKind::NetworkEgressProviderRuntime)

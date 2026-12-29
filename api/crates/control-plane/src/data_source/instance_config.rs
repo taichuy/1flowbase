@@ -15,13 +15,13 @@ pub(super) async fn load_data_source_config_schema(
         .to_string();
     let expected_source_code = installation.provider_code.clone();
     let package = tokio::task::spawn_blocking(move || {
-        plugin_framework::InstalledSourceSchema::read(installed_path)
+        plugin_framework::DataSourcePackage::load_from_dir(installed_path)
     })
     .await??;
-    if package.source_code != expected_source_code {
+    if package.definition.source_code != expected_source_code {
         return Err(ControlPlaneError::InvalidInput("source_code").into());
     }
-    Ok(package.config_schema)
+    Ok(package.definition.config_schema)
 }
 
 pub(super) fn classify_data_source_config(

@@ -6,7 +6,7 @@
 
 pub mod artifact_reconcile;
 pub mod capability_kind;
-mod installed_source_schema;
+pub mod data_source_package;
 pub mod error {
     pub use extension_contracts::error::{
         ContractResult as FrameworkResult, ExtensionContractError as PluginFrameworkError,
@@ -24,12 +24,12 @@ pub mod provider_package;
 
 pub use artifact_reconcile::*;
 pub use capability_kind::*;
+pub use data_source_package::*;
 pub use extension_contracts::error::{
     ContractResult as FrameworkResult, ExtensionContractError as PluginFrameworkError,
     ExtensionContractErrorKind as PluginFrameworkErrorKind,
 };
 pub use extension_contracts::*;
-pub use installed_source_schema::InstalledSourceSchema;
 pub use managed_manifest::*;
 pub use managed_service::*;
 pub use manifest_v1::*;

@@ -31,6 +31,7 @@ use uuid::Uuid;
 use crate::{
     app_state::ApiState,
     error_response::ApiError,
+    provider_runtime::ApiProviderRuntime,
     response::ApiSuccess,
     routes::{
         console_interface::{
@@ -270,6 +271,7 @@ enum DataSourcesOutput {
 
 struct DataSourcesAdapter {
     store: MainDurableStore,
+    provider_runtime: Arc<crate::provider_runtime::ApiRuntimeServices>,
     provider_secret_master_key: String,
     api_node_id: String,
     provider_install_root: String,
@@ -382,6 +384,7 @@ const DECLARATIONS: &[ConsoleInterfaceDeclaration] = &[
 
 pub fn compile_registry(
     store: MainDurableStore,
+    provider_runtime: Arc<crate::provider_runtime::ApiRuntimeServices>,
     provider_secret_master_key: String,
     api_node_id: String,
     provider_install_root: String,
@@ -397,6 +400,7 @@ pub fn compile_registry(
         DECLARATIONS,
         Arc::new(DataSourcesAdapter {
             store,
+            provider_runtime,
             provider_secret_master_key,
             api_node_id,
             provider_install_root,
@@ -611,6 +615,7 @@ fn to_validate_response(
 ) -> Result<ValidateDataSourceResponse, ApiError> {
     Ok(ValidateDataSourceResponse {
         data_source: to_runtime_extension_data_source_response(DataSourceInstanceView {
+            runtime_available: true,
             instance: result.instance,
             catalog: None,
         })?,
@@ -638,14 +643,19 @@ impl DataSourcesAdapter {
         settings: bool,
     ) -> crate::app_state::ApiDataSourceService {
         let store = self.store.for_actor(actor.clone());
+        let runtime = ApiProviderRuntime::new(self.provider_runtime.clone());
         let service = if settings {
             DataSourceService::for_data_model_settings(
                 store,
-                None,
+                Some(Box::new(runtime)),
                 self.provider_secret_master_key.clone(),
             )
         } else {
-            DataSourceService::new(store, None, self.provider_secret_master_key.clone())
+            DataSourceService::new(
+                store,
+                Some(Box::new(runtime)),
+                self.provider_secret_master_key.clone(),
+            )
         };
         service.with_node_artifact_context(
             self.api_node_id.clone(),
@@ -736,6 +746,7 @@ impl DataSourcesAdapter {
                         })
                         .await?;
                     to_runtime_extension_data_source_response(DataSourceInstanceView {
+                        runtime_available: true,
                         instance,
                         catalog: None,
                     })?

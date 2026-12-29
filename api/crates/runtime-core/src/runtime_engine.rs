@@ -392,6 +392,25 @@ impl RuntimeEngine {
         }
     }
 
+    pub fn new_with_data_source_backend_templates_and_ordered_tree(
+        registry: RuntimeModelRegistry,
+        records: Arc<dyn RuntimeRecordRepository>,
+        ordered_tree_records: Arc<dyn OrderedTreeRuntimeRepository>,
+        data_source_records: Arc<dyn DataSourceRuntimeRecordBackend>,
+        template_catalog: crate::data_model_template_registry::DataModelTemplateCatalog,
+    ) -> Self {
+        Self {
+            default_value_resolver: Arc::new(PassthroughValueResolver),
+            validator: Arc::new(NoopRecordValidator),
+            registry,
+            computed_fields: None,
+            records,
+            ordered_tree_records: Some(ordered_tree_records),
+            data_source_records: Some(data_source_records),
+            template_catalog,
+        }
+    }
+
     pub fn new_with_templates_and_ordered_tree(
         registry: RuntimeModelRegistry,
         records: Arc<dyn RuntimeRecordRepository>,

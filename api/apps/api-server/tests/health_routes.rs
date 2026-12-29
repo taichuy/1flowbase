@@ -8,7 +8,7 @@ use api_server::{
         DownloadedOfficialMcpBundle, OfficialMcpBundleCatalogSnapshot,
         OfficialMcpBundleCatalogSource, OfficialMcpBundleSourcePort,
     },
-    provider_runtime::{ApiProviderRuntime, ApiRuntimeServices},
+    provider_runtime::{ApiDataSourceRuntimeRecordBackend, ApiProviderRuntime, ApiRuntimeServices},
     runtime_profile_client::{HostApiRuntimeProfileCollector, RuntimeHostSystemPort},
 };
 use argon2::{password_hash::PasswordHasher, Argon2};
@@ -192,12 +192,21 @@ async fn test_app_with_config(mut config: ApiConfig) -> Router {
     let provider_runtime = std::sync::Arc::new(
         ApiRuntimeServices::new_with_runtime_backend(runtime_backend, extension_graph).unwrap(),
     );
+    let api_provider_runtime = ApiProviderRuntime::new(provider_runtime.clone());
     let runtime_registry = runtime_core::runtime_model_registry::RuntimeModelRegistry::default();
     runtime_registry.rebuild(store.list_runtime_model_metadata().await.unwrap());
-    let runtime_engine = std::sync::Arc::new(runtime_core::runtime_engine::RuntimeEngine::new(
-        runtime_registry,
-        std::sync::Arc::new(store.clone()),
-    ));
+    let runtime_engine = std::sync::Arc::new(
+        runtime_core::runtime_engine::RuntimeEngine::new_with_data_source_backend(
+            runtime_registry,
+            std::sync::Arc::new(store.clone()),
+            std::sync::Arc::new(ApiDataSourceRuntimeRecordBackend::new(
+                store.clone(),
+                api_provider_runtime,
+                config.provider_secret_master_key.clone(),
+                config.api_node_id.clone(),
+            )),
+        ),
+    );
     let api_docs =
         std::sync::Arc::new(api_server::openapi_docs::build_default_api_docs_registry().unwrap());
     let infrastructure = std::sync::Arc::new(build_local_host_infrastructure());

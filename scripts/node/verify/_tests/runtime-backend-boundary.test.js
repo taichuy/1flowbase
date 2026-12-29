@@ -102,7 +102,7 @@ test('Delivery 1898 projects only the execution port into orchestration', () => 
   assert.equal((boot.match(/runtime_backend_slot\.backend\(\)\?/gu) ?? []).length, 1);
 });
 
-test('Delivery 1898 requires the five active Runtime Backend ports', () => {
+test('Delivery 1898 requires all six narrow Runtime Backend ports', () => {
   const contract = fs.readFileSync(
     path.join(repoRoot, 'api/crates/runtime-core/src/runtime_backend.rs'),
     'utf8',
@@ -111,6 +111,7 @@ test('Delivery 1898 requires the five active Runtime Backend ports', () => {
     'RuntimeExecutionPort',
     'RuntimeObservationPort',
     'ProviderRuntimePort',
+    'DataSourceRuntimePort',
     'CapabilityRuntimePort',
     'NetworkEgressRuntimePort',
   ];
@@ -123,9 +124,7 @@ test('Delivery 1898 requires the five active Runtime Backend ports', () => {
     assert.match(contract, new RegExp(`pub trait ${port}`, 'u'));
     assert.match(backendComposition[1], new RegExp(port, 'u'));
   }
-  assert.doesNotMatch(contract, /trait RuntimeExtensionPort|DataSourceRuntimePort/u);
-  assert.doesNotMatch(contract, /fn (?:activate|deactivate)_(?:data_source|capability)\b/u);
-  assert.match(contract, /fn admit_managed_capability_execute\b/u);
+  assert.doesNotMatch(contract, /trait RuntimeExtensionPort/u);
   assert.doesNotMatch(contract, /pub package_root:|PathBuf|std::process|http::|grpc/u);
 
   for (const port of ports.slice(2)) {

@@ -188,6 +188,10 @@ fn provider_runtime_consumer_has_no_provider_specific_branch_and_production_wire
         include_str!(
             "../../../../../crates/api/kernel/src/host/provider_runtime/capability_port.rs"
         ),
+        "\n",
+        include_str!(
+            "../../../../../crates/api/kernel/src/host/provider_runtime/data_source_ports.rs"
+        ),
     );
     let transport_lifecycle = concat!(
         include_str!("../../../../../crates/api/kernel/src/host/provider_runtime/transport_session_lifecycle.rs"),
@@ -213,7 +217,7 @@ fn provider_runtime_consumer_has_no_provider_specific_branch_and_production_wire
     );
     assert!(consumer.contains(".orchestration_backend"));
     assert!(consumer.contains(".provider_count_tokens("));
-    assert!(!consumer.contains(".data_source_execute_sql("));
+    assert!(consumer.contains(".data_source_execute_sql("));
     assert!(!consumer.contains(".capability_execute("));
     assert!(consumer.contains(".network_egress_sync("));
     assert!(!consumer.contains(".provider_registry()"));
@@ -261,6 +265,52 @@ async fn ac_003_api_runtime_dispatches_network_egress_lifecycle_without_model_pr
     ProviderRuntimePort::deactivate_plugin(&runtime, &installation.installation)
         .await
         .expect("network egress deactivation must revoke its active lease");
+}
+
+#[tokio::test]
+async fn data_source_runtime_intakes_and_dispatches_checked_external_template() {
+    let services =
+        Arc::new(ApiRuntimeServices::new_without_model_provider_extension_graph_for_tests());
+    let runtime = ApiProviderRuntime::new(services.clone());
+    let installation = checked_data_source_fixture_installation();
+
+    DataSourceRuntimePort::ensure_loaded(&runtime, &installation)
+        .await
+        .expect("checked data source fixture should load");
+    let identity = DataModelTemplateIdentity {
+        provider: "data_source_http_fixture".to_string(),
+        code: "contact_archive".to_string(),
+        version: "v1".to_string(),
+    };
+    let template = services
+        .data_model_template_catalog()
+        .resolve(&identity)
+        .expect("checked external template should enter the shared catalog");
+    assert_eq!(template.descriptor().operations[0].code, "archive_contact");
+
+    let output = DataSourceRuntimePort::execute_model_operation(
+        &runtime,
+        &installation,
+        checked_data_source_model_operation_input(json!({ "reason": "duplicate" })),
+    )
+    .await
+    .expect("checked external operation should dispatch through the host");
+    assert_eq!(output["archived"], true);
+    assert_eq!(output["contact_id"], "contact-1");
+
+    let malformed_error = DataSourceRuntimePort::execute_model_operation(
+        &runtime,
+        &installation,
+        checked_data_source_model_operation_input(json!({ "malformed_response": true })),
+    )
+    .await
+    .expect_err("malformed external operation output must fail closed");
+    assert!(matches!(
+        malformed_error.downcast_ref::<control_plane::errors::ControlPlaneError>(),
+        Some(control_plane::errors::ControlPlaneError::InvalidInput(
+            "data_source_runtime"
+        ))
+    ));
 }
 
 #[tokio::test]

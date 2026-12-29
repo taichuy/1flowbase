@@ -46,7 +46,7 @@ use crate::{
         OfficialMcpBundleCatalogEntry, OfficialMcpBundleCatalogSnapshot,
         OfficialMcpBundleCatalogSource, OfficialMcpBundleSourcePort,
     },
-    provider_runtime::ApiRuntimeServices,
+    provider_runtime::{ApiProviderRuntime, ApiRuntimeServices},
     runtime_profile_client::{
         ApiRuntimeProfilePort, HostApiRuntimeProfileCollector, RuntimeHostSystemPort,
     },

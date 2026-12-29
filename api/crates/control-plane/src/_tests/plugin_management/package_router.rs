@@ -90,28 +90,13 @@ fn router_detects_model_provider_runtime_extension() {
 }
 
 #[test]
-fn router_rejects_retired_external_data_source() {
+fn router_detects_data_source_runtime_extension() {
     let raw = manifest_with_slot("data_source", "1flowbase.data_source/v1");
     let manifest = parse_plugin_manifest(&raw).expect("manifest should parse");
-    assert!(route_plugin_package(&manifest).is_err());
-    assert!(catalog_plugin_type(&manifest).is_err());
-}
-
-#[test]
-fn builtin_frontend_block_remains_installable_but_legacy_workers_do_not() {
-    let raw = include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../plugins/capability-plugins/1flowbase/manifest.yaml"
-    ));
-    let mut manifest = parse_plugin_manifest(raw).unwrap();
-    assert_eq!(manifest.slot_codes, ["frontend_block"]);
     assert_eq!(
-        route_plugin_package(&manifest).unwrap(),
-        RoutedPluginPackageKind::CapabilityPlugin
+        route_plugin_package(&manifest).expect("should route"),
+        RoutedPluginPackageKind::DataSourceRuntime
     );
-    assert_eq!(catalog_plugin_type(&manifest).unwrap(), "capability_plugin");
-    manifest.execution_mode = plugin_framework::PluginExecutionMode::ProcessPerCall;
-    assert!(route_plugin_package(&manifest).is_err());
 }
 
 #[test]
@@ -214,16 +199,20 @@ fn catalog_types_preserve_managed_consumption_without_changing_install_routes() 
 
 #[test]
 fn catalog_types_preserve_legacy_slots_and_reject_invalid_routes() {
-    let raw = manifest_with_slot("model_provider", "1flowbase.provider/v2");
-    let mut manifest = parse_plugin_manifest(&raw).unwrap();
-    assert_eq!(catalog_plugin_type(&manifest).unwrap(), "model_provider");
-    manifest
-        .slot_codes
-        .push("provider_distribution_rule".into());
-    assert!(catalog_plugin_type(&manifest)
-        .unwrap_err()
-        .to_string()
-        .contains("runtime_slot"));
+    for (slot, contract, expected) in [
+        ("model_provider", "1flowbase.provider/v2", "model_provider"),
+        ("data_source", "1flowbase.data_source/v1", "data_source"),
+    ] {
+        let mut manifest = parse_plugin_manifest(&manifest_with_slot(slot, contract)).unwrap();
+        assert_eq!(catalog_plugin_type(&manifest).unwrap(), expected);
+        manifest
+            .slot_codes
+            .push("provider_distribution_rule".into());
+        assert!(catalog_plugin_type(&manifest)
+            .unwrap_err()
+            .to_string()
+            .contains("runtime_slot"));
+    }
     let distribution = parse_plugin_manifest(provider_distribution_manifest()).unwrap();
     assert_eq!(
         catalog_plugin_type(&distribution).unwrap(),
@@ -239,4 +228,21 @@ fn catalog_types_preserve_legacy_slots_and_reject_invalid_routes() {
         .unwrap_err()
         .to_string()
         .contains("managed_manifest"));
+}
+
+#[test]
+fn builtin_frontend_block_remains_installable_but_legacy_workers_do_not() {
+    let raw = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../plugins/capability-plugins/1flowbase/manifest.yaml"
+    ));
+    let mut manifest = parse_plugin_manifest(raw).unwrap();
+    assert_eq!(manifest.slot_codes, ["frontend_block"]);
+    assert_eq!(
+        route_plugin_package(&manifest).unwrap(),
+        RoutedPluginPackageKind::CapabilityPlugin
+    );
+    assert_eq!(catalog_plugin_type(&manifest).unwrap(), "capability_plugin");
+    manifest.execution_mode = plugin_framework::PluginExecutionMode::ProcessPerCall;
+    assert!(route_plugin_package(&manifest).is_err());
 }

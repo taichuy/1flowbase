@@ -1,11 +1,12 @@
+use control_plane_contracts::ports::ActivatePluginArtifactOutcome;
 use std::{collections::HashSet, path::PathBuf};
 
 use anyhow::Result;
-use plugin_framework::provider_contract::PluginFormFieldSchema;
-use plugin_framework::{
+use plugin_framework::data_source_contract::{
     DataSourceCatalogEntry, DataSourceConfigInput, DataSourceDescribeResourceInput,
     DataSourcePreviewReadInput, DataSourcePreviewReadOutput, DataSourceResourceDescriptor,
 };
+use plugin_framework::provider_contract::PluginFormFieldSchema;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use time::{Duration, OffsetDateTime};
@@ -14,7 +15,9 @@ use uuid::Uuid;
 use crate::{
     audit::audit_log,
     errors::ControlPlaneError,
-    plugin_management::ready_current_node_plugin_installation,
+    plugin_management::{
+        mark_current_node_plugin_runtime_status, ready_current_node_plugin_installation,
+    },
     ports::{
         AddModelFieldInput, AuthRepository, CreateDataSourceInstanceInput,
         CreateDataSourcePreviewSessionInput, CreateModelDefinitionInput,
@@ -113,6 +116,7 @@ pub struct ListCompatibleDataModelTemplatesCommand {
 
 #[derive(Debug, Clone)]
 pub struct DataSourceInstanceView {
+    pub runtime_available: bool,
     pub instance: domain::DataSourceInstanceRecord,
     pub catalog: Option<domain::DataSourceCatalogCacheRecord>,
 }
@@ -153,11 +157,12 @@ impl DataSourceView {
                 can_map_resources: false,
             },
             DataSourceBackendView::RuntimeExtension(view) => {
-                let ready = view.instance.status == domain::DataSourceInstanceStatus::Ready;
+                let ready = view.runtime_available
+                    && view.instance.status == domain::DataSourceInstanceStatus::Ready;
                 DataSourceCapabilitiesView {
                     can_update_defaults: true,
                     can_create_data_model: false,
-                    can_validate: true,
+                    can_validate: view.runtime_available,
                     can_discover_resources: ready,
                     can_preview_resources: ready,
                     can_map_resources: ready,
@@ -303,7 +308,6 @@ where
         domain::DataSourceInstanceRecord,
         domain::LocalPluginInstallationRecord,
         DataSourceResourceDescriptor,
-        &dyn DataSourceRuntimePort,
     )> {
         let instance = self
             .repository
@@ -321,8 +325,9 @@ where
             .await?
             .unwrap_or_else(|| json!({}));
         let secret_values = collect_secret_strings(&secret_json);
-        let runtime = self.source_runtime(&installation)?;
-        let descriptor = runtime
+        self.ensure_runtime_loaded(&installation).await?;
+        let descriptor = self
+            .runtime_port()?
             .describe_resource(
                 &installation,
                 DataSourceDescribeResourceInput {
@@ -336,7 +341,7 @@ where
             .await?;
         let descriptor = redact_value(&serde_json::to_value(descriptor)?, &secret_values);
         let descriptor = serde_json::from_value(descriptor)?;
-        Ok((instance, installation, descriptor, runtime))
+        Ok((instance, installation, descriptor))
     }
 
     pub async fn compatible_data_model_templates(
@@ -355,7 +360,7 @@ where
             )
             .await?
             .ok_or(ControlPlaneError::NotFound("data_source_instance"))?;
-        let (instance, installation, descriptor, runtime) = self
+        let (instance, installation, descriptor) = self
             .ready_resource_descriptor(
                 command.workspace_id,
                 command.instance_id,
@@ -366,7 +371,8 @@ where
             kind: plugin_framework::DataModelSourceKind::ExternalSource,
             provider: Some(instance.source_code),
         };
-        Ok(runtime
+        Ok(self
+            .runtime_port()?
             .compatible_data_model_templates(&installation, &source, &descriptor.capabilities)
             .await?
             .into_iter()
@@ -440,7 +446,17 @@ where
         let mut entries = Vec::with_capacity(installations.len());
         for installation in installations {
             let installation = self.ready_installation(installation.id).await?;
-            let config_schema = load_data_source_config_schema(&installation).await?;
+            let installed_path = installation
+                .local_path()
+                .ok_or(ControlPlaneError::Conflict("plugin_artifact_path_missing"))?
+                .to_string();
+            let package = tokio::task::spawn_blocking(move || {
+                plugin_framework::DataSourcePackage::load_from_dir(installed_path)
+            })
+            .await??;
+            if package.definition.source_code != installation.provider_code {
+                return Err(ControlPlaneError::InvalidInput("source_code").into());
+            }
             entries.push(DataSourceCatalogEntryView {
                 installation_id: installation.id,
                 source_code: installation.installation.provider_code,
@@ -448,7 +464,7 @@ where
                 plugin_version: installation.installation.plugin_version,
                 display_name: installation.installation.display_name,
                 protocol: installation.installation.protocol,
-                config_schema,
+                config_schema: package.definition.config_schema,
             });
         }
         entries.sort_by(|left, right| left.display_name.cmp(&right.display_name));
@@ -470,6 +486,7 @@ where
             .await?
             .into_iter()
             .map(|instance| DataSourceInstanceView {
+                runtime_available: self.runtime.is_some(),
                 instance,
                 catalog: None,
             })
@@ -499,6 +516,7 @@ where
         });
         data_sources.extend(instances.into_iter().map(|instance| DataSourceView {
             backend: DataSourceBackendView::RuntimeExtension(DataSourceInstanceView {
+                runtime_available: self.runtime.is_some(),
                 instance,
                 catalog: None,
             }),
@@ -520,12 +538,60 @@ where
             access_control::AGENT_FLOW_DATA_SOURCE_OPTIONS_LIST_OPERATION_ID,
         )
         .await?;
-        self.data_source_view_visibility(&actor).await?;
-        Ok(vec![NativeSqlDataSourceOption {
+        let visibility = self.data_source_view_visibility(&actor).await?;
+        let mut options = vec![NativeSqlDataSourceOption {
             data_source_instance_id: "main".to_string(),
             display_name: "主数据源".to_string(),
             capability: plugin_framework::DATA_SOURCE_NATIVE_SQL_CAPABILITY.to_string(),
-        }])
+        }];
+        if self.runtime.is_none() {
+            return Ok(options);
+        }
+        let assigned_installation_ids = self
+            .repository
+            .list_assignments(workspace_id)
+            .await?
+            .into_iter()
+            .map(|assignment| assignment.installation_id)
+            .collect::<HashSet<_>>();
+        let instances = self
+            .repository
+            .list_instances(workspace_id, actor.user_id, visibility)
+            .await?;
+
+        for instance in instances {
+            if instance.status != domain::DataSourceInstanceStatus::Ready
+                || !assigned_installation_ids.contains(&instance.installation_id)
+            {
+                continue;
+            }
+            let installation = self.ready_installation(instance.installation_id).await?;
+            if installation.desired_state == domain::PluginDesiredState::Disabled
+                || installation.availability_status() != domain::PluginAvailabilityStatus::Available
+                || installation.contract_version != "1flowbase.data_source/v1"
+                || installation.provider_code != instance.source_code
+            {
+                continue;
+            }
+            let installed_path = installation
+                .local_path()
+                .ok_or(ControlPlaneError::Conflict("plugin_artifact_path_missing"))?
+                .to_string();
+            let package = tokio::task::spawn_blocking(move || {
+                plugin_framework::DataSourcePackage::load_from_dir(installed_path)
+            })
+            .await??;
+            if !package.supports_native_sql() {
+                continue;
+            }
+            options.push(NativeSqlDataSourceOption {
+                data_source_instance_id: instance.id.to_string(),
+                display_name: instance.display_name,
+                capability: plugin_framework::DATA_SOURCE_NATIVE_SQL_CAPABILITY.to_string(),
+            });
+        }
+        options[1..].sort_by(|left, right| left.display_name.cmp(&right.display_name));
+        Ok(options)
     }
 
     pub async fn list_resources(
@@ -599,8 +665,9 @@ where
             .await?
             .unwrap_or_else(|| json!({}));
         let secret_values = collect_secret_strings(&secret_json);
-        let runtime = self.source_runtime(&installation)?;
-        let catalog_json = runtime
+        self.ensure_runtime_loaded(&installation).await?;
+        let catalog_json = self
+            .runtime_port()?
             .discover_catalog(&installation, instance.config_json, secret_json)
             .await?;
         let catalog_json = redact_value(&catalog_json, &secret_values);
@@ -694,6 +761,7 @@ where
         .await?;
 
         Ok(DataSourceInstanceView {
+            runtime_available: self.runtime.is_some(),
             instance: secret.instance,
             catalog: None,
         })
@@ -742,8 +810,9 @@ where
             cursor: command.cursor,
             options_json: command.options_json,
         };
-        let runtime = self.source_runtime(&installation)?;
-        let output = runtime
+        self.ensure_runtime_loaded(&installation).await?;
+        let output = self
+            .runtime_port()?
             .preview_read(&installation, preview_input.clone())
             .await?;
         let output = redact_preview_output(output, &secret_values);
@@ -782,16 +851,95 @@ where
         })
     }
 
-    fn source_runtime(
-        &self,
-        installation: &domain::LocalPluginInstallationRecord,
-    ) -> Result<&dyn DataSourceRuntimePort> {
+    fn runtime_port(&self) -> Result<&dyn DataSourceRuntimePort> {
         self.runtime
             .as_deref()
-            .filter(|_| {
-                !domain::has_local_artifact_warning(installation.artifact.last_error.as_deref())
-            })
             .ok_or_else(|| ControlPlaneError::PluginUnavailable.into())
+    }
+
+    async fn ensure_runtime_loaded(
+        &self,
+        installation: &domain::LocalPluginInstallationRecord,
+    ) -> Result<()> {
+        let runtime_lock = self
+            .node_id
+            .as_deref()
+            .filter(|_| self.install_root.is_some())
+            .map(|node_id| {
+                crate::plugin_management::node_installation_runtime_lock(node_id, installation.id)
+            });
+        let _lifecycle_guard = match runtime_lock.as_ref() {
+            Some(lock) => Some(lock.lock().await),
+            None => None,
+        };
+        if domain::has_local_artifact_warning(installation.artifact.last_error.as_deref()) {
+            return Err(ControlPlaneError::PluginUnavailable.into());
+        }
+        match self.runtime_port()?.ensure_loaded(installation).await {
+            Ok(loaded) => {
+                if let Some(node_id) = self
+                    .node_id
+                    .as_deref()
+                    .filter(|_| self.install_root.is_some())
+                {
+                    let error =
+                        match crate::plugin_management::try_mark_current_node_plugin_runtime_active(
+                            &self.repository,
+                            node_id,
+                            installation,
+                            loaded.as_ref(),
+                        )
+                        .await?
+                        {
+                            ActivatePluginArtifactOutcome::Activated(_) => None,
+                            ActivatePluginArtifactOutcome::Disabled => {
+                                Some(ControlPlaneError::Conflict("plugin_installation_disabled"))
+                            }
+                            ActivatePluginArtifactOutcome::ArtifactInvalidated => {
+                                Some(ControlPlaneError::PluginUnavailable)
+                            }
+                        };
+                    if let Some(error) = error {
+                        self.runtime_port()?.deactivate_plugin(installation).await?;
+                        return Err(error.into());
+                    }
+                }
+                Ok(())
+            }
+            Err(error) => {
+                let _ = self
+                    .mark_current_node_runtime_status(
+                        installation,
+                        domain::PluginRuntimeStatus::LoadFailed,
+                        Some(error.to_string()),
+                    )
+                    .await;
+                Err(error)
+            }
+        }
+    }
+
+    async fn mark_current_node_runtime_status(
+        &self,
+        installation: &domain::PluginInstallationRecord,
+        runtime_status: domain::PluginRuntimeStatus,
+        last_error: Option<String>,
+    ) -> Result<()> {
+        let Some(node_id) = self.node_id.as_deref() else {
+            return Ok(());
+        };
+        if self.install_root.is_none() {
+            return Ok(());
+        }
+        mark_current_node_plugin_runtime_status(
+            &self.repository,
+            node_id,
+            installation,
+            runtime_status,
+            last_error,
+        )
+        .await?;
+        Ok(())
     }
 }
 

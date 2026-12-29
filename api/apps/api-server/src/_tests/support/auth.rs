@@ -289,17 +289,25 @@ async fn test_state_with_runtime_profile_state(
     );
     let services = with_fixture_privacy(services, &store, &config.provider_secret_master_key);
     let provider_runtime = Arc::new(services.with_fixture_resources(Arc::clone(&test_resources)));
+    let api_provider_runtime = ApiProviderRuntime::new(provider_runtime.clone());
     let data_model_template_catalog = provider_runtime.data_model_template_catalog();
     let runtime_registry = runtime_core::runtime_model_registry::RuntimeModelRegistry::default();
     runtime_registry.rebuild(store.list_runtime_model_metadata().await.unwrap());
     let runtime_engine = std::sync::Arc::new(
-        runtime_core::runtime_engine::RuntimeEngine::new_with_templates_and_ordered_tree(
+        runtime_core::runtime_engine::RuntimeEngine::new_with_data_source_backend_templates_and_ordered_tree(
             runtime_registry,
             std::sync::Arc::new(store.clone()),
             std::sync::Arc::new(store.clone()),
+            std::sync::Arc::new(
+                crate::provider_runtime::ApiDataSourceRuntimeRecordBackend::new(
+                    store.clone(),
+                    api_provider_runtime.clone(),
+                    config.provider_secret_master_key.clone(),
+                    config.api_node_id.clone(),
+                ),
+            ),
             data_model_template_catalog,
-        )
-        .with_computed_field_resolver(Arc::new(
+        ).with_computed_field_resolver(Arc::new(
             control_plane::file_management::FilePreviewProjector::new(store.clone()),
         )),
     );

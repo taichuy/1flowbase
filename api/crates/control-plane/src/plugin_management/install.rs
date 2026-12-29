@@ -366,6 +366,7 @@ fn prepare_installation_commit_blocking(
     let category = match &package_kind {
         RoutedPluginPackageKind::HostExtension => domain::ExtensionCategory::HostExtensions,
         RoutedPluginPackageKind::ModelProviderRuntime
+        | RoutedPluginPackageKind::DataSourceRuntime
         | RoutedPluginPackageKind::NetworkEgressProviderRuntime
         | RoutedPluginPackageKind::ProviderDistributionRuleRuntime => {
             domain::ExtensionCategory::RuntimeExtensions
@@ -746,10 +747,7 @@ where
             }
             let artifact = self.reconcile_boot_artifact_snapshot(&installation).await?;
             // No runtime can observe a partially scanned node inventory.
-            if !matches!(
-                installation.contract_version.as_str(),
-                "1flowbase.extension-bus/v1" | "1flowbase.data_source/v1"
-            ) {
+            if installation.contract_version != "1flowbase.extension-bus/v1" {
                 non_managed.push((installation, artifact));
             }
         }
@@ -760,7 +758,8 @@ where
             // on a stale Active row from the previous process. Managed graphs require assignment.
             let needs_activation = installation.desired_state
                 == PluginDesiredState::ActiveRequested
-                && (assigned_ids.contains(&installation.id)
+                && (installation.contract_version == "1flowbase.data_source/v1"
+                    || assigned_ids.contains(&installation.id)
                     || (model_provider && referenced_ids.contains(&installation.id)));
             if let Some(fault) = domain::PluginFaultDiagnosis::from_artifact_state(
                 installation.desired_state,

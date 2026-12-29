@@ -1,6 +1,2 @@
-//! Canonical built-in data model types shared by the runtime engine and control plane.
-mod records;
-mod templates;
-
-pub use records::*;
-pub use templates::*;
+//! Shared model API backed by the canonical source and template contracts.
+pub use crate::{data_model_template_contract::*, data_source_contract::*};

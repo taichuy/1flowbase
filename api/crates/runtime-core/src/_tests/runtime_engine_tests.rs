@@ -1,5 +1,5 @@
 use domain::ActorContext;
-use extension_contracts::data_model::{
+use extension_contracts::data_source_contract::{
     DataSourceCreateRecordInput, DataSourceCreateRecordOutput, DataSourceDeleteRecordInput,
     DataSourceDeleteRecordOutput, DataSourceExecuteModelOperationInput, DataSourceGetRecordInput,
     DataSourceGetRecordOutput, DataSourceListRecordsInput, DataSourceListRecordsOutput,

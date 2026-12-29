@@ -10,9 +10,12 @@ use storage_durable_postgres::MainDurableStore;
 use uuid::Uuid;
 
 use super::*;
-use crate::routes::console_interface::{
-    self, ConsoleInterfaceDeclaration, ConsoleInterfaceFuture, ConsoleInterfacePort,
-    ConsoleInterfaceTargetError, ConsoleLocaleHints,
+use crate::{
+    provider_runtime::ApiProviderRuntime,
+    routes::console_interface::{
+        self, ConsoleInterfaceDeclaration, ConsoleInterfaceFuture, ConsoleInterfacePort,
+        ConsoleInterfaceTargetError, ConsoleLocaleHints,
+    },
 };
 
 test_support_item! { pub(crate), [#[derive(serde::Serialize)]
@@ -125,6 +128,7 @@ pub struct ModelDefinitionDependencies {
     bootstrap_workspace_id: Uuid,
     runtime_engine: Arc<runtime_core::runtime_engine::RuntimeEngine>,
     runtime_registry_sync: ApiRuntimeRegistrySync,
+    provider_runtime: Arc<crate::provider_runtime::ApiRuntimeServices>,
     provider_secret_master_key: String,
     api_node_id: String,
     provider_install_root: String,
@@ -134,6 +138,7 @@ pub fn dependencies(
     store: MainDurableStore,
     bootstrap_workspace_id: Uuid,
     runtime_engine: Arc<runtime_core::runtime_engine::RuntimeEngine>,
+    provider_runtime: Arc<crate::provider_runtime::ApiRuntimeServices>,
     provider_secret_master_key: String,
     api_node_id: String,
     provider_install_root: String,
@@ -145,6 +150,7 @@ pub fn dependencies(
         bootstrap_workspace_id,
         runtime_engine,
         runtime_registry_sync,
+        provider_runtime,
         provider_secret_master_key,
         api_node_id,
         provider_install_root,
@@ -189,7 +195,9 @@ impl ModelDefinitionsAdapter {
     ) -> crate::app_state::ApiDataSourceService {
         control_plane::data_source::DataSourceService::for_data_model_settings(
             self.dependencies.store.for_actor(actor.clone()),
-            None,
+            Some(Box::new(ApiProviderRuntime::new(
+                self.dependencies.provider_runtime.clone(),
+            ))),
             self.dependencies.provider_secret_master_key.clone(),
         )
         .with_node_artifact_context(

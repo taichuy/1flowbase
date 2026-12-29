@@ -1,14 +1,43 @@
-use plugin_framework::{
+use plugin_framework::data_source_contract::{
     validate_native_sql_output, DataSourceCatalogEntry, DataSourceCreateRecordInput,
     DataSourceCrudCapabilities, DataSourceDeleteRecordInput, DataSourceExecuteModelOperationInput,
     DataSourceGetRecordInput, DataSourceListRecordsInput, DataSourceModelOperationActorContext,
     DataSourceModelOperationScopeContext, DataSourceRecordFilter, DataSourceRecordPage,
     DataSourceRecordScopeContext, DataSourceRecordSort, DataSourceResourceDescriptor,
-    DataSourceUpdateRecordInput, NativeSqlColumn, NativeSqlExecutionItem, NativeSqlExecutionOutput,
-    NativeSqlLogicalType, NativeSqlValueEncoding,
+    DataSourceStdioMethod, DataSourceUpdateRecordInput, NativeSqlColumn, NativeSqlExecutionItem,
+    NativeSqlExecutionOutput, NativeSqlLogicalType, NativeSqlValueEncoding,
 };
 use plugin_framework::{DataModelOperationHandlerRef, DataModelTemplateIdentity};
 use serde_json::json;
+
+#[test]
+fn data_source_stdio_methods_are_stable() {
+    let methods = [
+        (DataSourceStdioMethod::ValidateConfig, "validate_config"),
+        (DataSourceStdioMethod::TestConnection, "test_connection"),
+        (DataSourceStdioMethod::DiscoverCatalog, "discover_catalog"),
+        (DataSourceStdioMethod::DescribeResource, "describe_resource"),
+        (DataSourceStdioMethod::PreviewRead, "preview_read"),
+        (DataSourceStdioMethod::ImportSnapshot, "import_snapshot"),
+        (DataSourceStdioMethod::ListRecords, "list_records"),
+        (DataSourceStdioMethod::GetRecord, "get_record"),
+        (DataSourceStdioMethod::CreateRecord, "create_record"),
+        (DataSourceStdioMethod::UpdateRecord, "update_record"),
+        (DataSourceStdioMethod::DeleteRecord, "delete_record"),
+        (DataSourceStdioMethod::ExecuteSql, "execute_sql"),
+        (
+            DataSourceStdioMethod::ExecuteModelOperation,
+            "execute_model_operation",
+        ),
+    ];
+
+    for (method, expected) in methods {
+        assert_eq!(
+            serde_json::to_string(&method).unwrap(),
+            format!("\"{expected}\"")
+        );
+    }
+}
 
 #[test]
 fn generic_model_operation_input_carries_canonical_dispatch_and_request_context() {

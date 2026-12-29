@@ -18,6 +18,8 @@ pub use http_egress_contract::*;
 pub mod protocol_tap;
 
 pub mod data_model;
+pub mod data_model_template_contract;
+pub mod data_source_contract;
 pub mod error;
 pub mod extension_bus;
 pub const SHELL_SURFACE_POINT: &str = "1flowbase.ui.shell-surface";

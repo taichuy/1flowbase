@@ -289,15 +289,18 @@ pub(super) async fn app_and_runtime_host_from_config(
     let runtime_metadata = store.list_runtime_model_metadata().await?;
     runtime_registry.rebuild(runtime_metadata);
     let runtime_engine = Arc::new(
-        runtime_core::runtime_engine::RuntimeEngine::new_with_templates_and_ordered_tree(
+        runtime_core::runtime_engine::RuntimeEngine::new_with_data_source_backend_templates_and_ordered_tree(
             runtime_registry,
             Arc::new(store.clone()),
             Arc::new(store.clone()),
+            Arc::new(ApiDataSourceRuntimeRecordBackend::new(
+                store.clone(),
+                api_provider_runtime.clone(),
+                config.provider_secret_master_key.clone(),
+                config.api_node_id.clone(),
+            )),
             data_model_template_catalog,
-        )
-        .with_computed_field_resolver(Arc::new(
-            control_plane::file_management::FilePreviewProjector::new(store.clone()),
-        )),
+        ).with_computed_field_resolver(Arc::new(control_plane::file_management::FilePreviewProjector::new(store.clone()))),
     );
     let resolved_official_mcp_bundle_source = config.resolve_official_mcp_bundle_source();
     let trusted_public_keys = config.official_plugin_trusted_public_keys()?;

@@ -904,7 +904,7 @@ async fn plugin_management_service_labels_local_install_with_current_install_kin
 }
 
 #[tokio::test]
-async fn plugin_management_service_rejects_external_data_source_installation() {
+async fn plugin_management_service_does_not_route_data_source_package_as_model_provider() {
     let workspace_id = Uuid::now_v7();
     let repository = MemoryPluginManagementRepository::new(actor_with_permissions(
         workspace_id,
@@ -925,8 +925,13 @@ async fn plugin_management_service_rejects_external_data_source_installation() {
             package_root: package_root.display().to_string(),
         })
         .await
-        .expect_err("retired data source must not install");
-    assert!(result.to_string().contains("runtime_slot"));
+        .expect("data source package should install");
+
+    assert_eq!(
+        result.installation.contract_version,
+        "1flowbase.data_source/v1"
+    );
+    assert_eq!(result.installation.provider_code, "http_source");
 }
 
 fn create_data_source_fixture_package(source_code: &str, version: &str) -> PathBuf {

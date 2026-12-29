@@ -62,7 +62,6 @@ impl Drop for PluginScopeLease {
 }
 
 impl PluginScope {
-    #[cfg(test)]
     pub(crate) fn mounted(generation: u64) -> Arc<Self> {
         Arc::new(Self {
             generation,
@@ -91,7 +90,6 @@ impl PluginScope {
         })
     }
 
-    #[cfg(test)]
     pub(crate) fn admit(self: &Arc<Self>) -> FrameworkResult<PluginScopeLease> {
         self.admit_budgeted().map_err(|error| match error {
             RuntimeBackendError::Contract(error) => *error,

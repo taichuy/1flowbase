@@ -2,11 +2,15 @@ use std::{collections::HashMap, sync::Arc};
 
 use anyhow::Result;
 use async_trait::async_trait;
-use plugin_framework::provider_contract::PluginFormFieldSchema;
-use plugin_framework::{
-    DataSourceCatalogEntry, DataSourceConfigInput, DataSourceDescribeResourceInput,
-    DataSourcePreviewReadInput, DataSourcePreviewReadOutput, DataSourceResourceDescriptor,
+use plugin_framework::data_source_contract::{
+    DataSourceCatalogEntry, DataSourceConfigInput, DataSourceCreateRecordInput,
+    DataSourceCreateRecordOutput, DataSourceDeleteRecordInput, DataSourceDeleteRecordOutput,
+    DataSourceDescribeResourceInput, DataSourceGetRecordInput, DataSourceGetRecordOutput,
+    DataSourceListRecordsInput, DataSourceListRecordsOutput, DataSourcePreviewReadInput,
+    DataSourcePreviewReadOutput, DataSourceRecordScopeContext, DataSourceResourceDescriptor,
+    DataSourceUpdateRecordInput, DataSourceUpdateRecordOutput,
 };
+use plugin_framework::provider_contract::PluginFormFieldSchema;
 use serde_json::{json, Value};
 use time::OffsetDateTime;
 use tokio::sync::RwLock;
@@ -23,15 +27,15 @@ use crate::{
         AddModelFieldInput, AuthRepository, CreateDataSourceInstanceInput,
         CreateDataSourcePreviewSessionInput, CreateModelDefinitionInput,
         CreatePluginAssignmentInput, CreatePluginTaskInput, CreateScopeDataModelGrantInput,
-        DataSourceRepository, DataSourceRuntimePort, ModelDefinitionRepository,
-        RotateDataSourceSecretInput, RotateDataSourceSecretOutput, UpdateDataSourceDefaultsInput,
-        UpdateDataSourceInstanceConfigInput, UpdateDataSourceInstanceStatusInput,
-        UpdateMainSourceDefaultsInput, UpdateModelDefinitionInput,
-        UpdateModelDefinitionStatusInput, UpdateModelFieldInput, UpdatePluginDesiredStateInput,
-        UpdatePluginTaskStatusInput, UpdateProfileInput, UpdateScopeDataModelGrantInput,
-        UpsertDataSourceCatalogCacheInput, UpsertDataSourceSecretInput,
-        UpsertPluginArtifactInstanceInput, UpsertPluginInstallationInput,
-        UpsertPluginPackageCatalogProjectionInput,
+        DataSourceCrudRuntimePort, DataSourceRepository, DataSourceRuntimePort,
+        ModelDefinitionRepository, RotateDataSourceSecretInput, RotateDataSourceSecretOutput,
+        UpdateDataSourceDefaultsInput, UpdateDataSourceInstanceConfigInput,
+        UpdateDataSourceInstanceStatusInput, UpdateMainSourceDefaultsInput,
+        UpdateModelDefinitionInput, UpdateModelDefinitionStatusInput, UpdateModelFieldInput,
+        UpdatePluginDesiredStateInput, UpdatePluginTaskStatusInput, UpdateProfileInput,
+        UpdateScopeDataModelGrantInput, UpsertDataSourceCatalogCacheInput,
+        UpsertDataSourceSecretInput, UpsertPluginArtifactInstanceInput,
+        UpsertPluginInstallationInput, UpsertPluginPackageCatalogProjectionInput,
     },
 };
 use domain::{

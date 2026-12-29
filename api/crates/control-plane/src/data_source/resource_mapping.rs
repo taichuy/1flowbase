@@ -17,7 +17,7 @@ where
         )
         .await?;
 
-        let (instance, installation, descriptor, runtime) = self
+        let (instance, installation, descriptor) = self
             .ready_resource_descriptor(
                 command.workspace_id,
                 command.instance_id,
@@ -48,7 +48,8 @@ where
             code: normalize_required_text(&command.template_code, "template_code")?,
             version: normalize_required_text(&command.template_version, "template_version")?,
         };
-        let compatible = runtime
+        let compatible = self
+            .runtime_port()?
             .compatible_data_model_templates(
                 &installation,
                 &template_source,

@@ -94,6 +94,7 @@ where
         .await?;
 
         Ok(DataSourceInstanceView {
+            runtime_available: self.runtime.is_some(),
             instance,
             catalog: None,
         })
@@ -131,9 +132,10 @@ where
             .await?
             .unwrap_or_else(|| json!({}));
 
-        let runtime = self.source_runtime(&installation)?;
+        self.ensure_runtime_loaded(&installation).await?;
         let secret_values = collect_secret_strings(&secret_json);
-        let output = runtime
+        let output = self
+            .runtime_port()?
             .validate_config(
                 &installation,
                 existing.config_json.clone(),
@@ -141,7 +143,7 @@ where
             )
             .await?;
         let output = redact_value(&output, &secret_values);
-        runtime
+        self.runtime_port()?
             .test_connection(
                 &installation,
                 existing.config_json.clone(),
