@@ -21,7 +21,11 @@ pub(super) async fn mint(
         .unwrap()
 }
 const DATA: &[u8] = b"\0\xffbinary\r\n";
-async fn send(app: &axum::Router, path: &str, table: Option<&str>) -> axum::response::Response {
+pub(super) async fn send(
+    app: &axum::Router,
+    path: &str,
+    table: Option<&str>,
+) -> axum::response::Response {
     let body = match table {
         Some(id) => {
             build_file_upload_body("ticket", id, "raw.bin", "application/octet-stream", DATA)
@@ -44,6 +48,15 @@ async fn send(app: &axum::Router, path: &str, table: Option<&str>) -> axum::resp
 async fn upload_links_pin_table_claim_once_and_revalidate_user() {
     let (app, db) = test_app_with_database_url().await;
     let (cookie, csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
+    for (session, token, expected) in [
+        ("", csrf.as_str(), StatusCode::UNAUTHORIZED),
+        (cookie.as_str(), "invalid-csrf", StatusCode::FORBIDDEN),
+    ] {
+        assert_eq!(
+            mint(&app, session, token, json!({})).await.status(),
+            expected
+        );
+    }
     for seconds in [0, -1, i64::MAX] {
         assert_eq!(
             mint(&app, &cookie, &csrf, json!({"expires_in_seconds":seconds}))
