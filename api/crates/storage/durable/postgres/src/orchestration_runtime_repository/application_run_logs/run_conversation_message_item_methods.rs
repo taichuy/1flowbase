@@ -71,7 +71,7 @@ impl PgControlPlaneStore {
             Self::application_run_conversation_message_watermark(tx, flow_run_id).await?;
         let current: bool = sqlx::query_scalar(
             r#"
-            select case when exists(select 1 from flow_runs where id=$1 and log_context is not null)
+            select case when exists(select 1 from flow_runs where id=$1 and (log_context is not null and coalesce(log_context->>'protocol','') not in ('openai-chat-completions-v1','anthropic-messages-v1')))
                 then exists(select 1 from application_run_native_projection_progress p
                     join flow_runs f on f.id=p.flow_run_id where p.flow_run_id=$1
                         and p.projection_version=$2 and not p.invalidated
@@ -504,6 +504,10 @@ impl PgControlPlaneStore {
                 and m.flow_run_id=any(t.member_run_ids)
             where m.application_id = $1 and $2=any(t.member_run_ids)
               and m.projection_version = $3 and m.context_source is not null
+              and m.flow_run_id=(select member from unnest(t.member_run_ids) with ordinality x(member,ord)
+                  where exists(select 1 from application_run_conversation_message_items ctx
+                      where ctx.flow_run_id=member and ctx.context_source is not null and ctx.projection_version=$3)
+                  order by ord limit 1)
             order by array_position(t.member_run_ids,m.flow_run_id),m.display_sequence,m.id
             "#,
         )
@@ -596,7 +600,7 @@ impl PgControlPlaneStore {
                 'current_run'::text as source_kind,
                 null::text as role,
                 null::text as content,
-                case when flow_runs.log_context is not null then recovered.input_text
+                case when (flow_runs.log_context is not null and coalesce(flow_runs.log_context->>'protocol','') not in ('openai-chat-completions-v1','anthropic-messages-v1')) then recovered.input_text
                 else coalesce(
                     nullif(btrim(original.input_payload #>> '{query}'), ''),
                     nullif(btrim(original.input_payload #>> '{input_text}'), ''),
@@ -661,7 +665,7 @@ impl PgControlPlaneStore {
                 runtime_search_projection(flow_runs.error_payload,flow_runs.raw_json_payloads,'error_payload') as error_payload offset 0) original
             join applications on applications.lifecycle_state = 'active' and applications.id = flow_runs.application_id
             left join lateral application_run_log_task_user_input_source(
-                case when flow_runs.log_context is not null
+                case when (flow_runs.log_context is not null and coalesce(flow_runs.log_context->>'protocol','') not in ('openai-chat-completions-v1','anthropic-messages-v1'))
                     and (flow_runs.log_context->>'log_task_run_id' is null
                         or flow_runs.log_context->>'log_task_run_id'=flow_runs.id::text)
                     then flow_runs.id end
@@ -729,6 +733,7 @@ fn application_run_task_message_items_cte() -> &'static str {
             0::bigint as task_sequence, 'business_turn'::text as source_kind,
             null::text as role, null::text as content,
             coalesce(recovered.input_text,t.user_input) as query,
+            t.compatibility_mode='openai-chat-completions-v1' as is_chat,
             coalesce((select m.model from application_run_conversation_message_items m
                 where m.flow_run_id=coalesce(t.final_output_run_id,t.id) and m.model is not null
                 order by m.is_current desc,m.display_sequence desc limit 1),t.requested_model_id) as model,
@@ -767,6 +772,14 @@ fn run_conversation_message_items_select_sql(
             runtime_original_json(null,raw_json_payloads,'content')::text as content_original,
             runtime_original_json(null,raw_json_payloads,'query')::text as query_original,
             query_raw_source,query_raw_path,query_raw_mode,
+            -- Only hydrate returned Chat anchors, never count/cursor probes or member runs.
+            -- A raw query path already carries the original input, including history.
+            is_chat,
+            case when is_chat and query is not null and (query_raw_source is null
+                    or query_raw_path[array_length(query_raw_path,1)] is distinct from 'query')
+                then (select runtime_original_json(f.input_payload,f.raw_json_payloads,'input_payload')::text
+                      from flow_runs f where f.id=task_message_items.detail_run_id)
+            end as chat_input,
             runtime_original_json(null,raw_json_payloads,'answer')::text as answer_original,
             is_current,status,started_at,finished_at,projection_version,created_at,updated_at,
             output_source
@@ -790,7 +803,7 @@ fn map_application_run_conversation_message_item(
         source_kind: row.try_get("source_kind")?,
         role: row.try_get("role")?,
         content: original_optional_text(&row, "content")?,
-        query: application_run_log_current_input_text(&row, "query")?,
+        query: application_run_log_message_query(&row)?,
         model: row.try_get("model")?,
         answer: original_optional_text(&row, "answer")?,
         detail_run_id: row.try_get("detail_run_id")?,

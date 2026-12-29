@@ -71,7 +71,7 @@ async fn agent_log_instructions_project_masked_facts_through_selected_turn() {
     // Project only the page's own events; one context event with two
     // fragments is one bubble, and a late system event stays after the user.
     let mut page = store
-        .application_log_record_conversation_page(app, first, None, None, 5)
+        .application_log_record_conversation_page(app, id, None, None, 5)
         .await
         .unwrap();
     let plain = page.items.clone();
@@ -93,8 +93,7 @@ async fn agent_log_instructions_project_masked_facts_through_selected_turn() {
         json!(messages(first)),
         json!([
             ["system", "base"],
-            ["context", "project"],
-            ["user", "human"]
+            ["user", "project\nhuman"]
         ])
     );
     assert_eq!(

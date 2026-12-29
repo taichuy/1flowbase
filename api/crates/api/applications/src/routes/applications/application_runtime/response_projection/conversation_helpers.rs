@@ -239,16 +239,8 @@ fn parse_run_conversation_message_sequence_cursor(
         .and_then(|sequence| i64::try_from(sequence).ok())
 }
 
-/// Context entries open the conversation: they are the first turns of every
-/// page, followed by the requested window of conversation turns.
-fn conversation_items_with_context(
-    run_id: Uuid,
-    items: Vec<domain::ApplicationRunConversationMessageItem>,
-    contexts: Vec<domain::ApplicationRunConversationContextItem>,
-) -> Vec<ApplicationConversationMessageResponse> {
-    contexts
-        .into_iter()
-        .map(|context| ApplicationConversationMessageResponse {
+fn conversation_context_response(context: domain::ApplicationRunConversationContextItem) -> ApplicationConversationMessageResponse {
+    ApplicationConversationMessageResponse {
             message_id: context.id.to_string(),
             run_id: context.flow_run_id.to_string(),
             detail_run_id: None,
@@ -265,7 +257,19 @@ fn conversation_items_with_context(
             output_source: None,
             sequence: Some(context.display_sequence),
             context_source: Some(context.context_source),
-        })
+        }
+}
+
+/// Context entries open the conversation: they are the first turns of every
+/// page, followed by the requested window of conversation turns.
+fn conversation_items_with_context(
+    run_id: Uuid,
+    items: Vec<domain::ApplicationRunConversationMessageItem>,
+    contexts: Vec<domain::ApplicationRunConversationContextItem>,
+) -> Vec<ApplicationConversationMessageResponse> {
+    contexts
+        .into_iter()
+        .map(conversation_context_response)
         .chain(
             items
                 .into_iter()

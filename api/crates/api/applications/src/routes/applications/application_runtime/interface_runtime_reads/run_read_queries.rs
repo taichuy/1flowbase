@@ -117,17 +117,17 @@ impl ApplicationRuntimeReadsAdapter {
             },
         )
         .await?;
-        let mut items = Vec::new();
+        // Keep the stable session header outside the paginated turn sequence.
+        let mut items = page.opening_contexts.into_iter().map(conversation_context_response).collect::<Vec<_>>();
         for run in page.items {
-            // Each page slot is one business turn; its effective context travels
-            // with it, including when the caller prepends an older page.
-            let projection = <_ as OrchestrationRuntimeRepository>::list_application_run_conversation_message_items_page(
+            let mut projection = <_ as OrchestrationRuntimeRepository>::list_application_run_conversation_message_items_page(
                 &self.store, application_id, run.id,
                 ListApplicationRunConversationMessageItemsPageInput {
                     before_sequence: None, after_sequence: None, limit: 1,
                 },
             ).await?;
             if projection.total_count > 0 {
+                projection.contexts.clear();
                 let mut turn = conversation_messages_from_projection_page(run.id, projection);
                 let started_at = format_time(run.started_at);
                 for item in &mut turn.items {

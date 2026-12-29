@@ -407,6 +407,8 @@ fn openai_chat_ingress_builds_one_safe_query_header_and_body_protocol_context() 
     headers.insert("host", "api.example.test".parse().unwrap());
     headers.insert("connection", "keep-alive, x-hop-secret".parse().unwrap());
     headers.insert("x-hop-secret", "hop-secret".parse().unwrap());
+    headers.insert("x-deepseek-harness-session-id", "dsh-A".parse().unwrap());
+    headers.insert("x-deepseek-harness-compact", "1".parse().unwrap());
     let translated = translate_chat_completion_request(json!({
         "model": "gpt-compatible",
         "messages": [{"role": "user", "content": "hello"}],
@@ -429,6 +431,11 @@ fn openai_chat_ingress_builds_one_safe_query_header_and_body_protocol_context() 
         envelope.headers["openai-organization"],
         vec!["org-one", "org-two"]
     );
+    assert_eq!(
+        envelope.headers["x-deepseek-harness-session-id"],
+        vec!["dsh-A"]
+    );
+    assert_eq!(envelope.headers["x-deepseek-harness-compact"], vec!["1"]);
     assert_eq!(envelope.query["preview"], vec!["one", "two"]);
     assert_eq!(envelope.body["future_chat_option"]["shape"], "opaque");
     for stripped in [

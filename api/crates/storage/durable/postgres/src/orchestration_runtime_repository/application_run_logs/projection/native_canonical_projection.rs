@@ -51,7 +51,7 @@ impl PgControlPlaneStore {
         run: &domain::FlowRunRecord,
     ) -> Result<bool> {
         use futures_util::TryStreamExt;
-        let identity = sqlx::query("select log_context is not null as native, message_projection_revision from flow_runs where id=$1")
+        let identity = sqlx::query("select (log_context is not null and coalesce(log_context->>'protocol','') not in ('openai-chat-completions-v1','anthropic-messages-v1')) as native, message_projection_revision from flow_runs where id=$1")
             .bind(run.id).fetch_one(&mut **tx).await?;
         if !identity.try_get::<bool, _>("native")? {
             return Ok(false);
