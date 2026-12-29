@@ -136,7 +136,7 @@ async fn ac_003_protocol_uses_api_key_actor_workspace_and_rejects_cross_workspac
     assert_eq!(mismatch.status(), StatusCode::NOT_FOUND);
 }
 
-async fn create_interface_tool_and_binding(
+pub(super) async fn create_interface_tool_and_binding(
     app: &axum::Router,
     cookie: &str,
     csrf: &str,

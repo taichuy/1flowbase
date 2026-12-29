@@ -1,22 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { useRoleDirectory } from './useRoleDirectory';
 import { Form, Tree, App } from 'antd';
 import type { TreeDataNode } from 'antd';
 
 import { useAuthStore } from '../../../../state/auth-store';
 import {
-  fetchSettingsConsolePolicyCatalog,
-  settingsConsolePolicyCatalogQueryKey,
-  type SettingsConsolePolicyCatalogLocale
-} from '../../api/identity-access/permissions';
-import {
   createSettingsRole,
   deleteSettingsRole,
-  fetchSettingsRoleConsolePolicy,
-  fetchSettingsRoleFrontstageRoutes,
-  fetchSettingsRoles,
   replaceSettingsRoleConsolePolicy,
   replaceSettingsRoleFrontstageRoutes,
   settingsRoleFrontstageRoutesQueryKey,
@@ -29,18 +21,14 @@ import {
 } from '../../api/identity-access/roles';
 
 import { i18nText } from '../../../../shared/i18n/text';
-import {
-  FALLBACK_APP_LOCALE,
-  toAppLocale
-} from '../../../../shared/i18n/locales';
 import { RoleApplicationScopeSection } from './RoleApplicationScopeSection';
 import { RoleDataPolicySection } from './RoleDataPolicySection';
-import { renderConsolePolicyCatalogTable } from './console-policy-catalog-table';
+import { PolicyTable } from './console-policy-catalog-table';
 import {
   disabledConsolePolicyGroup,
   isConsoleSettingsCatalogGroup,
   materializeDetailPolicyOperations,
-  sameConsolePolicyGroup,
+  policyGroupKey,
   replaceConsolePolicyGroup,
   type ConsolePolicyCatalogGroup,
   type ConsolePolicyGroup,
@@ -48,10 +36,12 @@ import {
 } from './console-policy-draft';
 import { useConsoleSettingsOrder } from './useConsoleSettingsOrder';
 export function useRolePermissionController({
+  directory,
   canManageRoles,
   activePermissionTab,
   onPermissionTabChange
 }: {
+  directory: ReturnType<typeof useRoleDirectory>;
   canManageRoles: boolean;
   activePermissionTab: RolePermissionTab;
   onPermissionTabChange: (
@@ -59,11 +49,19 @@ export function useRolePermissionController({
     navigationMode: 'push' | 'replace'
   ) => void;
 }) {
-  const { i18n } = useTranslation();
-  const consolePolicyCatalogLocale: SettingsConsolePolicyCatalogLocale =
-    toAppLocale(i18n.resolvedLanguage) ??
-    toAppLocale(i18n.language) ??
-    FALLBACK_APP_LOCALE;
+  const {
+    rolesQuery,
+    consolePolicyCatalogQuery,
+    consolePolicyCatalogLocale,
+    selectedRole,
+    selectedRoleCode,
+    setSelectedRoleCode,
+    isCreateModalOpen,
+    setIsCreateModalOpen,
+    roleFrontstageRoutesQuery,
+    roleConsolePolicyQuery,
+    activeRoleQuery
+  } = directory;
   const backendSettingsTabLabel = i18nText('settings', 'auto.backend_setting');
   const csrfToken = useAuthStore((state) => state.csrfToken);
   const workspaceId = useAuthStore(
@@ -72,18 +70,14 @@ export function useRolePermissionController({
   const queryClient = useQueryClient();
   const { message: messageApi } = App.useApp();
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedRoleCode, setSelectedRoleCode] = useState<string | null>(null);
-
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<SettingsRole | null>(null);
-  const [consolePolicyGroups, setConsolePolicyGroups] = useState<
-    SettingsRoleConsolePolicy['groups']
-  >([]);
-  const [consolePolicyDetail, setConsolePolicyDetail] = useState<{
+  const [detailDraft, setConsolePolicyDetail] = useState<{
+    roleCode: string;
     catalogGroup: ConsolePolicyCatalogGroup;
     policyGroup: ConsolePolicyGroup;
   } | null>(null);
+  const consolePolicyDetail =
+    detailDraft?.roleCode === selectedRoleCode ? detailDraft : null;
   const [selectedConsoleOperationIds, setSelectedConsoleOperationIds] =
     useState<string[]>([]);
   const [consoleOperationPathQuery, setConsoleOperationPathQuery] =
@@ -91,33 +85,6 @@ export function useRolePermissionController({
 
   const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
-
-  // Queries
-  const rolesQuery = useQuery({
-    queryKey: settingsRolesQueryKey,
-    queryFn: fetchSettingsRoles
-  });
-
-  const consolePolicyCatalogQuery = useQuery({
-    queryKey: settingsConsolePolicyCatalogQueryKey(consolePolicyCatalogLocale),
-    queryFn: () => fetchSettingsConsolePolicyCatalog(consolePolicyCatalogLocale)
-  });
-
-  const roleFrontstageRoutesQuery = useQuery({
-    queryKey: settingsRoleFrontstageRoutesQueryKey(selectedRoleCode ?? 'none'),
-    queryFn: () => fetchSettingsRoleFrontstageRoutes(selectedRoleCode ?? ''),
-    enabled: Boolean(selectedRoleCode)
-  });
-
-  const roleConsolePolicyQuery = useQuery({
-    queryKey: settingsRoleConsolePolicyQueryKey(selectedRoleCode ?? 'none'),
-    queryFn: () => fetchSettingsRoleConsolePolicy(selectedRoleCode ?? ''),
-    enabled: Boolean(selectedRoleCode)
-  });
-
-  const [localCheckedRouteIds, setLocalCheckedRouteIds] = useState<string[]>(
-    []
-  );
 
   const routeKindById = useMemo(() => {
     const kinds = new Map<string, 'group' | 'page' | 'tab'>();
@@ -131,53 +98,6 @@ export function useRolePermissionController({
     return kinds;
   }, [roleFrontstageRoutesQuery.data?.tree]);
 
-  const displayedCheckedRouteIds = useMemo(() => {
-    const checkedIds = new Set(localCheckedRouteIds);
-    const deriveGroupChecks = (nodes: SettingsRoleFrontstageRoutes['tree']) => {
-      nodes.forEach((node) => {
-        deriveGroupChecks(node.children);
-        if (
-          node.kind === 'group' &&
-          node.children.length > 0 &&
-          node.children.every((child) => checkedIds.has(child.id))
-        ) {
-          checkedIds.add(node.id);
-        }
-      });
-    };
-    deriveGroupChecks(roleFrontstageRoutesQuery.data?.tree ?? []);
-    return Array.from(checkedIds);
-  }, [localCheckedRouteIds, roleFrontstageRoutesQuery.data?.tree]);
-
-  useEffect(() => {
-    setLocalCheckedRouteIds([
-      ...(roleFrontstageRoutesQuery.data?.checked_page_ids ?? []),
-      ...(roleFrontstageRoutesQuery.data?.checked_tab_ids ?? [])
-    ]);
-  }, [roleFrontstageRoutesQuery.data, roleFrontstageRoutesQuery.dataUpdatedAt]);
-
-  useEffect(() => {
-    setConsolePolicyGroups(roleConsolePolicyQuery.data?.groups ?? []);
-  }, [roleConsolePolicyQuery.data?.groups]);
-
-  useEffect(() => {
-    if (!selectedRoleCode && rolesQuery.data?.length) {
-      setSelectedRoleCode(rolesQuery.data[0].code);
-    }
-  }, [rolesQuery.data, selectedRoleCode]);
-
-  const filteredRoles = useMemo(() => {
-    if (!rolesQuery.data) return [];
-    return rolesQuery.data.filter(
-      (r) =>
-        r.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.code.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [rolesQuery.data, searchQuery]);
-
-  const selectedRole = useMemo(() => {
-    return rolesQuery.data?.find((r) => r.code === selectedRoleCode) || null;
-  }, [rolesQuery.data, selectedRoleCode]);
   const dataPolicyFormId = selectedRole
     ? `role-data-policy-${selectedRole.code}`
     : undefined;
@@ -190,29 +110,28 @@ export function useRolePermissionController({
   };
 
   const replaceConsolePolicyMutation = useMutation({
-    mutationFn: async (groups: SettingsRoleConsolePolicy['groups']) => {
-      if (!csrfToken || !selectedRoleCode) throw new Error('missing selection');
-      return replaceSettingsRoleConsolePolicy(
-        selectedRoleCode,
-        { groups },
-        csrfToken
-      );
+    mutationFn: async ({
+      roleCode,
+      groups
+    }: {
+      roleCode: string;
+      groups: SettingsRoleConsolePolicy['groups'];
+    }) => {
+      if (!csrfToken) throw new Error('missing csrf token');
+      return replaceSettingsRoleConsolePolicy(roleCode, { groups }, csrfToken);
     },
-    onSuccess: async () => {
+    onSuccess: async (_, { roleCode }) => {
       messageApi.success(
         i18nText('settings', 'auto.permission_policy_updated_successfully')
       );
-      if (selectedRoleCode) {
-        await queryClient.invalidateQueries({
-          queryKey: settingsRoleConsolePolicyQueryKey(selectedRoleCode)
-        });
-      }
+      await queryClient.invalidateQueries({
+        queryKey: settingsRoleConsolePolicyQueryKey(roleCode)
+      });
     },
     onError: () => {
       messageApi.error(
         i18nText('settings', 'auto.permission_policy_update_failed')
       );
-      setConsolePolicyGroups(roleConsolePolicyQuery.data?.groups ?? []);
     }
   });
 
@@ -259,6 +178,40 @@ export function useRolePermissionController({
       ]);
     }
   });
+
+  const routeDraft =
+    replaceFrontstageRoutesMutation.isPending &&
+    replaceFrontstageRoutesMutation.variables.roleCode === selectedRoleCode
+      ? replaceFrontstageRoutesMutation.variables
+      : null;
+  const localCheckedRouteIds = useMemo(
+    () =>
+      routeDraft
+        ? [...routeDraft.page_ids, ...routeDraft.tab_ids]
+        : [
+            ...(roleFrontstageRoutesQuery.data?.checked_page_ids ?? []),
+            ...(roleFrontstageRoutesQuery.data?.checked_tab_ids ?? [])
+          ],
+    [routeDraft, roleFrontstageRoutesQuery.data]
+  );
+
+  const displayedCheckedRouteIds = useMemo(() => {
+    const checkedIds = new Set(localCheckedRouteIds);
+    const deriveGroupChecks = (nodes: SettingsRoleFrontstageRoutes['tree']) => {
+      nodes.forEach((node) => {
+        deriveGroupChecks(node.children);
+        if (
+          node.kind === 'group' &&
+          node.children.length > 0 &&
+          node.children.every((child) => checkedIds.has(child.id))
+        ) {
+          checkedIds.add(node.id);
+        }
+      });
+    };
+    deriveGroupChecks(roleFrontstageRoutesQuery.data?.tree ?? []);
+    return Array.from(checkedIds);
+  }, [localCheckedRouteIds, roleFrontstageRoutesQuery.data?.tree]);
 
   const createMutation = useMutation({
     mutationFn: async (values: Record<string, unknown>) => {
@@ -324,7 +277,7 @@ export function useRolePermissionController({
     onSuccess: async (_, variables) => {
       messageApi.success(i18nText('settings', 'auto.role_deleted'));
       if (selectedRoleCode === variables) {
-        setSelectedRoleCode(rolesQuery.data?.[0]?.code ?? null);
+        setSelectedRoleCode(null);
       }
       await invalidateRoles();
     },
@@ -342,29 +295,43 @@ export function useRolePermissionController({
     });
   };
 
+  // Pending mutation variables are the optimistic overlay; never copy another role's snapshot.
+  const consolePolicyGroups =
+    replaceConsolePolicyMutation.isPending &&
+    replaceConsolePolicyMutation.variables.roleCode === selectedRoleCode
+      ? replaceConsolePolicyMutation.variables.groups
+      : roleConsolePolicyQuery.data?.groups;
+  const policyIndex = useMemo(
+    () =>
+      new Map(
+        consolePolicyGroups?.map((group) => [policyGroupKey(group), group])
+      ),
+    [consolePolicyGroups]
+  );
+  const { mutate: replaceGroups } = replaceConsolePolicyMutation;
   const saveConsolePolicyGroups = useCallback(
     (groups: SettingsRoleConsolePolicy['groups']) => {
-      setConsolePolicyGroups(groups);
-      replaceConsolePolicyMutation.mutate(groups);
+      if (!selectedRoleCode || !consolePolicyGroups) return;
+      replaceGroups({ roleCode: selectedRoleCode, groups });
     },
-    [replaceConsolePolicyMutation]
+    [replaceGroups, selectedRoleCode, consolePolicyGroups]
   );
-
   const policyGroupForCatalogGroup = useCallback(
-    (catalogGroup: ConsolePolicyCatalogGroup) =>
-      consolePolicyGroups.find((group) =>
-        sameConsolePolicyGroup(group, catalogGroup)
-      ) ?? disabledConsolePolicyGroup(catalogGroup),
-    [consolePolicyGroups]
+    (group: ConsolePolicyCatalogGroup) =>
+      policyIndex.get(policyGroupKey(group)) ??
+      disabledConsolePolicyGroup(group),
+    [policyIndex]
   );
 
   const openConsolePolicyDetail = useCallback(
     (catalogGroup: ConsolePolicyCatalogGroup, forceCustom = false) => {
+      if (!selectedRoleCode) return;
       const policyGroup = policyGroupForCatalogGroup(catalogGroup);
 
       setSelectedConsoleOperationIds([]);
       setConsoleOperationPathQuery('');
       setConsolePolicyDetail({
+        roleCode: selectedRoleCode,
         catalogGroup,
         policyGroup: {
           ...policyGroup,
@@ -375,7 +342,7 @@ export function useRolePermissionController({
         }
       });
     },
-    [policyGroupForCatalogGroup]
+    [policyGroupForCatalogGroup, selectedRoleCode]
   );
 
   const updateConsolePolicyDetailOperation = (
@@ -472,7 +439,13 @@ export function useRolePermissionController({
   };
 
   const saveConsolePolicyDetail = () => {
-    if (!consolePolicyDetail) return;
+    if (
+      !consolePolicyDetail ||
+      !consolePolicyGroups ||
+      !selectedRole?.is_editable ||
+      !canManageRoles
+    )
+      return;
     const nextGroups = replaceConsolePolicyGroup(
       consolePolicyGroups,
       consolePolicyDetail.policyGroup
@@ -491,9 +464,9 @@ export function useRolePermissionController({
       groupStrategyOptions,
       policyGroupForCatalogGroup,
       canManageRoles,
-      selectedRole,
+      selectedRole: consolePolicyGroups ? selectedRole : null,
       replaceConsolePolicyMutation,
-      consolePolicyGroups,
+      consolePolicyGroups: consolePolicyGroups ?? [],
       saveConsolePolicyGroups,
       openConsolePolicyDetail,
       consoleSettingsOrder
@@ -532,7 +505,9 @@ export function useRolePermissionController({
     const dynamicRouteTab = {
       key: DYNAMIC_ROUTE_TAB,
       label: i18nText('settings', 'auto.dynamic_routes'),
-      children: (
+      children: roleFrontstageRoutesQuery.isLoading ? (
+        <div>{i18nText('settings', 'auto.loading_permission_data')}</div>
+      ) : (
         <Tree
           checkable
           checkStrictly
@@ -569,7 +544,6 @@ export function useRolePermissionController({
               else nextKeys.delete(key);
             });
             const keys = Array.from(nextKeys);
-            setLocalCheckedRouteIds(keys);
             if (selectedRole) {
               replaceFrontstageRoutesMutation.mutate({
                 roleCode: selectedRole.code,
@@ -585,15 +559,19 @@ export function useRolePermissionController({
     const settingsFeatureGroups = catalogGroups.filter(
       isConsoleSettingsCatalogGroup
     );
-    const pluginGroups = catalogGroups.filter((group) => group.kind === 'plugin');
+    const pluginGroups = catalogGroups.filter(
+      (group) => group.kind === 'plugin'
+    );
     const otherGroups = catalogGroups.filter((group) => group.kind === 'other');
     const backendSettingsTab = settingsFeatureGroups.length
       ? {
           key: CONSOLE_POLICY_TAB,
           label: backendSettingsTabLabel,
-          children: renderConsolePolicyCatalogTable(
-            'settings_feature',
-            catalogTableContext
+          children: (
+            <PolicyTable
+              kind="settings_feature"
+              context={catalogTableContext}
+            />
           )
         }
       : null;
@@ -613,17 +591,14 @@ export function useRolePermissionController({
       ? {
           key: PLUGIN_POLICY_TAB,
           label: i18nText('settings', 'auto.plugin_permissions'),
-          children: renderConsolePolicyCatalogTable('plugin', catalogTableContext)
+          children: <PolicyTable kind="plugin" context={catalogTableContext} />
         }
       : null;
     const otherPolicyTab = otherGroups.length
       ? {
           key: OTHER_POLICY_TAB,
           label: i18nText('settings', 'auto.others'),
-          children: renderConsolePolicyCatalogTable(
-            'other',
-            catalogTableContext
-          )
+          children: <PolicyTable kind="other" context={catalogTableContext} />
         }
       : null;
 
@@ -650,6 +625,7 @@ export function useRolePermissionController({
     replaceConsolePolicyMutation,
     replaceFrontstageRoutesMutation,
     roleFrontstageRoutesQuery.data,
+    roleFrontstageRoutesQuery.isLoading,
     routeKindById,
     saveConsolePolicyGroups,
     selectedRole
@@ -672,7 +648,11 @@ export function useRolePermissionController({
       const availableTabKeys = new Set(
         permissionTabItems.map((item) => item.key)
       );
-      const policyTabs: RolePermissionTab[] = [CONSOLE_POLICY_TAB, PLUGIN_POLICY_TAB, OTHER_POLICY_TAB];
+      const policyTabs: RolePermissionTab[] = [
+        CONSOLE_POLICY_TAB,
+        PLUGIN_POLICY_TAB,
+        OTHER_POLICY_TAB
+      ];
       const policyPeerFallback = policyTabs.includes(activePermissionTab)
         ? policyTabs.find((tab) => availableTabKeys.has(tab))
         : null;
@@ -691,10 +671,6 @@ export function useRolePermissionController({
     selectedRole
   ]);
   return {
-    searchQuery,
-    setSearchQuery,
-    selectedRoleCode,
-    setSelectedRoleCode,
     isCreateModalOpen,
     setIsCreateModalOpen,
     editingRole,
@@ -707,11 +683,8 @@ export function useRolePermissionController({
     setConsoleOperationPathQuery,
     createForm,
     editForm,
-    rolesQuery,
     consolePolicyCatalogQuery,
-    roleFrontstageRoutesQuery,
-    roleConsolePolicyQuery,
-    filteredRoles,
+    activeRoleQuery,
     selectedRole,
     dataPolicyFormId,
     isDataPolicyTab,

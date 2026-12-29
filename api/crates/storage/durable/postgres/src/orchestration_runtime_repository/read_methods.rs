@@ -983,7 +983,13 @@ impl PgControlPlaneStore {
 
         Ok(Some(ApplicationRunOverviewReadModel {
             log_conversation_id: sqlx::query_scalar::<_, Option<Uuid>>(
-                "select log_conversation_id from application_run_log_summaries where application_id=$1 and flow_run_id=$2",
+                r#"select coalesce(s.log_conversation_id,c.id)
+                   from application_run_log_summaries s
+                   left join application_conversations c on c.application_id=s.application_id
+                     and c.api_key_id=s.api_key_id and c.external_user=s.external_user
+                     and c.external_conversation_id=s.external_conversation_id
+                     and c.client_thread_id is null and s.compatibility_mode in ('anthropic-messages-v1','openai-chat-completions-v1')
+                   where s.application_id=$1 and s.flow_run_id=$2"#,
             )
             .bind(application_id)
             .bind(flow_run_id)
@@ -1252,6 +1258,7 @@ fn push_model_provider_request_log_filters(
 fn empty_application_conversation_runs_page(
 ) -> control_plane_contracts::ports::ApplicationConversationRunsPage {
     control_plane_contracts::ports::ApplicationConversationRunsPage {
+        opening_contexts: Vec::new(),
         items: Vec::new(),
         has_before: false,
         has_after: false,

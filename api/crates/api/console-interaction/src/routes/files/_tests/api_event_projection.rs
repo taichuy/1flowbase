@@ -71,3 +71,25 @@ fn binary_file_phases_do_not_disable_real_uploaded_metadata_json() {
         Some(domain::event_center::ApiEventUnavailableReason::BinaryResponse)
     );
 }
+#[test]
+fn upload_link_capability_is_not_a_document_or_managed_field() {
+    let op = operation("files.upload_links.create");
+    let output = BusinessFilesOutput::UploadLink(FileUploadLinkResponse {
+        file_table_id: "table".into(),
+        upload_path: "/upload?token=SECRET".into(),
+        upload_url: "https://example.test/upload?token=SECRET".into(),
+        expires_at: "expiry".into(),
+    });
+    assert_eq!(
+        output.project_document_output(&op).unwrap(),
+        json!({"expires_at":"expiry"})
+    );
+    assert_eq!(
+        output.project_for_managed_hook().unwrap(),
+        json!({"variant":"UploadLink"})
+    );
+    assert!(!BusinessFilesOutput::document_output_schema(&op)
+        .unwrap()
+        .to_string()
+        .contains("upload_"));
+}

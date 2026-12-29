@@ -21,7 +21,7 @@ impl PgControlPlaneStore {
     ) -> Result<()> {
         use futures_util::TryStreamExt;
         let (app, native): (Uuid, bool) = sqlx::query_as(r#"
-            select f.application_id,(f.log_context is not null or $2) and a.application_type <> 'agent_logs'
+            select f.application_id,((f.log_context is not null and coalesce(f.log_context->>'protocol','') not in ('openai-chat-completions-v1','anthropic-messages-v1')) or $2) and a.application_type <> 'agent_logs'
             from flow_runs f join applications a on a.lifecycle_state = 'active' and a.id=f.application_id where f.id=$1"#)
             .bind(run).bind(pending_context.is_some()).fetch_optional(&mut **tx).await?.ok_or(ControlPlaneError::NotFound("flow_run"))?;
         let locked = if native {

@@ -181,3 +181,80 @@ async fn non_root_scopes_never_hit_storage() {
     }
     assert_eq!(repository.reads(), 0);
 }
+
+#[derive(Clone, Default)]
+struct BatchRepository(Arc<AtomicUsize>);
+
+#[async_trait]
+impl CatalogResolutionRepository for BatchRepository {
+    async fn find_catalog_resolution_candidate(
+        &self,
+        _: Uuid,
+        id: &CatalogMessageIdentity,
+        locale: &CatalogLocale,
+    ) -> anyhow::Result<CatalogResolutionCandidate> {
+        Ok(match (id.key(), locale.is_source()) {
+            ("Save", false) => candidate(Some("保存"), Some("官方")),
+            ("Read", false) => candidate(None, Some("读取")),
+            ("Open", true) => candidate(Some("Open override"), Some("Open official")),
+            ("Close", true) => candidate(None, Some("Close official")),
+            _ => empty(),
+        })
+    }
+    async fn find_catalog_resolution_candidates(
+        &self,
+        workspace: Uuid,
+        ids: &[CatalogMessageIdentity],
+        locale: &CatalogLocale,
+    ) -> anyhow::Result<Vec<CatalogResolutionCandidate>> {
+        let batch = self.0.fetch_add(1, Ordering::SeqCst);
+        assert_eq!(ids.len(), if batch == 0 { 5 } else { 3 });
+        assert_eq!(
+            ids.len(),
+            ids.iter().collect::<std::collections::HashSet<_>>().len()
+        );
+        let mut rows = Vec::new();
+        for id in ids {
+            rows.push(
+                self.find_catalog_resolution_candidate(workspace, id, locale)
+                    .await?,
+            );
+        }
+        Ok(rows)
+    }
+}
+
+#[tokio::test]
+async fn batch_matches_single_origins_deduplicates_and_bounds_reads() {
+    let root = Uuid::now_v7();
+    let ids = [
+        "Save", "Read", "Open", "Close", "Missing", "Save", "Missing",
+    ]
+    .map(identity);
+    for (locale, calls) in [
+        (CatalogLocale::source(), 1),
+        (CatalogLocale::new("zh_Hans").unwrap(), 2),
+    ] {
+        let repo = BatchRepository::default();
+        let resolver = CatalogResolver::new(repo.clone(), root);
+        assert!(resolver
+            .resolve_many(Uuid::now_v7(), &ids, &locale)
+            .await
+            .is_err());
+        assert!(resolver
+            .resolve_many(root, &[], &locale)
+            .await
+            .unwrap()
+            .is_empty());
+        assert_eq!(repo.0.load(Ordering::SeqCst), 0);
+        let batch = resolver.resolve_many(root, &ids, &locale).await.unwrap();
+        assert_eq!(batch.len(), 5);
+        assert_eq!(repo.0.load(Ordering::SeqCst), calls);
+        for id in &ids {
+            assert_eq!(
+                batch[id],
+                resolver.resolve(root, id, &locale).await.unwrap()
+            );
+        }
+    }
+}

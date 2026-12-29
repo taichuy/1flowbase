@@ -53,6 +53,8 @@ pub struct ListApplicationConversationRunsPageInput {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApplicationConversationRunsPage {
+    /// Stable opening instructions, outside the business-turn cursor space.
+    pub opening_contexts: Vec<domain::ApplicationRunConversationContextItem>,
     pub items: Vec<domain::ApplicationConversationRunSummary>,
     pub has_before: bool,
     pub has_after: bool,

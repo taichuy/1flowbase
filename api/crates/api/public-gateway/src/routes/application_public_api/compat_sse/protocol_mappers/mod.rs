@@ -105,18 +105,38 @@ fn openai_response_runtime_event_to_sse(
             }),
         )],
         "text_delta" | "reasoning_delta" => Vec::new(),
-        "flow_finished" => vec![named_sse_payload(
-            "response.completed",
-            json!({
-                "type": "response.completed",
-                "response": openai_response_completed_snapshot(
-                    initial_run,
-                    model,
-                    previous_response_id,
-                    completed_output_items
-                )
-            }),
-        )],
+        "flow_finished" => {
+            // Settled callback replay may carry only the terminal. Re-emit the
+            // persisted public items for that exact response, never an executable
+            // item or a previous round's output. Live streams already own their items.
+            if completed_output_items.is_empty() {
+                let round = &initial_run.metadata["responses_round"];
+                if let Some(items) = round["output"].as_array().filter(|items| {
+                    round["response_id"] == native_response_id(initial_run)
+                        && !items.is_empty()
+                        && items.iter().all(|item| {
+                            matches!(item["type"].as_str(), Some("message" | "reasoning"))
+                        })
+                }) {
+                    return openai_response_completed_items_sse(
+                        initial_run,
+                        model,
+                        previous_response_id,
+                        &[],
+                        items.clone(),
+                    );
+                }
+            }
+            vec![named_sse_payload(
+                "response.completed",
+                json!({
+                    "type": "response.completed",
+                    "response": openai_response_completed_snapshot(
+                        initial_run, model, previous_response_id, completed_output_items
+                    )
+                }),
+            )]
+        }
         "flow_incomplete" => vec![named_sse_payload(
             "response.incomplete",
             json!({
@@ -185,7 +205,7 @@ fn openai_response_runtime_event_to_sse(
         }
         "waiting_callback" => {
             if let Some(items) = openai_response_function_call_output_items(&envelope.payload) {
-                openai_response_function_call_sse(
+                openai_response_completed_items_sse(
                     initial_run,
                     model,
                     previous_response_id,
@@ -344,7 +364,7 @@ fn openai_response_function_call_output_items(payload: &Value) -> Option<Vec<Val
 }
 }
 
-fn openai_response_function_call_sse(
+fn openai_response_completed_items_sse(
     initial_run: &NativeRunResult,
     model: &str,
     previous_response_id: Option<&str>,

@@ -257,6 +257,7 @@ impl McpInterfaceDispatchPort for ConsoleRouterMcpInterfaceDispatchPort {
 /// this boundary until their API-root port is extracted in the follow-up split.
 #[derive(Clone)]
 pub struct RuntimeInternalToolInvokerDependencies {
+    observation: std::sync::Weak<api_host_kernel::extension_bus::ExtensionBootSnapshot>,
     managed_services: Arc<[crate::managed_services::ManagedServiceRegistration]>,
     root_workspace_only_interfaces: Arc<std::collections::BTreeSet<String>>,
     bootstrap_workspace_id: uuid::Uuid,
@@ -272,6 +273,7 @@ impl RuntimeInternalToolInvokerDependencies {
         provider_secret_master_key: String,
     ) -> Self {
         Self {
+            observation: std::sync::Weak::new(),
             managed_services: Arc::from([]),
             root_workspace_only_interfaces: Arc::default(),
             bootstrap_workspace_id: domain::DEFAULT_SCOPE_ID,
@@ -282,6 +284,13 @@ impl RuntimeInternalToolInvokerDependencies {
             store,
             provider_secret_master_key,
         }
+    }
+    pub fn with_observation(
+        mut self,
+        boot: Option<&Arc<api_host_kernel::extension_bus::ExtensionBootSnapshot>>,
+    ) -> Self {
+        self.observation = boot.map(Arc::downgrade).unwrap_or_default();
+        self
     }
     pub fn with_console_workspace_gate(
         mut self,
@@ -581,7 +590,22 @@ impl RuntimeInternalToolInvoker for ApiMcpRuntimeToolInvoker {
     ) -> anyhow::Result<RuntimeInternalToolOutput> {
         // Runtime node execution may spawn independently of the workflow task. Restore the
         // trusted chain captured in this invoker's explicit store before entering Console.
-        control_plane_contracts::ports::with_lifecycle_workflow_ancestors(
+        let observation = self.dependencies.observation.upgrade().and_then(|boot| {
+            let name = match registration.owner.get("operation")?.as_str()? {
+                "list" => MCP_LIST,
+                "get" => MCP_GET,
+                "result" => MCP_RESULT,
+                "call" => MCP_CALL,
+                _ => return None,
+            };
+            api_host_kernel::request_observation::ModelCall::begin(
+                &boot,
+                registration.owner.get("instance_id")?.as_str()?,
+                name,
+                &arguments,
+            )
+        });
+        let result = control_plane_contracts::ports::with_lifecycle_workflow_ancestors(
             self.dependencies.store.workflow_ancestor_ids(),
             async {
                 let instance_id = registration
@@ -651,7 +675,14 @@ impl RuntimeInternalToolInvoker for ApiMcpRuntimeToolInvoker {
                 runtime_internal_tool_output(node, registration, outcome)
             },
         )
-        .await
+        .await;
+        if let Some(call) = observation {
+            match &result {
+                Ok(o) => call.finish(Some(&o.content), o.is_error),
+                Err(_) => call.finish(None, true),
+            }
+        }
+        result
     }
 }
 

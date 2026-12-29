@@ -75,6 +75,9 @@ async fn ac_001_ac_005_ac_010_interface_catalog_covers_compiled_routes_and_media
         );
     }
 
+    let upload = &catalog_by_route[&route_identity("POST", "/api/console/files/upload-links")];
+    assert_eq!(upload["interface_id"], "files.upload_links.create");
+    assert_eq!(upload["bindable"], true, "{upload}");
     let credential = catalog_by_route
         .get(&route_identity(
             "DELETE",

@@ -55,10 +55,10 @@ async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_lo
                 .iter()
                 .map(|i| i.record_id)
                 .collect::<Vec<_>>(),
-            ids[2..]
+            ids[1..=5]
         );
-        assert!(initial.page.has_before && !initial.page.has_after);
-        assert_eq!(initial.page.newest_cursor, Some(ids[6]));
+        assert!(initial.page.has_before && initial.page.has_after);
+        assert_eq!(initial.page.newest_cursor, Some(ids[5]));
         for item in &initial.items {
             assert_eq!(item.source_client.as_deref(), Some(client));
             assert_eq!(item.reasoning_effort.as_deref(), Some("high"));
@@ -88,7 +88,7 @@ async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_lo
             .unwrap();
         assert_eq!(
             older.items.iter().map(|i| i.record_id).collect::<Vec<_>>(),
-            ids[..2]
+            ids[..1]
         );
         assert!(!older.page.has_before);
         let newer = store
@@ -103,11 +103,16 @@ async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_lo
             .unwrap();
         assert_eq!(
             newer.items.iter().map(|i| i.record_id).collect::<Vec<_>>(),
-            Vec::<Uuid>::new()
+            ids[6..]
         );
         assert!(!newer.page.has_after);
-        // Any older locator opens the current newest five. Explicit main
-        // cursors still support bounded forward paging without gaps.
+        // A short anchored page never fills from later turns.
+        let tied = store
+            .application_log_record_conversation_page(app, ids[0], None, None, 5)
+            .await
+            .unwrap();
+        assert_eq!(tied.items.len(), 1);
+        assert_eq!(tied.items[0].record_id, ids[0]);
         let anchored = store
             .application_log_record_conversation_page(app, ids[1], None, None, 5)
             .await
@@ -118,9 +123,10 @@ async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_lo
                 .iter()
                 .map(|i| i.record_id)
                 .collect::<Vec<_>>(),
-            ids[2..]
+            ids[..2]
         );
-        let mut cursor = Some(ids[1]);
+        assert!(!anchored.page.has_before && anchored.page.has_after);
+        let mut cursor = anchored.page.after_cursor;
         let mut caught_up = Vec::new();
         loop {
             let page = store
@@ -352,14 +358,21 @@ async fn agent_logs_conversation_forward_catchup_uses_returned_edge_without_gaps
             .iter()
             .map(|i| i.record_id)
             .collect::<Vec<_>>(),
-        ids[8..]
+        ids[..1]
     );
+    assert!(!initial.page.has_before && initial.page.has_after);
+    let tail = store
+        .application_log_record_conversation_page(app, ids[12], None, None, 5)
+        .await
+        .unwrap();
+    assert!(!tail.page.has_after);
+    assert_eq!(tail.page.before_cursor, Some(ids[8]));
     let older = store
-        .application_log_record_conversation_page(app, ids[0], Some(ids[8]), None, 5)
+        .application_log_record_conversation_page(app, ids[12], tail.page.before_cursor, None, 5)
         .await
         .unwrap();
     assert_eq!(older.page.newest_cursor, Some(ids[7]));
-    let mut cursor = Some(ids[0]);
+    let mut cursor = initial.page.after_cursor;
     let mut returned = Vec::new();
     let mut pages = 0;
     loop {

@@ -36,6 +36,14 @@ pub(super) async fn load_snapshot<R: OrchestrationRuntimeRepository>(
         .get_callback_resume_context(successor.application_id, callback_id)
         .await?
         .ok_or_else(|| anyhow!("native_recovery_checkpoint_missing"))?;
+    let semantic = grant["semantic_rebuild"] == true;
+    // Semantic callbacks finish the waiting node and execute the next inference
+    // in a separate node run. Native replay resumes the failed waiting node.
+    let expected_status = if semantic {
+        domain::NodeRunStatus::Succeeded
+    } else {
+        domain::NodeRunStatus::Failed
+    };
     ensure!(
         context.flow_run.id == failed_id
             && context.flow_run.status == domain::FlowRunStatus::Failed
@@ -46,7 +54,7 @@ pub(super) async fn load_snapshot<R: OrchestrationRuntimeRepository>(
             && context.callback_task.status == domain::CallbackTaskStatus::Completed
             && context.callback_task.node_run_id == node_run_id
             && context.waiting_node.id == node_run_id
-            && context.waiting_node.status == domain::NodeRunStatus::Failed
+            && context.waiting_node.status == expected_status
             && context.checkpoint.node_run_id == Some(node_run_id)
             && context.checkpoint.locator_payload["node_id"].as_str() == Some(node_id),
         "native_recovery_checkpoint_mismatch"
@@ -75,15 +83,54 @@ pub(super) async fn load_snapshot<R: OrchestrationRuntimeRepository>(
         Some(node_run_id),
     )
     .await?;
-    let metadata = super::super::container::waiting_variable_pool(&snapshot, execution_id)?
-        .get(node_id)
-        .and_then(|node| node.pointer("/__llm_tool_callback/provider_metadata/native_response"))
-        .ok_or_else(|| anyhow!("native_recovery_checkpoint_mismatch"))?;
-    ensure!(
-        metadata.get("history") == grant.get("history")
-            && metadata.get("binding") == grant.get("binding"),
-        "native_recovery_checkpoint_mismatch"
-    );
+    if semantic {
+        let accepted = context
+            .callback_task
+            .response_payload
+            .as_ref()
+            .ok_or_else(|| anyhow!("semantic_recovery_receipt_missing"))?;
+        let suffix = accepted
+            .pointer("/responses_continuation/ordered_input")
+            .and_then(Value::as_array)
+            .ok_or_else(|| anyhow!("semantic_recovery_receipt_missing"))?;
+        // The public resume context intentionally omits private history.
+        let owned = repository
+            .get_callback_task(callback_id)
+            .await?
+            .filter(|task| {
+                task.flow_run_id == failed_id
+                    && task.node_run_id == node_run_id
+                    && task.status == domain::CallbackTaskStatus::Completed
+                    && task.response_payload.as_ref() == Some(accepted)
+            })
+            .ok_or_else(|| anyhow!("semantic_recovery_receipt_missing"))?;
+        let prefix = owned
+            .request_payload
+            .pointer("/responses_round/history")
+            .ok_or_else(|| anyhow!("semantic_recovery_history_missing"))?;
+        let history =
+            crate::application_public_api::compat::openai::history::append_items(prefix, suffix)?;
+        ensure!(
+            history == grant["history"],
+            "semantic_recovery_history_mismatch"
+        );
+        orchestration_runtime::execution_engine::restore_semantic_recovery_input(
+            &mut snapshot,
+            node_id,
+            execution_id,
+            accepted,
+        )?;
+    } else {
+        let metadata = super::super::container::waiting_variable_pool(&snapshot, execution_id)?
+            .get(node_id)
+            .and_then(|node| node.pointer("/__llm_tool_callback/provider_metadata/native_response"))
+            .ok_or_else(|| anyhow!("native_recovery_checkpoint_mismatch"))?;
+        ensure!(
+            metadata.get("history") == grant.get("history")
+                && metadata.get("binding") == grant.get("binding"),
+            "native_recovery_checkpoint_mismatch"
+        );
+    }
     // The predecessor sys/env and every upstream value come from its persisted checkpoint.
     // Only host recovery authorization is overlaid; current mutable environment is never read.
     if !snapshot

@@ -7,7 +7,9 @@ mod storage_service;
 pub use preview::FilePreviewProjector;
 mod table_service;
 mod template;
+mod upload_link;
 mod upload_service;
+pub use upload_link::*;
 
 pub use access_service::*;
 pub use backup_export::*;

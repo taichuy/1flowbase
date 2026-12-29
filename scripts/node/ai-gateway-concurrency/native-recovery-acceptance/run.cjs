@@ -56,7 +56,12 @@ function parseSse(raw) {
     assert.ok(interrupted.events.some(x => x.type === 'response.failed'));
     assert.ok(!interrupted.events.some(x => x.type === 'response.completed'), 'partial tool call cannot complete');
     assert.ok(!interrupted.events.some(x => x.type === 'response.output_item.done' && x.item?.call_id), 'partial tool cannot be committed');
-    const retry = await post(followup, 'retry');
+    // A client-owned tool does not create an AgentFlow callback. The original
+    // cursor was consumed: a retry must replay the closed, self-contained input.
+    const stale = await post(followup, 'consumed-cursor');
+    assert.equal(stale.status, 409);
+    assert.equal(JSON.parse(stale.raw).error.code, 'ephemeral_continuation_missing');
+    const retry = await post({ ...body, input: [...body.input, call, ...followup.input] }, 'retry');
     const q = `select jsonb_build_object('id',id,'status',status,'error',error_payload) from flow_runs where error_payload is not null order by started_at;`;
     const db = cp.execFileSync('docker', ['exec', 'docker-db-1', 'psql', '-U', 'postgres', '-d', gateway.databaseName, '-At', '-c', q], { encoding: 'utf8', maxBuffer: 1024 * 1024 });
     const flows = db.trim().split('\n').filter(Boolean).map(JSON.parse);
@@ -72,14 +77,18 @@ function parseSse(raw) {
     assert.ok(!retry.events.some(x => x.type === 'response.failed'));
     assert.equal(mock.trace.filter(x => x.kind === 'request').length, 4,
       'two failed upstream attempts and one fresh response after the healthy seed');
+    const attempts = mock.trace.filter(x => x.kind === 'request');
+    assert.equal(attempts.at(-1).previous_response_id, undefined);
+    assert.deepEqual(attempts.at(-1).input_types, [undefined, 'custom_tool_call', 'custom_tool_call_output']);
+    assert.equal(attempts.at(-1).paired, true, 'preserve the exact completed call and tool output once');
     assert.ok(flows.some(x => x.error.error_code === 'provider_transport_unavailable'
       && x.error.ai_native_recovery.provider_inner_receipt), 'typed interruption receipt retained');
     assert.ok(!flows.some(x => x.error.error_code === 'provider_invalid_response'
       || x.error.ai_native_recovery.decision === 'missing_typed_receipt'));
     const accepted = cp.execFileSync('docker', ['exec','docker-db-1','psql','-U','postgres','-d',gateway.databaseName,'-At','-c',
       "select count(*) from flow_run_callback_resume_attempts;"], {encoding:'utf8',maxBuffer:4096}).trim();
-    assert.equal(accepted, '1', 'already accepted callback must not be consumed twice');
-    console.log('PASS: incomplete stream failed honestly; standard new response completed; tool receipt consumed once');
+    assert.equal(accepted, '0', 'native client tools must not claim a workflow callback');
+    console.log('PASS: incomplete stream failed honestly; standard new response completed; client tool replayed once without claiming a callback');
   } finally {
     await gateway?.close();
     await mock.close();

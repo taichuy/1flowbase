@@ -41,6 +41,7 @@ export function setPreferredLocale(locale: 'zh_Hans' | 'en_US') {
 
 export function renderRolePermissionPanel(
   RolePermissionPanel: typeof import('../../components/RolePermissionPanel').RolePermissionPanel,
+  RoleDirectory: typeof import('../../components/role-permissions/RoleDirectory').RoleDirectory,
   canManageRoles = true
 ) {
   function RolePermissionPanelHarness() {
@@ -48,11 +49,16 @@ export function renderRolePermissionPanel(
       useState<RolePermissionTab>('console-policy');
 
     return (
-      <RolePermissionPanel
-        canManageRoles={canManageRoles}
-        activePermissionTab={activePermissionTab}
-        onPermissionTabChange={(tab) => setActivePermissionTab(tab)}
-      />
+      <RoleDirectory tab={activePermissionTab} canManageRoles={canManageRoles}>
+        {(directory) => (
+          <RolePermissionPanel
+            directory={directory}
+            canManageRoles={canManageRoles}
+            activePermissionTab={activePermissionTab}
+            onPermissionTabChange={(tab) => setActivePermissionTab(tab)}
+          />
+        )}
+      </RoleDirectory>
     );
   }
 
@@ -214,4 +220,14 @@ export function defaultDataModels() {
       fields: []
     }
   ];
+}
+
+export function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((fulfill, fail) => {
+    resolve = fulfill;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
 }

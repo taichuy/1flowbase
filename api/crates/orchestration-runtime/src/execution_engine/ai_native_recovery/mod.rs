@@ -338,6 +338,25 @@ impl AiNativeRecoveryLedger {
         }
     }
 
+    // Some suppliers aggregate content in the result without emitting deltas.
+    pub(super) fn observe_failed_result(
+        &mut self,
+        result: &extension_contracts::ProviderInvocationResult,
+        events: &[ProviderStreamEvent],
+    ) {
+        self.semantic_committed |= result
+            .final_content
+            .as_ref()
+            .is_some_and(|text| !text.is_empty())
+            || !result.tool_calls.is_empty()
+            || !result.mcp_calls.is_empty();
+        self.semantic_terminal |= events.iter().any(|event|matches!(event,
+            ProviderStreamEvent::Finish { reason } if *reason != extension_contracts::ProviderFinishReason::Error)) || result
+            .finish_reason
+            .as_ref()
+            .is_some_and(|reason| *reason != extension_contracts::ProviderFinishReason::Error);
+    }
+
     pub fn observe_events(&mut self, events: &[ProviderStreamEvent]) {
         for event in events {
             match event {

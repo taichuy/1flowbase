@@ -27,8 +27,16 @@ pub struct UploadedFileView {
     pub storage_id: Uuid,
 }
 
+pub(super) struct ResolvedUpload {
+    pub(super) file_table: domain::FileTableRecord,
+    storage: domain::FileStorageRecord,
+    model_code: String,
+    driver: std::sync::Arc<dyn storage_object::FileStorageDriver>,
+    scope_grant: runtime_core::runtime_acl::RuntimeScopeGrant,
+}
+
 pub struct FileUploadService<R> {
-    repository: R,
+    pub(super) repository: R,
     registry: std::sync::Arc<storage_object::FileStorageDriverRegistry>,
     runtime_engine: std::sync::Arc<runtime_core::runtime_engine::RuntimeEngine>,
 }
@@ -49,11 +57,15 @@ where
         }
     }
 
-    pub async fn upload(&self, command: UploadFileCommand) -> Result<UploadedFileView> {
-        let file_table = match command.target {
+    pub(super) async fn resolve_target(
+        &self,
+        actor: &domain::ActorContext,
+        target: FileUploadTarget,
+    ) -> Result<ResolvedUpload> {
+        let file_table = match target {
             FileUploadTarget::Default => self
                 .repository
-                .list_visible_file_tables(command.actor.current_workspace_id)
+                .list_visible_file_tables(actor.current_workspace_id)
                 .await?
                 .into_iter()
                 .find(|table| table.is_default && table.status == "active")
@@ -62,7 +74,7 @@ where
                 let table = super::visible_file_table(
                     &self.repository,
                     file_table_id,
-                    command.actor.current_workspace_id,
+                    actor.current_workspace_id,
                 )
                 .await?;
                 if table.status != "active" {
@@ -81,10 +93,7 @@ where
         }
         let model = self
             .repository
-            .get_model_definition(
-                command.actor.current_workspace_id,
-                file_table.model_definition_id,
-            )
+            .get_model_definition(actor.current_workspace_id, file_table.model_definition_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("model_definition"))?;
         if model.availability_status != domain::MetadataAvailabilityStatus::Available {
@@ -116,7 +125,7 @@ where
         let scope_grant =
             crate::model_definition::ModelDefinitionService::new(self.repository.clone())
                 .load_runtime_scope_grant(
-                    &command.actor,
+                    actor,
                     model.id,
                     runtime_core::runtime_acl::RuntimeDataAction::Create,
                 )
@@ -130,12 +139,29 @@ where
         // Reject disabled or mismatched scope authority before object storage has side effects.
         // The record owner repeats this check when it creates the metadata record.
         runtime_core::runtime_acl::resolve_access_scope(
-            &command.actor,
+            actor,
             runtime_core::runtime_acl::RuntimeDataAction::Create,
             model.id,
             Some(&scope_grant),
         )?;
 
+        Ok(ResolvedUpload {
+            file_table,
+            storage,
+            model_code: model.code,
+            driver,
+            scope_grant,
+        })
+    }
+
+    pub async fn upload(&self, command: UploadFileCommand) -> Result<UploadedFileView> {
+        let ResolvedUpload {
+            file_table,
+            storage,
+            model_code,
+            driver,
+            scope_grant,
+        } = self.resolve_target(&command.actor, command.target).await?;
         let file_id = Uuid::now_v7();
         let extname = std::path::Path::new(&command.original_filename)
             .extension()
@@ -148,7 +174,7 @@ where
             .unwrap_or_else(|| "application/octet-stream".to_string());
         let object_path = build_object_path(
             &file_table,
-            &model.code,
+            &model_code,
             file_id,
             extname.as_str(),
             OffsetDateTime::now_utc(),
@@ -183,7 +209,7 @@ where
             .runtime_engine
             .create_uploaded_file_record(runtime_core::runtime_engine::RuntimeUploadedFileInput {
                 actor: command.actor,
-                model_code: model.code,
+                model_code,
                 metadata,
                 scope_grant: Some(scope_grant),
             })

@@ -1,3 +1,4 @@
+import { RoleDirectory } from '../../../components/role-permissions/RoleDirectory';
 import { lazyRetry as lazy } from '../../../../../app/bootstrap/lazy-retry';
 import { Suspense, type ReactNode } from 'react';
 
@@ -22,11 +23,17 @@ const SettingsAuthCenterSection = lazy(settingsSections['auth-center']);
 const SettingsDataModelsSection = lazy(settingsSections['data-models']);
 const SettingsFilesSection = lazy(settingsSections.files);
 const ApiDocsPanel = lazy(settingsSections.docs);
-const PersonalAccessTokensPanel = lazy(settingsSections['api-key-authentication']);
+const PersonalAccessTokensPanel = lazy(
+  settingsSections['api-key-authentication']
+);
 const ModelProviderSettingsTabs = lazy(settingsSections['model-providers']);
-const SettingsExtensionCenterSection = lazy(settingsSections['extension-center']);
+const SettingsExtensionCenterSection = lazy(
+  settingsSections['extension-center']
+);
 const SettingsMcpManagementSection = lazy(settingsSections['mcp-management']);
-const HostInfrastructureMemoryObservationPanel = lazy(settingsSections['memory-observation']);
+const HostInfrastructureMemoryObservationPanel = lazy(
+  settingsSections['memory-observation']
+);
 const ApplicationManagementPanel = lazy(settingsSections.applications);
 const SystemBackupsPanel = lazy(settingsSections.backups);
 const I18nCatalogPage = lazy(settingsSections.i18n);
@@ -67,8 +74,6 @@ export function SettingsSectionBody({
   extensionCenterCursor?: string;
   extensionCenterQ?: string;
 }) {
-  const navigate = useNavigate();
-
   switch (sectionKey) {
     case 'system':
       return (
@@ -131,17 +136,13 @@ export function SettingsSectionBody({
     case 'files':
       return (
         <SettingsSectionBoundary>
-          <SettingsFilesSection
-            isRoot={access.isRoot}
-          />
+          <SettingsFilesSection isRoot={access.isRoot} />
         </SettingsSectionBoundary>
       );
     case 'model-providers':
       return (
         <SettingsSectionBoundary>
-          <ModelProviderSettingsTabs
-            activeTab={modelProviderTab}
-          />
+          <ModelProviderSettingsTabs activeTab={modelProviderTab} />
         </SettingsSectionBoundary>
       );
     case 'data-models':
@@ -184,18 +185,10 @@ export function SettingsSectionBody({
       );
     case 'roles':
       return (
-        <SettingsSectionBoundary>
-          <RolePermissionPanel
-            canManageRoles={access.canManageRoles}
-            activePermissionTab={rolePermissionTab}
-            onPermissionTabChange={(tab, navigationMode) =>
-              navigate({
-                to: `/settings/roles/${tab}`,
-                replace: navigationMode === 'replace'
-              })
-            }
-          />
-        </SettingsSectionBoundary>
+        <RoleSection
+          canManageRoles={access.canManageRoles}
+          tab={rolePermissionTab}
+        />
       );
     case 'api-key-authentication':
       return (
@@ -217,4 +210,31 @@ export function SettingsSectionBody({
         </SettingsSectionBoundary>
       );
   }
+}
+
+function RoleSection({
+  canManageRoles,
+  tab
+}: {
+  canManageRoles: boolean;
+  tab: RolePermissionTab;
+}) {
+  const navigate = useNavigate();
+  return (
+    <RoleDirectory tab={tab} canManageRoles={canManageRoles}>
+      {(directory) => (
+        <RolePermissionPanel
+          directory={directory}
+          canManageRoles={canManageRoles}
+          activePermissionTab={tab}
+          onPermissionTabChange={(next, mode) =>
+            navigate({
+              to: `/settings/roles/${next}`,
+              replace: mode === 'replace'
+            })
+          }
+        />
+      )}
+    </RoleDirectory>
+  );
 }

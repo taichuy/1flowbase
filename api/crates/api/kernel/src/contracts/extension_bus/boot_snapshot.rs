@@ -14,6 +14,7 @@ use super::{AuthenticationAdapterFactoryBinding, AuthenticationAdapterFactoryReg
 pub const EFFECTIVE_EXTENSION_PLAN_SCHEMA_V1: &str = "1flowbase.effective-extension-plan/v1";
 
 pub struct ExtensionBootSnapshot {
+    pub(crate) request_observer: OnceLock<crate::request_observation::Observer>,
     generation_id: uuid::Uuid,
     #[cfg(any(test, feature = "test-support"))]
     dispatch_assemblies: std::sync::atomic::AtomicUsize,
@@ -122,6 +123,7 @@ impl ExtensionBootSnapshot {
         )
         .compile()?;
         let fork = Self {
+            request_observer: OnceLock::new(),
             generation_id: uuid::Uuid::now_v7(),
             #[cfg(any(test, feature = "test-support"))]
             dispatch_assemblies: std::sync::atomic::AtomicUsize::new(0),
@@ -167,6 +169,7 @@ impl ExtensionBootSnapshot {
         authentication_factories: AuthenticationAdapterFactoryRegistry,
     ) -> Self {
         Self {
+            request_observer: OnceLock::new(),
             generation_id: uuid::Uuid::now_v7(),
             #[cfg(any(test, feature = "test-support"))]
             dispatch_assemblies: std::sync::atomic::AtomicUsize::new(0),
@@ -202,6 +205,7 @@ impl ExtensionBootSnapshot {
         ));
         authentication_factories.activate_host_extensions(host_authentication_factories)?;
         Ok(Self {
+            request_observer: OnceLock::new(),
             generation_id: uuid::Uuid::now_v7(),
             #[cfg(any(test, feature = "test-support"))]
             dispatch_assemblies: std::sync::atomic::AtomicUsize::new(0),

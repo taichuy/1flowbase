@@ -5,7 +5,7 @@ import { i18nText } from '../shared/i18n/text';
 
 interface AccountMenuClickHandlerOptions {
   csrfToken: string | null;
-  setAnonymous: () => void;
+  setAnonymous: (notice?: 'signed_out') => void;
   navigateTo: (path: '/me' | '/sign-in') => Promise<void> | void;
 }
 
@@ -27,12 +27,14 @@ export function createAccountMenuClickHandler({
 
     if (key === 'sign-out') {
       void (async () => {
+        let notice: 'signed_out' | undefined;
         try {
           if (csrfToken) {
             await signOut(csrfToken);
+            notice = 'signed_out';
           }
         } finally {
-          setAnonymous();
+          setAnonymous(notice);
           await navigateTo('/sign-in');
         }
       })();

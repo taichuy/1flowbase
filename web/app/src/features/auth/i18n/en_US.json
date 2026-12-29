@@ -1,5 +1,6 @@
 {
   "sign_in": {
+    "signed_out": "Signed out",
     "expired": "Session expired. Please sign in again.",
     "unavailable": "Unable to verify your session. Check the network or server.",
     "reconnect": "Reconnect",

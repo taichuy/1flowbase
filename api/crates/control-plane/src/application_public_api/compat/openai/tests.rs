@@ -916,7 +916,7 @@ fn ac_003_native_responses_replay_preserves_opaque_item_identity_without_semanti
                 "model": "1flowbase",
                 "input": [
                     {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "看图"}]},
-                    {"type": "reasoning", "id": "rs_1", "summary": [], "content": [{"type": "reasoning_text", "text": "想一想"}], "encrypted_content": null},
+                    {"type": "reasoning", "id": "rs_1", "summary": [], "content": [{"type": "reasoning_text", "text": "想一想"}], "encrypted_content": "opaque"},
                     {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "先查目录"}]},
                     {"type": "function_call", "id": "fc_1", "call_id": "call_shell_1", "name": "shell", "arguments": "{\"command\":[\"ls\"]}"},
                     {"type": "function_call_output", "call_id": "call_shell_1", "output": "uploads\nweb"},

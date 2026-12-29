@@ -1,7 +1,7 @@
 ---
 memory_type: project
 topic: 官方模型计费目录收敛至 14 家 AI 模型发布原厂与缓存缺省补齐
-summary: taichuy/1flowbase-official-plugins 的小时级模型计费同步收敛至 14 家原生大模型发布厂家及自研模型族，历史存量规则只留不删，并按计费恒等式将省略的 cache_hit/cache_write 回退为当档 input 单价。
+summary: taichuy/1flowbase-official-plugins 的小时级模型计费同步收敛至 14 家原生大模型发布厂家及自研模型族，清理非原厂存量、保留范围内历史规则，并按计费恒等式将省略的 cache_hit/cache_write 回退为当档 input 单价。
 keywords:
   - model-pricing
   - 1flowbase-official-plugins
@@ -11,7 +11,7 @@ keywords:
 match_when:
   - 调整 /settings/extension-center/model-pricing 上游模型价格采集范围、厂家白名单或缓存单价缺省策略时
 created_at: 2026-12-04 13
-updated_at: 2026-12-17 12
+updated_at: 2026-12-28 21
 last_verified_at: 2026-12-17 12
 decision_policy: verify_before_decision
 scope:
@@ -62,3 +62,13 @@ scope:
 ## 2026-12-17 12 手动同步
 
 用户确认由开发助手在 dev 实现手动同步后台任务、有限网络重试、真实进度弹窗和取消，避免长请求超时及不透明失败。用户自行决定何时同步本地价格，不增加定时同步，不改官方仓库调度。本阶段截止 2026-12-17 12，后续操作重新核验环境和权限。
+
+## 2026-12-28 15 同步边界
+
+用户明确本阶段由 AI 修复原厂同步任务并实际拉取上游到本地目录，不是仅执行 Git pull。保留 14 家原厂，模型版本与价格分开验收：调用 ID 和报价都不变时也可能换代（如 deepseek-flash），不能把版本号伪造为调用名。未指定截止日期；部署状态以远程实际提交为准。
+
+## 2026-12-28 16 发现页交互
+用户确认 AI 将扩展中心发现页的厂家模型计费从翻页表格改为连续追加卡片和详情抽屉。目的为弱网下回看已加载模型并区分版本和调用 ID；不改安装后的规则管理页，无指定截止日期。
+
+## 2026-12-28 21 远程目录分页
+本轮用户明确改为清除非原厂存量，替代此前保留所有历史源文件的口径；官方仓库 296658d5 发布 14 家 443 项（不含 zero/any）。主仓无筛选按目录索引及目标页直接读取，无本地快照，筛选保留搜索路径。授权不延伸至本地已安装配置或未来删除。

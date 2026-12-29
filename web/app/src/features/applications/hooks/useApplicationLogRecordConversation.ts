@@ -39,7 +39,8 @@ export function useApplicationLogRecordConversation(
   const [historyFailed, setHistoryFailed] = useState(false);
   const [forwardFailed, setForwardFailed] = useState(false);
   const newestEdge = useRef<string | null>(null);
-  const targetNewestEdge = useRef<string | null>(null);
+  const followTail = useRef(false);
+  const livePageStart = useRef<string | null>(null);
   const conversationGeneration = useRef(0);
   const forwardBusy = useRef(false);
   const historyBusy = useRef(false);
@@ -48,7 +49,8 @@ export function useApplicationLogRecordConversation(
     mounted.current = true;
     conversationGeneration.current += 1;
     newestEdge.current = null;
-    targetNewestEdge.current = null;
+    followTail.current = false;
+    livePageStart.current = null;
     forwardBusy.current = false;
     historyBusy.current = false;
     setRecords([]);
@@ -81,24 +83,28 @@ export function useApplicationLogRecordConversation(
 
   useEffect(() => {
     const page = latest.data;
-    if (!recordId || !page) return;
+    if (!recordId || !page || !latest.isFetchedAfterMount || !latest.isSuccess)
+      return;
     setRecords((current) => mergeRecords(current, page.items));
     setHistoryAnchor((current) => current ?? page);
-    // Summary refreshes notify the target watermark; they do not own or cancel
-    // an in-flight forward request. Only conversation identity/unmount does.
-    targetNewestEdge.current = page.page.newest_cursor;
+    // Decide once per visit, from a fresh page. An old selection stays
+    // anchored even though its existing successors keep has_after true.
     if (!newestEdge.current) {
       newestEdge.current = page.page.newest_cursor;
+      followTail.current = !page.page.has_after;
       return;
     }
-    if (newestEdge.current === targetNewestEdge.current || forwardBusy.current)
-      return;
+    if (!followTail.current || forwardBusy.current) return;
+    // Imported main summaries stay anchored; child/native summaries move.
+    // Re-read the last live page so an in-progress answer can still change.
+    const anchored = page.page.has_after;
+    if (!anchored && newestEdge.current === page.page.newest_cursor) return;
     const generation = conversationGeneration.current;
     forwardBusy.current = true;
     setForwardFailed(false);
     void (async () => {
       try {
-        let after = newestEdge.current;
+        let after = (anchored && livePageStart.current) || newestEdge.current;
         for (
           let count = 0;
           after && count < FORWARD_BATCH_PAGE_LIMIT;
@@ -114,13 +120,13 @@ export function useApplicationLogRecordConversation(
           setRecords((current) => mergeRecords(current, forward.items));
           // Commit only successfully received edges. A failed or interrupted request
           // retries from this position; the newest summary never skips a backlog.
-          const next = forward.page.has_after
-            ? forward.page.after_cursor
-            : forward.page.newest_cursor;
+          const { has_after, after_cursor, newest_cursor } = forward.page;
+          const next = has_after ? after_cursor : newest_cursor;
           if (!next || next === after) break;
+          livePageStart.current = has_after ? null : after;
           newestEdge.current = next;
           after = next;
-          if (!forward.page.has_after) break;
+          if (!has_after) break;
         }
       } catch {
         if (mounted.current && generation === conversationGeneration.current)
@@ -130,7 +136,14 @@ export function useApplicationLogRecordConversation(
           forwardBusy.current = false;
       }
     })();
-  }, [applicationId, recordId, latest.data, latest.dataUpdatedAt]);
+  }, [
+    applicationId,
+    recordId,
+    latest.data,
+    latest.dataUpdatedAt,
+    latest.isFetchedAfterMount,
+    latest.isSuccess
+  ]);
 
   const hasNextPage = Boolean(
     historyAnchor?.page.has_before && historyAnchor.page.before_cursor
@@ -164,8 +177,9 @@ export function useApplicationLogRecordConversation(
   }
   return {
     records,
-    isLoading: latest.isLoading,
-    isSuccess: latest.isSuccess,
+    isLoading:
+      latest.isLoading || (latest.isFetching && !latest.isFetchedAfterMount),
+    isSuccess: latest.isSuccess && latest.isFetchedAfterMount,
     isError: latest.isError || historyFailed || forwardFailed,
     hasNextPage,
     isFetchingNextPage: loadingHistory,

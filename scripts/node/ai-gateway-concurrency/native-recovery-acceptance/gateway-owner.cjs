@@ -7,29 +7,35 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '../../../..');
 const API_BINARY = process.env.NRA_API_BINARY || path.join(ROOT, 'api/target/debug/api-server');
-const PACKAGE = process.env.NRA_PLUGIN_PACKAGE || path.join(ROOT, 'api/plugins/packages/openai/openai@0.2.71.1flowbasepkg');
+const PACKAGE = process.env.NRA_PLUGIN_PACKAGE || path.join(ROOT, 'api/plugins/packages/openai/openai@0.2.86.1flowbasepkg');
 const req = (file) => require(path.join(ROOT, 'scripts/node', file));
 const { createDatabase } = req('ai-gateway-concurrency/local-acceptance/system.js');
 const { reserveLoopbackPort, spawnOwned, waitForHealth, stopOwned } = req('ai-gateway-concurrency/gateway-fixture/process-owner.js');
 const { OwnerHttpClient } = req('ai-gateway-concurrency/gateway-fixture/http-owner.js');
-const { installProvider, createPublishedApplication } = req('ai-gateway-concurrency/gateway-fixture/bootstrap.js');
+const { installProvider, createProviderInstance, createPublishedApplication } = req('ai-gateway-concurrency/gateway-fixture/bootstrap.js');
 const { openTemporaryOwnerSession } = req('page-debug/auth.js');
 const { persistServiceLogs } = req('ai-gateway-concurrency/gateway-fixture/service-logs.js');
 
-async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
-  upstreamApiKey = 'fixture-openai-token', pluginPackage = PACKAGE,
-  additionalPluginPackages = [], responsesTransportPolicy = 'force_websocket' }) {
+function loopbackUpstream(upstreamBaseUrl) {
   const upstream = new URL(upstreamBaseUrl);
   if (upstream.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(upstream.hostname)
       || upstream.username || upstream.password || upstream.search || upstream.hash || upstream.pathname !== '/') {
     throw new Error('upstreamBaseUrl must be a plain HTTP loopback mock origin');
   }
+  return upstream;
+}
+
+async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
+  upstreamApiKey = 'fixture-openai-token', pluginPackage = PACKAGE,
+  deepseekModel, additionalPluginPackages = [], bootstrapTargets, responsesTransportPolicy = 'force_websocket' }) {
+  const upstream = loopbackUpstream(upstreamBaseUrl);
   if (!path.isAbsolute(artifactRoot)) throw new Error('artifactRoot must be absolute');
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'native409-repro-'));
   const account = `native409_${crypto.randomBytes(8).toString('hex')}`;
   const password = `Fixture-${crypto.randomBytes(20).toString('base64url')}`;
   const masterKey = crypto.randomBytes(32).toString('base64url');
   let database, service, session, published;
+  const bootstrapSecrets = [];
   let closed = false;
   const close = async () => {
     if (closed) return;
@@ -40,7 +46,7 @@ async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
     try {
       persistServiceLogs({ artifactRoot, services: { 'api-server': service },
         secrets: [password, masterKey, database?.url, session?.cookie, session?.csrfToken,
-          published?.api_key, upstreamApiKey].filter(Boolean) });
+          published?.api_key, upstreamApiKey, ...bootstrapSecrets].filter(Boolean) });
     } catch (error) { errors.push(error); }
     try { await stopOwned(service); } catch (error) { errors.push(error); }
     if (service?.child?.exitCode === null && service.child.signalCode === null) {
@@ -79,43 +85,14 @@ async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
     session = await openTemporaryOwnerSession({ apiBaseUrl: baseUrl, account, password });
     const client = new OwnerHttpClient(baseUrl);
     client.attachSession(session.cookie, session.csrfToken);
-    const installation = await installProvider(client,
-      pluginPackage, 'openai');
-    const model = 'gpt-6-luna';
-    const instance = await client.write('/api/console/settings/model-providers/instances', 'POST', {
-      installation_id: installation.installation_id, display_name: account,
-      configured_models: [{ model_id: model, enabled: true,
-        context_window_override_tokens: null, supports_multimodal: false }],
-      enabled_model_ids: [model], included_in_main: true, preview_token: null,
-      config: { base_url: `${upstream.origin}/v1`, api_key: upstreamApiKey,
-        validate_model: false, transport_mode: 'responses_websocket' },
-    });
-    if (!instance.data?.id) throw new Error('Provider instance omitted id');
-    published = await createPublishedApplication(client, {
-      ...installation, provider_instance_id: instance.data.id, model,
-      responses_transport_policy: responsesTransportPolicy,
-    }, model);
-    const target = {
-      application_id: published.application_id,
-      provider_instance_id: published.provider_instance_id,
-      installation_id: published.installation_id,
-      model, reasoning_effort: 'max', publication_id: published.publication_id,
-      gateway: { base_url: baseUrl, responses_url: `${baseUrl}/v1/responses`,
-        websocket_url: `${baseUrl.replace('http:', 'ws:')}/v1/responses`,
-        authorization: `Bearer ${published.api_key}` },
-      durable: { query_run: { method: 'GET',
-        url_template: `${baseUrl}/api/agent/v1/runs/{run_id}`,
-        headers: { authorization: `Bearer ${published.api_key}` } } },
-    };
-    return { baseUrl, target, targets: { openai: target }, ownerClient: client,
-      get gatewayPid() { return service.child.pid; }, databaseName: database.name, close,
+    const lifecycle = {
       async restart() {
         if (closed) throw new Error('Cannot restart a closed owned gateway');
         const priorSessionSecrets = [session?.cookie, session?.csrfToken].filter(Boolean);
         await session?.dispose();
         session = undefined;
         persistServiceLogs({ artifactRoot: path.join(artifactRoot, 'before-restart'), services: { 'api-server': service },
-          secrets: [password, masterKey, database.url, published.api_key, upstreamApiKey, ...priorSessionSecrets].filter(Boolean) });
+          secrets: [password, masterKey, database.url, published?.api_key, upstreamApiKey, ...bootstrapSecrets, ...priorSessionSecrets].filter(Boolean) });
         await stopOwned(service);
         if (service.child.exitCode === null && service.child.signalCode === null) {
           await new Promise(resolve => service.child.once('exit', resolve));
@@ -125,6 +102,48 @@ async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
         session = await openTemporaryOwnerSession({ apiBaseUrl: baseUrl, account, password });
         client.attachSession(session.cookie, session.csrfToken);
       } };
+    if (bootstrapTargets) {
+      const targets = await bootstrapTargets(client, baseUrl, upstream.origin, bootstrapSecrets);
+      return { targets, get gatewayPid() { return service.child.pid; }, databaseName: database.name, close, restart: lifecycle.restart };
+    }
+    const model = deepseekModel ? 'deepseek-4.1f' : 'gpt-6-luna';
+    if (deepseekModel) {
+      const installation = await installProvider(client, pluginPackage, 'deepseek');
+      const provider = await createProviderInstance(client, installation, upstream.origin,
+        deepseekModel, 1, upstreamApiKey);
+      published = await createPublishedApplication(client, provider, model);
+    } else {
+      const installation = await installProvider(client,
+        pluginPackage, 'openai');
+      const instance = await client.write('/api/console/settings/model-providers/instances', 'POST', {
+        installation_id: installation.installation_id, display_name: account,
+        configured_models: [{ model_id: model, enabled: true,
+          context_window_override_tokens: null, supports_multimodal: false }],
+        enabled_model_ids: [model], included_in_main: true, preview_token: null,
+        config: { base_url: `${upstream.origin}/v1`, api_key: upstreamApiKey,
+          validate_model: false, transport_mode: 'responses_websocket' },
+      });
+      if (!instance.data?.id) throw new Error('Provider instance omitted id');
+      published = await createPublishedApplication(client, {
+        ...installation, provider_instance_id: instance.data.id, model,
+        responses_transport_policy: responsesTransportPolicy,
+      }, model);
+    }
+    const target = {
+      application_id: published.application_id,
+      provider_instance_id: published.provider_instance_id,
+      installation_id: published.installation_id,
+      model, reasoning_effort: deepseekModel ? 'high' : 'max', publication_id: published.publication_id,
+      gateway: { base_url: baseUrl, responses_url: `${baseUrl}/v1/responses`,
+        websocket_url: `${baseUrl.replace('http:', 'ws:')}/v1/responses`,
+        authorization: `Bearer ${published.api_key}` },
+      durable: { query_run: { method: 'GET',
+        url_template: `${baseUrl}/api/agent/v1/runs/{run_id}`,
+        headers: { authorization: `Bearer ${published.api_key}` } } },
+    };
+    return { baseUrl, target, targets: { [published.provider_code]: target }, ownerClient: client,
+      get gatewayPid() { return service.child.pid; }, databaseName: database.name, close,
+      restart: lifecycle.restart };
   } catch (error) {
     try { await close(); } catch (cleanupError) {
       throw new Error(`${error.message}; ${cleanupError.message}`);
@@ -133,4 +152,4 @@ async function createOwnedGateway({ upstreamBaseUrl, artifactRoot,
   }
 }
 
-module.exports = { createOwnedGateway };
+module.exports = { createOwnedGateway, loopbackUpstream };

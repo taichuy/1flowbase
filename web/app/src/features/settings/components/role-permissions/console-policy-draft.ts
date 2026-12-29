@@ -97,7 +97,11 @@ export function materializeDetailPolicyOperations(
   );
 }
 
-export function sameConsolePolicyGroup(
+export function policyGroupKey(group: Pick<ConsolePolicyGroup, 'kind' | 'group_id'>) {
+  return `${group.kind}:${group.group_id}`;
+}
+
+function sameConsolePolicyGroup(
   left: Pick<ConsolePolicyGroup, 'kind' | 'group_id'>,
   right: Pick<ConsolePolicyGroup, 'kind' | 'group_id'>
 ) {

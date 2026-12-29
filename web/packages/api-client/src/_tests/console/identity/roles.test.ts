@@ -13,6 +13,7 @@ import {
   fetchConsoleRolePermissions,
   listConsoleRoles,
   replaceConsoleRoleConsolePolicy,
+  replaceConsoleSettingsOrder,
   replaceConsoleRoleApplicationScope,
   replaceConsoleRoleDataPolicy,
   replaceConsoleRoleFrontstageRoutes,
@@ -108,7 +109,18 @@ describe('console roles client', () => {
       fetchConsoleRoleConsolePolicyCatalog('en_US')
     ).resolves.toEqual(catalog);
     expect(transport.apiFetch).toHaveBeenLastCalledWith({
-      path: '/api/console/settings/roles/console-policy-catalog?locale=en_US',
+      path: '/api/console/settings/roles/console-policy-catalog',
+      headers: { 'x-1flowbase-locale': 'en_US' },
+      baseUrl: undefined
+    });
+    const order = { expected_revision: 1, group_ids: ['general'] };
+    await replaceConsoleSettingsOrder(order, 'csrf', 'zh_Hans');
+    expect(transport.apiFetch).toHaveBeenLastCalledWith({
+      path: '/api/console/settings/roles/console-policy-catalog/order',
+      headers: { 'x-1flowbase-locale': 'zh_Hans' },
+      method: 'PUT',
+      body: order,
+      csrfToken: 'csrf',
       baseUrl: undefined
     });
   });

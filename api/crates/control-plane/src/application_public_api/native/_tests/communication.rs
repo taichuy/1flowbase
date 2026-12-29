@@ -207,7 +207,12 @@ async fn communication_tool_resume_preserves_system_and_separate_session() {
 
 #[test]
 fn public_native_cannot_forge_communication_marker_or_change_history_normalization() {
-    assert!(serde_json::from_value::<NativeRunRequest>(json!({"query":"x","history":[{"role":"system","content":"x","__communication_session":true}]})).is_err());
+    for marker in ["__communication_session", "__ordered_instruction"] {
+        assert!(serde_json::from_value::<NativeRunRequest>(json!({
+            "query":"x","history":[{"role":"system","content":"x",(marker):true}]
+        }))
+        .is_err());
+    }
     let request: NativeRunRequest = serde_json::from_value(
         json!({"query":"x","system":"stable","history":[{"role":"system","content":"session"}]}),
     )

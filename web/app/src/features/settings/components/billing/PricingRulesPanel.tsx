@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { PricingCatalogDetail } from './PricingCatalogDetail';
+import { formatWeekdayMask } from './pricing-rate-display';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { useCallback, useMemo, useState } from 'react';
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
@@ -21,8 +24,7 @@ import {
 
 import { useAuthStore } from '../../../../state/auth-store';
 import {
-  formatDateTime,
-  getCurrentIntlLocale
+  formatDateTime
 } from '../../../../shared/i18n/format';
 import { i18nText } from '../../../../shared/i18n/text';
 import {
@@ -85,30 +87,13 @@ function pricingPriceLabel(kind: PricingKind) {
   }
 }
 
-function formatWeekdayMask(weekdayMask: number) {
-  if (weekdayMask === 0b111_1111) {
-    return i18nText('settings', 'auto.billing_every_day');
-  }
-
-  const weekdayFormatter = new Intl.DateTimeFormat(getCurrentIntlLocale(), {
-    weekday: 'short',
-    timeZone: 'UTC'
-  });
-  const monday = Date.UTC(2024, 0, 1);
-  const weekdays = Array.from({ length: 7 }, (_, index) => index)
-    .filter((index) => (weekdayMask & (1 << index)) !== 0)
-    .map((index) =>
-      weekdayFormatter.format(new Date(monday + index * 86_400_000))
-    );
-
-  return weekdays.join(', ');
-}
-
 export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
+  const { t } = useTranslation('settings');
   const can = useConsoleOperationAccess();
   const queryClient = useQueryClient();
   const csrfToken = useAuthStore((state) => state.csrfToken);
   const [form] = Form.useForm();
+  const [detail, setDetail] = useState<SettingsPricingRule>();
   const [editing, setEditing] = useState<SettingsPricingRule | null>(null);
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
@@ -230,19 +215,24 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
     () => [
       {
         key: 'provider_code',
-        title: i18nText('settings', 'auto.billing_provider_code'),
+        title: t('auto.billing_provider_code'),
         dataIndex: 'provider_code',
         width: 180
       },
       {
         key: 'upstream_model_id',
-        title: i18nText('settings', 'auto.billing_model_id'),
+        title: t('auto.billing_model_id'),
         dataIndex: 'upstream_model_id',
+        render: (_: unknown, row: SettingsPricingRule) => (
+          <Button type="link" className="pricing-rules-panel__model" onClick={() => setDetail(row)}>
+            {row.upstream_model_id}
+          </Button>
+        ),
         width: 220
       },
       {
         key: 'input_price',
-        title: i18nText('settings', 'auto.billing_input_price'),
+        title: t('auto.billing_input_price'),
         width: 200,
         render: (_: unknown, row: SettingsPricingRule) =>
           formatPricingRate(
@@ -252,7 +242,7 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
       },
       {
         key: 'output_price',
-        title: i18nText('settings', 'auto.billing_output_price'),
+        title: t('auto.billing_output_price'),
         width: 200,
         render: (_: unknown, row: SettingsPricingRule) =>
           formatPricingRate(
@@ -262,7 +252,7 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
       },
       {
         key: 'cache_price',
-        title: i18nText('settings', 'auto.billing_cache_price'),
+        title: t('auto.billing_cache_price'),
         width: 200,
         render: (_: unknown, row: SettingsPricingRule) =>
           formatPricingRate(
@@ -272,7 +262,7 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
       },
       {
         key: 'cache_write_token_unit_price',
-        title: i18nText('settings', 'auto.billing_cache_write_price'),
+        title: t('auto.billing_cache_write_price'),
         width: 200,
         render: (_: unknown, row: SettingsPricingRule) =>
           formatPricingRate(
@@ -282,31 +272,31 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
       },
       {
         key: 'effective_from',
-        title: i18nText('settings', 'auto.billing_effective_from'),
+        title: t('auto.billing_effective_from'),
         dataIndex: 'effective_from',
         width: 190,
         render: (value: unknown) => formatDateTime(String(value))
       },
       {
         key: 'effective_to',
-        title: i18nText('settings', 'auto.billing_effective_to'),
+        title: t('auto.billing_effective_to'),
         dataIndex: 'effective_to',
         width: 190,
         render: (value: unknown) =>
           value
             ? formatDateTime(String(value))
-            : i18nText('settings', 'auto.billing_permanently_valid')
+            : t('auto.billing_permanently_valid')
       },
       {
         key: 'timezone',
-        title: i18nText('settings', 'auto.billing_timezone'),
+        title: t('auto.billing_timezone'),
         dataIndex: 'timezone',
         width: 160,
         defaultVisibility: 'hidden'
       },
       {
         key: 'weekday_mask',
-        title: i18nText('settings', 'auto.billing_weekday_mask'),
+        title: t('auto.billing_weekday_mask'),
         dataIndex: 'weekday_mask',
         width: 180,
         defaultVisibility: 'hidden',
@@ -314,46 +304,46 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
       },
       {
         key: 'local_time_start',
-        title: i18nText('settings', 'auto.billing_local_start'),
+        title: t('auto.billing_local_start'),
         dataIndex: 'local_time_start',
         width: 150,
         defaultVisibility: 'hidden',
         render: (value: unknown) =>
           value
             ? String(value)
-            : i18nText('settings', 'auto.billing_unrestricted')
+            : t('auto.billing_unrestricted')
       },
       {
         key: 'local_time_end',
-        title: i18nText('settings', 'auto.billing_local_end'),
+        title: t('auto.billing_local_end'),
         dataIndex: 'local_time_end',
         width: 150,
         defaultVisibility: 'hidden',
         render: (value: unknown) =>
           value
             ? String(value)
-            : i18nText('settings', 'auto.billing_unrestricted')
+            : t('auto.billing_unrestricted')
       },
       {
         key: 'priority',
-        title: i18nText('settings', 'auto.billing_priority'),
+        title: t('auto.billing_priority'),
         dataIndex: 'priority',
         width: 120,
         defaultVisibility: 'hidden'
       },
       {
         key: 'rules',
-        title: i18nText('settings', 'auto.billing_rules'),
+        title: t('auto.billing_rules'),
         width: 180,
         defaultVisibility: 'hidden',
         render: (_: unknown, row: SettingsPricingRule) =>
           row.rules.length
             ? row.rules.length
-            : i18nText('settings', 'auto.billing_no_rules')
+            : t('auto.billing_no_rules')
       },
       {
         key: 'source_kind',
-        title: i18nText('settings', 'auto.source'),
+        title: t('auto.source'),
         dataIndex: 'source_kind',
         width: 120,
         render: (value: unknown) =>
@@ -366,19 +356,19 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
       },
       {
         key: 'status',
-        title: i18nText('settings', 'auto.billing_status'),
+        title: t('auto.billing_status'),
         width: 120,
         render: (_: unknown, row: SettingsPricingRule) => (
           <Tag color={row.enabled ? 'green' : 'default'}>
             {row.enabled
-              ? i18nText('settings', 'auto.enabled')
-              : i18nText('settings', 'auto.deactivate')}
+              ? t('auto.enabled')
+              : t('auto.deactivate')}
           </Tag>
         )
       },
       {
         key: 'operation',
-        title: i18nText('settings', 'auto.operation'),
+        title: t('auto.operation'),
         width: 220,
         render: (_: unknown, row: SettingsPricingRule) => (
           <Space>
@@ -387,10 +377,10 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
               icon={<EditOutlined />}
               onClick={() => openEditor(row)}
             >
-              {i18nText('settings', 'auto.edit')}
+              {t('auto.edit')}
             </Button>
             <Popconfirm
-              title={i18nText('settings', 'auto.billing_delete_rule_confirm')}
+              title={t('auto.billing_delete_rule_confirm')}
               disabled={!can('billing.pricing_rules.delete')}
               onConfirm={() => deletePricingRule(row.id)}
             >
@@ -400,14 +390,14 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
                 icon={<DeleteOutlined />}
                 disabled={!can('billing.pricing_rules.delete')}
               >
-                {i18nText('settings', 'auto.delete')}
+                {t('auto.delete')}
               </Button>
             </Popconfirm>
           </Space>
         )
       }
     ],
-    [can, deletePricingRule, openEditor]
+    [can, deletePricingRule, openEditor, t]
   );
   const tableConfiguration = useUserPreferenceDataTableConfiguration({
     columns,
@@ -541,6 +531,7 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
           onPageChange={setPage}
         />
       </DataTableLayout>
+      <PricingCatalogDetail row={detail} onClose={() => setDetail(undefined)} />
       <Modal
         open={open}
         title={

@@ -8,3 +8,11 @@
   min-height: 0;
   overflow: hidden;
 }
+.pricing-rules-panel .pricing-rules-panel__model {
+  padding: 0;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  text-align: start;
+  overflow-wrap: anywhere;
+}

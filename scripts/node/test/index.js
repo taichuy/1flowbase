@@ -423,7 +423,7 @@ function walkScriptTests(currentDir, collected) {
 
     if (
       entry.isFile() &&
-      entry.name.endsWith(".test.js") &&
+      /\.test\.c?js$/u.test(entry.name) &&
       absolutePath.includes(`${path.sep}_tests${path.sep}`)
     ) {
       collected.push(absolutePath);
@@ -444,9 +444,13 @@ function selectTestFiles(files, filters) {
     return sorted;
   }
 
-  return sorted.filter((file) =>
-    filters.some((filter) => file.includes(filter)),
-  );
+  const selected = new Set();
+  for (const filter of filters) {
+    const matches = sorted.filter((file) => file.includes(filter));
+    if (!matches.length) throw new Error(`No script tests matched filters: ${filter}`);
+    for (const file of matches) selected.add(file);
+  }
+  return sorted.filter((file) => selected.has(file));
 }
 
 function buildScriptTestCommand({ repoRoot, files, env = process.env, runtimeConfig = loadVerifyRuntimeConfig({ repoRoot, env }) }) {

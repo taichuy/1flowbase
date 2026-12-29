@@ -24,10 +24,12 @@ struct Paths0;
 
 #[derive(OpenApi)]
 #[openapi(paths(
+    crate::routes::files::create_file_upload_link,
     crate::routes::files::upload_file,
     crate::routes::files::import_remote_file,
     crate::routes::files::read_file_content,
     crate::routes::files::create_file_share_link,
+    crate::routes::files::public::upload_temporary_file,
     crate::routes::files::public::read_temporary_file,
 ))]
 struct Paths145;
@@ -107,7 +109,9 @@ struct Schemas0;
     crate::routes::files::UploadedFileResponse,
     crate::routes::files::RemoteFileReference,
     crate::routes::files::ImportRemoteFileBody,
+    crate::routes::files::CreateFileUploadLinkInput,
     crate::routes::files::CreateFileShareLinkInput,
+    crate::routes::files::FileUploadLinkResponse,
     crate::routes::files::FileShareLinkResponse,
 )))]
 struct Schemas196;

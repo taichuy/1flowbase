@@ -63,13 +63,20 @@ async function run() {
     assert.ok(!evidence.websocket_events.some(e => e.type === 'response.completed'), 'physical close cannot fabricate completion');
     assert.ok(!evidence.websocket_events.some(e => /delta|output_item.done/u.test(e.type)), 'failed attempts expose no semantic output');
     const wsCount = mock.trace.length;
-    // AI Native cannot prove an opaque request replayable. The provider reports
-    // the retryable physical interruption; Codex owns replay and HTTP fallback.
-    assert.equal(wsCount, 1, 'NativeOpaque must not be replayed by the host');
+    // Before any semantic output the selected route can authorize one exact
+    // transport replay. The second disconnect must terminate that logical turn.
+    assert.equal(wsCount, 2, 'one original and exactly one authorized transport replay');
+    assert.ok(mock.trace.every(attempt => attempt.transport === 'websocket'));
+    assert.deepEqual(mock.trace[1].body, mock.trace[0].body, 'replay must use the frozen native input');
+    assert.equal(evidence.websocket_events.filter(e => e.type === 'response.failed').length, 1);
     assert.equal(evidence.failures.length, 1);
     const recovery = evidence.failures[0].ai_native_recovery;
     assert.equal(evidence.failures[0].error_code, 'provider_transport_unavailable');
-    assert.equal(recovery.decision, 'non_reproducible');
+    assert.equal(recovery.provider_directive.policy.type, 'native_opaque');
+    assert.equal(recovery.decision, 'attempt_budget_exhausted');
+    assert.equal(recovery.outer_attempt, 1);
+    assert.equal(recovery.total_attempts_charged, wsCount);
+    assert.equal(recovery.original_terminal_preserved, true);
     assert.equal(recovery.provider_attempts_consumed, 1);
     assert.equal(recovery.provider_inner_receipt.disposition, 'logical_invocation_retry');
     assert.equal(recovery.provider_inner_receipt.commit_level, 'lifecycle_only');

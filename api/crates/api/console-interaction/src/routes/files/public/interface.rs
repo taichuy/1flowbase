@@ -14,6 +14,41 @@ use interface_runtime::{
 };
 
 use crate::error_response::ApiError;
+use crate::openapi_interface::contract::{ApiInput, ApiOutput};
+pub(super) const UPLOAD_BINDING_ID: &str = "http.public.files.temporary.upload.v1";
+const UPLOAD_ID: &str = "public.files.temporary.upload";
+pub(super) struct TemporaryUploadInput(
+    pub control_plane::file_management::FileUploadKey,
+    pub super::super::MultipartFile,
+);
+pub(super) struct TemporaryUploadOutput(pub super::super::UploadedFileResponse);
+impl InterfaceContract for TemporaryUploadInput {
+    const CONTRACT_ID: &'static str = "temporary-file-upload-input";
+    const CONTRACT_VERSION: &'static str = "1";
+    fn managed_projection_schema() -> Option<serde_json::Value> {
+        use crate::extension_bus::managed_projection as mp;
+        Some(mp::object_schema([("byte_count", mp::count_schema())]))
+    }
+    fn project_for_managed_hook(&self) -> Option<serde_json::Value> {
+        Some(serde_json::json!({"byte_count":self.1.bytes.len()}))
+    }
+}
+impl InterfaceContract for TemporaryUploadOutput {
+    const CONTRACT_ID: &'static str = "temporary-file-upload-output";
+    const CONTRACT_VERSION: &'static str = "1";
+    fn managed_projection_schema() -> Option<serde_json::Value> {
+        use crate::extension_bus::managed_projection as mp;
+        Some(mp::object_schema([
+            ("file_table_id", mp::text_schema()),
+            ("storage_id", mp::text_schema()),
+        ]))
+    }
+    fn project_for_managed_hook(&self) -> Option<serde_json::Value> {
+        Some(
+            serde_json::json!({"file_table_id":self.0.file_table_id,"storage_id":self.0.storage_id}),
+        )
+    }
+}
 pub(crate) const INTERFACE_ID: &str = "public.files.temporary.read";
 const HANDLER_REFERENCE: &str = "api-server.temporary-files.read";
 pub(crate) const BINDING_ID: &str = "http.public.files.temporary.read.v1";
@@ -78,11 +113,12 @@ impl InterfaceContract for TemporaryFileTargetError {
     const CONTRACT_VERSION: &'static str = "1";
 }
 
-pub(crate) type TemporaryFileFuture<'a> = Pin<
-    Box<dyn Future<Output = Result<TemporaryFileOutput, TemporaryFileTargetError>> + Send + 'a>,
->;
+pub(crate) type TemporaryFileFuture<'a, T = TemporaryFileOutput> =
+    Pin<Box<dyn Future<Output = Result<T, TemporaryFileTargetError>> + Send + 'a>>;
 
-pub(crate) trait TemporaryFilePort: Send + Sync + 'static {
+pub(super) trait TemporaryFilePort: Send + Sync + 'static {
+    fn upload(&self, input: TemporaryUploadInput)
+        -> TemporaryFileFuture<'_, TemporaryUploadOutput>;
     fn download(&self, input: TemporaryFileInput) -> TemporaryFileFuture<'_>;
 }
 
@@ -112,6 +148,27 @@ impl
     }
 }
 
+impl
+    InterfaceHandler<
+        TemporaryUploadInput,
+        TemporaryUploadOutput,
+        TemporaryFileTargetError,
+        PublicPrincipal,
+    > for TemporaryFileHandler
+{
+    fn invoke(
+        &self,
+        _context: InterfaceHandlerContext<PublicPrincipal>,
+        input: TemporaryUploadInput,
+    ) -> InterfaceHandlerFuture<TemporaryUploadOutput, TemporaryFileTargetError> {
+        let port = self.port.clone();
+        Box::pin(async move {
+            port.upload(input)
+                .await
+                .map_err(|error| InterfaceTargetFailure::new("temporary_file_upload", error))
+        })
+    }
+}
 pub(crate) struct TemporaryFileAuthorization;
 
 impl InterfaceAuthorizationPort<PublicPrincipal> for TemporaryFileAuthorization {
@@ -127,28 +184,73 @@ impl InterfaceAuthorizationPort<PublicPrincipal> for TemporaryFileAuthorization 
     }
 }
 
-pub(crate) fn compile_registry(
+pub(super) fn compile_registry(
     port: Arc<dyn TemporaryFilePort>,
 ) -> Result<Arc<CompiledInterfaceRegistry>, interface_runtime::RegistryCompilationError> {
-    let interface_id = InterfaceId::new(INTERFACE_ID).expect("static interface id is valid");
-    let identity = InterfaceIdentity::new(
-        interface_id.clone(),
-        InterfaceVersion::new("1").expect("static interface version is valid"),
-    );
-    let contracts = InterfaceContracts::unary(
-        contract::<TemporaryFileInput>(),
-        contract::<TemporaryFileOutput>(),
-        contract::<TemporaryFileTargetError>(),
-    );
-    let operation = AuthorizationOperation::new("public.files.temporary.read")
-        .expect("static operation is valid");
-    let owner = InterfaceOwner::new("api-server.temporary-files").expect("static owner is valid");
+    let owner = InterfaceOwner::new("api-server.temporary-files").expect("static owner");
     let mut compiler = RegistryCompiler::new(
-        GraphFingerprint::new("graph:public-temporary-file-access-v1")
-            .expect("static graph fingerprint is valid"),
-        [operation.clone()],
+        GraphFingerprint::new("graph:public-temporary-file-access-v1").expect("static graph"),
+        [INTERFACE_ID, UPLOAD_ID]
+            .map(|id| AuthorizationOperation::new(id).expect("static operation")),
         [owner.clone()],
     );
+    let handler = Arc::new(TemporaryFileHandler { port });
+    register::<TemporaryFileInput, TemporaryFileOutput>(
+        &mut compiler,
+        owner.clone(),
+        handler.clone(),
+        Operation {
+            id: INTERFACE_ID,
+            binding: BINDING_ID,
+            handler: HANDLER_REFERENCE,
+            target: "control-plane.temporary-files.download",
+            method: "GET",
+            path: "/api/public/files/content",
+            audit: InterfaceAuditPolicy::ReadOnly,
+        },
+    )?;
+    register::<TemporaryUploadInput, TemporaryUploadOutput>(
+        &mut compiler,
+        owner,
+        handler,
+        Operation {
+            id: UPLOAD_ID,
+            binding: UPLOAD_BINDING_ID,
+            handler: "api-server.temporary-files.upload",
+            target: "control-plane.temporary-files.upload",
+            method: "POST",
+            path: "/api/public/files/upload",
+            audit: InterfaceAuditPolicy::Mutating,
+        },
+    )?;
+    compiler.compile()
+}
+struct Operation {
+    id: &'static str,
+    binding: &'static str,
+    handler: &'static str,
+    target: &'static str,
+    method: &'static str,
+    path: &'static str,
+    audit: InterfaceAuditPolicy,
+}
+fn register<I: ApiInput, O: ApiOutput>(
+    compiler: &mut RegistryCompiler,
+    owner: InterfaceOwner,
+    handler: Arc<dyn InterfaceHandler<I, O, TemporaryFileTargetError, PublicPrincipal>>,
+    op: Operation,
+) -> Result<(), interface_runtime::RegistryCompilationError> {
+    let interface_id = InterfaceId::new(op.id).expect("static interface");
+    let identity = InterfaceIdentity::new(
+        interface_id.clone(),
+        InterfaceVersion::new("1").expect("static version"),
+    );
+    let contracts = InterfaceContracts::unary(
+        contract::<I>(),
+        contract::<O>(),
+        contract::<TemporaryFileTargetError>(),
+    );
+    let operation = AuthorizationOperation::new(op.id).expect("static operation");
     compiler.register_definition(InterfaceDefinition::new(
         identity.clone(),
         contracts.clone(),
@@ -160,11 +262,10 @@ pub(crate) fn compile_registry(
         ),
         InterfaceExecution::new(
             InterfaceExecutionMode::Unary,
-            HandlerReference::new(HANDLER_REFERENCE).expect("static handler is valid"),
-            TargetReference::new("control-plane.temporary-files.download")
-                .expect("static target is valid"),
+            HandlerReference::new(op.handler).expect("static handler is valid"),
+            TargetReference::new(op.target).expect("static target is valid"),
         ),
-        InterfaceAuditPolicy::ReadOnly,
+        op.audit,
         InterfaceErrorPolicy::TypedTarget,
         InterfaceLifecycle::BootSnapshot,
         owner,
@@ -197,18 +298,15 @@ pub(crate) fn compile_registry(
         ),
     )?;
     let event_binding = ProtocolBinding::new(
-        BindingId::new("http.public.files.temporary.read.v1").expect("static binding is valid"),
+        BindingId::new(op.binding).expect("static binding is valid"),
         identity,
         contracts,
         ProtocolProjection::http(
-            RouteIdentity::new("GET", "/api/public/files/content").expect("static route is valid"),
+            RouteIdentity::new(op.method, op.path).expect("static route is valid"),
         ),
     );
-    crate::openapi_interface::contract::register_static_api_operation::<
-        TemporaryFileInput,
-        TemporaryFileOutput,
-    >(
-        &mut compiler,
+    crate::openapi_interface::contract::register_static_api_operation::<I, O>(
+        compiler,
         &event_binding,
         "graph:public-temporary-file-access-v1",
     )?;
@@ -222,17 +320,12 @@ pub(crate) fn compile_registry(
             None,
         ),
     )?;
-    compiler.bind_handler::<
-        TemporaryFileInput,
-        TemporaryFileOutput,
-        TemporaryFileTargetError,
-        PublicPrincipal,
-    >(
+    compiler.bind_handler::<I, O, TemporaryFileTargetError, PublicPrincipal>(
         &interface_id,
-        HandlerReference::new(HANDLER_REFERENCE).expect("static handler is valid"),
-        Arc::new(TemporaryFileHandler { port }),
+        HandlerReference::new(op.handler).expect("static handler is valid"),
+        handler,
     )?;
-    compiler.compile()
+    Ok(())
 }
 
 fn contract<T: InterfaceContract>() -> ContractIdentity {

@@ -388,7 +388,7 @@ pub(super) fn normalize_anthropic_tool(
                 &format!("{path}.{field}"),
                 Some("$.client_protocol_envelope.source_request.body.tools"),
                 TranslationDecisionKind::Exact,
-                Some("deferred tool loading is preserved only by matching Anthropic source projection"),
+                Some("deferred tool visibility is projected from the Anthropic source at provider selection"),
                 TranslationSafeRepresentation::Present,
             );
             continue;

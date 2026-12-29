@@ -9,10 +9,10 @@
 | 属于 Brand / Product / Tool 哪一层 | §1–§2（`L3–L88`） | `app-shell`、当前 feature |
 | 品牌色、交互蓝、状态色与中性色阶 | §3（`L90–L155`）、§9 Editor UI（`L382–L404`） | `tokens.css`、`theme-derivation.ts`、状态 DTO |
 | 字号档位、`tabular-nums`、温润圆角、可逆动效 | §4（`L157–L232`） | `tokens.css`、同目录局部 `.css` |
-| 页面骨架、双层筛选、有框/无框按钮与货架 Recipe | §5（`L234–L281`）、§8 Recipe（`L364–L380`） | `extension-center`、当前 route 与 section |
-| 共享组件选择与 Drawer / Inspector / Modal 规则 | §5.3（`L259–L268`）、§6–§7（`L283–L362`） | `shared/ui` 与同类对象入口 |
-| 小屏降级、键盘焦点与触摸目标 | §10（`L406–L422`） | 受影响页面桌面与 `390×844` 移动端截图 |
-| 全局动态主题联动 vs 页面局部样式自管隔离 | §11–§13（`L424–L485`） | 局部 `.css` 前缀命名与 `style-boundary` |
+| 页面骨架、生成式推导五原则、双层筛选、有框/无框按钮与货架 Recipe | §5（`L242–L314`）、§8 Recipe（`L396–L412`） | `extension-center`、当前 route 与 section |
+| 共享组件选择与 Drawer / Inspector / Modal 规则 | §5.3–§5.5（`L267–L314`）、§6–§7（`L316–L394`） | `shared/ui` 与同类对象入口 |
+| 小屏降级、键盘焦点与触摸目标 | §10（`L438–L454`） | 受影响页面桌面与 `390×844` 移动端截图 |
+| 全局动态主题联动 vs 页面局部样式自管隔离 | §11–§13（`L456–L517`） | 局部 `.css` 前缀命名与 `style-boundary` |
 
 ## 2. Dynamic Theme × Page-Isolated CSS
 
@@ -59,3 +59,29 @@
 
 - **反装饰噪音**：禁眉标 kicker、无序编号 `01/02`、新塞侧边彩色竖条（accent stripes）、假 `LIVE` 红点及无交互胶囊 Tag。
 - **可逆动效与零时长清理**：显式列过渡属性（`140–240ms ease-out`，禁 `transition: all`）；Drawer/Popover 收起沿打开原点平滑折返；`prefers-reduced-motion` 零时长路径必须同步完成焦点恢复与滚动锁释放，不等待动画回调。
+
+### 3.4 Generative Construction & Focused Container (`ResizableDrawer`) Blueprint
+
+初版构建页面、低代码区块或抽屉时，从**用户问题链与数据关系**推导载体，而非平铺后端 DTO：
+
+| 数据 / 任务形态 | 初版推导载体 | 禁止退化写法 |
+| --- | --- | --- |
+| 稳定分页的多对象检索/管理（默认主界面） | `DataTableLayout` + `DataTable` | 无故把普通管理列表拆成零碎卡片 |
+| 弱网/高延迟远程发现目录 | 连续滚动单层卡片（保留已加载态，点击复用已有数据开抽屉） | 远程翻页往返丢失已看数据或点详情重复查 |
+| 多维/多条件数值比较 | 二维对比表（心智比较维度放横轴表头，条件/统计放纵轴，`tabular-nums` 对齐） | 拆成多张散卡让人脑算，或同屏再单列重复基础值卡片 |
+| 连续时间/阈值变化规律 | 图表或相对量级微进度条（无变化数据不画水平空图） | 固定无波动数据硬塞空趋势图 |
+| 2–4 项需解释后果的互斥策略 | 并排可选策略卡（激活态 `var(--color-primary-soft)` + `var(--color-primary)` 边框） | 顶部再加绿/蓝 `<Alert>` 横幅重复复述下方已选状态 |
+| 大集合目标选择 / 工程载荷 | 结构化子表 + 独立选择器 `Modal` / `var(--bg-code)` 深色语法高亮面 | 百项下拉多选框 / 无高亮裸 `<pre>` 或混入空协议字段 |
+| 瞬态写操作反馈 / 阻断确认 | `message` 轻消息弹窗 / 继承宿主主题的受控 `Modal` 或 `Popconfirm` | 常驻成功 `<Alert>` 顶开布局 / 浏览器原生 `window.confirm` |
+
+**聚焦容器（Drawer）的一层图底分组与沙箱贴边防呆**：
+```text
+┌─ Header (var(--bg-surface)): 标题                     [高频上下文动作: 复制 / ↑ 1/N ↓] ─┐
+├─ Body Canvas (贴边 var(--bg-page), padding: 16px, container-type: inline-size) ────────┤
+│  ┌─ 定性模块 (单层无阴影 var(--bg-surface), 12px 圆角, 1px solid var(--border-subtle)) ┐ │
+│  ├─ 主任务模块 (按数据形态选：并排指标格 / 二维对比表 / --bg-code 代码面 / 策略选择卡) ┤ │
+│  └─ 溯源维护模块 (内部 ID、入库/同步时间、原始规则默认折叠或置入次级 Tab)             ┘ │
+└─ Footer (仅编辑态): 左槽未保存状态点                                    [取消] [保存] ─┘
+```
+- **贴边去双层白边**：复用共享 `ResizableDrawer`（保持默认 `>= 720px` 宽，禁私缩为 `520/560px`）；在插件/区块沙箱（动态哈希前缀如 `ant-native-*-drawer-body`）中，通过作用域选择器 `.my-drawer [class$="-drawer-body"], .my-drawer [class*="-drawer-body "] { padding: 0 !important; background: var(--bg-page) !important; }` 清零外层内边距，避免浅底画布外围残留一圈白边。
+- **容器级折列**：内部多列网格同时绑定 `@container (max-width: 500px)` 与 `@media (max-width: 540px)` 自动折为 `1fr` 单列，保证窄抽屉与 `390×844` 下不折字、不溢出。

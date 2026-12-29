@@ -81,6 +81,7 @@ async function createGatewayFixture(rawOptions, dependencies = {}) {
   let providerSecretMasterKey = null;
   let ownerClient = null;
   let providers = null;
+  const extraSecrets = [];
   let closed = false;
   const fixtureSecrets = () => {
     const databasePassword = (() => {
@@ -101,6 +102,7 @@ async function createGatewayFixture(rawOptions, dependencies = {}) {
       'fixture-anthropic-token',
       'fixture-openai_compatible-token',
       ...applicationKeys,
+      ...extraSecrets,
     ];
   };
   const cleanup = async () => {
@@ -225,6 +227,10 @@ async function createGatewayFixture(rawOptions, dependencies = {}) {
     return {
       result,
       gatewayPid: apiProcess.child.pid,
+      async bootstrapSemanticRecovery(origin, publish) {
+        const { installation_id, provider_code } = providers.openai;
+        return publish(client, gatewayBaseUrl, { installation_id, provider_code }, origin, extraSecrets);
+      },
       async close() {
         if (closed) return;
         closed = true;

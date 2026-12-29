@@ -96,6 +96,12 @@ function settingsSectionKeyFromPath(path: string, fallbackKey: string): string {
   return path.slice(settingsPrefix.length).split('/')[0] || fallbackKey;
 }
 
+// Link directly to the default tab instead of mounting an intermediate redirect.
+const defaultSectionPaths = new Map([
+  ['/settings/extension-center', '/settings/extension-center/installed'],
+  ['/settings/roles', '/settings/roles/console-policy']
+]);
+
 export function settingsSectionItemsFromConsoleNavigation(
   navigation: ConsoleNavigationLike
 ): SettingsSectionRegistryItem[] {
@@ -121,10 +127,7 @@ export function settingsSectionItemsFromConsoleNavigation(
           route_id: route.route_id,
           key: settingsSectionKeyFromPath(route.path, route.surface_key),
           label_key: item.label_key,
-          to:
-            route.path === '/settings/extension-center'
-              ? '/settings/extension-center/installed'
-              : route.path
+          to: defaultSectionPaths.get(route.path) ?? route.path
         }
       ];
     });

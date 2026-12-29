@@ -239,6 +239,29 @@ fn parse_run_conversation_message_sequence_cursor(
         .and_then(|sequence| i64::try_from(sequence).ok())
 }
 
+fn conversation_context_response(
+    context: domain::ApplicationRunConversationContextItem,
+) -> ApplicationConversationMessageResponse {
+    ApplicationConversationMessageResponse {
+        message_id: context.id.to_string(),
+        run_id: context.flow_run_id.to_string(),
+        detail_run_id: None,
+        can_open_detail: false,
+        role: Some(context.role),
+        content: Some(context.content),
+        started_at: String::new(),
+        finished_at: None,
+        status: "succeeded".to_string(),
+        query: None,
+        model: None,
+        answer: None,
+        is_current: false,
+        output_source: None,
+        sequence: Some(context.display_sequence),
+        context_source: Some(context.context_source),
+    }
+}
+
 /// Context entries open the conversation: they are the first turns of every
 /// page, followed by the requested window of conversation turns.
 fn conversation_items_with_context(
@@ -248,24 +271,7 @@ fn conversation_items_with_context(
 ) -> Vec<ApplicationConversationMessageResponse> {
     contexts
         .into_iter()
-        .map(|context| ApplicationConversationMessageResponse {
-            message_id: context.id.to_string(),
-            run_id: context.flow_run_id.to_string(),
-            detail_run_id: None,
-            can_open_detail: false,
-            role: Some(context.role),
-            content: Some(context.content),
-            started_at: String::new(),
-            finished_at: None,
-            status: "succeeded".to_string(),
-            query: None,
-            model: None,
-            answer: None,
-            is_current: false,
-            output_source: None,
-            sequence: Some(context.display_sequence),
-            context_source: Some(context.context_source),
-        })
+        .map(conversation_context_response)
         .chain(
             items
                 .into_iter()

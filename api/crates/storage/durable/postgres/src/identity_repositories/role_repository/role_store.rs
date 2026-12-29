@@ -31,7 +31,14 @@ impl RoleRepository for PgControlPlaneStore {
               is_builtin,
               is_editable,
               auto_grant_new_permissions,
-              is_default_member_role
+              is_default_member_role,
+              array(
+                select pd.code
+                from role_permissions rp
+                join permission_definitions pd on pd.id = rp.permission_id
+                where rp.role_id = roles.id
+                order by pd.code asc
+              ) as permission_codes
             from roles
             where scope_kind = 'workspace' and workspace_id = $1
             order by scope_kind asc, code asc
@@ -43,8 +50,8 @@ impl RoleRepository for PgControlPlaneStore {
 
         let mut roles = Vec::with_capacity(rows.len());
         for row in rows {
+            let permissions = row.try_get("permission_codes")?;
             let role = stored_role_from_row(row);
-            let permissions = permission_codes_for_role(self.pool(), role.id).await?;
             roles.push(PgRoleMapper::to_role_template(role, permissions));
         }
 

@@ -41,16 +41,18 @@ pub(in crate::orchestration_runtime_repository) async fn page(
             return Err(ControlPlaneError::InvalidInput("record_conversation_cursor").into());
         }
     }
-    let comparison = if after.is_some() {
-        ">"
+    // Only an imported main turn bounds the opening page. Child locators
+    // still open the main tail; explicit cursors traverse the whole session.
+    let boundary = if after.is_some() {
+        "(t.started_at,t.id) > (c.started_at,c.id)"
     } else if before.is_some() {
-        "<"
+        "(t.started_at,t.id) < (c.started_at,c.id)"
     } else {
-        "<="
+        "(a.source_kind <> 'imported' or a.parent_task_run_id is not null or a.parent_source_task_id is not null or (t.started_at,t.id) <= (a.started_at,a.id))"
     };
     let direction = if after.is_some() { "asc" } else { "desc" };
     let sql = format!(
-        "select t.id from application_run_log_tasks a join application_run_log_tasks t on {membership} left join application_run_log_tasks c on c.id=$3 where a.application_id=$1 and a.id=$2 and ($3::uuid is null or (t.started_at,t.id) {comparison} (c.started_at,c.id)) order by t.started_at {direction},t.id {direction} limit $4"
+        "select t.id from application_run_log_tasks a join application_run_log_tasks t on {membership} left join application_run_log_tasks c on c.id=$3 where a.application_id=$1 and a.id=$2 and {boundary} order by t.started_at {direction},t.id {direction} limit $4"
     );
     let mut ids: Vec<Uuid> = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.as_str()))
         .bind(application_id)
