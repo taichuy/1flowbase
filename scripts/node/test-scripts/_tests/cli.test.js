@@ -14,7 +14,9 @@ test('listTestFiles skips executable fixtures below _tests', (t) => {
   const testFile = path.join(testsDir, 'core.test.js');
   fs.writeFileSync(testFile, '');
   fs.writeFileSync(path.join(testsDir, 'fixtures', 'service.js'), '');
-  assert.deepEqual(listTestFiles(repoRoot), [testFile]);
+  const commonJs = path.join(testsDir, 'core.test.cjs');
+  fs.writeFileSync(commonJs, '');
+  assert.deepEqual(listTestFiles(repoRoot).sort(), [commonJs, testFile]);
 });
 
 test('parseCliArgs defaults to all script tests', () => {
@@ -31,6 +33,7 @@ test('selectTestFiles keeps sorted test files and supports substring filters', (
     '/repo/scripts/node/verify-backend/_tests/cli.test.js',
   ];
 
+  assert.throws(() => selectTestFiles(files, ['page-debug', 'absent']), /absent/);
   assert.deepEqual(selectTestFiles(files, []), [
     '/repo/scripts/node/dev-up/_tests/core.test.js',
     '/repo/scripts/node/page-debug/_tests/core.test.js',
