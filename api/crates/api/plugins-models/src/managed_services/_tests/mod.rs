@@ -25,3 +25,33 @@ fn frozen_operations_share_the_registration_and_projection_but_not_a_replacement
         "operation must not own its plan table"
     );
 }
+
+#[test]
+fn unary_and_stream_caller_permissions_are_exact() {
+    for permission in [
+        "file.import.resource",
+        "file.read.content",
+        "application.logs.read",
+        "application.logs.import",
+        "network.http.request",
+        "privacy.subjects.read",
+        "privacy.policy.sync",
+        "privacy.logs.read",
+    ] {
+        assert!(
+            super::interface::requires_caller(permission),
+            "{permission}"
+        );
+    }
+    for permission in [
+        "",
+        "service.execute",
+        "file.read",
+        "privacy.logs.read.extra",
+    ] {
+        assert!(
+            !super::interface::requires_caller(permission),
+            "{permission}"
+        );
+    }
+}
