@@ -227,3 +227,43 @@ fn dropped_model_call_emits_exactly_one_interrupted_span() {
     assert_eq!(rx.try_recv().unwrap().1["outcome"], "interrupted");
     assert!(rx.try_recv().is_err());
 }
+
+#[tokio::test]
+async fn nested_console_dispatch_refines_network_mcp_without_second_http_record() {
+    use axum::{body::Body, http::Request, middleware::from_fn_with_state, routing::post, Router};
+    use tower::ServiceExt;
+    let (send, mut rx) = mpsc::channel(2);
+    let observer = Observer {
+        shared: Arc::default(),
+        send,
+    };
+    observer.shared.replace(Policy::compile(
+        json!({"enabled":true,"debug":false,"filter_mode":"all","allowlist":[],"denylist":[]}),
+    ));
+    let nested = Router::new()
+        .route("/console", post(|| async { "ok" }))
+        .layer(from_fn_with_state(observer.clone(), capture::observe));
+    let root = Router::new()
+        .route(
+            "/api/mcp/{instance_id}",
+            post(move || async move {
+                identify_mcp("tools/call", &json!({"name":"lookup"}));
+                nested
+                    .oneshot(Request::post("/console").body(Body::empty()).unwrap())
+                    .await
+                    .unwrap()
+            }),
+        )
+        .layer(from_fn_with_state(observer, capture::observe));
+    let response = root
+        .oneshot(
+            Request::post("/api/mcp/example")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert!(response.status().is_success());
+    assert_eq!(rx.try_recv().unwrap().1["mcp_tool"], "lookup");
+    assert!(rx.try_recv().is_err());
+}

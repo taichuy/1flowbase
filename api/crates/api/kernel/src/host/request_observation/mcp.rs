@@ -9,12 +9,27 @@ pub(super) struct McpIdentity {
     pub tool: Option<String>,
     pub failed: bool,
 }
-tokio::task_local! {static IDENTITY:RefCell<Option<McpIdentity>>;}
-pub(super) async fn scope_mcp<F: Future>(future: F) -> (F::Output, Option<McpIdentity>) {
-    IDENTITY
-        .scope(RefCell::default(), async move {
+#[derive(Default)]
+struct ActiveProtocolSpan {
+    identity: RefCell<Option<McpIdentity>>,
+    application: std::cell::Cell<Option<Source>>,
+}
+// Presence is the nonzero depth state. Nested console dispatch never pushes
+// another frame; a cancelled future restores the parent scope automatically.
+tokio::task_local! {static ACTIVE:ActiveProtocolSpan;}
+pub(super) fn active() -> bool {
+    ACTIVE.try_with(|_| ()).is_ok()
+}
+pub(super) fn identify_application(source: Source) {
+    let _ = ACTIVE.try_with(|span| span.application.set(Some(source)));
+}
+pub(super) async fn scope_protocol<F: Future>(
+    future: F,
+) -> (F::Output, Option<McpIdentity>, Option<Source>) {
+    ACTIVE
+        .scope(Default::default(), async move {
             let output = future.await;
-            (output, IDENTITY.with(|slot| slot.take()))
+            ACTIVE.with(|span| (output, span.identity.take(), span.application.get()))
         })
         .await
 }
@@ -31,7 +46,7 @@ fn tool_name<'a>(name: &'a str, arguments: &'a Value) -> &'a str {
 }
 /// Annotate an existing inbound request after protocol decoding, never emit a second event.
 pub fn identify_mcp(method: &str, params: &Value) {
-    let _ = IDENTITY.try_with(|slot| {
+    let _ = ACTIVE.try_with(|span| {
         let tool = if method == "tools/call" {
             params
                 .get("name")
@@ -42,7 +57,7 @@ pub fn identify_mcp(method: &str, params: &Value) {
         } else {
             None
         };
-        slot.replace(Some(McpIdentity {
+        span.identity.replace(Some(McpIdentity {
             method: if method.len() <= 128 {
                 method
             } else {
@@ -55,8 +70,8 @@ pub fn identify_mcp(method: &str, params: &Value) {
     });
 }
 pub fn fail_mcp() {
-    let _ = IDENTITY.try_with(|slot| {
-        if let Some(identity) = slot.borrow_mut().as_mut() {
+    let _ = ACTIVE.try_with(|span| {
+        if let Some(identity) = span.identity.borrow_mut().as_mut() {
             identity.failed = true;
         }
     });
@@ -71,6 +86,14 @@ pub struct ModelCall {
     record: Value,
 }
 impl ModelCall {
+    pub async fn scope<F: Future>(call: Option<&Self>, future: F) -> F::Output {
+        if call.is_some() {
+            ACTIVE.scope(Default::default(), future).await
+        } else {
+            future.await
+        }
+    }
+
     pub fn begin(
         boot: &ExtensionBootSnapshot,
         instance: &str,

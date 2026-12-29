@@ -617,7 +617,7 @@ impl RuntimeInternalToolInvoker for ApiMcpRuntimeToolInvoker {
                 source,
             )
         });
-        let result = control_plane_contracts::ports::with_lifecycle_workflow_ancestors(
+        let invocation = control_plane_contracts::ports::with_lifecycle_workflow_ancestors(
             self.dependencies.store.workflow_ancestor_ids(),
             async {
                 let instance_id = registration
@@ -686,6 +686,10 @@ impl RuntimeInternalToolInvoker for ApiMcpRuntimeToolInvoker {
                 .map_err(|error| anyhow::anyhow!(error.0.to_string()))?;
                 runtime_internal_tool_output(node, registration, outcome)
             },
+        );
+        let result = api_host_kernel::request_observation::ModelCall::scope(
+            observation.as_ref(),
+            invocation,
         )
         .await;
         if let Some(call) = observation {

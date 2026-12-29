@@ -173,6 +173,9 @@ pub async fn observe(
     let Some(policy) = observer.policy() else {
         return next.run(req).await;
     };
+    if super::mcp::active() {
+        return next.run(req).await;
+    }
     let uri = req
         .extensions()
         .get::<OriginalUri>()
@@ -249,21 +252,8 @@ pub async fn observe(
     } else {
         None
     };
-    let (response, identity, source) = if mcp {
-        let (response, identity) = super::scope_mcp(next.run(req)).await;
-        (response, identity, trusted)
-    } else {
-        super::APPLICATION
-            .scope(std::cell::Cell::new(None), async move {
-                let response = next.run(req).await;
-                (
-                    response,
-                    None,
-                    trusted.or_else(|| super::APPLICATION.with(|s| s.get())),
-                )
-            })
-            .await
-    };
+    let (response, identity, application) = super::mcp::scope_protocol(next.run(req)).await;
+    let source = trusted.or(application);
     let source = source.unwrap_or(super::Source {
         kind: "unknown",
         app: None,

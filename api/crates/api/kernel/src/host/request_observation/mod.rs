@@ -5,7 +5,7 @@ mod capture;
 mod mcp;
 mod sink;
 use crate::{app_state::ApiState, external_endpoint_catalog::ExternalEndpointIdentity};
-use mcp::scope_mcp;
+
 pub use mcp::{fail_mcp, identify_mcp, ModelCall};
 use serde::Deserialize;
 use serde_json::Value;
@@ -244,17 +244,15 @@ impl Source {
     }
 }
 tokio::task_local! {
-    static APPLICATION: std::cell::Cell<Option<Source>>;
+
     static WORKFLOW: std::cell::RefCell<Option<(Observer,Source)>>;
 }
 /// Only called after the public gateway has resolved a trusted application.
 pub fn identify_application(app: uuid::Uuid, run: Option<uuid::Uuid>) {
-    let _ = APPLICATION.try_with(|slot| {
-        slot.set(Some(Source {
-            kind: "application",
-            app: Some(app),
-            run,
-        }))
+    mcp::identify_application(Source {
+        kind: "application",
+        app: Some(app),
+        run,
     });
 }
 /// Scope the validated delegation, not the entire workflow or its virtual MCP dispatches.
