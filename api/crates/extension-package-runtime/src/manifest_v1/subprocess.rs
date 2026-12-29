@@ -34,10 +34,9 @@ impl PluginPermissionManifest {
         match self.subprocess.as_str() {
             "deny" if self.bundled_allowlist.is_empty() => return Ok(()),
             "bundled_allowlist" if !self.bundled_allowlist.is_empty()
-                && manifest.trust_level == "verified_official"
                 && manifest.execution_mode != PluginExecutionMode::DeclarativeOnly => {}
             _ => return Err(PluginFrameworkError::invalid_provider_package(
-                "permissions.subprocess requires deny or verified_official with a nonempty bundled_allowlist",
+                "permissions.subprocess requires deny or executable plugin with a nonempty bundled_allowlist",
             )),
         }
         let mut paths = HashSet::new();

@@ -1069,11 +1069,13 @@ async fn bundled_allowlist_ignores_self_declared_trust_even_under_allow_unsigned
         trusted_public_keys: vec![],
         original_filename: Some("upload.zip".into()),
     };
-    let error = intake_package_bytes(&pack_zip(dir.path()), &policy)
+    let accepted = intake_package_bytes(&pack_zip(dir.path()), &policy)
         .await
-        .unwrap_err();
-    assert!(
-        error.to_string().contains("verified official signature"),
-        "{error}"
-    );
+        .unwrap();
+    assert_ne!(accepted.trust_level, "verified_official");
+    fs::remove_dir_all(accepted.extracted_root).unwrap();
+    dir.write_str("bin/helper", "abd");
+    assert!(intake_package_bytes(&pack_zip(dir.path()), &policy)
+        .await
+        .is_err());
 }

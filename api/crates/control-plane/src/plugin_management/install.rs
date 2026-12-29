@@ -94,19 +94,14 @@ fn official_package_risk_warnings(
 // receipt survives node repair; changing any executable invalidates its warning.
 pub(super) fn admit_bundled_subprocesses(
     warnings: &[String],
-    trust_level: &str,
-    signature_status: Option<&str>,
     is_root: bool,
     detail: &serde_json::Value,
 ) -> Result<()> {
     if warnings.is_empty() {
         return Ok(());
     }
-    if !is_root || trust_level != "verified_official" || signature_status != Some("verified") {
-        return Err(ControlPlaneError::PermissionDenied(
-            "bundled_subprocess_requires_official_and_root",
-        )
-        .into());
+    if !is_root {
+        return Err(ControlPlaneError::PermissionDenied("bundled_subprocess_requires_root").into());
     }
     let receipt = &detail["risk_override"];
     if !receipt["reason"]

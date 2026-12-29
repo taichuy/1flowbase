@@ -203,8 +203,10 @@ fn bundled_subprocess_requires_canonical_declaration_and_unchanged_local_bytes()
             "subprocess: deny",
             &format!("subprocess: bundled_allowlist\n  bundled_allowlist:\n{entry}"),
         );
+    for trust in ["checksum_only", "unverified", "verified_official"] {
+        parse_plugin_manifest(&raw.replace("verified_official", trust)).unwrap();
+    }
     for invalid in [
-        raw.replace("verified_official", "checksum_only"),
         raw.replace("subprocess: bundled_allowlist", "subprocess: deny"),
         raw.replace(&entry, "    []"),
         raw.replace(&entry, &format!("{entry}\n{entry}")),

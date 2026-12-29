@@ -262,20 +262,12 @@ pub async fn intake_package_bytes(
     }
 
     let trust_level = derive_trust_level(policy, &signature);
-    if !manifest.permissions.bundled_allowlist.is_empty() {
-        let result = if trust_level == "verified_official" {
-            manifest
-                .permissions
-                .verify_bundled_subprocesses(&extracted.package_root)
-        } else {
-            Err(PluginFrameworkError::invalid_provider_package(
-                "bundled_allowlist requires a verified official signature",
-            ))
-        };
-        if let Err(error) = result {
-            let _ = fs::remove_dir_all(&extracted.temp_dir);
-            return Err(error);
-        }
+    if let Err(error) = manifest
+        .permissions
+        .verify_bundled_subprocesses(&extracted.package_root)
+    {
+        let _ = fs::remove_dir_all(&extracted.temp_dir);
+        return Err(error);
     }
     Ok(PackageIntakeResult {
         extracted_root: extracted.package_root,

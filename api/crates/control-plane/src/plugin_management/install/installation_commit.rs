@@ -49,8 +49,6 @@ where
             let manifest = load_plugin_manifest(&command.package_root)?;
             admit_bundled_subprocesses(
                 &manifest.permissions.bundled_subprocess_warnings(),
-                &source_metadata.trust_level,
-                source_metadata.signature_status.as_deref(),
                 actor.is_root,
                 &detail_json,
             )?;

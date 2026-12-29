@@ -120,6 +120,17 @@ test('AC-006/AC-014: signed package archives bind a target runtime core binary t
   assert.throws(() => createPluginPackage(pluginPath, outputDir, {
     runtimeBinaryFile: runtimeBinary, targetTriple: 'x86_64-unknown-linux-musl',
   }), /bundled_allowlist/);
+  const unsigned = {
+    runtimeBinaryFile: runtimeBinary, targetTriple: 'x86_64-unknown-linux-musl',
+    runtimeCoreBinaryFile: runtimeCoreBinary, runtimeCoreGplLicenseNoticeFile: licenseNotice,
+    runtimeCoreCorrespondingSource: 'https://example.test/acme-provider/source/v0.1.0',
+  };
+  assert.doesNotThrow(() => createPluginPackage(pluginPath, outputDir, unsigned));
+  const link = `${runtimeCoreBinary}.link`;
+  fs.symlinkSync(runtimeCoreBinary, link);
+  assert.throws(() => createPluginPackage(pluginPath, outputDir, {
+    ...unsigned, runtimeCoreBinaryFile: link,
+  }), /普通文件/);
   const cli = path.resolve(__dirname, '..', 'cli.js');
   const packageCommand = spawnSync(
     process.execPath,

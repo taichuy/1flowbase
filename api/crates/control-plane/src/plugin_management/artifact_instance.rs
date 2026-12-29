@@ -177,8 +177,6 @@ where
             let manifest = load_plugin_manifest(&package_root)?;
             install::admit_bundled_subprocesses(
                 &manifest.permissions.bundled_subprocess_warnings(),
-                &installation.trust_level,
-                Some(installation.signature_status.as_str()),
                 actor.is_root,
                 &installation.metadata_json,
             )?;

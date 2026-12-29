@@ -126,7 +126,7 @@ function stageBundledAllowlist(stagedRoot, runtimeCore) {
   const declaration = /^  subprocess: bundled_allowlist\r?\n  bundled_allowlist: \[\]$/m;
   if (!runtimeCore && !/^  subprocess:\s*['"]?bundled_allowlist\b/m.test(manifest)) return;
   if (!runtimeCore || !declaration.test(manifest)) {
-    throw new Error('bundled_allowlist requires an explicit empty build list and a signed runtime core');
+    throw new Error('bundled_allowlist requires an explicit empty build list and a runtime core');
   }
   fs.writeFileSync(file, manifest.replace(declaration, [
     '  subprocess: bundled_allowlist',
@@ -335,9 +335,6 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
     let signatureMetadata = null;
     let runtimeCore = null;
     if (hasRuntimeCoreReceipt) {
-      if (!hasSigningKeyPemFile) {
-        throw new Error('runtime core receipt 需要同时提供签名 key PEM 与 key id');
-      }
       if (!runtimeCoreBinaryFile) {
         throw new Error('runtime core 签名包需要 --runtime-core-binary 指向已编译 runtime core CLI');
       }
@@ -353,7 +350,7 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
       if (!fs.existsSync(runtimeCoreBinaryFile)) {
         throw new Error(`runtime core binary 不存在：${runtimeCoreBinaryFile}`);
       }
-      if (!fs.statSync(runtimeCoreBinaryFile).isFile()) {
+      if (!fs.lstatSync(runtimeCoreBinaryFile).isFile()) {
         throw new Error(`runtime core binary 必须是普通文件：${runtimeCoreBinaryFile}`);
       }
       const runtimeCoreArtifactPath = runtimeCoreArtifactForTarget(target);
