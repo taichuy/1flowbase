@@ -15,6 +15,13 @@ function matrix(only) {
   return rows;
 }
 
+function b1Matrix() {
+  return providers.flatMap(code => [false, true].map(stream => ({
+    id: `${code}/callback/${stream ? 'sse' : 'json'}/force-a-only`,
+    code, callback: true, stream, scenario: 'force-a-only',
+  })));
+}
+
 function tool(name, modes = ['red', 'blue']) {
   return { type: 'function', function: { name, description: `Select ${name}`, strict: true,
     parameters: { type: 'object', additionalProperties: false, required: ['mode'],
@@ -32,6 +39,8 @@ function policy(scenario) {
     case 'narrow': return { tools: [tool('A', ['red']), b] };
     case 'disable': return { tools: [a, c], tool_choice: 'none' };
     case 'add': return { tools: [a, b, c] };
+    case 'force-c-only': return { tool_choice: { type: 'function', function: { name: 'C' } } };
+    case 'force-a-only': return { tool_choice: { type: 'function', function: { name: 'A' } } };
     case 'force': return { tools: [a, c], tool_choice: { type: 'function', function: { name: 'C' } } };
     default: throw new Error('unknown scenario');
   }
@@ -40,10 +49,11 @@ function policy(scenario) {
 // Independent of the request builder and of the other lane's observed payload.
 function checkWire(scenario, callback, { tools = [], tool_choice }) {
   const names = { same: 'AB', remove: 'A', replace: 'AC', clear: '', omit: callback ? 'AB' : '',
-    narrow: 'AB', disable: 'AC', add: 'ABC', force: 'AC' }[scenario];
+    narrow: 'AB', disable: 'AC', add: 'ABC', force: 'AC', 'force-a-only': 'AB' }[scenario];
   assert.deepEqual(tools, [...names].map(name => tool(name,
     name === 'A' && scenario === 'narrow' ? ['red'] : ['red', 'blue'])), 'definitions');
   const expected = scenario === 'force' ? { type: 'function', function: { name: 'C' } }
+    : scenario === 'force-a-only' ? { type: 'function', function: { name: 'A' } }
     : scenario === 'disable' || !names ? 'none' : 'auto';
   const actual = tool_choice === undefined ? (names ? 'auto' : 'none') : tool_choice;
   assert.deepEqual(actual, expected, 'choice');
@@ -73,4 +83,4 @@ function reply(data, stream) {
   assert.deepEqual(choices.map(c => c.finish_reason).filter(Boolean), [call ? 'tool_calls' : 'stop']);
   return { id, call, content };
 }
-module.exports = { matrix, policy, checkWire, reply };
+module.exports = { matrix, b1Matrix, policy, checkWire, reply };

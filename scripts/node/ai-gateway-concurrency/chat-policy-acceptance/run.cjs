@@ -9,7 +9,7 @@ const { randomUUID } = require('node:crypto');
 const { send } = require('../client-conversion-acceptance/run.cjs');
 const { createOwnedGateway } = require('../native-recovery-acceptance/gateway-owner.cjs');
 const { installProvider, createProviderInstance, createPublishedApplication } = require('../gateway-fixture/bootstrap');
-const { matrix, policy, checkWire, reply } = require('./oracle.cjs');
+const { matrix, b1Matrix, policy, checkWire, reply } = require('./oracle.cjs');
 
 const models = { deepseek: 'deepseek-v4.1-flash-1214', openai: 'gpt-4.1', openai_compatible: 'matrix-chat' };
 const token = code => `fixture-${code}-token`;
@@ -83,6 +83,19 @@ async function exercise({ code, callback, stream, scenario }, target, mock, row)
       function: { name, arguments: '{"mode":"red"}' } };
     const slot = { code, trace, call, answer: `ack-${randomUUID()}` };
     const request = { route: 'chat/completions', session, body: { model: target.model, stream, messages, ...fields } };
+    if (kind === 'force-c-only') {
+      row.stage = 'admission';
+      try {
+        await mock.exchange(slot, request, target.gateway);
+        trace.status = 'HTTP 200';
+      } catch (error) {
+        trace.status = error.stage?.match(/^HTTP \d+/)?.[0];
+        if (!trace.status) throw error;
+      }
+      assert.equal(trace.requests, 0, 'unknown choice reached model');
+      assert.ok(['HTTP 400', 'HTTP 409'].includes(trace.status), 'unknown choice not rejected');
+      return;
+    }
     row.stage = 'gateway';
     const data = await mock.exchange(slot, request, target.gateway);
     row.stage = 'outbound';
@@ -119,8 +132,11 @@ async function exercise({ code, callback, stream, scenario }, target, mock, row)
       { role: 'tool', tool_call_id: delivered.id, content: receipt });
   }
   if (callback) await turn('same', 'B');
-  let last = await turn(scenario, scenario === 'force' ? 'C' : undefined);
-  if (scenario === 'force') last = await turn('clear');
+  // No message or session change between rejection and correction of the B receipt.
+  if (scenario === 'force-a-only') await turn('force-c-only');
+  const forced = scenario === 'force' ? 'C' : scenario === 'force-a-only' ? 'A' : undefined;
+  let last = await turn(scenario, forced);
+  if (forced) last = await turn('clear');
   if (callback) {
     // Repeat exactly the completed delivery with no upstream slot available.
     row.stage = 'duplicate';
@@ -149,7 +165,8 @@ async function exercise({ code, callback, stream, scenario }, target, mock, row)
 }
 
 async function main() {
-  const cases = matrix(process.env.CHAT_PROVIDER);
+  const b1 = process.env.CHAT_POLICY_B1 === '1';
+  const cases = b1 ? b1Matrix() : matrix(process.env.CHAT_PROVIDER);
   const codes = [...new Set(cases.map(c => c.code))];
   const files = codes.map(code => {
     const key = `${code.toUpperCase()}_PACKAGE`;
@@ -157,7 +174,9 @@ async function main() {
     if (!file || !path.isAbsolute(file) || !fs.statSync(file).isFile()) throw new Error(key);
     return file;
   });
-  const parent = path.resolve(__dirname, '../../../../tmp/test-governance/chat-policy');
+  const parent = b1 && process.env.CHAT_POLICY_B1_DIR
+    ? path.resolve(process.env.CHAT_POLICY_B1_DIR)
+    : path.resolve(__dirname, '../../../../tmp/test-governance/chat-policy');
   fs.mkdirSync(parent, { recursive: true });
   const artifactRoot = fs.mkdtempSync(path.join(parent, 'gate-'));
   const stats = { expected: cases.length, requests: 0, rejected: 0, rows: {}, packages: {}, cleanup: {} };
@@ -201,7 +220,7 @@ async function main() {
     process.off('SIGTERM', stop);
     const passed = Object.values(stats.rows).filter(r => r.stage === 'passed').length;
     // One probe, plus a pending call for callbacks and a settlement for forced calls.
-    stats.expectedRequests = cases.reduce((n, c) => n + 1 + Number(c.callback) + Number(c.scenario === 'force'), 0);
+    stats.expectedRequests = cases.reduce((n, c) => n + 1 + Number(c.callback) + Number(b1 || c.scenario === 'force'), 0);
     stats.pass = passed === cases.length && !stats.failure && !stats.interrupted && !stats.rejected &&
       stats.cleanup.owner && stats.cleanup.mock && stats.requests === stats.expectedRequests;
     const summary = path.join(artifactRoot, 'summary.json');

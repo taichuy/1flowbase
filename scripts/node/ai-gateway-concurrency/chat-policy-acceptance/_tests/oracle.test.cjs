@@ -42,3 +42,19 @@ test('SSE assembles one delivered callback, rejects missing terminal and duplica
   assert.throws(() => reply(events.slice(0, -1), true));
   assert.throws(() => reply([frame({ tool_calls: [{ ...call, index: 1 }] }), ...events], true));
 });
+
+test('B1 isolates six callbacks and corrects only the forced name, inheriting AB', () => {
+  const { b1Matrix } = require('../oracle.cjs');
+  const rows = b1Matrix();
+  assert.equal(new Set(rows.map(r => `${r.code}/${r.stream}`)).size, 6);
+  assert.ok(rows.every(r => r.callback && r.scenario === 'force-a-only'));
+  for (const [kind, name] of [['force-c-only', 'C'], ['force-a-only', 'A']]) {
+    assert.deepEqual(policy(kind), { tool_choice: { type: 'function', function: { name } } });
+  }
+  const corrected = { ...policy('same'), ...policy('force-a-only') };
+  checkWire('force-a-only', true, corrected);
+  for (const bad of [policy('same'), policy('force-a-only'), policy('force'),
+    { ...corrected, ...policy('force-c-only') }]) {
+    assert.throws(() => checkWire('force-a-only', true, bad));
+  }
+});
