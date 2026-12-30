@@ -6,7 +6,6 @@ use crate::execution_engine::ai_native_recovery::{
 };
 use extension_contracts::provider_contract::PROVIDER_RECOVERY_DIRECTIVE_CONTEXT_KEY;
 
-const AUTOMATIC_TRANSPORT_RETRY_LIMIT: usize = 1;
 const AUTOMATIC_TRANSPORT_RETRY_BASE_MS: u64 = 200;
 const AUTOMATIC_TRANSPORT_RETRY_CAP_MS: u64 = 1_000;
 
@@ -76,14 +75,10 @@ fn automatic_transport_retry_delay_ms(_retry_ordinal: usize) -> u64 {
     0
 }
 
-async fn wait_before_llm_retry(
-    retry_class: LlmRetryClass,
-    automatic_transport_retry_ordinal: usize,
-    configured_retry_interval_ms: u64,
-) {
+async fn wait_before_llm_retry(retry_class: LlmRetryClass, configured_retry_interval_ms: u64) {
     let delay_ms = match retry_class {
         LlmRetryClass::AutomaticTransport => {
-            automatic_transport_retry_delay_ms(automatic_transport_retry_ordinal)
+            configured_retry_interval_ms.max(automatic_transport_retry_delay_ms(0))
         }
         LlmRetryClass::Configured => configured_retry_interval_ms,
     };

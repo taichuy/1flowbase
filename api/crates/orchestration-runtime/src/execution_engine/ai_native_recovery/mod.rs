@@ -16,7 +16,6 @@ const DEFAULT_BUCKET_CAPACITY: u16 = 4;
 const DEFAULT_BUCKET_REFILL_TOKENS: u16 = 1;
 const DEFAULT_BUCKET_REFILL_INTERVAL_MS: u64 = 30_000;
 const DEFAULT_RETRY_COST: u16 = 1;
-const DEFAULT_PROVIDER_INNER_ATTEMPTS: u16 = 2;
 
 static NEXT_TRANSPORT_EPOCH: AtomicU64 = AtomicU64::new(1);
 static DEFAULT_RETRY_BUCKET: OnceLock<Mutex<PartitionedRetryTokenBucket>> = OnceLock::new();
@@ -215,17 +214,27 @@ impl AiNativeRecoveryLedger {
             outer_retry_budget,
             reproducible,
             input_mode,
-            (u32::from(outer_retry_budget) + 1) * u32::from(DEFAULT_PROVIDER_INNER_ATTEMPTS),
+            u32::from(outer_retry_budget) + 1,
         )
     }
 
     pub fn attempt_budget_for_invocations(invocations: usize) -> u32 {
-        u32::try_from(invocations)
-            .unwrap_or(u32::MAX / u32::from(DEFAULT_PROVIDER_INNER_ATTEMPTS))
-            .saturating_mul(u32::from(DEFAULT_PROVIDER_INNER_ATTEMPTS))
+        u32::try_from(invocations).unwrap_or(u32::MAX)
     }
 
-    /// Freeze the existing configured + automatic invocation allowance once.
+    /// A recovery grant can only narrow the node's allowance. A semantic
+    /// successor replaces a failed send, not a new tool-result round.
+    pub(crate) fn round_budget(
+        configured: usize,
+        remaining: Option<u32>,
+        semantic_successor: bool,
+    ) -> u32 {
+        if semantic_successor {
+            return u32::from(configured > 1 && remaining.is_some_and(|n| n > 0));
+        }
+        Self::attempt_budget_for_invocations(configured).min(remaining.unwrap_or(u32::MAX))
+    }
+
     /// Epoch rotation and new provider allocations never replenish this budget.
     pub fn with_total_attempt_budget(
         absolute_deadline_unix_ms: i64,
@@ -310,11 +319,8 @@ impl AiNativeRecoveryLedger {
 
     pub fn provider_directive(&self) -> ProviderRecoveryDirective {
         let budget = RecoveryBudget {
-            max_inner_attempts: self
-                .total_attempt_budget
-                .saturating_sub(self.total_attempts_charged)
-                .min(u32::from(DEFAULT_PROVIDER_INNER_ATTEMPTS))
-                as u16,
+            // The node owns every resend, including a change of transport.
+            max_inner_attempts: u16::from(self.total_attempts_charged < self.total_attempt_budget),
             absolute_deadline_unix_ms: self.absolute_deadline_unix_ms,
         };
         let policy = match self.input_mode {
@@ -587,7 +593,7 @@ mod tests {
 
     fn logical_retry(epoch: TransportEpoch) -> ProviderRecoveryReceipt {
         ProviderRecoveryReceipt {
-            attempt: 1,
+            attempt: 0,
             transport: RecoveryTransport::AiNativeWebSocket,
             transport_epoch: epoch,
             socket_incarnation: Some(SocketIncarnation::new(7).unwrap()),
@@ -718,7 +724,7 @@ mod tests {
         let result = ledger.decide_outer_replay(Some(&receipt), partition("a"), 1, &mut bucket, 0);
         assert_eq!(result.decision, OuterReplayDecision::AttemptBudgetExhausted);
         assert!(result.original_terminal_preserved);
-        assert_eq!(result.provider_inner_attempt, Some(1));
+        assert_eq!(result.provider_inner_attempt, Some(0));
     }
 
     #[test]
@@ -853,8 +859,8 @@ mod tests {
         let mut ledger =
             AiNativeRecoveryLedger::new(10_000, 1, true, RecoveryInputMode::SemanticMapped)
                 .unwrap();
-        let mut provider_finished_inner_budget = logical_retry(ledger.current_epoch());
-        provider_finished_inner_budget.attempt = 1;
+        let provider_finished_inner_budget = logical_retry(ledger.current_epoch());
+        assert_eq!(ledger.total_attempt_budget, 2);
         let mut bucket = PartitionedRetryTokenBucket::default();
 
         let first = ledger.decide_outer_replay(
@@ -864,12 +870,11 @@ mod tests {
             &mut bucket,
             0,
         );
-        assert_eq!(first.provider_inner_attempt, Some(1));
+        assert_eq!(first.provider_inner_attempt, Some(0));
         assert_eq!(first.outer_attempt, 0);
         assert_eq!(first.decision, OuterReplayDecision::Retry);
 
-        let mut second_inner_budget = logical_retry(ledger.current_epoch());
-        second_inner_budget.attempt = 1;
+        let second_inner_budget = logical_retry(ledger.current_epoch());
         let second = ledger.decide_outer_replay(
             Some(&second_inner_budget),
             partition("provider-a"),
@@ -877,7 +882,7 @@ mod tests {
             &mut bucket,
             1,
         );
-        assert_eq!(second.provider_inner_attempt, Some(1));
+        assert_eq!(second.provider_inner_attempt, Some(0));
         assert_eq!(second.outer_attempt, 1);
         assert_eq!(second.decision, OuterReplayDecision::AttemptBudgetExhausted);
         assert!(second.original_terminal_preserved);
