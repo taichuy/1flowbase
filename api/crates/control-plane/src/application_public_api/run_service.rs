@@ -89,6 +89,12 @@ enum ConsoleRunPrompt {
     Communication,
 }
 
+/// Only the insert winner owns initial execution, even while the run is still queued.
+pub enum NativeRunAdmission {
+    Created(NativeRunResult),
+    Replayed(NativeRunResult),
+}
+
 pub struct ApplicationPublishedRunService<R> {
     repository: R,
     last_used_cache: Option<Arc<dyn CacheStore>>,
@@ -159,7 +165,12 @@ where
         request: NativeRunRequest,
         protocol: TranslationProtocol,
     ) -> std::result::Result<NativeRunResult, NativeRunError> {
-        self.start_agentflow_run(actor, request, protocol).await
+        match self
+            .admit_native_run_for_actor(actor, request, protocol)
+            .await?
+        {
+            NativeRunAdmission::Created(run) | NativeRunAdmission::Replayed(run) => Ok(run),
+        }
     }
 
     pub async fn create_assistant_run(
@@ -306,12 +317,12 @@ where
         Ok(flow_run)
     }
 
-    async fn start_agentflow_run(
+    pub async fn admit_native_run_for_actor(
         &self,
         actor: ApplicationApiKeyActor,
         client_request: NativeRunRequest,
         protocol: TranslationProtocol,
-    ) -> std::result::Result<NativeRunResult, NativeRunError> {
+    ) -> std::result::Result<NativeRunAdmission, NativeRunError> {
         self.ensure_application_exists(&actor).await?;
 
         let publication = self.load_enabled_publication(&actor).await?;
@@ -430,7 +441,9 @@ where
                     &flow_run,
                     idempotency_fingerprint.as_deref(),
                 )?;
-                return Ok(native_result_from_flow_run(&flow_run, metadata));
+                return Ok(NativeRunAdmission::Replayed(native_result_from_flow_run(
+                    &flow_run, metadata,
+                )));
             }
         }
 
@@ -548,13 +561,17 @@ where
                 return Err(NativeRunValidationError::IdempotencyConflict.into());
             }
             ensure_idempotency_fingerprint_matches(&flow_run, idempotency_fingerprint.as_deref())?;
-            return Ok(native_result_from_flow_run(&flow_run, metadata));
+            return Ok(NativeRunAdmission::Replayed(native_result_from_flow_run(
+                &flow_run, metadata,
+            )));
         }
 
         self.append_started_audit(&actor, &publication, &flow_run, &metadata)
             .await;
 
-        Ok(native_result_from_flow_run(&flow_run, metadata))
+        Ok(NativeRunAdmission::Created(native_result_from_flow_run(
+            &flow_run, metadata,
+        )))
     }
 
     pub async fn cancel_published_run(
