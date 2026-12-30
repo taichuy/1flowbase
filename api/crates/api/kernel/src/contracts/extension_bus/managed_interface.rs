@@ -66,6 +66,19 @@ impl FrozenManagedProjection {
     }
 }
 
+// compile_managed_interface_module sorts declarations by point_id; compile_points
+// walks its BTreeMap in the same order, omitting inactive owners without reordering.
+fn point_by_id<'a, T>(points: &'a [T], id: &str, key: impl Fn(&T) -> &str) -> Option<&'a T> {
+    points
+        .binary_search_by(|point| key(point).cmp(id))
+        .ok()
+        .map(|index| &points[index])
+}
+
+#[cfg(test)]
+#[path = "_tests/managed_lookup.rs"]
+mod managed_lookup_tests;
+
 pub struct ManagedInterfaceFactory {
     state: Weak<ApiState>,
     baseline: Arc<EffectiveExtensionGraph>,
@@ -255,16 +268,12 @@ impl ManagedInterfaceInvocationFactory for ManagedInterfaceFactory {
                     .then(|| plugin_framework::extension_bus::legacy_create_point(phase));
                 let mut ids = Vec::new();
                 for id in std::iter::once(id).chain(legacy) {
-                    let declared = module
-                        .extension_points
-                        .iter()
-                        .find(|point| point.point_id.as_str() == id)
-                        .ok_or("managed-point-not-declared")?;
-                    let point = snapshot
-                        .graph
-                        .points()
-                        .iter()
-                        .find(|point| point.descriptor().point_id.as_str() == id);
+                    let declared =
+                        point_by_id(&module.extension_points, &id, |p| p.point_id.as_str())
+                            .ok_or("managed-point-not-declared")?;
+                    let point = point_by_id(snapshot.graph.points(), &id, |p| {
+                        p.descriptor().point_id.as_str()
+                    });
                     let Some(point) = point else {
                         // An older workspace cannot have an active hook for a newly registered
                         // service endpoint it has never declared. Its other hooks keep their
