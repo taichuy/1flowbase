@@ -986,6 +986,28 @@ fn payload_has_claude_code_control(payload: &Map<String, Value>) -> bool {
         .is_some_and(|value| matches!(value, "compact_summary" | "session_title"))
 }
 
+fn first_tool_catalog<'a>(
+    sources: impl IntoIterator<Item = Option<&'a Value>>,
+) -> Option<Vec<Value>> {
+    sources
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_array)
+        .find(|tools| !tools.is_empty())
+        .map(|tools| provider_tool_payloads(tools))
+}
+
+fn primary_node_tools(config: &Value) -> Option<Vec<Value>> {
+    first_tool_catalog([config.get("tools"), config.pointer("/compatibility/tools")])
+}
+
+/// Node-owned declarations in legacy precedence order, without client or run mounts.
+pub fn configured_node_provider_tools(config: &Value) -> Vec<Value> {
+    primary_node_tools(config)
+        .or_else(|| configured_chat_parameter_tools(config))
+        .unwrap_or_default()
+}
+
 fn external_provider_tools(
     node: &CompiledNode,
     resolved_inputs: &Map<String, Value>,
@@ -997,69 +1019,54 @@ fn external_provider_tools(
         return Vec::new();
     }
 
-    if explicit_chat_tool_policy(variable_pool).is_some_and(|p| p["replace_client_tools"] == true) {
-        // Rendered values and upstream compatibility aliases may contain a copy
-        // of the previous client catalog. Only node-owned declarations survive.
-        let configured = [
-            node.config.get("tools"),
-            node.config.pointer("/compatibility/tools"),
-        ]
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_array)
-        .find(|tools| !tools.is_empty());
-        return match configured {
-            Some(tools) => {
-                merge_external_provider_tools(provider_tool_payloads(tools), &runtime_context.tools)
-            }
-            None => runtime_context.tools.clone(),
+    let policy = explicit_chat_tool_policy(variable_pool);
+    let mounted = &runtime_context.tools;
+    if policy.is_some_and(|p| p["replace_client_tools"] == true) {
+        // Rendered inputs and upstream aliases may still mirror the revoked list.
+        let configured = configured_node_provider_tools(&node.config);
+        return if configured.is_empty() {
+            mounted.clone()
+        } else {
+            merge_external_provider_tools(configured, mounted)
         };
     }
 
-    for candidate in [
+    // On initial Chat input the same client catalog can appear in bindings
+    // and start payloads. A mirror must not mask a node-owned declaration.
+    let independent = |tools: &Vec<Value>| policy.is_none() || tools != mounted;
+    let primary = first_tool_catalog([
         rendered_templates.get("tools"),
         resolved_inputs.get("tools"),
         resolved_inputs
             .get("compatibility")
             .and_then(|value| value.get("tools")),
-        node.config.get("tools"),
-        node.config
-            .get("compatibility")
-            .and_then(|value| value.get("tools")),
-    ]
-    .into_iter()
-    .flatten()
-    {
-        if let Some(tools) = candidate.as_array() {
-            if !tools.is_empty() {
-                return merge_external_provider_tools(
-                    provider_tool_payloads(tools),
-                    &runtime_context.tools,
-                );
-            }
+    ])
+    .filter(independent)
+    .or_else(|| primary_node_tools(&node.config))
+    .or_else(|| {
+        node.dependency_node_ids
+            .iter()
+            .filter_map(|node_id| variable_pool.get(node_id))
+            .find_map(|payload| {
+                first_tool_catalog([
+                    payload.pointer("/compatibility/tools"),
+                    payload.get("tools"),
+                ])
+            })
+            .filter(independent)
+    });
+    // Without client policy, parameter tools historically filled only an empty catalog.
+    let configured = primary.or_else(|| {
+        if policy.is_some() || mounted.is_empty() {
+            configured_chat_parameter_tools(&node.config)
+        } else {
+            None
         }
+    });
+    match configured {
+        Some(tools) if !tools.is_empty() => merge_external_provider_tools(tools, mounted),
+        _ => mounted.clone(),
     }
-
-    node.dependency_node_ids
-        .iter()
-        .filter_map(|node_id| variable_pool.get(node_id))
-        .find_map(|payload| {
-            payload
-                .get("compatibility")
-                .and_then(|compatibility| compatibility.get("tools"))
-                .and_then(Value::as_array)
-                .map(|tools| provider_tool_payloads(tools))
-                .filter(|tools| !tools.is_empty())
-                .or_else(|| {
-                    payload
-                        .get("tools")
-                        .and_then(Value::as_array)
-                        .map(|tools| provider_tool_payloads(tools))
-                        .filter(|tools| !tools.is_empty())
-                })
-        })
-        .map(|tools| merge_external_provider_tools(tools, &runtime_context.tools))
-        .unwrap_or_else(|| runtime_context.tools.clone())
 }
 
 pub(super) fn provider_tool_identities(tool: &Value) -> Vec<(Option<String>, String)> {

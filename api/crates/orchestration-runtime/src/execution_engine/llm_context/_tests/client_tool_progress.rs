@@ -169,3 +169,112 @@ fn chat_callback_explicit_policy_is_not_merged_with_stale_client_aliases() {
         assert_eq!(active[0]["function"]["name"], "configured");
     }
 }
+
+fn parameter_node(value: Value) -> CompiledNode {
+    let mut node = node();
+    node.config = json!({"llm_parameters":{"items":{
+        "tools":{"enabled":true,"value":value},
+        "temperature":{"enabled":true,"value":0.3}
+    }}});
+    node
+}
+
+#[test]
+fn chat_node_parameter_tools_have_one_effective_source_across_client_policies() {
+    let plan: CompiledPlan = serde_json::from_value(json!({
+        "flow_id":"00000000-0000-0000-0000-000000000000", "source_draft_id":"draft",
+        "schema_version":"1", "topological_order":[], "nodes":{}
+    }))
+    .unwrap();
+    let tool = json!({"type":"function","function":{"name":"local","strict":true,
+        "parameters":{"type":"object","properties":{},"additionalProperties":false}}});
+    let stale = json!({"tools":[{"name":"old"}],"compatibility":{"tools":[{"name":"older"}]}});
+    let empty = Map::new();
+    for value in [json!([tool]), json!(json!([tool]).to_string())] {
+        let mut node = parameter_node(value);
+        node.dependency_node_ids.push("start".into());
+        for policy in [
+            Value::Null,
+            json!({"chat_tool_policy":true,"tool_choice":"none"}),
+            json!({"chat_tool_policy":true,"tools":[]}),
+            json!({"chat_tool_policy":true,"tools":[{"name":"initial"}]}),
+            json!({"chat_tool_policy":true,"replace_client_tools":true,"tools":[]}),
+            json!({"chat_tool_policy":true,"replace_client_tools":true,"tools":[{"name":"new"}]}),
+        ] {
+            let mut pool = Map::new();
+            if !policy.is_null() {
+                pool.insert(NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY.into(), policy.clone());
+            }
+            let inputs = if policy["replace_client_tools"] == true {
+                pool.insert("start".into(), stale.clone());
+                stale.as_object().unwrap()
+            } else if policy.get("tools").is_some() {
+                pool.insert("start".into(), policy.clone());
+                policy.as_object().unwrap()
+            } else {
+                &empty
+            };
+            let mut runtime = ExecutionRuntimeContext::default();
+            runtime.tools = run_level_provider_tools(&plan, &pool);
+            let mut expected = vec![tool.clone()];
+            expected.extend(runtime.tools.clone());
+            assert_eq!(
+                provider_tools(&plan, &node, inputs, inputs, &pool, &runtime),
+                expected
+            );
+            let params = resolve_model_parameters(&plan, &node, inputs, &pool)
+                .unwrap()
+                .values;
+            assert!(!params.contains_key("tools"));
+            assert_eq!(params.get("tool_choice"), policy.get("tool_choice"));
+            assert_eq!(params["temperature"], json!(0.3));
+        }
+    }
+}
+
+#[test]
+fn configured_node_tools_preserve_legacy_precedence_and_reject_invalid_parameters() {
+    let tool = json!({"type":"function","function":{"name":"parameter"}});
+    let mut node = parameter_node(json!([tool]));
+    node.config["tools"] = json!([{"name":"primary"}]);
+    node.config["compatibility"] = json!({"tools":[{"name":"compat"}]});
+    for (field, expected) in [("tools", "primary"), ("compatibility", "compat")] {
+        assert_eq!(
+            configured_node_provider_tools(&node.config),
+            vec![provider_tool_payload(&json!({"name":expected}))]
+        );
+        node.config[field] = Value::Null;
+    }
+    assert_eq!(configured_node_provider_tools(&node.config), vec![tool]);
+    node.config["llm_parameters"]["items"]["tools"]["enabled"] = json!(false);
+    assert!(configured_node_provider_tools(&node.config).is_empty());
+    for invalid in [
+        Value::Null,
+        json!([]),
+        json!("["),
+        json!("{}"),
+        json!([null]),
+        json!([{"type":"function","function":{"name":" "}}]),
+    ] {
+        assert!(configured_node_provider_tools(&parameter_node(invalid).config).is_empty());
+    }
+}
+
+#[test]
+fn omitted_policy_keeps_nonempty_primary_and_other_protocol_parameters() {
+    let node = parameter_node(json!([{"type":"function","function":{"name":"fallback"}}]));
+    let empty = Map::new();
+    let mut runtime = ExecutionRuntimeContext::default();
+    runtime.tools = provider_tool_payloads(&[json!({"name":"primary"})]);
+    assert_eq!(
+        external_provider_tools(&node, &empty, &empty, &empty, &runtime),
+        runtime.tools
+    );
+    let native = json!([{"type":"web_search_preview"}]);
+    let other = parameter_node(native.clone());
+    assert!(configured_node_provider_tools(&other.config).is_empty());
+    assert_eq!(
+        build_configured_model_parameters(&other.config)["tools"],
+        native
+    );
+}
