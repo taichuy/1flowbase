@@ -11,6 +11,13 @@ pub const MANAGED_INTERFACE_PHASES: [HookPhase; 6] = [
     HookPhase::Completion,
 ];
 
+pub fn managed_interface_is_observer(phase: HookPhase) -> bool {
+    matches!(
+        phase,
+        HookPhase::After | HookPhase::Failure | HookPhase::Completion
+    )
+}
+
 pub fn managed_interface_permission(phase: HookPhase) -> &'static str {
     match phase {
         HookPhase::Authorization => "hook.interface.authorization",
@@ -43,6 +50,18 @@ pub fn legacy_create_point(phase: HookPhase) -> String {
     format!("1flowbase.model-definitions.create.{suffix}")
 }
 
+/// Dispatch order: canonical first, then the legacy Create frame when applicable.
+/// Freeze the legacy flag with each contribution rather than parsing its ID at dispatch.
+pub fn managed_interface_points(
+    interface: &str,
+    phase: HookPhase,
+) -> impl Iterator<Item = (String, bool)> {
+    let canonical = extension_contracts::managed_interface_hook_point_id(interface, phase);
+    let legacy =
+        (interface == "model_definitions.create").then(|| (legacy_create_point(phase), true));
+    std::iter::once((canonical, false)).chain(legacy)
+}
+
 pub fn compile_managed_interface_module<'a>(
     interfaces: impl IntoIterator<Item = &'a str>,
 ) -> Result<ModuleDescriptor, DescriptorValueError> {
@@ -50,42 +69,36 @@ pub fn compile_managed_interface_module<'a>(
     let mut points = Vec::new();
     for interface in interfaces {
         for phase in MANAGED_INTERFACE_PHASES {
-            points.push(ExtensionPointDescriptor {
-                point_id: ExtensionPointId::new(
-                    extension_contracts::managed_interface_hook_point_id(interface, phase),
-                )?,
-                owner_module_id: module_id.clone(),
-                point_kind: ExtensionPointKind::Pipeline,
-                contract: ContractDescriptor::new("managed-interface", "1")?,
-                scope: ScopeSemantics::Workspace,
-                cardinality: Cardinality::Many,
-                ordering: OrderingSemantics::Dependency,
-                failure: if matches!(
-                    phase,
-                    HookPhase::After | HookPhase::Failure | HookPhase::Completion
-                ) {
-                    FailureSemantics::BestEffort
+            for (id, legacy) in managed_interface_points(interface, phase) {
+                let permission = managed_interface_permission(phase);
+                let (contract, permission) = if legacy {
+                    (
+                        "managed-hook",
+                        PermissionCode::new(
+                            permission.replace("hook.interface.", "hook.model_definitions.create."),
+                        )?,
+                    )
                 } else {
-                    FailureSemantics::FailClosed
-                },
-                delivery: DeliverySemantics::Synchronous,
-                lifecycle: LifecycleSemantics::Invocation,
-                allowed_permissions: [PermissionCode::new(managed_interface_permission(phase))?]
-                    .into_iter()
-                    .collect(),
-                override_policy: OverridePolicy::Sealed,
-            });
-            if interface == "model_definitions.create" {
-                let mut legacy = points.last().expect("canonical point").clone();
-                legacy.point_id = ExtensionPointId::new(legacy_create_point(phase))?;
-                legacy.contract = ContractDescriptor::new("managed-hook", "1")?;
-                legacy.allowed_permissions = [PermissionCode::new(
-                    managed_interface_permission(phase)
-                        .replace("hook.interface.", "hook.model_definitions.create."),
-                )?]
-                .into_iter()
-                .collect();
-                points.push(legacy);
+                    ("managed-interface", PermissionCode::new(permission)?)
+                };
+                points.push(ExtensionPointDescriptor {
+                    point_id: ExtensionPointId::new(id)?,
+                    owner_module_id: module_id.clone(),
+                    point_kind: ExtensionPointKind::Pipeline,
+                    contract: ContractDescriptor::new(contract, "1")?,
+                    scope: ScopeSemantics::Workspace,
+                    cardinality: Cardinality::Many,
+                    ordering: OrderingSemantics::Dependency,
+                    failure: if managed_interface_is_observer(phase) {
+                        FailureSemantics::BestEffort
+                    } else {
+                        FailureSemantics::FailClosed
+                    },
+                    delivery: DeliverySemantics::Synchronous,
+                    lifecycle: LifecycleSemantics::Invocation,
+                    allowed_permissions: [permission].into_iter().collect(),
+                    override_policy: OverridePolicy::Sealed,
+                });
             }
         }
     }
@@ -103,26 +116,6 @@ pub fn compile_managed_interface_module<'a>(
     })
 }
 
-#[test]
-fn legacy_create_preserves_exact_six_permissions_only_on_create() {
-    let m =
-        compile_managed_interface_module(["model_definitions.create", "model_definitions.update"])
-            .unwrap();
-    assert_eq!(m.extension_points.len(), 18);
-    for phase in MANAGED_INTERFACE_PHASES {
-        let id = legacy_create_point(phase);
-        let point = m
-            .extension_points
-            .iter()
-            .find(|p| p.point_id.as_str() == id)
-            .unwrap();
-        assert_eq!(point.allowed_permissions.len(), 1);
-        assert_eq!(
-            point.allowed_permissions.iter().next().unwrap().as_str(),
-            format!(
-                "hook.model_definitions.create.{}",
-                id.rsplit('.').next().unwrap()
-            )
-        );
-    }
-}
+#[cfg(test)]
+#[path = "../_tests/extension_bus/managed_interface_plan_tests.rs"]
+mod tests;
