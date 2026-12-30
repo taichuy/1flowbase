@@ -529,6 +529,8 @@ mod recovery_deadline_tests;
 #[path = "llm_executor/semantic_replay.rs"]
 mod semantic_replay;
 
+#[path = "llm_executor/chat_tool_policy.rs"]
+mod chat_tool_policy;
 #[path = "llm_executor/provider_round.rs"]
 mod provider_round;
 

@@ -933,6 +933,18 @@ where
         let mut provider_recovery_receipt = output.result.recovery_receipt();
         let provider_observability = take_provider_observability_metadata(&mut output.result);
 
+        let chat_call_rejected = explicit_chat_tool_policy(variable_pool)
+            .filter(|_| !native_responses_passthrough)
+            .is_some_and(|policy| {
+                chat_tool_policy::suppress_chat_tool_progress(&mut output.events);
+                chat_tool_policy::rejects_batch(
+                    node,
+                    runtime_context,
+                    &replay_attempt.selected.invocation.input,
+                    policy,
+                    &output.result.tool_calls,
+                )
+            });
         let usage = collect_usage(&output.events, &output.result.usage);
         let finish_reason = resolved_provider_finish_reason(&output.result, &output.events);
         let final_content = resolve_final_llm_content(
@@ -1027,6 +1039,12 @@ where
                 provider_error
                     .as_ref()
                     .map(|error| build_provider_error_payload(attempt_runtime, error))
+            })
+            .or_else(|| {
+                chat_call_rejected.then(|| json!({
+                    "error_code": "chat_tool_policy_violation",
+                    "message": "Provider tool call is ambiguous or violates the effective Chat tool policy"
+                }))
             })
             .or_else(|| {
                 (!has_valid_provider_output(

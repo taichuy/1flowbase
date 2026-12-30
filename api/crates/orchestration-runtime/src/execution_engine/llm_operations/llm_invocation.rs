@@ -1,6 +1,11 @@
 use super::*;
 use extension_contracts::provider_contract::ProtocolContextEnvelope;
 
+pub(super) fn explicit_chat_tool_policy(pool: &Map<String, Value>) -> Option<&Value> {
+    pool.get(extension_contracts::provider_contract::NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY)
+        .filter(|policy| policy["chat_tool_policy"] == true)
+}
+
 #[derive(Clone)]
 pub(super) struct BuiltProviderInvocation {
     pub(super) input: ProviderInvocationInput,
@@ -312,13 +317,18 @@ where
     // Derive eligibility from the external-tool owner, never from transformed
     // run_context or supplier output. A transform may remove tools, not grant
     // progress visibility to a host/visible internal tool.
-    let progress_names = client_tool_progress_names(
-        node,
-        resolved_inputs,
-        rendered_templates,
-        variable_pool,
-        runtime_context,
-    );
+    // No argument fragment can prove compliance with the complete schema.
+    let progress_names = if explicit_chat_tool_policy(variable_pool).is_some() {
+        Vec::new()
+    } else {
+        client_tool_progress_names(
+            node,
+            resolved_inputs,
+            rendered_templates,
+            variable_pool,
+            runtime_context,
+        )
+    };
     let effective_names = input
         .tools
         .iter()
