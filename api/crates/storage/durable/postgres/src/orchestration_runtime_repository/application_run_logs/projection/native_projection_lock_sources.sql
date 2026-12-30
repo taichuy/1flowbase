@@ -9,12 +9,16 @@ with sources as (
       on p.flow_run_id=f.id and p.projection_version=$3 and not p.invalidated
     where f.id=any($1)
 ), cursors as (
-    select s.*, valid and not (raw_json_payloads ? 'log_context') and (id<>$2 or not $4)
+    select s.*, valid and (id<>$2 or not $4)
            and jsonb_array_length(coalesce(log_context->'tool_results','[]'))>=result_count
-           and exists (select 1 from application_run_conversation_message_items where flow_run_id=s.id) as tail
+           and exists (select 1 from application_run_conversation_message_items where flow_run_id=s.id) as event_tail
     from sources s where id=$2 or not valid or not owned or source_revision<>message_projection_revision
+), plans as (
+    -- An unchanged sidecar still needs lossless context planning, but it
+    -- doesn't invalidate the independent completed-output watermark.
+    select *, event_tail and not (raw_json_payloads ? 'log_context') as tail from cursors
 )
-select id, valid, owned, case when tail then output_sequence end as event_cursor,
+select id, valid, owned, case when event_tail then output_sequence end as event_cursor,
        case when tail and not (id=$2 and $5) then 'null'::json
             when raw_json_payloads ? 'input_payload' then runtime_original_json(input_payload,raw_json_payloads,'input_payload')
             else input_payload::json end as input,
@@ -25,4 +29,4 @@ select id, valid, owned, case when tail then output_sequence end as event_cursor
        case when tail and not (id=$2 and $6) and not (output_payload ?| array['answer','text','output','content','message','error']) then 'null'::json
             when raw_json_payloads ? 'output_payload' then runtime_original_json(output_payload,raw_json_payloads,'output_payload')
             else output_payload::json end as output
-from cursors
+from plans
