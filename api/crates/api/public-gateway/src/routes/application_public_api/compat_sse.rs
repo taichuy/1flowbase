@@ -503,9 +503,12 @@ pub(crate) fn openai_chat_resume_interface_projection(
     model: String,
     completion_id: String,
     usage_baseline: super::openai::usage::ResponseUsageBaseline,
+    settled_replay: bool,
 ) -> CompatibleProtocolProjection {
     CompatibleProtocolProjection::OpenAiChat(
-        OpenAiChatStreamMapper::new(model, completion_id).with_usage_baseline(usage_baseline),
+        OpenAiChatStreamMapper::new(model, completion_id)
+            .with_usage_baseline(usage_baseline)
+            .with_settled_replay(settled_replay),
     )
 }
 
@@ -610,8 +613,7 @@ async fn prepare_compatible_resume_for_actor(
                 let mut reservation = None;
                 if native_tool_resume
                     || command.native_transport.is_some()
-                    || command.responses_continuation.is_some()
-                    || command.anthropic_continuation.is_some()
+                    || command.has_explicit_continuation()
                 {
                     match service
                         .reserve_native_callback_reservation_for_actor(actor.clone(), &command)
@@ -634,7 +636,7 @@ async fn prepare_compatible_resume_for_actor(
                                 && ((command.source
                                     == PublishedCallbackResumeSource::OpenAiResponses
                                     && (command.native_transport.is_some() || command.responses_continuation.is_some()))
-                                    || command.anthropic_continuation.is_some())
+                                    || command.anthropic_continuation.is_some() || command.has_chat_tool_policy())
                                 && error
                                     .downcast_ref::<control_plane::errors::ControlPlaneError>()
                                     .is_some_and(|error| {

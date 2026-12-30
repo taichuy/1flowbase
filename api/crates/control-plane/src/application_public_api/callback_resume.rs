@@ -84,6 +84,19 @@ pub struct ResumePublishedCallbackCommand {
     pub response_mode: Option<String>,
 }
 
+impl ResumePublishedCallbackCommand {
+    pub fn has_chat_tool_policy(&self) -> bool {
+        self.source == PublishedCallbackResumeSource::OpenAiChat
+            && self.response_payload.get("chat_tool_policy").is_some()
+    }
+
+    pub fn has_explicit_continuation(&self) -> bool {
+        self.responses_continuation.is_some()
+            || self.anthropic_continuation.is_some()
+            || self.has_chat_tool_policy()
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct CompletePublishedCallbackInput {
     pub anthropic_continuation: Option<
@@ -121,6 +134,87 @@ pub enum PreparedPublishedCallbackResume {
     RecoverInference {
         grant: Box<NativeInferenceRecoveryGrant>,
     },
+}
+
+/// The root and the selected waiting execution share this continuation. Other
+/// container rounds are independent and must keep their admitted inputs.
+pub(super) fn refresh_owned_pools(
+    snapshot: &mut orchestration_runtime::execution_state::CheckpointSnapshot,
+    execution_id: Option<Uuid>,
+    scope_error: &'static str,
+    refresh_pool: impl Fn(&mut serde_json::Map<String, Value>),
+) -> Result<()> {
+    refresh_pool(&mut snapshot.variable_pool);
+    if let Some(state) = &mut snapshot.container_state {
+        refresh_pool(&mut state.root_variable_pool);
+        if let Some(execution_id) = execution_id {
+            if !state
+                .root_nodes
+                .values()
+                .any(|node| node.identity.execution_id == execution_id)
+            {
+                let round = state
+                    .frames
+                    .values_mut()
+                    .flat_map(|frame| frame.rounds.values_mut())
+                    .find(|round| {
+                        round
+                            .nodes
+                            .values()
+                            .any(|node| node.identity.execution_id == execution_id)
+                    })
+                    .ok_or(ControlPlaneError::Conflict(scope_error))?;
+                refresh_pool(&mut round.variable_pool);
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn refresh_chat_tool_context(
+    snapshot: &mut orchestration_runtime::execution_state::CheckpointSnapshot,
+    start_node_ids: &[String],
+    execution_id: Option<Uuid>,
+    policy: &Value,
+) -> Result<()> {
+    use plugin_framework::provider_contract::NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY as KEY;
+    refresh_owned_pools(
+        snapshot,
+        execution_id,
+        "chat_continuation_scope_missing",
+        |pool| {
+            // Only the verified Chat mapper supplies these two fields. Replacing the
+            // list also drops an old forced choice; a choice alone leaves tools intact.
+            let mut context = pool
+                .remove(KEY)
+                .and_then(|v| match v {
+                    Value::Object(m) => Some(m),
+                    _ => None,
+                })
+                .unwrap_or_default();
+            context.insert("chat_tool_policy".into(), Value::Bool(true));
+            if let Some(tools) = policy.get("tools") {
+                context.insert("replace_client_tools".into(), Value::Bool(true));
+                context.insert("tools".into(), tools.clone());
+                context.remove("tool_choice");
+            }
+            if let Some(choice) = policy.get("tool_choice") {
+                context.insert("tool_choice".into(), choice.clone());
+            }
+            for id in start_node_ids {
+                if let Some(start) = pool.get_mut(id).and_then(Value::as_object_mut) {
+                    if let Some(tools) = policy.get("tools") {
+                        start.insert("tools".into(), tools.clone());
+                        start.remove("tool_choice");
+                    }
+                    if let Some(choice) = policy.get("tool_choice") {
+                        start.insert("tool_choice".into(), choice.clone());
+                    }
+                }
+            }
+            pool.insert(KEY.into(), Value::Object(context));
+        },
+    )
 }
 
 struct PublishedCallbackResumeContext {
@@ -299,8 +393,7 @@ where
                     initial_run: Box::new(initial_run),
                 });
             }
-            if (command.anthropic_continuation.is_some()
-                || command.responses_continuation.is_some())
+            if command.has_explicit_continuation()
                 && matches!(
                     existing.status,
                     domain::FlowRunCallbackResumeAttemptStatus::Processing
@@ -453,6 +546,7 @@ where
                 }
             }
             if command.source != PublishedCallbackResumeSource::OpenAiResponses
+                && command.source != PublishedCallbackResumeSource::OpenAiChat
                 && callback_failure_allows_new_turn(&context.flow_run)
             {
                 return Ok(PreparedPublishedCallbackResume::StartNewTurnFromHistory);
@@ -1038,6 +1132,21 @@ where
                 ControlPlaneError::PermissionDenied("application_public_callback_resume").into(),
             );
         }
+        // This key is constructed by Chat ingress, not a Native/console payload field.
+        if command.response_payload.get("chat_tool_policy").is_some() {
+            if !command.has_chat_tool_policy() || command.native_transport.is_some() {
+                return Err(ControlPlaneError::PermissionDenied(
+                    "chat_tool_policy_requires_chat_ingress",
+                )
+                .into());
+            }
+            super::callback_tool_ids::verify_external_tool_round(
+                &callback_task,
+                &command.response_payload["tool_results"],
+                "chat_callback_round_invalid",
+                "chat_callback_call_set_mismatch",
+            )?;
+        }
         if let Some(grant) = &command.anthropic_continuation {
             if command.source != PublishedCallbackResumeSource::AnthropicMessages
                 || command.native_transport.is_some()
@@ -1160,7 +1269,7 @@ fn ensure_existing_callback_resume_matches(
     if attempt.source != command.source.as_str() {
         return Err(ControlPlaneError::Conflict("callback_resume_source_conflict").into());
     }
-    if (command.responses_continuation.is_some() || command.anthropic_continuation.is_some())
+    if command.has_explicit_continuation()
         && matches!(
             attempt.status,
             domain::FlowRunCallbackResumeAttemptStatus::Processing

@@ -377,3 +377,59 @@ async fn chat_resume_sse_usage_is_turn_local_and_missing_boundary_is_omitted() {
     }
     assert_eq!(run.usage.unwrap().prompt_tokens, Some(16212));
 }
+
+#[tokio::test]
+async fn chat_only_replays_settled_response_when_durable_round_has_no_presentation() {
+    for (settled, recorded, expected) in [
+        (true, false, "durable"),
+        (true, true, "recorded"),
+        (false, false, ""),
+    ] {
+        let mut run = native_run();
+        run.status = NativeRunStatus::Succeeded;
+        run.answer = Some("durable".into());
+        let mut mapper = OpenAiChatStreamMapper::new("fixture".into(), "chatcmpl-round".into())
+            .with_settled_replay(settled);
+        let mut events = Vec::new();
+        for index in 0..2 {
+            events.extend(mapper.runtime_event_to_sse(
+                &run,
+                RuntimeEventEnvelope::new(run.id, index, debug_stream_events::flow_started(run.id)),
+            ));
+        }
+        if recorded {
+            events.extend(mapper.runtime_event_to_sse(
+                &run,
+                RuntimeEventEnvelope::new(
+                    run.id,
+                    2,
+                    debug_stream_events::answer_text_delta(
+                        "answer",
+                        "recorded".into(),
+                        0,
+                        None,
+                        None,
+                        None,
+                    ),
+                ),
+            ));
+        }
+        events.extend(mapper.runtime_event_to_sse(
+            &run,
+            RuntimeEventEnvelope::new(
+                run.id,
+                3,
+                debug_stream_events::flow_finished(run.id, json!({"answer":"not authoritative"})),
+            ),
+        ));
+        let response = test_projected_events_response(events);
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let body = std::str::from_utf8(&body).unwrap();
+        let decoded = decode_openai_chat_sse(body);
+        assert_eq!(decoded.text_deltas.concat(), expected);
+        assert_eq!(decoded.done_count, 1);
+        assert_eq!(body.matches(r#""delta":{"role":"assistant"}"#).count(), 1);
+    }
+}

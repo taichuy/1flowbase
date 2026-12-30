@@ -150,7 +150,7 @@ impl NativeInputMapper {
 
         // Model tools are run-level AI Native context, independent of the application's
         // business input selector and its user-defined namespaces.
-        let model_tools: Map<String, Value> = ["tools", "tool_choice"]
+        let mut model_tools: Map<String, Value> = ["tools", "tool_choice"]
             .into_iter()
             .filter_map(|field| {
                 request
@@ -160,6 +160,9 @@ impl NativeInputMapper {
             })
             .collect();
         if !model_tools.is_empty() {
+            if request.metadata.chat_tool_policy {
+                model_tools.insert("chat_tool_policy".into(), Value::Bool(true));
+            }
             write_selector(
                 &mut node_input_payload,
                 NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY,

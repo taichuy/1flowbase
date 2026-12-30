@@ -138,3 +138,34 @@ fn grouped_tools_keep_declaration_order_and_callback_scope_across_mounts() {
         assert_eq!(call.name, expected);
     }
 }
+
+#[test]
+fn chat_callback_explicit_policy_is_not_merged_with_stale_client_aliases() {
+    let mut node = node();
+    node.dependency_node_ids.push("start".into());
+    let before = json!({"tools":[{"name":"old"}]});
+    let before = before.as_object().unwrap();
+    for current in [
+        json!([]),
+        json!([{"name":"replacement","input_schema":{"enum":["narrowed"]}}]),
+    ] {
+        let mut runtime = ExecutionRuntimeContext::default();
+        runtime.tools = provider_tool_payloads(current.as_array().unwrap());
+        let pool = json!({"start":before, (NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY):{"chat_tool_policy":true,"replace_client_tools":true,"tools":current}});
+        assert_eq!(
+            external_provider_tools(&node, before, before, pool.as_object().unwrap(), &runtime),
+            runtime.tools
+        );
+        let mut configured = node.clone();
+        configured.config["tools"] = json!([{"name":"configured"}]);
+        let active = external_provider_tools(
+            &configured,
+            before,
+            before,
+            pool.as_object().unwrap(),
+            &runtime,
+        );
+        assert_eq!(active.len(), runtime.tools.len() + 1);
+        assert_eq!(active[0]["function"]["name"], "configured");
+    }
+}

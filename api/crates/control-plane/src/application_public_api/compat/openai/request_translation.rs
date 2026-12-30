@@ -214,7 +214,8 @@ pub fn translate_chat_completion_request(
         }
     };
     let conversation = openai_conversation(object, &mut report)?;
-    let metadata = openai_metadata(object, &mut report)?;
+    let mut metadata = openai_metadata(object, &mut report)?;
+    metadata.chat_tool_policy = object.contains_key("tools") || object.contains_key("tool_choice");
     let execution = native_execution(
         chat_max_output_tokens(object, &mut report)?,
         openai_reasoning(object, true, &mut report)?,

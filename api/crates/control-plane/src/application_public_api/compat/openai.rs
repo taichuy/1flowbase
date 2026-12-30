@@ -152,6 +152,42 @@ pub use request_translation::{
 };
 pub use responses_index::{is_standalone_function_output, OpenAiResponsesEnvelope};
 
+/// A callback may carry only tool receipts instead of a full conversation. Use
+/// the fresh-turn translator for exactly the fields that govern the next round.
+pub fn chat_callback_tool_policy(request: &Value) -> Result<Option<Value>, OpenAiCompatError> {
+    let Some(object) = request
+        .as_object()
+        .filter(|o| o.contains_key("tools") || o.contains_key("tool_choice"))
+    else {
+        return Ok(None);
+    };
+    let mut report = TranslationReportBuilder::new(TranslationProtocol::OpenAiChat);
+    let policy =
+        openai_inputs(object, OpenAiToolMapping::ChatCompletions, &mut report)?.into_value();
+    if let Some(tools) = policy["tools"].as_array() {
+        let choice = &policy["tool_choice"];
+        let invalid = match choice["type"].as_str() {
+            Some("required") => tools.is_empty(),
+            Some("tool") => {
+                tools
+                    .iter()
+                    .filter(|tool| tool["name"] == choice["name"])
+                    .count()
+                    != 1
+            }
+            _ => false,
+        };
+        if invalid {
+            return Err(OpenAiCompatError::invalid(
+                "tool_choice",
+                "tool_choice must select a declared tool",
+            )
+            .with_report(report));
+        }
+    }
+    Ok(Some(policy))
+}
+
 pub fn map_chat_completion_request(request: Value) -> Result<NativeRunRequest, OpenAiCompatError> {
     translate_chat_completion_request(request).map(|translated| translated.request)
 }

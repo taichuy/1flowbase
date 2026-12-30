@@ -137,6 +137,7 @@ async fn aged_native_receipt_attaches_with_live_execution_lease_and_reclaims_onl
     let attempt_id = second.attempt_id();
     let committed = store
         .commit_tool_callback_results(&CommitToolCallbackResultsInput {
+            chat_tool_policy: None,
             anthropic_continuation: None,
             responses_continuation: None,
             scope_id: seeded.workspace_id,
@@ -452,6 +453,7 @@ async fn verified_anthropic_reclaim_preserves_receipt_and_ownership_across_sdk_r
         .is_none());
     let committed = store
         .commit_tool_callback_results(&CommitToolCallbackResultsInput {
+            chat_tool_policy: None,
             anthropic_continuation: Some(
                 serde_json::from_value(original_payload["anthropic_continuation"].clone()).unwrap(),
             ),

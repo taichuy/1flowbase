@@ -43,7 +43,14 @@ pub(super) fn resolve_model_parameters(
             );
         }
     }
-    if !parameters.contains_key("tool_choice") {
+    if let Some(policy) = explicit_chat_tool_policy(variable_pool) {
+        if let Some(choice) = policy.get("tool_choice") {
+            parameters.insert("tool_choice".into(), choice.clone());
+        } else if policy.get("tools").is_some() {
+            parameters.remove("tool_choice");
+        }
+        parameters.remove("tools");
+    } else if !parameters.contains_key("tool_choice") {
         let external_tool_choice = resolved_inputs
             .get("tool_choice")
             .cloned()

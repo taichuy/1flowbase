@@ -997,6 +997,25 @@ fn external_provider_tools(
         return Vec::new();
     }
 
+    if explicit_chat_tool_policy(variable_pool).is_some_and(|p| p["replace_client_tools"] == true) {
+        // Rendered values and upstream compatibility aliases may contain a copy
+        // of the previous client catalog. Only node-owned declarations survive.
+        let configured = [
+            node.config.get("tools"),
+            node.config.pointer("/compatibility/tools"),
+        ]
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_array)
+        .find(|tools| !tools.is_empty());
+        return match configured {
+            Some(tools) => {
+                merge_external_provider_tools(provider_tool_payloads(tools), &runtime_context.tools)
+            }
+            None => runtime_context.tools.clone(),
+        };
+    }
+
     for candidate in [
         rendered_templates.get("tools"),
         resolved_inputs.get("tools"),

@@ -366,6 +366,7 @@ where
                     snapshot: &snapshot,
                     waiting_node_id: &waiting_node_id,
                     waiting_node_run_id: checkpoint.node_run_id,
+                    tool_context: None,
                     resume_payload: &resume_patch,
                 })
                 .await?;

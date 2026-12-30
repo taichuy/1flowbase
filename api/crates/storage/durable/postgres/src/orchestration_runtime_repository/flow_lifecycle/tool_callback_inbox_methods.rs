@@ -78,6 +78,14 @@ impl PgControlPlaneStore {
         }
 
         if callback_task.status == domain::CallbackTaskStatus::Completed {
+            if callback_task
+                .response_payload
+                .as_ref()
+                .and_then(|payload| payload.get("chat_tool_policy"))
+                != input.chat_tool_policy.as_ref()
+            {
+                return Err(ControlPlaneError::Conflict("chat_tool_policy_conflict").into());
+            }
             let submitted_anthropic = input
                 .anthropic_continuation
                 .as_ref()
@@ -195,6 +203,9 @@ impl PgControlPlaneStore {
         .fetch_one(&mut *tx)
         .await?;
         if remaining != 0 {
+            if input.chat_tool_policy.is_some() {
+                return Err(ControlPlaneError::Conflict("chat_callback_call_set_mismatch").into());
+            }
             if input.responses_continuation.is_some() || input.anthropic_continuation.is_some() {
                 return Err(
                     ControlPlaneError::Conflict("responses_tool_output_incomplete_round").into(),
@@ -215,6 +226,9 @@ impl PgControlPlaneStore {
         .fetch_all(&mut *tx)
         .await?;
         let mut response_payload = json!({ "tool_results": result_payloads });
+        if let Some(policy) = &input.chat_tool_policy {
+            response_payload["chat_tool_policy"] = policy.clone();
+        }
         if let Some(continuation) = &input.anthropic_continuation {
             response_payload["anthropic_continuation"] = serde_json::to_value(continuation)?;
         }

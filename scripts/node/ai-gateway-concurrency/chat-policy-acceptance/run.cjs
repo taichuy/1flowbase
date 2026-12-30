@@ -128,10 +128,19 @@ async function exercise({ code, callback, stream, scenario }, target, mock, row)
     row.turns.push(trace);
     try {
       const duplicate = await mock.exchange({ code, trace }, last.request, target.gateway);
+      if (stream) {
+        const starts = duplicate.filter(frame => {
+          const delta = frame?.choices?.[0]?.delta;
+          return delta?.role === 'assistant' && Object.keys(delta).length === 1;
+        });
+        assert.equal(starts.length, 1, 'replay start');
+      }
       const replay = reply(duplicate, stream);
       assert.equal(replay.id, `${run}-${task}`);
-      assert.ok(!replay.call && replay.content === last.answer);
+      assert.ok(!replay.call && replay.content === last.answer, 'replay body');
+      trace.status = 'replayed';
     } catch (error) {
+      if (error.stage) trace.status = error.stage.match(/^HTTP \d+/)?.[0];
       if (!error.stage?.startsWith('HTTP 409 ')) throw error;
     }
     assert.equal(trace.requests, 0);

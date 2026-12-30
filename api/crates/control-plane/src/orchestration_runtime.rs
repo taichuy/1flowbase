@@ -389,7 +389,13 @@ struct RuntimeDataModelExecutionContext {
     runtime_engine: Arc<runtime_core::runtime_engine::RuntimeEngine>,
 }
 
+enum AdmittedToolContext<'a> {
+    Chat(&'a Value),
+    Anthropic(&'a domain::orchestration::AnthropicContinuation),
+}
+
 struct ResumeExecutionSegmentInput<'a> {
+    tool_context: Option<AdmittedToolContext<'a>>,
     transport_connection_scope: Option<String>,
     observation_context: Option<control_plane_contracts::ports::WorkflowObservationContext>,
     resumed_node_run: Option<crate::ports::CallbackResumeWaitingNode>,
@@ -698,11 +704,7 @@ where
             input.waiting_node_run_id,
         )
         .await?;
-        let continuation_snapshot = if let Some(value) =
-            input.resume_payload.get("anthropic_continuation")
-        {
-            let continuation: domain::orchestration::AnthropicContinuation =
-                serde_json::from_value(value.clone())?;
+        let continuation_snapshot = if let Some(context) = &input.tool_context {
             let mut snapshot = input.snapshot.clone();
             let start_node_ids = input
                 .compiled_plan
@@ -711,12 +713,14 @@ where
                 .filter(|node| node.node_type == "start")
                 .map(|node| node.node_id.clone())
                 .collect::<Vec<_>>();
-            crate::application_public_api::anthropic_continuation::refresh_owned_anthropic_context(
-                &mut snapshot,
-                &start_node_ids,
-                scoped_execution_id,
-                &continuation,
-            )?;
+            match context {
+                AdmittedToolContext::Chat(policy) => crate::application_public_api::callback_resume::refresh_chat_tool_context(
+                    &mut snapshot, &start_node_ids, scoped_execution_id, policy,
+                )?,
+                AdmittedToolContext::Anthropic(continuation) => crate::application_public_api::anthropic_continuation::refresh_owned_anthropic_context(
+                    &mut snapshot, &start_node_ids, scoped_execution_id, continuation,
+                )?,
+            }
             Some(snapshot)
         } else {
             None

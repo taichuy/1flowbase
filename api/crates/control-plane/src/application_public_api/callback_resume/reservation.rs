@@ -97,8 +97,7 @@ where
             if existing.source != command.source.as_str() {
                 return Err(ControlPlaneError::Conflict("callback_resume_source_conflict").into());
             }
-            if (command.responses_continuation.is_some()
-                || command.anthropic_continuation.is_some())
+            if command.has_explicit_continuation()
                 && matches!(
                     existing.status,
                     domain::FlowRunCallbackResumeAttemptStatus::Processing
