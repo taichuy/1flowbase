@@ -188,6 +188,54 @@ pub(in super::super) fn openai_image_content_block(part: &Value) -> Option<Value
     }))
 }
 
+// Only structured image results are content parts. Strings (including JSON
+// strings) and ordinary tool data retain their original text projection.
+pub(super) fn function_output_message(item: &Value) -> Result<Value, OpenAiCompatError> {
+    let output = &item["output"];
+    let mut message = json!({"role":"tool", "tool_call_id":item["call_id"]});
+    if let Some(parts) = output
+        .as_array()
+        .filter(|parts| parts.iter().any(|part| part["type"] == "input_image"))
+    {
+        for part in parts {
+            match part["type"].as_str() {
+                Some("input_text" | "text" | "output_text") if part["text"].is_string() => (),
+                Some("input_image" | "image_url") => {
+                    let image = &part["image_url"];
+                    let url = image.as_str().or_else(|| image["url"].as_str());
+                    if url.is_none_or(|url| url.trim().is_empty())
+                        || [part, image]
+                            .iter()
+                            .any(|v| v.get("detail").is_some_and(|d| !d.is_string()))
+                    {
+                        return Err(OpenAiCompatError::invalid(
+                            "input",
+                            "invalid tool output image",
+                        ));
+                    }
+                }
+                _ => {
+                    return Err(OpenAiCompatError::invalid(
+                        "input",
+                        "invalid tool output part",
+                    ))
+                }
+            }
+        }
+        let mapped = openai_content(output)?;
+        message["content"] = Value::String(mapped.text);
+        if let Some(blocks) = mapped.content_blocks {
+            message["content_blocks"] = blocks;
+        }
+    } else {
+        message["content"] = Value::String(match output {
+            Value::String(text) => text.clone(),
+            other => other.to_string(),
+        });
+    }
+    Ok(message)
+}
+
 /// Translate a verified callback suffix without extracting a latest user message or
 /// moving system/context entries away from their submitted position.
 pub(crate) fn continuation_messages(items: &[Value]) -> Result<Vec<Value>, OpenAiCompatError> {
@@ -209,13 +257,20 @@ pub(crate) fn continuation_messages(items: &[Value]) -> Result<Vec<Value>, OpenA
         _ => items,
     };
     validate_responses_items(&Value::Array(items.to_vec()), false, &mut report, true, 0)?;
-    items.iter().map(|item| match item.get("type").and_then(Value::as_str) {
-        Some("function_call_output") if super::super::is_standalone_function_output(item) => external_context_message(item),
-        Some("function_call_output") => Ok(json!({"role":"tool", "tool_call_id":item["call_id"],
-            "content":match &item["output"] { Value::String(text) => text.clone(), other => other.to_string() }})),
-        None | Some("message") => Ok(responses_input_message(item)?.into_history()),
-        _ => Err(OpenAiCompatError::invalid("input", "unsupported semantic continuation item")),
-    }).collect()
+    items
+        .iter()
+        .map(|item| match item.get("type").and_then(Value::as_str) {
+            Some("function_call_output") if super::super::is_standalone_function_output(item) => {
+                external_context_message(item)
+            }
+            Some("function_call_output") => function_output_message(item),
+            None | Some("message") => Ok(responses_input_message(item)?.into_history()),
+            _ => Err(OpenAiCompatError::invalid(
+                "input",
+                "unsupported semantic continuation item",
+            )),
+        })
+        .collect()
 }
 
 pub(super) fn external_context_message(item: &Value) -> Result<Value, OpenAiCompatError> {

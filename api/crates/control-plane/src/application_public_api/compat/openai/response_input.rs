@@ -693,16 +693,7 @@ pub(super) fn responses_input_to_native_run_input(
                 continue;
             }
             Some("function_call_output") => {
-                let content = match item.get("output") {
-                    Some(Value::String(output)) => output.clone(),
-                    Some(output) => output.to_string(),
-                    None => String::new(),
-                };
-                history.push(json!({
-                    "role": "tool",
-                    "content": content,
-                    "tool_call_id": item.get("call_id").and_then(Value::as_str).unwrap_or_default()
-                }));
+                history.push(function_output_message(item)?);
                 continue;
             }
             Some("reasoning") => {
@@ -895,3 +886,7 @@ use content_mapping::*;
 
 pub(super) use media_validation::validate_openai_supported_content_part;
 pub(super) use media_validation::validate_responses_content_parts;
+
+#[cfg(test)]
+#[path = "response_input/_tests/tool_output.rs"]
+mod tool_output_tests;
