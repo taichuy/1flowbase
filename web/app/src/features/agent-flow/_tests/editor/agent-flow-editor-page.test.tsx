@@ -1,3 +1,4 @@
+import * as access from '../../../../state/console-operation-access';
 import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { historicalAnalysisFixture } from '../fixtures/analysis-fixture';
 import {
@@ -632,7 +633,10 @@ describe('AgentFlowEditorShell', () => {
     expect(variablesDock).toHaveStyle('width: 580px');
   }, 20_000);
 
-  test('opens preview from overlay action and starts the run from composer', async () => {
+  test('opens preview from overlay action and starts the run from composer', async ({ onTestFinished }) => {
+    const grant = vi.spyOn(access, 'useConsoleOperationAccess')
+      .mockReturnValue((code) => code !== 'start_flow_debug_run_stream');
+    onTestFinished(() => { grant.mockRestore(); });
     const initialState = createInitialState();
 
     renderShell(

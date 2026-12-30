@@ -90,6 +90,107 @@ async function startHttpAssistantSession() {
 describe('EmbeddedAgentAssistant', () => {
   setupEmbeddedAssistantFixture();
 
+  test.each(['succeeded', 'running', 'cancelled', 'failed'])(
+    'AC009 reconciles %s after reconnect exhaustion without losing the answer',
+    async (status) => {
+      const detail = cancellationRunDetail('run-A', status);
+      if (status === 'succeeded')
+        detail.flow_run.output_payload = { answer: 'partial complete' };
+      vi.spyOn(
+        runtimeApi,
+        'fetchApplicationRunDebugSnapshot'
+      ).mockResolvedValue(detail);
+      startConsoleAssistantRunWebSocket.mockImplementation(
+        async (_, __, handlers) => {
+          handlers.onEvent({
+            type: 'flow_accepted',
+            run_id: 'run-A',
+            status: 'queued'
+          });
+          handlers.onEvent({
+            type: 'text_delta',
+            event_id: 'fragment',
+            text: 'partial',
+            presentation: { kind: 'answer' }
+          });
+          throw new Error('transport down');
+        }
+      );
+      const { result } = renderHook(() =>
+        useEmbeddedAssistantSession('flow-1')
+      );
+      await act(async () => {
+        await result.current.submitPrompt('first');
+      });
+      expect(result.current.status).toBe(
+        status === 'succeeded' ? 'completed' : status
+      );
+      expect(result.current.messages.at(-1)?.content).toBe(
+        status === 'succeeded' ? 'partial complete' : 'partial'
+      );
+      if (status === 'running') {
+        attachConsoleAssistantRunWebSocket.mockImplementation(
+          async (_, __, ___, handlers, options) => {
+            expect(options.afterEventId).toBe('fragment');
+            handlers.onEvent({
+              type: 'text_delta',
+              text: ' again',
+              presentation: { kind: 'answer' }
+            });
+          }
+        );
+        await act(async () => result.current.resumeActiveRun());
+        expect(attachConsoleAssistantRunWebSocket.mock.calls[0][1]).toBe(
+          'run-A'
+        );
+        expect(result.current.messages.at(-1)?.content).toBe('partial again');
+      }
+      expect(startConsoleAssistantRunStream).not.toHaveBeenCalled();
+    }
+  );
+
+  test('AC009 never resends a dispatched create without an acknowledgement', async () => {
+    const client = await vi.importActual<
+      typeof import('@1flowbase/api-client')
+    >('@1flowbase/api-client');
+    startConsoleAssistantRunWebSocket.mockImplementation(
+      client.startConsoleAssistantRunWebSocket
+    );
+    const sent: string[] = [];
+    vi.stubGlobal('fetch', async () =>
+      Response.json({ data: { ticket: 'fixture', protocol: 'test' } })
+    );
+    vi.stubGlobal(
+      'WebSocket',
+      class {
+        onopen?: () => void;
+        onclose?: () => void;
+        constructor() {
+          queueMicrotask(() => this.onopen?.());
+        }
+        send(data: string) {
+          sent.push(JSON.parse(data).type);
+          queueMicrotask(() => this.onclose?.());
+        }
+        close() {}
+      }
+    );
+    try {
+      const { result } = renderHook(() =>
+        useEmbeddedAssistantSession('flow-1')
+      );
+      await act(async () => {
+        await result.current.submitPrompt('first');
+      });
+      expect(sent).toEqual(['run.create']);
+      expect(startConsoleAssistantRunStream).not.toHaveBeenCalled();
+      expect(result.current.status).toBe('unconfirmed');
+      expect(result.current.messages.at(-1)?.content).toMatch(/受理|accepted/i);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   test('issue 1601 drives context from AI Gateway snapshots instead of Provider usage', async () => {
     vi.spyOn(runtimeApi, 'fetchApplicationRunDebugSnapshot').mockResolvedValue({
       flow_run: { status: 'succeeded' },
@@ -504,7 +605,9 @@ describe('EmbeddedAgentAssistant', () => {
         status: expectedStatus
       });
       if (completedBeforeResponse) {
-        expect(result.current.messages.at(-1)?.content).toBe('Already completed');
+        expect(result.current.messages.at(-1)?.content).toBe(
+          'Already completed'
+        );
       }
       expect(result.current.stopping).toBe(false);
       expect(streams[0].controller.signal.aborted).toBe(true);
@@ -542,7 +645,8 @@ describe('EmbeddedAgentAssistant', () => {
   test.each(['application', 'conversation', 'run'])(
     'ignores a late HTTP cancellation after changing %s',
     async (changedContext) => {
-      const cancellations: ((detail: ConsoleApplicationRunDetail) => void)[] = [];
+      const cancellations: ((detail: ConsoleApplicationRunDetail) => void)[] =
+        [];
       cancelConsoleFlowRun.mockImplementation(
         () =>
           new Promise<ConsoleApplicationRunDetail>((resolve) => {

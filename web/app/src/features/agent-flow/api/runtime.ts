@@ -52,6 +52,7 @@ export type {
 } from './runtime-preview';
 
 export type AgentFlowDebugMessageStatus =
+  | 'unconfirmed'
   | 'running'
   | 'completed'
   | 'waiting_callback'

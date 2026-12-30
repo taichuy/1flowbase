@@ -1,3 +1,4 @@
+import * as access from '../../../../state/console-operation-access';
 import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
@@ -204,7 +205,10 @@ describe('debug console shell', () => {
     expect(screen.queryByRole('tab', { name: '设置' })).not.toBeInTheDocument();
   }, 20_000);
 
-  test('opens conversation log in the shared resizable side dock', async () => {
+  test('opens conversation log in the shared resizable side dock', async ({ onTestFinished }) => {
+    const grant = vi.spyOn(access, 'useConsoleOperationAccess')
+      .mockReturnValue((code) => code !== 'start_flow_debug_run_stream');
+    onTestFinished(() => { grant.mockRestore(); });
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
       () =>
         ({

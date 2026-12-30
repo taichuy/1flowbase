@@ -1,3 +1,5 @@
+import { ApiClientError } from '@1flowbase/api-client';
+import { i18nText } from '../../../../shared/i18n/text';
 import type {
   AgentFlowDebugMessage,
   AgentFlowPageReference,
@@ -165,5 +167,20 @@ export function replaceAssistantMessageWithError(
 }
 
 export function shouldPollRun(detail: FlowDebugRunDetail) {
-  return detail.flow_run.status === 'running';
+  return ['queued', 'running'].includes(detail.flow_run.status);
+}
+
+export function unresolvedRunMessage(
+  message: AgentFlowDebugMessage,
+  error: unknown
+): AgentFlowDebugMessage {
+  const rejected = error instanceof ApiClientError;
+  return {
+    ...message,
+    status: rejected ? 'failed' : 'unconfirmed',
+    content: rejected
+      ? error.message
+      : i18nText('agentFlow', 'auto.run_acceptance_unconfirmed'),
+    canOpenDetail: false
+  };
 }

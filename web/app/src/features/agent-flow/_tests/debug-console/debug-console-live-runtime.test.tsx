@@ -1,3 +1,4 @@
+import * as access from '../../../../state/console-operation-access';
 import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
@@ -192,6 +193,9 @@ beforeEach(() => {
     }
   });
   seedAccessFixture(['application.view.all', 'application.edit.own']);
+  vi.spyOn(access, 'useConsoleOperationAccess').mockReturnValue(
+    (code) => code !== 'start_flow_debug_run_stream'
+  );
 });
 
 afterEach(() => {

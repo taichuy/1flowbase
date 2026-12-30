@@ -1,3 +1,4 @@
+import * as access from '../../../../state/console-operation-access';
 import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
@@ -222,6 +223,9 @@ beforeEach(() => {
     }
   });
   seedAccessFixture(['application.view.all', 'application.edit.own']);
+  vi.spyOn(access, 'useConsoleOperationAccess').mockReturnValue(
+    (code) => code !== 'start_flow_debug_run_stream'
+  );
 });
 
 afterEach(() => {
@@ -711,9 +715,6 @@ describe('useAgentFlowDebugSession', () => {
         preview: '[{"name":"read'
       }
     };
-    vi.spyOn(runtimeApi, 'startFlowDebugRunStream').mockRejectedValue(
-      new Error('stream unavailable')
-    );
     vi.spyOn(runtimeApi, 'startFlowDebugRun').mockResolvedValue(detail);
     vi.spyOn(runtimeApi, 'fetchRuntimeDebugArtifact').mockImplementation(
       async (_applicationId, artifactRef) => {
@@ -794,9 +795,6 @@ describe('useAgentFlowDebugSession', () => {
     const document = createDefaultAgentFlowDocument({ flowId: 'flow-1' });
     vi.spyOn(runtimeApi, 'startFlowDebugRun').mockResolvedValue(
       createSucceededRunDetail()
-    );
-    vi.spyOn(runtimeApi, 'startFlowDebugRunStream').mockRejectedValue(
-      new Error('stream unavailable')
     );
     const upsertCacheSpy = vi
       .spyOn(runtimeApi, 'upsertDebugVariableCacheEntry')
@@ -987,6 +985,7 @@ describe('useAgentFlowDebugSession', () => {
 });
 
 test('#2018 AC-107 preview MCP selection reaches both stream and fallback and resets across applications', async () => {
+  vi.mocked(access.useConsoleOperationAccess).mockReturnValue(() => true);
   const stream = vi
     .spyOn(runtimeApi, 'startFlowDebugRunStream')
     .mockRejectedValue(new Error('stream unavailable'));
@@ -1012,6 +1011,14 @@ test('#2018 AC-107 preview MCP selection reaches both stream and fallback and re
   expect(stream.mock.calls[0][1]).toMatchObject({
     mcp_instance_ids: ['preview-mcp'],
     document
+  });
+  expect(start).not.toHaveBeenCalled();
+  vi.mocked(access.useConsoleOperationAccess).mockReturnValue(
+    (code) => code !== 'start_flow_debug_run_stream'
+  );
+  rerender({ applicationId: 'app-1' });
+  await act(async () => {
+    await result.current.submitPrompt('Test HTTP MCP');
   });
   expect(start.mock.calls[0][1]).toMatchObject({
     mcp_instance_ids: ['preview-mcp'],
