@@ -68,7 +68,7 @@ pub(crate) enum PluginInterfaceInput {
     },
     Enable {
         installation_id: String,
-        body: Option<EnablePluginBody>,
+        body: EnablePluginBody,
     },
     Assign {
         installation_id: String,
@@ -457,15 +457,15 @@ impl PluginInterfaceAdapter {
                     installation_id: parse_uuid(&installation_id, "installation_id")?,
                 };
                 let task = match body {
-                    Some(body) => {
+                    EnablePluginBody::WithSources { resource_bindings } => {
                         api_host_kernel::plugin_execution::enable_plugin_with_sources(
                             &service,
                             command,
-                            body.resource_bindings,
+                            resource_bindings,
                         )
                         .await?
                     }
-                    None => {
+                    EnablePluginBody::Unchanged {} => {
                         api_host_kernel::plugin_execution::enable_plugin(&service, command).await?
                     }
                 };
