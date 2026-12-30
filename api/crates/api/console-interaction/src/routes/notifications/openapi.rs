@@ -113,7 +113,10 @@ fn authorization_view_schema() -> Value {
                 "last_received_at_ms":unsigned(),"expires_at_ms":unsigned()}), &["status"]),
             "status":choice(&["unauthorized","pending","authorized","invalid"]),
             "user_action":{"oneOf":[
-                object(json!({"kind":choice(&["qr_code"]),"uri":text(),"poll_interval_seconds":unsigned(),"expires_at":text()}), &["kind","uri","poll_interval_seconds"]),
+                // @field-contract-compat source=uri alias=qr_code_url remove_by=2027-06-30
+                object(json!({"kind":choice(&["qr_code"]),"uri":text(),
+                    "qr_code_url":{"type":"string","deprecated":true,"description":"Legacy Console alias of uri for v0.6.16/17."},
+                    "poll_interval_seconds":unsigned(),"expires_at":text()}), &["kind","uri","poll_interval_seconds"]),
                 object(json!({"kind":choice(&["external_link"]),"url":text(),"poll_interval_seconds":unsigned(),"expires_at":text()}), &["kind","url","poll_interval_seconds"]),
                 object(json!({"kind":choice(&["user_code"]),"code":text(),"verification_uri":text(),"poll_interval_seconds":unsigned(),"expires_at":text()}), &["kind","code","verification_uri","poll_interval_seconds"])
             ]}
