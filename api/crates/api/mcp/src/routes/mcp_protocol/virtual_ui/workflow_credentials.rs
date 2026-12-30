@@ -142,7 +142,9 @@ impl ApiMcpRuntimeToolInvoker {
             with_server_delegated_request_context(
                 context,
                 api_host_kernel::request_observation::observe_workflow(
-                    self.dependencies.observation.upgrade().as_deref(),run.application_id,run.flow_run_id,
+                    self.dependencies.observation.upgrade().as_deref(),
+                    run.application_id,
+                    run.flow_run_id,
                     self.interface_dispatch.execute_workflow_http(request),
                 ),
             ),
