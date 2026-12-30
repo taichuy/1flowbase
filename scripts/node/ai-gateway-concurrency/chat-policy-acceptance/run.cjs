@@ -9,7 +9,7 @@ const { randomUUID } = require('node:crypto');
 const { send } = require('../client-conversion-acceptance/run.cjs');
 const { createOwnedGateway } = require('../native-recovery-acceptance/gateway-owner.cjs');
 const { installProvider, createProviderInstance, createPublishedApplication } = require('../gateway-fixture/bootstrap');
-const { matrix, b1Matrix, policy, checkWire, reply } = require('./oracle.cjs');
+const { matrix, b1Matrix, b2Matrix, tool, policy, checkWire, reply } = require('./oracle.cjs');
 
 const models = { deepseek: 'deepseek-v4.1-flash-1214', openai: 'gpt-4.1', openai_compatible: 'matrix-chat' };
 const token = code => `fixture-${code}-token`;
@@ -69,7 +69,30 @@ async function mockServer(stats) {
   };
 }
 
-async function exercise({ code, callback, stream, scenario }, target, mock, row) {
+// Keep the normal publication flow; only the draft PUT carries the historical item.
+function historicalClient(client) {
+  const expected = { enabled: true, value: [tool('T')] };
+  return {
+    read: client.read.bind(client),
+    async write(url, method, body) {
+      if (method !== 'PUT' || !url.endsWith('/orchestration/draft')) return client.write(url, method, body);
+      const nodes = body.document.graph.nodes.filter(n => n.type === 'llm');
+      assert.equal(nodes.length, 1);
+      const config = nodes[0].config;
+      assert.ok(!config.tools?.length && !config.compatibility?.tools?.length);
+      config.llm_parameters ??= {};
+      config.llm_parameters.items ??= {};
+      config.llm_parameters.items.tools = structuredClone(expected);
+      const result = await client.write(url, method, body);
+      const saved = await client.read(url.slice(0, -'/draft'.length));
+      const llm = saved.data.draft.document.graph.nodes.find(n => n.type === 'llm');
+      assert.deepEqual(llm.config.llm_parameters?.items?.tools, expected, 'historical tools not retained in draft');
+      return result;
+    },
+  };
+}
+
+async function exercise({ code, callback, stream, scenario, historical }, target, mock, row) {
   const session = randomUUID();
   const messages = [{ role: 'user', content: `policy-${session}` }];
   let run, task, receipt;
@@ -77,6 +100,12 @@ async function exercise({ code, callback, stream, scenario }, target, mock, row)
     const trace = { kind, requests: 0 };
     row.turns.push(trace);
     const fields = policy(kind);
+    if (historical && kind.endsWith('-only')) {
+      assert.ok(task && receipt);
+      trace.toolsOmitted = !Object.hasOwn(fields, 'tools');
+      trace.requestedChoice = fields.tool_choice;
+      assert.deepEqual(fields, { tool_choice: { type: 'function', function: { name: kind === 'force-c-only' ? 'C' : 'T' } } });
+    }
     const seedForced = kind === 'same' && !task && scenario === 'remove';
     if (seedForced) fields.tool_choice = { type: 'function', function: { name: 'B' } };
     const call = name && { type: 'function', id: `call_${randomUUID()}`,
@@ -102,7 +131,7 @@ async function exercise({ code, callback, stream, scenario }, target, mock, row)
     assert.equal(trace.requests, 1);
     const wire = slot.wire;
     if (seedForced) assert.deepEqual(wire.tool_choice, fields.tool_choice, 'seed choice');
-    checkWire(kind, !!task, seedForced ? { tools: wire.tools } : wire);
+    checkWire(kind, !!task, seedForced ? { tools: wire.tools } : wire, historical);
     trace.tools = (wire.tools ?? []).map(t => t.function.name);
     trace.choice = wire.tool_choice ?? '(absent)';
     if (receipt) {
@@ -126,6 +155,7 @@ async function exercise({ code, callback, stream, scenario }, target, mock, row)
     assert.deepEqual(JSON.parse(delivered.function.arguments), { mode: 'red' });
     const match = /^calltask_([a-f\d]{8})([a-f\d]{4})([a-f\d]{4})([a-f\d]{4})([a-f\d]{12})_(.+)$/.exec(delivered.id);
     assert.equal(match?.[6], call.id);
+    if (historical) trace.delivered = name;
     task = match.slice(1, 6).join('-');
     receipt = `result-${randomUUID()}`;
     messages.push({ role: 'assistant', content: null, tool_calls: [delivered] },
@@ -133,9 +163,14 @@ async function exercise({ code, callback, stream, scenario }, target, mock, row)
   }
   if (callback) await turn('same', 'B');
   // No message or session change between rejection and correction of the B receipt.
-  if (scenario === 'force-a-only') await turn('force-c-only');
-  const forced = scenario === 'force' ? 'C' : scenario === 'force-a-only' ? 'A' : undefined;
+  if (scenario === 'force-a-only' || scenario === 'force-t-only') await turn('force-c-only');
+  const forced = { force: 'C', 'force-a-only': 'A', 'force-t-only': 'T' }[scenario];
   let last = await turn(scenario, forced);
+  // B2 stops at delivery of T on the original task, not a settlement or replay.
+  if (historical) {
+    row.stage = 'passed';
+    return;
+  }
   if (forced) last = await turn('clear');
   if (callback) {
     // Repeat exactly the completed delivery with no upstream slot available.
@@ -166,7 +201,9 @@ async function exercise({ code, callback, stream, scenario }, target, mock, row)
 
 async function main() {
   const b1 = process.env.CHAT_POLICY_B1 === '1';
-  const cases = b1 ? b1Matrix() : matrix(process.env.CHAT_PROVIDER);
+  const b2 = process.env.CHAT_POLICY_B2 === '1';
+  assert.ok(!(b1 && b2), 'select one chat policy mode');
+  const cases = b2 ? b2Matrix() : b1 ? b1Matrix() : matrix(process.env.CHAT_PROVIDER);
   const codes = [...new Set(cases.map(c => c.code))];
   const files = codes.map(code => {
     const key = `${code.toUpperCase()}_PACKAGE`;
@@ -174,8 +211,8 @@ async function main() {
     if (!file || !path.isAbsolute(file) || !fs.statSync(file).isFile()) throw new Error(key);
     return file;
   });
-  const parent = b1 && process.env.CHAT_POLICY_B1_DIR
-    ? path.resolve(process.env.CHAT_POLICY_B1_DIR)
+  const output = b2 ? process.env.CHAT_POLICY_B2_DIR : b1 && process.env.CHAT_POLICY_B1_DIR;
+  const parent = output ? path.resolve(output)
     : path.resolve(__dirname, '../../../../tmp/test-governance/chat-policy');
   fs.mkdirSync(parent, { recursive: true });
   const artifactRoot = fs.mkdtempSync(path.join(parent, 'gate-'));
@@ -197,7 +234,7 @@ async function main() {
           const instance = await createProviderInstance(client, installation,
             code === 'openai_compatible' ? `${origin}/v1` : origin, models[code], 1, token(code));
           const model = `policy-${code.replaceAll('_', '-')}`;
-          const app = await createPublishedApplication(client, instance, model, 1, secrets);
+          const app = await createPublishedApplication(b2 ? historicalClient(client) : client, instance, model, 1, secrets);
           targets[code] = { model, gateway: { base_url: baseUrl, authorization: `Bearer ${app.api_key}` } };
         }
         return targets;
@@ -219,7 +256,7 @@ async function main() {
     process.off('SIGINT', stop);
     process.off('SIGTERM', stop);
     const passed = Object.values(stats.rows).filter(r => r.stage === 'passed').length;
-    // One probe, plus a pending call for callbacks and a settlement for forced calls.
+    // One probe, plus a pending call for callbacks and a settlement only for force/B1.
     stats.expectedRequests = cases.reduce((n, c) => n + 1 + Number(c.callback) + Number(b1 || c.scenario === 'force'), 0);
     stats.pass = passed === cases.length && !stats.failure && !stats.interrupted && !stats.rejected &&
       stats.cleanup.owner && stats.cleanup.mock && stats.requests === stats.expectedRequests;
@@ -229,4 +266,5 @@ async function main() {
     if (!stats.pass) process.exitCode = 1;
   }
 }
-main().catch(() => { console.error('Check CHAT_PROVIDER and absolute *_PACKAGE paths'); process.exitCode = 1; });
+module.exports = { exercise, historicalClient };
+if (require.main === module) main().catch(() => { console.error('Check CHAT_POLICY_B1/B2, CHAT_PROVIDER and absolute *_PACKAGE paths'); process.exitCode = 1; });
