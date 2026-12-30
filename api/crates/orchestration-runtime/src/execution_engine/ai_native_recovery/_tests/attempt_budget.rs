@@ -320,6 +320,63 @@ fn native_exact_authorization_does_not_erase_commit_terminal_or_deadline_gates()
 }
 
 #[test]
+fn only_proven_local_owner_loss_can_prepare_the_first_send() {
+    for case in [
+        "local",
+        "socket",
+        "disconnect",
+        "http",
+        "stale",
+        "expired",
+        "commit",
+        "overflow",
+        "already_sent",
+    ] {
+        let mut ledger =
+            AiNativeRecoveryLedger::new(100, 0, false, RecoveryInputMode::NativeOpaque).unwrap();
+        if case == "already_sent" {
+            decide(&mut ledger, None);
+        }
+        let mut proof = receipt(&ledger, 0);
+        proof.reason = RecoveryReason::ContinuationOwnerUnavailable;
+        proof.socket_incarnation = None;
+        match case {
+            "socket" => proof.socket_incarnation = Some(SocketIncarnation::new(1).unwrap()),
+            "disconnect" => proof.reason = RecoveryReason::TransportDisconnected,
+            "http" => proof.transport = RecoveryTransport::ProviderHttp,
+            "stale" => proof.transport_epoch = allocate_transport_epoch().unwrap(),
+            "commit" => ledger.semantic_committed = true,
+            "overflow" => proof.attempt = 1,
+            _ => {}
+        }
+        let original = ledger.current_epoch();
+        let preparation =
+            ledger.prepare_local_owner(&proof, if case == "expired" { 100 } else { 1 }, 0);
+        assert_eq!(preparation.is_some(), case == "local", "{case}");
+        assert_eq!(ledger.current_epoch() != original, case == "local");
+        assert_eq!(
+            ledger.total_attempts_charged,
+            u32::from(case == "already_sent")
+        );
+        assert_eq!(ledger.outer_retries_used, 0);
+        if let Some(preparation) = preparation {
+            assert!(preparation.prepares_first_send());
+            assert_eq!(preparation.total_attempt_budget, 1);
+            let sent = decide(&mut ledger, None);
+            assert_eq!(sent.total_attempts_charged, 1);
+            assert_eq!(
+                ledger
+                    .provider_directive()
+                    .policy
+                    .budget()
+                    .max_inner_attempts,
+                0
+            );
+        }
+    }
+}
+
+#[test]
 fn native_owner_loss_admission_preserves_deadline_total_budget_and_semantic_barriers() {
     use extension_contracts::provider_contract::{RecoveryReason, RecoveryTransport};
     for case in ["deadline", "budget", "semantic", "generic"] {

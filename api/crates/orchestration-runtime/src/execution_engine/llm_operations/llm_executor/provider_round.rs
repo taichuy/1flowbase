@@ -153,7 +153,13 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
             // A repeated owner failure cannot reopen generic opaque reconstruction.
             ledger.select_input_representation(replay.selected.input_mode, false);
         }
-        let mut decision = if materializable {
+        let preparation = receipt
+            .as_ref()
+            .filter(|_| materializable || rebuilt_projection.is_some())
+            .and_then(|receipt| ledger.prepare_local_owner(receipt, now, outer_attempt));
+        let mut decision = if let Some(preparation) = preparation {
+            preparation
+        } else if materializable {
             ai_native_recovery::decide_native_owner_replay_with_default_bucket(
                 ledger,
                 receipt.as_ref().expect("typed owner loss"),
@@ -408,8 +414,12 @@ where
     let mut automatic_replay: Option<AutomaticTransportReplay> = None;
     let mut rebuild_attempted = false;
 
-    for attempt_index in 0..request_count {
-        let can_retry = attempt_index + 1 < request_count;
+    // Keep invocation IDs/metrics distinct even when a local owner lookup
+    // prepares the same send. Only one cursor transformation is admissible.
+    let mut send_index = 0;
+    while send_index < request_count {
+        let attempt_index = attempt_metrics.len();
+        let can_retry = send_index + 1 < request_count;
         let (resolved_attempt, replay_selected) = if let Some(replay) = automatic_replay.take() {
             (replay.resolved, Some(replay.selected))
         } else {
@@ -499,6 +509,7 @@ where
                         .get("error_code")
                         .and_then(Value::as_str)
                         .map(str::to_string);
+                    send_index += 1;
                     wait_before_llm_retry(LlmRetryClass::Configured, retry_interval_ms).await;
                     continue;
                 }
@@ -835,6 +846,10 @@ where
                     .and_then(|details| details.pointer("/_1flowbase_billing/billing_status"))
                     .and_then(Value::as_str)
                     != Some("reconciliation_failed");
+                if billing_allows_retry && recovery_receipt.prepares_first_send() {
+                    automatic_replay = Some(replay_attempt);
+                    continue;
+                }
                 let retry_class = if !can_retry || !billing_allows_retry {
                     None
                 } else if recovery_receipt.decision == OuterReplayDecision::Retry {
@@ -884,6 +899,7 @@ where
                         .get("error_code")
                         .and_then(Value::as_str)
                         .map(str::to_string);
+                    send_index += 1;
                     wait_before_llm_retry(retry_class, retry_interval_ms).await;
                     continue;
                 }
@@ -1121,6 +1137,13 @@ where
 
         if let Some(error_payload) = &error_payload {
             failed_attempts.push(attempt);
+            if ai_native_recovery
+                .as_ref()
+                .is_some_and(AiNativeRecoveryReceipt::prepares_first_send)
+            {
+                automatic_replay = Some(replay_attempt);
+                continue;
+            }
             let typed_commit_blocks_replay = ai_native_recovery.as_ref().is_some_and(|receipt| {
                 matches!(
                     receipt.decision,
@@ -1188,6 +1211,7 @@ where
                 if let Some(failure) = output_protocol_failure.as_ref() {
                     retry_feedback = Some(failure.retry_feedback.clone());
                 }
+                send_index += 1;
                 wait_before_llm_retry(retry_class, retry_interval_ms).await;
                 continue;
             }

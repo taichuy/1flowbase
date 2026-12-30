@@ -181,6 +181,12 @@ pub struct AiNativeRecoveryReceipt {
     pub provider_attempts_consumed: Option<u16>,
 }
 
+impl AiNativeRecoveryReceipt {
+    pub(super) fn prepares_first_send(&self) -> bool {
+        self.decision == OuterReplayDecision::Retry && self.total_attempts_charged == 0
+    }
+}
+
 /// Invocation-local semantic barrier and attempt ledger. The absolute deadline is
 /// captured once and is never recomputed when a new outer attempt starts.
 pub struct AiNativeRecoveryLedger {
@@ -390,6 +396,40 @@ impl AiNativeRecoveryLedger {
         }
     }
 
+    /// Only the cursor materializer may use this proof. An attempt number or
+    /// a missing socket alone says nothing about whether inference was sent.
+    pub(super) fn prepare_local_owner(
+        &mut self,
+        receipt: &ProviderRecoveryReceipt,
+        now: i64,
+        outer_attempt: u16,
+    ) -> Option<AiNativeRecoveryReceipt> {
+        let directive = self.provider_directive();
+        if self.total_attempts_charged != 0
+            || self.semantic_replay_blocked()
+            || now >= self.absolute_deadline_unix_ms
+            || receipt.reason != extension_contracts::RecoveryReason::ContinuationOwnerUnavailable
+            || receipt.transport != extension_contracts::RecoveryTransport::AiNativeWebSocket
+            || receipt.attempt != 0
+            || receipt.socket_incarnation.is_some()
+            || receipt.validate_against(&directive).is_err()
+        {
+            return None;
+        }
+        // One provider invocation, zero inference sends. Fence the old owner
+        // without taking a retry token or replenishing any allowance.
+        let next_epoch = allocate_transport_epoch().ok()?;
+        let result = self.observation(
+            outer_attempt,
+            directive,
+            Some(receipt),
+            receipt.consumed_attempts().ok(),
+            OuterReplayDecision::Retry,
+        );
+        self.current_epoch = next_epoch;
+        Some(result)
+    }
+
     pub fn decide_outer_replay(
         &mut self,
         receipt: Option<&ProviderRecoveryReceipt>,
@@ -423,7 +463,31 @@ impl AiNativeRecoveryLedger {
         {
             decision = OuterReplayDecision::AttemptBudgetExhausted;
         }
-        let result = AiNativeRecoveryReceipt {
+        let result = self.observation(
+            outer_attempt,
+            provider_directive,
+            receipt,
+            provider_attempts_consumed,
+            decision,
+        );
+        if decision == OuterReplayDecision::Retry {
+            self.outer_retries_used = self.outer_retries_used.saturating_add(1);
+            if let Ok(epoch) = allocate_transport_epoch() {
+                self.current_epoch = epoch;
+            }
+        }
+        result
+    }
+
+    fn observation(
+        &self,
+        outer_attempt: u16,
+        provider_directive: ProviderRecoveryDirective,
+        receipt: Option<&ProviderRecoveryReceipt>,
+        provider_attempts_consumed: Option<u16>,
+        decision: OuterReplayDecision,
+    ) -> AiNativeRecoveryReceipt {
+        AiNativeRecoveryReceipt {
             outer_attempt,
             transport_epoch: self.current_epoch,
             provider_directive,
@@ -436,14 +500,7 @@ impl AiNativeRecoveryLedger {
             total_attempt_budget: self.total_attempt_budget,
             total_attempts_charged: self.total_attempts_charged,
             provider_attempts_consumed,
-        };
-        if decision == OuterReplayDecision::Retry {
-            self.outer_retries_used = self.outer_retries_used.saturating_add(1);
-            if let Ok(epoch) = allocate_transport_epoch() {
-                self.current_epoch = epoch;
-            }
         }
-        result
     }
 
     /// Terminal decision for a recovery receipt that was present but could not

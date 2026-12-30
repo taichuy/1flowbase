@@ -914,13 +914,16 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
         "continuation_owner_unavailable"
     };
     let mut failure = unavailable_owner_output(reason);
-    if mode == "upstream_owner_loss" {
+    if matches!(mode, "upstream_owner_loss" | "upstream_disabled") {
         // A peer can reject continuation on a live socket, unlike a fresh worker
         // that has no local owner. Both require the same durable reconstruction.
         failure.result.provider_metadata["__fixture_recovery_failure"]["socket_incarnation"] =
             json!(5);
     }
-    if matches!(mode, "streamed" | "semantic" | "upstream_owner_loss") {
+    if matches!(
+        mode,
+        "streamed" | "semantic" | "upstream_owner_loss" | "upstream_disabled"
+    ) {
         failure.result.provider_metadata["__fixture_recovery_streamed"] = json!(true);
     }
     if mode == "semantic" {
@@ -986,11 +989,22 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
     let seeded = service
         .seed_application_with_flow("Native owner-loss recovery chain")
         .await;
+    let mut document = service
+        .editor_state_for_tests(seeded.application_id, seeded.actor_user_id)
+        .await
+        .draft
+        .document;
+    let config = &mut document["graph"]["nodes"][1]["config"];
+    // A peer rejection has already spent a send. The socketless local owner
+    // lookup must still permit the first full request with retries disabled.
+    config["retry_enabled"] = json!(mode == "upstream_owner_loss");
+    config["max_retries"] = json!(1);
+    config["retry_interval_ms"] = json!(0);
     let start = || StartFlowDebugRunCommand {
         actor_user_id: seeded.actor_user_id,
         application_id: seeded.application_id,
         input_payload: json!({"node-start":{"query":"question"}}),
-        document_snapshot: None,
+        document_snapshot: Some(document.clone()),
         debug_session_id: None,
     };
     let initial = service.start_flow_debug_run(start()).await.unwrap();
@@ -1168,7 +1182,7 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
             );
             if matches!(
                 mode,
-                "generic_native_retry" | "auth" | "peer_refusal" | "semantic"
+                "generic_native_retry" | "auth" | "peer_refusal" | "semantic" | "upstream_disabled"
             ) {
                 assert_eq!(service.native_recovery_page_reads_fixture(), 0);
             }
@@ -1187,7 +1201,7 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
             .await
             .len(),
         if sends == 4 { 2 } else { 1 },
-        "each provider send is billed/recorded once"
+        "record each provider invocation, including local owner lookup, once"
     );
 }
 
@@ -1212,6 +1226,7 @@ async fn native_owner_loss_preserves_original_error_for_unprovable_sources_and_g
         "proof",
         "foreign_scope",
         "cycle",
+        "upstream_disabled",
         "generic_native_retry",
         "auth",
         "peer_refusal",
