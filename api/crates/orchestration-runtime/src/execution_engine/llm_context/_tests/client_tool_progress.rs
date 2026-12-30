@@ -88,3 +88,53 @@ fn namespace_pair_is_preserved_when_merging_and_replaying_client_tools() {
             .unwrap();
     assert_eq!(context.messages[0].tool_calls.as_ref(), Some(&calls));
 }
+
+#[test]
+fn grouped_tools_keep_declaration_order_and_callback_scope_across_mounts() {
+    let group = json!({"type":"namespace","name":"ops","tools":[
+        {"type":"function","name":"lookup","parameters":{"type":"object"}},
+        {"type":"function","name":"image_agent"}
+    ]});
+    let inputs = json!({"tools":[group]});
+    let inputs = inputs.as_object().unwrap();
+    let node = node();
+    let mut runtime = ExecutionRuntimeContext::default();
+    runtime.tools = provider_tool_payloads(&[
+        json!({"name":"lookup","namespace":"audit"}),
+        json!({"name":"Lookup"}),
+    ]);
+    let tools = external_provider_tools(&node, inputs, &Map::new(), &Map::new(), &runtime);
+    assert_eq!(tools, [vec![group], runtime.tools.clone()].concat());
+    // The visible unscoped image_agent must not shadow the grouped child.
+    assert_eq!(
+        client_tool_progress_names(&node, inputs, &Map::new(), &Map::new(), &runtime),
+        vec![
+            (Some("ops".into()), "lookup".into()),
+            (Some("ops".into()), "image_agent".into()),
+            (Some("audit".into()), "lookup".into()),
+            (None, "Lookup".into()),
+        ]
+    );
+
+    for (namespace, requested, expected) in [
+        (Some("ops"), "lookup", "lookup"),
+        (Some("audit"), "LOOKUP", "lookup"),
+        (None, "lookup", "Lookup"),
+    ] {
+        let mut event = ProviderStreamEvent::ToolCallCommit {
+            call: ProviderToolCall {
+                namespace: namespace.map(str::to_owned),
+                id: "call_lookup".into(),
+                name: requested.into(),
+                arguments: json!({}),
+                provider_metadata: json!({}),
+            },
+        };
+        canonicalize_provider_stream_event_tool_call_name(&mut event, &tools);
+        let ProviderStreamEvent::ToolCallCommit { call } = event else {
+            panic!("expected tool call commit");
+        };
+        assert_eq!(call.namespace.as_deref(), namespace);
+        assert_eq!(call.name, expected);
+    }
+}
