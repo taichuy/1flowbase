@@ -1,4 +1,31 @@
 use super::*;
+use crate::node_error_policy::{
+    node_error_policy, node_supports_error_policy, NodeErrorPolicy, ERROR_BRANCH_SOURCE_HANDLE,
+};
+
+fn apply_binding_error_policy(
+    application: NodeErrorPolicyApplication<'_>,
+) -> Result<Option<NodeExecutionFailure>> {
+    let node = application.node;
+    // Legacy unlabelled downstream nodes are not explicit error exits.
+    let configured = node_supports_error_policy(node)
+        && match node_error_policy(node) {
+            NodeErrorPolicy::None => false,
+            NodeErrorPolicy::DefaultValue => node.config.get("error_default_output").is_some(),
+            NodeErrorPolicy::ErrorBranch => application
+                .edge_index
+                .outgoing(&node.node_id)
+                .any(|edge| edge.source_handle.as_deref() == Some(ERROR_BRANCH_SOURCE_HANDLE)),
+        };
+    if configured {
+        return apply_node_error_policy(application);
+    }
+    Ok(Some(NodeExecutionFailure {
+        node_id: node.node_id.clone(),
+        node_alias: node.alias.clone(),
+        error_payload: application.error_payload,
+    }))
+}
 
 pub(super) async fn execute_from_scoped<I>(
     plan: &CompiledPlan,
@@ -259,12 +286,23 @@ where
                         provider_events: Vec::new(),
                     });
                     complete_latest_node_trace(lifecycle, &node_traces, &variable_pool).await?;
+                    let Some(failure) = apply_binding_error_policy(NodeErrorPolicyApplication {
+                        plan,
+                        edge_index: &edge_index,
+                        failed_node_index: index,
+                        active_node_ids: &mut active_node_ids,
+                        variable_pool: &mut variable_pool,
+                        pending_failure: &mut pending_failure,
+                        node,
+                        output_payload: &json!({}),
+                        error_payload,
+                        failure_projection: LlmFailureProjection::NoNodeOutput,
+                    })?
+                    else {
+                        continue;
+                    };
                     return Ok(FlowDebugExecutionOutcome {
-                        stop_reason: ExecutionStopReason::Failed(NodeExecutionFailure {
-                            node_id: node.node_id.clone(),
-                            node_alias: node.alias.clone(),
-                            error_payload,
-                        }),
+                        stop_reason: ExecutionStopReason::Failed(failure),
                         variable_pool,
                         checkpoint_snapshot: None,
                         operation_terminal: None,
