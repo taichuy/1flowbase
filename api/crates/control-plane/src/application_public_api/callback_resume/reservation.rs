@@ -89,6 +89,33 @@ where
         let context = self
             .resolve_resume_context_for_actor(actor, command)
             .await?;
+        // Validate before the first durable attempt: a rejected choice must
+        // leave no fingerprint that prevents correction of the same receipt.
+        if context.callback_task.status == domain::CallbackTaskStatus::Pending
+            && command.has_chat_tool_policy()
+        {
+            let policy = &command.response_payload["chat_tool_policy"];
+            let choice = &policy["tool_choice"];
+            if policy.get("tools").is_none()
+                && matches!(choice["type"].as_str(), Some("tool" | "required"))
+            {
+                let name = match choice["type"].as_str() {
+                    Some("tool") => Some(
+                        choice["name"]
+                            .as_str()
+                            .ok_or(ControlPlaneError::InvalidInput("tool_choice"))?,
+                    ),
+                    _ => None,
+                };
+                self.consumer
+                    .verify_inherited_chat_choice(
+                        context.actor.application_id,
+                        context.callback_task.id,
+                        name,
+                    )
+                    .await?;
+            }
+        }
         if let Some(existing) = self
             .repository
             .get_published_callback_resume_attempt(context.callback_task.id)

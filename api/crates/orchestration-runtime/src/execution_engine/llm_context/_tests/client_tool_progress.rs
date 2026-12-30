@@ -278,3 +278,41 @@ fn omitted_policy_keeps_nonempty_primary_and_other_protocol_parameters() {
         native
     );
 }
+
+#[test]
+fn choice_only_requires_one_inherited_unscoped_external_identity() {
+    let plan: CompiledPlan = serde_json::from_value(json!({
+        "flow_id":"00000000-0000-0000-0000-000000000000", "source_draft_id":"draft",
+        "schema_version":"1", "topological_order":[], "nodes":{}
+    }))
+    .unwrap();
+    let node = parameter_node(json!([{"type":"function","function":{"name":"T"}}]));
+    let pool = json!({(NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY):{"tools":[
+        {"name":"A"},{"name":"B"},{"name":"C","namespace":"other"}, {"name":"D"},{"name":"D"}
+    ]}});
+    for (name, expected) in [
+        ("A", true),
+        ("B", true),
+        ("C", false),
+        ("D", false),
+        ("T", true),
+        ("missing", false),
+    ] {
+        assert_eq!(
+            inherited_chat_choice_allowed(&plan, &node, pool.as_object().unwrap(), Some(name)),
+            expected
+        );
+    }
+    assert!(!inherited_chat_choice_allowed(
+        &plan,
+        &parameter_node(json!([])),
+        &Map::new(),
+        None
+    ));
+    assert!(inherited_chat_choice_allowed(
+        &plan,
+        &node,
+        &Map::new(),
+        None
+    ));
+}

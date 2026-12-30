@@ -389,6 +389,48 @@ where
         )))
     }
 
+    pub(crate) async fn check_waiting_chat_choice(
+        &self,
+        application_id: Uuid,
+        task_id: Uuid,
+        name: Option<&str>,
+    ) -> Result<()> {
+        let context = self
+            .repository
+            .get_callback_resume_context(application_id, task_id)
+            .await?
+            .ok_or(ControlPlaneError::NotFound("callback_task"))?;
+        let plan = self
+            .prepare_callback_compiled_plan(&context.flow_run, &context.waiting_node)
+            .await?;
+        let node_id = checkpoint_node_id(&context.checkpoint)?;
+        let node = plan
+            .nodes
+            .get(&node_id)
+            .ok_or(ControlPlaneError::Conflict("chat_callback_round_invalid"))?;
+        let snapshot = checkpoint_snapshot_from_record_with_context(
+            &self.repository,
+            &context.checkpoint,
+            context.flow_run.id,
+        )
+        .await?;
+        let scope = live_debug_run::container::waiting_execution_id(
+            &self.repository,
+            context.flow_run.id,
+            &snapshot,
+            &node_id,
+            Some(context.callback_task.node_run_id),
+        )
+        .await?;
+        let pool = live_debug_run::container::waiting_variable_pool(&snapshot, scope)?;
+        if !orchestration_runtime::execution_engine::inherited_chat_choice_allowed(
+            &plan, node, pool, name,
+        ) {
+            return Err(ControlPlaneError::InvalidInput("tool_choice").into());
+        }
+        Ok(())
+    }
+
     async fn prepare_callback_compiled_plan(
         &self,
         flow_run: &domain::FlowRunRecord,

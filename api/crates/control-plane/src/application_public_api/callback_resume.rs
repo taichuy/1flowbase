@@ -1343,6 +1343,16 @@ fn provider_failure_status(error: &Value) -> Option<u16> {
 
 #[async_trait]
 pub trait ApplicationPublishedCallbackConsumer: Send + Sync {
+    /// Only a consumer with access to the waiting checkpoint can prove inheritance.
+    async fn verify_inherited_chat_choice(
+        &self,
+        _application_id: Uuid,
+        _task_id: Uuid,
+        _name: Option<&str>,
+    ) -> Result<()> {
+        Err(ControlPlaneError::InvalidInput("tool_choice").into())
+    }
+
     async fn complete_published_callback(
         &self,
         input: CompletePublishedCallbackInput,
@@ -1367,6 +1377,16 @@ where
         + 'static,
     H: ProviderRuntimePort + crate::capability_plugin_runtime::CapabilityPluginRuntimePort + Clone,
 {
+    async fn verify_inherited_chat_choice(
+        &self,
+        application_id: Uuid,
+        task_id: Uuid,
+        name: Option<&str>,
+    ) -> Result<()> {
+        self.check_waiting_chat_choice(application_id, task_id, name)
+            .await
+    }
+
     async fn complete_published_callback(
         &self,
         input: CompletePublishedCallbackInput,
