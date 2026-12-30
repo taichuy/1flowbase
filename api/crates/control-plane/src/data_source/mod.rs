@@ -1,5 +1,8 @@
 use control_plane_contracts::ports::ActivatePluginArtifactOutcome;
-use std::{collections::HashSet, path::PathBuf};
+use std::{
+    collections::{hash_map::Entry, HashMap, HashSet},
+    path::PathBuf,
+};
 
 use anyhow::Result;
 use plugin_framework::data_source_contract::{
@@ -30,6 +33,9 @@ use crate::{
 };
 
 mod instance_config;
+mod native_sql_options;
+
+use native_sql_options::SqlInstallation;
 
 use instance_config::{
     classify_data_source_config, load_data_source_config_schema,
@@ -559,29 +565,22 @@ where
             .list_instances(workspace_id, actor.user_id, visibility)
             .await?;
 
+        let mut installations = HashMap::new();
         for instance in instances {
             if instance.status != domain::DataSourceInstanceStatus::Ready
                 || !assigned_installation_ids.contains(&instance.installation_id)
             {
                 continue;
             }
-            let installation = self.ready_installation(instance.installation_id).await?;
-            if installation.desired_state == domain::PluginDesiredState::Disabled
-                || installation.availability_status() != domain::PluginAvailabilityStatus::Available
-                || installation.contract_version != "1flowbase.data_source/v1"
-                || installation.provider_code != instance.source_code
-            {
-                continue;
-            }
-            let installed_path = installation
-                .local_path()
-                .ok_or(ControlPlaneError::Conflict("plugin_artifact_path_missing"))?
-                .to_string();
-            let package = tokio::task::spawn_blocking(move || {
-                plugin_framework::DataSourcePackage::load_from_dir(installed_path)
-            })
-            .await??;
-            if !package.supports_native_sql() {
+            let id = instance.installation_id;
+            let installation = match installations.entry(id) {
+                Entry::Occupied(entry) => entry.into_mut(),
+                Entry::Vacant(entry) => entry.insert(SqlInstallation::resolve(
+                    id,
+                    self.ready_installation(id).await,
+                )?),
+            };
+            if !installation.supports(id, &instance.source_code).await? {
                 continue;
             }
             options.push(NativeSqlDataSourceOption {
