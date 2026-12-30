@@ -194,10 +194,6 @@ async fn forward_subscribed_typed_events(
             return;
         }
     }
-    // EOF is not a business outcome. Native attachments have their own close semantics.
-    if forwarding.delivery_policy == CompatibleDeliveryPolicy::ScopedResponses {
-        fail_terminal_projection(&forwarding, None).await;
-    }
 }
 
 async fn fail_terminal_projection(
@@ -213,7 +209,7 @@ async fn fail_terminal_projection(
 }
 
 // Projection only: never publish, persist, or acknowledge a synthetic failure.
-fn terminal_projection_failure(
+pub(super) fn terminal_projection_failure(
     initial_run: &NativeRunResult,
     last_sequence: i64,
     event: Option<&RuntimeEventEnvelope>,

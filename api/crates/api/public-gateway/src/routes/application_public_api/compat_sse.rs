@@ -218,6 +218,10 @@ struct CompatibleTypedTurnStream {
 }
 
 impl CompatibleProjectionInput {
+    pub(super) fn unverified_eof(run: &NativeRunResult, sequence: i64) -> Self {
+        event_forwarding::terminal_projection_failure(run, sequence, None)
+    }
+
     /// Ephemeral protocol failure only: never persist this synthetic snapshot or
     /// confuse it with the durable business outcome or a delivery ACK.
     fn protocol_failure(run: &NativeRunResult, code: &'static str, sequence: i64) -> Self {
