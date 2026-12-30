@@ -1,0 +1,76 @@
+'use strict';
+const assert = require('node:assert/strict');
+const providers = ['deepseek', 'openai', 'openai_compatible'];
+const scenarios = ['same', 'remove', 'replace', 'clear', 'omit', 'narrow', 'disable', 'add', 'force'];
+
+function matrix(only) {
+  if (only) assert.ok(providers.includes(only));
+  const rows = [];
+  for (const code of only ? [only] : providers) for (const callback of [false, true]) {
+    for (const stream of [false, true]) for (const scenario of scenarios) {
+      const id = [code, callback ? 'callback' : 'fresh', stream ? 'sse' : 'json', scenario].join('/');
+      rows.push({ id, code, callback, stream, scenario });
+    }
+  }
+  return rows;
+}
+
+function tool(name, modes = ['red', 'blue']) {
+  return { type: 'function', function: { name, description: `Select ${name}`, strict: true,
+    parameters: { type: 'object', additionalProperties: false, required: ['mode'],
+      properties: { mode: { type: 'string', enum: modes } } } } };
+}
+
+function policy(scenario) {
+  const a = tool('A'), b = tool('B'), c = tool('C');
+  switch (scenario) {
+    case 'same': return { tools: [a, b] };
+    case 'remove': return { tools: [a] };
+    case 'replace': return { tools: [a, c] };
+    case 'clear': return { tools: [] };
+    case 'omit': return {};
+    case 'narrow': return { tools: [tool('A', ['red']), b] };
+    case 'disable': return { tools: [a, c], tool_choice: 'none' };
+    case 'add': return { tools: [a, b, c] };
+    case 'force': return { tools: [a, c], tool_choice: { type: 'function', function: { name: 'C' } } };
+    default: throw new Error('unknown scenario');
+  }
+}
+
+// Independent of the request builder and of the other lane's observed payload.
+function checkWire(scenario, callback, { tools = [], tool_choice }) {
+  const names = { same: 'AB', remove: 'A', replace: 'AC', clear: '', omit: callback ? 'AB' : '',
+    narrow: 'AB', disable: 'AC', add: 'ABC', force: 'AC' }[scenario];
+  assert.deepEqual(tools, [...names].map(name => tool(name,
+    name === 'A' && scenario === 'narrow' ? ['red'] : ['red', 'blue'])), 'definitions');
+  const expected = scenario === 'force' ? { type: 'function', function: { name: 'C' } }
+    : scenario === 'disable' || !names ? 'none' : 'auto';
+  const actual = tool_choice === undefined ? (names ? 'auto' : 'none') : tool_choice;
+  assert.deepEqual(actual, expected, 'choice');
+}
+
+function reply(data, stream) {
+  const frames = stream ? data.slice(0, -1) : [data];
+  if (stream) assert.equal(data.at(-1)?.type, '[DONE]');
+  const id = frames[0]?.id;
+  assert.match(id, /^chatcmpl-.+/);
+  const choices = frames.flatMap(frame => {
+    assert.ok(!frame.error && frame.id === id && Array.isArray(frame.choices));
+    return frame.choices;
+  });
+  let content = '', call;
+  for (const choice of choices) {
+    const part = stream ? choice.delta : choice.message;
+    content += part.content ?? '';
+    for (const item of part.tool_calls ?? []) {
+      if (stream) assert.equal(item.index, 0);
+      if (!call) call = { id: item.id, type: item.type, function: { name: '', arguments: '' } };
+      else assert.ok(stream && !item.id);
+      call.function.name += item.function?.name ?? '';
+      call.function.arguments += item.function?.arguments ?? '';
+    }
+  }
+  assert.deepEqual(choices.map(c => c.finish_reason).filter(Boolean), [call ? 'tool_calls' : 'stop']);
+  return { id, call, content };
+}
+module.exports = { matrix, policy, checkWire, reply };

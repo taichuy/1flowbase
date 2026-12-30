@@ -1,0 +1,204 @@
+#!/usr/bin/env node
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { once } = require('node:events');
+const { randomUUID } = require('node:crypto');
+const { send } = require('../client-conversion-acceptance/run.cjs');
+const { createOwnedGateway } = require('../native-recovery-acceptance/gateway-owner.cjs');
+const { installProvider, createProviderInstance, createPublishedApplication } = require('../gateway-fixture/bootstrap');
+const { matrix, policy, checkWire, reply } = require('./oracle.cjs');
+
+const models = { deepseek: 'deepseek-v4.1-flash-1214', openai: 'gpt-4.1', openai_compatible: 'matrix-chat' };
+const token = code => `fixture-${code}-token`;
+
+function respond(res, { wire, call, answer }) {
+  const base = { id: `chatcmpl-${answer}`, model: wire.model, created: Math.floor(Date.now() / 1000) };
+  const usage = { prompt_tokens: 12, completion_tokens: 8, total_tokens: 20 };
+  const finish_reason = call ? 'tool_calls' : 'stop';
+  const message = { role: 'assistant', content: call ? null : answer };
+  if (call) message.tool_calls = [wire.stream ? { ...call, index: 0 } : call];
+  if (!wire.stream) {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    return res.end(JSON.stringify({ ...base, object: 'chat.completion', usage,
+      choices: [{ index: 0, message, finish_reason }] }));
+  }
+  const chunk = (delta, finish = null) => `data: ${JSON.stringify({ ...base, object: 'chat.completion.chunk',
+    choices: [{ index: 0, delta, finish_reason: finish }], ...(finish && { usage }) })}\n\n`;
+  res.writeHead(200, { 'content-type': 'text/event-stream' });
+  res.end(chunk(message) + chunk({}, finish_reason) + 'data: [DONE]\n\n');
+}
+
+async function mockServer(stats) {
+  let active;
+  const server = http.createServer(async (req, res) => {
+    const slot = active;
+    stats.requests++;
+    try {
+      assert.ok(slot && ++slot.trace.requests === 1 && slot.trace.kind !== 'duplicate' && req.method === 'POST');
+      assert.ok(['/chat/completions', '/v1/chat/completions'].includes(req.url));
+      assert.equal(req.headers.authorization, `Bearer ${token(slot.code)}`);
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      slot.wire = JSON.parse(Buffer.concat(chunks).toString());
+      assert.equal(slot.wire.model, models[slot.code]);
+      assert.equal(slot, active);
+      respond(res, slot);
+    } catch {
+      stats.rejected++;
+      res.writeHead(400).end();
+    }
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  return {
+    origin: `http://127.0.0.1:${server.address().port}`,
+    async exchange(slot, request, gateway) {
+      active = slot;
+      try { return await send(request, gateway); }
+      finally { active = undefined; }
+    },
+    async close() {
+      const closed = once(server, 'close');
+      server.close();
+      server.closeAllConnections();
+      await closed;
+    },
+  };
+}
+
+async function exercise({ code, callback, stream, scenario }, target, mock, row) {
+  const session = randomUUID();
+  const messages = [{ role: 'user', content: `policy-${session}` }];
+  let run, task, receipt;
+  async function turn(kind, name) {
+    const trace = { kind, requests: 0 };
+    row.turns.push(trace);
+    const fields = policy(kind);
+    const seedForced = kind === 'same' && !task && scenario === 'remove';
+    if (seedForced) fields.tool_choice = { type: 'function', function: { name: 'B' } };
+    const call = name && { type: 'function', id: `call_${randomUUID()}`,
+      function: { name, arguments: '{"mode":"red"}' } };
+    const slot = { code, trace, call, answer: `ack-${randomUUID()}` };
+    const request = { route: 'chat/completions', session, body: { model: target.model, stream, messages, ...fields } };
+    row.stage = 'gateway';
+    const data = await mock.exchange(slot, request, target.gateway);
+    row.stage = 'outbound';
+    assert.equal(trace.requests, 1);
+    const wire = slot.wire;
+    if (seedForced) assert.deepEqual(wire.tool_choice, fields.tool_choice, 'seed choice');
+    checkWire(kind, !!task, seedForced ? { tools: wire.tools } : wire);
+    trace.tools = (wire.tools ?? []).map(t => t.function.name);
+    trace.choice = wire.tool_choice ?? '(absent)';
+    if (receipt) {
+      const outputs = wire.messages.filter(m => m.role === 'tool' && JSON.stringify(m.content).includes(receipt));
+      assert.equal(outputs.length, 1, 'receipt');
+      assert.ok(wire.messages.some(m => m.role === 'assistant' && m.tool_calls?.some(c => c.id === outputs[0].tool_call_id)), 'pair');
+    }
+    row.stage = 'reply';
+    const result = reply(data, stream);
+    if (!run) {
+      assert.match(result.id, /^chatcmpl-[\da-f-]{36}$/);
+      run = result.id;
+    } else assert.equal(result.id, `${run}-${task}`, 'original run/task');
+    if (!call) {
+      assert.ok(!result.call && result.content === slot.answer);
+      return { request, answer: slot.answer };
+    }
+    const delivered = result.call;
+    assert.equal(delivered.type, 'function');
+    assert.equal(delivered.function.name, name);
+    assert.deepEqual(JSON.parse(delivered.function.arguments), { mode: 'red' });
+    const match = /^calltask_([a-f\d]{8})([a-f\d]{4})([a-f\d]{4})([a-f\d]{4})([a-f\d]{12})_(.+)$/.exec(delivered.id);
+    assert.equal(match?.[6], call.id);
+    task = match.slice(1, 6).join('-');
+    receipt = `result-${randomUUID()}`;
+    messages.push({ role: 'assistant', content: null, tool_calls: [delivered] },
+      { role: 'tool', tool_call_id: delivered.id, content: receipt });
+  }
+  if (callback) await turn('same', 'B');
+  let last = await turn(scenario, scenario === 'force' ? 'C' : undefined);
+  if (scenario === 'force') last = await turn('clear');
+  if (callback) {
+    // Repeat exactly the completed delivery with no upstream slot available.
+    row.stage = 'duplicate';
+    const trace = { kind: 'duplicate', requests: 0 };
+    row.turns.push(trace);
+    try {
+      const duplicate = await mock.exchange({ code, trace }, last.request, target.gateway);
+      const replay = reply(duplicate, stream);
+      assert.equal(replay.id, `${run}-${task}`);
+      assert.ok(!replay.call && replay.content === last.answer);
+    } catch (error) {
+      if (!error.stage?.startsWith('HTTP 409 ')) throw error;
+    }
+    assert.equal(trace.requests, 0);
+  }
+  row.stage = 'passed';
+}
+
+async function main() {
+  const cases = matrix(process.env.CHAT_PROVIDER);
+  const codes = [...new Set(cases.map(c => c.code))];
+  const files = codes.map(code => {
+    const key = `${code.toUpperCase()}_PACKAGE`;
+    const file = process.env[key];
+    if (!file || !path.isAbsolute(file) || !fs.statSync(file).isFile()) throw new Error(key);
+    return file;
+  });
+  const parent = path.resolve(__dirname, '../../../../tmp/test-governance/chat-policy');
+  fs.mkdirSync(parent, { recursive: true });
+  const artifactRoot = fs.mkdtempSync(path.join(parent, 'gate-'));
+  const stats = { expected: cases.length, requests: 0, rejected: 0, rows: {}, packages: {}, cleanup: {} };
+  let mock, owner;
+  const stop = () => { stats.interrupted = true; };
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+  try {
+    mock = await mockServer(stats);
+    owner = await createOwnedGateway({ upstreamBaseUrl: mock.origin, artifactRoot,
+      pluginPackage: files[0], additionalPluginPackages: files.slice(1),
+      async bootstrapTargets(client, baseUrl, origin, secrets) {
+        const targets = {};
+        for (const [index, code] of codes.entries()) {
+          const installation = await installProvider(client, files[index], code);
+          stats.packages[code] = installation.package_sha256;
+          secrets.push(token(code));
+          const instance = await createProviderInstance(client, installation,
+            code === 'openai_compatible' ? `${origin}/v1` : origin, models[code], 1, token(code));
+          const model = `policy-${code.replaceAll('_', '-')}`;
+          const app = await createPublishedApplication(client, instance, model, 1, secrets);
+          targets[code] = { model, gateway: { base_url: baseUrl, authorization: `Bearer ${app.api_key}` } };
+        }
+        return targets;
+      } });
+    for (const c of cases) {
+      if (stats.interrupted) break;
+      const row = stats.rows[c.id] = { turns: [] };
+      try { await exercise(c, owner.targets[c.code], mock, row); }
+      catch (error) {
+        if (error.code === 'ERR_ASSERTION' && !error.generatedMessage) row.check = error.message.split('\n')[0];
+      }
+    }
+  } catch { stats.failure = 'startup'; }
+  finally {
+    for (const [name, resource] of Object.entries({ owner, mock })) {
+      try { await resource?.close(); stats.cleanup[name] = !!resource; }
+      catch { stats.cleanup[name] = false; }
+    }
+    process.off('SIGINT', stop);
+    process.off('SIGTERM', stop);
+    const passed = Object.values(stats.rows).filter(r => r.stage === 'passed').length;
+    // One probe, plus a pending call for callbacks and a settlement for forced calls.
+    stats.expectedRequests = cases.reduce((n, c) => n + 1 + Number(c.callback) + Number(c.scenario === 'force'), 0);
+    stats.pass = passed === cases.length && !stats.failure && !stats.interrupted && !stats.rejected &&
+      stats.cleanup.owner && stats.cleanup.mock && stats.requests === stats.expectedRequests;
+    const summary = path.join(artifactRoot, 'summary.json');
+    fs.writeFileSync(summary, JSON.stringify(stats, null, 2) + '\n');
+    console.log(JSON.stringify({ summary, passed, expected: cases.length, pass: stats.pass }));
+    if (!stats.pass) process.exitCode = 1;
+  }
+}
+main().catch(() => { console.error('Check CHAT_PROVIDER and absolute *_PACKAGE paths'); process.exitCode = 1; });
