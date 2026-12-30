@@ -21,6 +21,7 @@ pub(in super::super) fn responses_previous_history(
 #[derive(Debug, Clone, PartialEq)]
 pub(in super::super) struct ResponsesInputMapping {
     pub(in super::super) query: String,
+    pub(in super::super) query_from_media: bool,
     pub(in super::super) history: Vec<Value>,
     pub(in super::super) system_parts: Vec<String>,
 }

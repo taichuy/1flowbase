@@ -365,3 +365,63 @@ fn callback_system_order_real_selector_preserves_duplicate_app_and_source_text()
         assert_eq!(context.system, blocks(&["same", "same", "same", "same"]));
     }
 }
+
+#[test]
+fn ac008_responses_consumes_only_one_direct_query_when_media_is_admitted() {
+    use crate::binding_runtime::{render_templated_bindings, resolve_node_inputs};
+
+    let (plan, mut node, mut runtime, _) = fixture();
+    runtime.native_model_prompt_context.system.clear();
+    let blocks = json!([{"type":"text","text":"M"},{"type":"image_url","image_url":{"url":"https://example.invalid/a.png"}},{"type":"text","text":"M"}]);
+    runtime.native_model_prompt_context.messages = vec![json!({
+        "role":"user","content":"M\nM","content_blocks":blocks,"__derived_query_target":"start.task"
+    })];
+    node.bindings.insert(
+        "prompt_messages".into(),
+        serde_json::from_value(json!({
+            "kind":"prompt_messages", "selector_paths":[["start","task"],["start","other"]],
+            "raw_value":[
+                {"role":"user","content":{"value":"{{start.task}}"}},
+                {"role":"user","content":{"value":"M\nM"}},
+                {"role":"user","content":{"value":"{{start.other}}"}},
+                {"role":"user","content":{"value":"explain {{start.task}}"}},
+                {"role":"user","content":{"value":"{{start.task}}"}}
+            ]
+        }))
+        .unwrap(),
+    );
+    let pool = serde_json::from_value(json!({"start":{
+        "task":"M\nM","other":"M\nM","history":[{"role":"user","content":"M\nM"}]
+    }}))
+    .unwrap();
+    let resolved = resolve_node_inputs(&node, &pool).unwrap();
+    let templates = render_templated_bindings(&node, &resolved);
+    let initial = assembled(&plan, &node, &runtime, &templates, None, json!({}));
+    assert_eq!(initial[0]["content_blocks"], blocks);
+    assert!(initial[0].get("__derived_query_target").is_none());
+    assert_eq!(initial.len(), 5);
+    assert_eq!(initial[3]["content"], "explain M\nM");
+    let disabled = assembled(
+        &plan,
+        &node,
+        &runtime,
+        &templates,
+        None,
+        json!({"integration_context":"disabled"}),
+    );
+    assert_eq!(disabled.len(), 5);
+    assert_eq!(disabled[0]["content"], "M\nM");
+
+    let selected = binding_prompt_messages_with_context_sources(
+        &plan,
+        &node,
+        &templates,
+        &resolved,
+        &pool,
+        &json!({"context_selector":["start","history"]}),
+        &runtime,
+    )
+    .unwrap();
+    assert_eq!(selected.len(), 6);
+    assert!(selected[0].get("content_blocks").is_none());
+}

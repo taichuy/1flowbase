@@ -594,6 +594,7 @@ pub(super) fn responses_input_to_native_run_input(
 ) -> Result<ResponsesInputMapping, OpenAiCompatError> {
     if let Some(text) = input.as_str() {
         return Ok(ResponsesInputMapping {
+            query_from_media: false,
             query: text.to_string(),
             history: Vec::new(),
             system_parts: Vec::new(),
@@ -629,6 +630,7 @@ pub(super) fn responses_input_to_native_run_input(
     {
         if is_v2_compaction {
             return Ok(ResponsesInputMapping {
+                query_from_media: false,
                 query: String::new(),
                 history: Vec::new(),
                 system_parts: Vec::new(),
@@ -641,6 +643,7 @@ pub(super) fn responses_input_to_native_run_input(
     }
 
     let mut query = String::new();
+    let mut query_from_media = false;
     let mut history: Vec<Value> = Vec::new();
     let mut system_parts = Vec::new();
     let mut reasoning = Vec::new();
@@ -708,10 +711,12 @@ pub(super) fn responses_input_to_native_run_input(
         }
         let message = responses_input_message(item)?;
         if Some(index) == last_user_index && index + 1 == items.len() {
-            query = message.content.clone();
             if message.content_blocks.is_none() {
+                query = message.content;
                 continue;
             }
+            query = message.content.clone();
+            query_from_media = true;
         }
 
         if index < prefix_len {
@@ -737,6 +742,7 @@ pub(super) fn responses_input_to_native_run_input(
         history.push(json!({"role":"assistant", "content":"", "content_blocks":reasoning}));
     }
     Ok(ResponsesInputMapping {
+        query_from_media,
         query,
         history,
         system_parts,
@@ -749,6 +755,7 @@ pub(super) fn responses_native_input_to_run_input(
 ) -> ResponsesInputMapping {
     if let Some(text) = input.as_str() {
         return ResponsesInputMapping {
+            query_from_media: false,
             query: text.to_string(),
             history: Vec::new(),
             system_parts: Vec::new(),
@@ -779,6 +786,7 @@ pub(super) fn responses_native_input_to_run_input(
         }
     }
     ResponsesInputMapping {
+        query_from_media: false,
         query,
         history,
         system_parts,
@@ -787,6 +795,7 @@ pub(super) fn responses_native_input_to_run_input(
 
 pub(super) fn responses_opaque_input_to_run_input() -> ResponsesInputMapping {
     ResponsesInputMapping {
+        query_from_media: false,
         query: String::new(),
         history: Vec::new(),
         system_parts: Vec::new(),

@@ -17,6 +17,7 @@ const METADATA_PATH: &str = "$.metadata";
 pub struct NativeRequestMetadata {
     // Minted by Chat translation only; never deserialized from public metadata.
     pub(in crate::application_public_api) chat_tool_policy: bool,
+    pub(in crate::application_public_api) responses_query_from_media: bool,
     trace_id: Option<String>,
     provider_session_identity: Option<String>,
     responses_input_history: Option<Value>,

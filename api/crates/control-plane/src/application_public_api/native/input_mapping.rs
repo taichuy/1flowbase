@@ -103,10 +103,18 @@ impl NativeInputMapper {
             }
         }
         let (system, history) = split_system_context_from_history(request)?;
-        let native_model_prompt_context = NativeModelPromptContext {
+        let mut native_model_prompt_context = NativeModelPromptContext {
             system: system.clone(),
             messages: history.clone(),
         };
+        // Keep provenance on the host prompt only, not the application's history selector.
+        if request.metadata.responses_query_from_media {
+            let current = native_model_prompt_context
+                .messages
+                .last_mut()
+                .ok_or(NativeInputMappingError::InvalidPromptContext)?;
+            current["__derived_query_target"] = Value::String(input.query_target.clone());
+        }
         if !native_model_prompt_context.is_empty() {
             write_selector(
                 &mut node_input_payload,

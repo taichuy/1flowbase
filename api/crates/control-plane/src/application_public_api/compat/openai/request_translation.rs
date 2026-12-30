@@ -575,6 +575,7 @@ fn translate_indexed_response_request(
         }
     }
     let mut metadata = openai_metadata(object, &mut report)?;
+    metadata.responses_query_from_media = input_mapping.query_from_media;
     metadata.set_responses_transport_requirement(transport_requirement);
     if !uses_native_transport {
         metadata.set_responses_configuration_digest(

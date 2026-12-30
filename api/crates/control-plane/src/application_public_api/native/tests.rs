@@ -328,3 +328,42 @@ fn provider_session_identity_cannot_be_overwritten_by_public_inputs_or_mapping()
 
 #[path = "_tests/communication.rs"]
 mod communication;
+
+#[test]
+fn ac008_responses_query_origin_is_only_on_the_current_media_prompt() {
+    use crate::application_public_api::compat::openai::map_response_request;
+
+    let mapping = ApplicationApiMappingConfig {
+        input: ApplicationApiMappingInput {
+            query_target: "start.task".into(),
+            model_target: None,
+            inputs_target: None,
+            history_target: Some("start.history".into()),
+            attachments_target: None,
+        },
+        output: ApplicationApiMappingOutput::default(),
+        extension: None,
+    };
+    let media = json!({"role":"user","content":[
+        {"type":"input_text","text":"L"}, {"type":"input_image","image_url":"https://example.invalid/a.png"},
+        {"type":"input_text","text":"M"}, {"type":"input_image","image_url":"https://example.invalid/b.png"},
+        {"type":"input_text","text":"M"}, {"type":"input_image","image_url":"https://example.invalid/a.png"},
+        {"type":"input_text","text":"R"}
+    ]});
+    let text = "L\nM\nM\nR";
+    for (input, origin) in [
+        (json!([media]), json!("start.task")),
+        (json!([media, {"role":"user","content":text}]), Value::Null),
+    ] {
+        let request =
+            map_response_request(json!({"model":"gpt-compatible","input":input}), None).unwrap();
+        let payload = NativeInputMapper::map(&request, &mapping)
+            .unwrap()
+            .node_input_payload;
+        assert_eq!(payload["start"]["task"], text);
+        assert_eq!(payload["start"]["history"], json!(request.history));
+        let messages = &payload[NATIVE_MODEL_PROMPT_CONTEXT_PAYLOAD_KEY]["messages"];
+        assert_eq!(messages[0]["__derived_query_target"], origin);
+        assert_eq!(messages[0]["content_blocks"].as_array().unwrap().len(), 7);
+    }
+}

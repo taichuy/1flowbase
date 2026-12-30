@@ -228,6 +228,7 @@ fn assemble_prompt_messages_with_context_sources(
     }
 
     let mut messages = Vec::new();
+    let mut derived_query = None;
     if integration_context_enabled(context_policy) {
         messages.extend(run_level_system_prompt_messages(
             plan,
@@ -255,8 +256,13 @@ fn assemble_prompt_messages_with_context_sources(
                         variable_pool,
                     ));
                 } else {
+                    let mut history = runtime_context.native_model_prompt_context.messages.clone();
+                    derived_query = history
+                        .last_mut()
+                        .and_then(Value::as_object_mut)
+                        .and_then(|message| message.remove("__derived_query_target"));
                     messages.extend(annotate_prompt_messages(
-                        runtime_context.native_model_prompt_context.messages.clone(),
+                        history,
                         "history",
                         "native_model_prompt_context.messages".to_string(),
                     ));
@@ -275,18 +281,41 @@ fn assemble_prompt_messages_with_context_sources(
             format!("{}.{}", node.node_id, LLM_TOOL_CALLBACK_STATE_KEY),
         ));
     }
+    let mut prompts = prompt_messages_from_bindings(Some(rendered_templates), resolved_inputs);
+    if is_verified_callback {
+        prompts.retain(|message| message["role"] == "system");
+    } else if let Some(Value::String(target)) = derived_query {
+        // A direct query slot is already represented by the admitted ordered blocks.
+        // Consume one slot by binding origin, never by comparing rendered content.
+        if let Some(index) = direct_query_slot(node, &target) {
+            if prompts
+                .get(index)
+                .is_some_and(|message| message["role"] == "user")
+            {
+                prompts.remove(index);
+            }
+        }
+    }
     messages.extend(annotate_prompt_messages(
-        prompt_messages_from_bindings(Some(rendered_templates), resolved_inputs)
-            .into_iter()
-            .filter(|message| {
-                !is_verified_callback
-                    || message.get("role").and_then(Value::as_str) == Some("system")
-            })
-            .collect(),
+        prompts,
         "node_prompt",
         "bindings.prompt_messages".to_string(),
     ));
     Ok(messages)
+}
+
+fn direct_query_slot(node: &CompiledNode, target: &str) -> Option<usize> {
+    let binding = node.bindings.get("prompt_messages")?;
+    if binding.kind != "prompt_messages" {
+        return None;
+    }
+    binding.raw_value.as_array()?.iter().position(|entry| {
+        entry["role"].as_str().unwrap_or("user") == "user"
+            && entry["content"]["value"]
+                .as_str()
+                .and_then(|value| value.strip_prefix("{{")?.strip_suffix("}}"))
+                .is_some_and(|selector| selector.trim() == target)
+    })
 }
 
 pub(super) fn context_policy_has_selector(context_policy: &Value) -> bool {
