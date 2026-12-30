@@ -1054,7 +1054,7 @@ fn project_installed_intent(
     if supports("reasoning_intent") || supports("reasoning") {
         return;
     }
-    let Some(r) = p.get("reasoning").and_then(Value::as_object) else {
+    let Some(r) = p.get_mut("reasoning").and_then(Value::as_object_mut) else {
         return;
     };
     let enabled = r.get("mode").and_then(Value::as_str) != Some("disabled");
@@ -1062,10 +1062,7 @@ fn project_installed_intent(
     match provider {
         // Earlier Responses accepts the nested owner OR the scalar, never both.
         "openai" => {
-            p.get_mut("reasoning")
-                .and_then(Value::as_object_mut)
-                .unwrap()
-                .remove("budget_tokens");
+            r.remove("budget_tokens");
         }
         "gemini" => {
             if let Some(budget) = if enabled {
