@@ -56,7 +56,7 @@ pub fn catalog_slot_group(
     category: &str,
     slots: &[String],
     source: &OfficialExtensionCatalogEntrySource,
-    _keywords: &[String],
+    keywords: &[String],
 ) -> Option<&'static str> {
     let metadata = &source.metadata;
     let kind =
@@ -78,7 +78,21 @@ pub fn catalog_slot_group(
         .into_iter()
         .flatten()
         .filter_map(|v| legacy_permission_capability(v.as_str()?));
-    plugin_slot_group(category, slots, kind, capabilities.chain(legacy))
+    // Slotless v1 indexes could publish only tags. Never infer permissions from them.
+    let tags_only = slots.is_empty()
+        && !metadata.contains_key("runtime_capabilities")
+        && !metadata.contains_key("required_permissions")
+        && ["privacy", "masking"]
+            .iter()
+            .all(|tag| keywords.iter().any(|key| key == tag));
+    plugin_slot_group(
+        category,
+        slots,
+        kind,
+        capabilities
+            .chain(legacy)
+            .chain(tags_only.then_some("privacy_masking")),
+    )
 }
 
 pub fn matches_slot_group(

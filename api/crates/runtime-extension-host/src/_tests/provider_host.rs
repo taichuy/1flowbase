@@ -959,7 +959,7 @@ fn legacy_generate_projection_is_capability_gated_and_preserves_explicit_native_
         "deepseek",
     ] {
         let mut wire = base.clone();
-        project_installed_intent(&mut wire, provider, &[]);
+        project_installed_intent(&mut wire, provider, &[], None);
         let p = &wire["model_parameters"];
         assert_eq!(p["responses_transport_policy"], "force_websocket");
         assert_eq!(p["use_responses_websocket"], true);
@@ -979,11 +979,50 @@ fn legacy_generate_projection_is_capability_gated_and_preserves_explicit_native_
             &mut modern,
             provider,
             &["transport_preference".into(), "reasoning_intent".into()],
+            None,
         );
         assert_eq!(modern, base);
     }
     let mut wire =
         json!({"model_parameters":{"thinking_budget":17,"reasoning":{"mode":"disabled"}}});
-    project_installed_intent(&mut wire, "gemini", &[]);
+    project_installed_intent(&mut wire, "gemini", &[], None);
     assert_eq!(wire["model_parameters"]["thinking_budget"], 17);
+}
+
+#[test]
+fn legacy_effort_projection_requires_a_lossless_declared_scalar() {
+    let mut form: extension_contracts::provider_contract::PluginFormSchema = serde_json::from_value(json!({
+        "schema_version":"1.0.0", "fields":[{"key":"reasoning_effort","label":"Effort","type":"string"}]
+    })).unwrap();
+    for reasoning in [
+        json!({"mode":"disabled"}),
+        json!({"effort":"high","budget_tokens":128}),
+        json!({"mode":"adaptive","effort":"high"}),
+    ] {
+        let mut wire = json!({"model_parameters":{"reasoning":reasoning}});
+        let before = wire.clone();
+        project_installed_intent(&mut wire, "third-party", &[], Some(&form));
+        assert_eq!(wire, before);
+    }
+    let input = json!({"model_parameters":{"reasoning":{"effort":"high"}}});
+    for (provider, capabilities, declared) in [
+        ("third-party", vec![], None),
+        (
+            "third-party",
+            vec!["model_intent.v1".to_string()],
+            Some(&form),
+        ),
+        ("openai", vec![], Some(&form)),
+    ] {
+        let mut wire = input.clone();
+        project_installed_intent(&mut wire, provider, &capabilities, declared);
+        assert_eq!(wire, input);
+    }
+    form.fields.push(
+        serde_json::from_value(json!({"key":"reasoning","label":"Reasoning","type":"object"}))
+            .unwrap(),
+    );
+    let mut wire = input.clone();
+    project_installed_intent(&mut wire, "third-party", &[], Some(&form));
+    assert_eq!(wire, input);
 }

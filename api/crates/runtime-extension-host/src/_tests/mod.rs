@@ -2,6 +2,9 @@ mod conformance_echo;
 mod managed_event_transport;
 mod managed_hook_transport;
 mod network_egress_runtime;
+#[cfg(unix)]
+#[path = "stdio_runtime/one_shot.rs"]
+mod one_shot;
 mod provider_stdio_streaming;
 mod stdio_host_calls;
 
@@ -164,10 +167,10 @@ async fn worker_launch_hardening_survives_exec_without_mutating_host() {
         stderr: Stdio::piped(),
     })
     .unwrap()
-    .wait_with_output()
+    .exchange(&[], None, None)
     .await
     .unwrap();
-    assert!(output.status.success());
+    output.completion.unwrap();
     let stdout = String::from_utf8(output.stdout).unwrap();
     if policy.no_new_privs && policy.rlimit_core {
         assert!(stdout.starts_with("0\n0\n"), "{stdout:?}");

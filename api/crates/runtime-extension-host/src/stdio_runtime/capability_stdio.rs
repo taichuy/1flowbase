@@ -1,4 +1,4 @@
-use std::{path::Path, process::Stdio, time::Duration};
+use std::path::Path;
 
 pub(crate) use extension_contracts::{
     CapabilityStdioError, CapabilityStdioMethod, CapabilityStdioRequest, CapabilityStdioResponse,
@@ -9,47 +9,34 @@ use extension_package_runtime::{
     PluginRuntimeLimits,
 };
 use serde_json::Value;
-use tokio::io::AsyncWriteExt;
 
 pub async fn call_executable(
     executable_path: &Path,
     request: &CapabilityStdioRequest,
     limits: &PluginRuntimeLimits,
 ) -> FrameworkResult<Value> {
-    let mut child =
-        crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
-            executable: executable_path,
-            protocol: "stdio_json",
-            memory_bytes: limits.memory_bytes,
-            stderr: Stdio::piped(),
-            args: &[],
-        })
-        .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
-
-    if let Some(mut stdin) = child.stdin.take() {
-        let payload = serde_json::to_vec(request)
-            .map_err(|error| PluginFrameworkError::serialization(None, error.to_string()))?;
-        stdin
-            .write_all(&payload)
-            .await
-            .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
-    }
-
-    let output = tokio::time::timeout(
-        Duration::from_millis(limits.timeout_ms.unwrap_or(30_000)),
-        child.wait_with_output(),
+    let payload = serde_json::to_vec(request)
+        .map_err(|error| PluginFrameworkError::serialization(None, error.to_string()))?;
+    let output = crate::stdio_runtime::exchange_stdio(
+        executable_path,
+        limits,
+        &payload,
+        limits.timeout_ms.unwrap_or(30_000),
+        || {
+            PluginFrameworkError::runtime(ProviderRuntimeError::normalize(
+                "capability_runtime",
+                "capability runtime timed out",
+                None,
+            ))
+        },
+        |error| PluginFrameworkError::io(Some(executable_path), error),
     )
-    .await
-    .map_err(|_| {
-        PluginFrameworkError::runtime(ProviderRuntimeError::normalize(
-            "capability_runtime",
-            "capability runtime timed out",
-            None,
-        ))
-    })?
-    .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
-
-    parse_stdio_response(executable_path, &output.stdout, &output.stderr)
+    .await?;
+    let value = parse_stdio_response(executable_path, &output.stdout, &output.stderr)?;
+    output
+        .completion
+        .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
+    Ok(value)
 }
 
 pub(crate) fn parse_stdio_response(

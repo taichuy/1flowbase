@@ -45,7 +45,7 @@ impl ApiInput for PluginInterfaceInput {
                 body,
             } => {
                 let mut value = json!({"path":{"installation_id":installation_id}});
-                if let Some(body) = body {
+                if let EnablePluginBody::WithSources { .. } = body {
                     value["body"] = event::to_value(body)?;
                 }
                 value

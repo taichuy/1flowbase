@@ -53,7 +53,10 @@ pub use extension_contracts::{
     NotificationLogExtraField, NotificationLogSnapshot, NotificationLogSource,
     NotificationTypeDescriptor, NotificationTypeLocale,
 };
-pub use extension_contracts::{ManagedHookOutcome, ManagedHookTerminal};
+pub use extension_contracts::{
+    ManagedCreateHookInput, ManagedCreateView, ManagedHookHostFrame, ManagedHookOutcome,
+    ManagedHookTerminal,
+};
 pub use extension_contracts::{
     ManagedInterfaceHostFrame, ManagedInterfaceInput, ManagedInterfaceView,
     ManagedProjectionContract,
@@ -67,7 +70,9 @@ pub use extension_contracts::{
     MultiplexEnvelope, MultiplexHostMessage, MultiplexHostService, MultiplexWorkerMessage,
     MULTIPLEX_CALL_EVENT_BUDGET_BYTES, MULTIPLEX_OUTPUT_BUDGET_BYTES, STDIO_JSON_MULTIPLEX_V1,
 };
-pub use managed_hook::{serve_managed_interface_hook, serve_managed_interface_reference_hook};
+pub use managed_hook::{
+    serve_managed_hook, serve_managed_interface_hook, serve_managed_interface_reference_hook,
+};
 pub use multiplex::{
     serve, serve_duplex, serve_duplex_io, serve_io, MultiplexEmitter, MultiplexError,
     MultiplexInput, MultiplexResourceLease,
