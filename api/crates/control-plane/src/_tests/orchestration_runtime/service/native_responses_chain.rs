@@ -525,6 +525,11 @@ async fn required_native_affinity_never_falls_back_in_the_real_executor() {
 
 #[tokio::test]
 async fn semantic_callback_resume_with_preferred_sidecar_keeps_selected_semantic_recovery() {
+    semantic_callback(false).await;
+    semantic_callback(true).await;
+}
+
+async fn semantic_callback(owner_loss: bool) {
     use plugin_framework::provider_contract::{
         ProviderRecoveryDirective, RecoveryPolicy, PROVIDER_RECOVERY_DIRECTIVE_CONTEXT_KEY,
     };
@@ -535,20 +540,29 @@ async fn semantic_callback_resume_with_preferred_sidecar_keeps_selected_semantic
         arguments: json!({}),
         provider_metadata: json!({}),
     }];
-    let (service, captured) =
-        OrchestrationRuntimeService::for_tests_with_captured_provider_outputs(vec![
-            ProviderRuntimeInvocationOutput {
-                events: vec![ProviderStreamEvent::Finish {
-                    reason: ProviderFinishReason::ToolCall,
-                }],
-                result: ProviderInvocationResult {
-                    tool_calls: calls,
-                    finish_reason: Some(ProviderFinishReason::ToolCall),
-                    ..Default::default()
-                },
+    let mut outputs = vec![
+        ProviderRuntimeInvocationOutput {
+            events: vec![ProviderStreamEvent::Finish {
+                reason: ProviderFinishReason::ToolCall,
+            }],
+            result: ProviderInvocationResult {
+                tool_calls: calls,
+                finish_reason: Some(ProviderFinishReason::ToolCall),
+                ..Default::default()
             },
-            text_output(false),
-        ]);
+        },
+        text_output(false),
+    ];
+    if owner_loss {
+        outputs[0].result.response_id = Some("resp_before_idle".into());
+        outputs[0].result.provider_metadata = json!({"transport":"responses_websocket"});
+        outputs.insert(
+            1,
+            unavailable_owner_output("continuation_owner_unavailable"),
+        );
+    }
+    let (service, captured) =
+        OrchestrationRuntimeService::for_tests_with_captured_provider_outputs(outputs);
     let seeded = service.seed_application_with_flow("Preferred resume").await;
     let started = service
         .start_flow_debug_run(StartFlowDebugRunCommand {
@@ -589,7 +603,23 @@ async fn semantic_callback_resume_with_preferred_sidecar_keeps_selected_semantic
         completed.flow_run.error_payload
     );
     let inputs = captured.lock().unwrap();
-    assert_eq!(inputs.len(), 2);
+    assert_eq!(inputs.len(), if owner_loss { 3 } else { 2 });
+    if owner_loss {
+        assert_eq!(
+            inputs[1].previous_response_id.as_deref(),
+            Some("resp_before_idle")
+        );
+        assert!(inputs[2].previous_response_id.is_none());
+        assert_eq!(
+            inputs[2]
+                .messages
+                .iter()
+                .filter(|m| m.tool_call_id.as_deref() == Some("call-selected"))
+                .count(),
+            1
+        );
+        assert!(inputs[2].messages.ends_with(&inputs[1].messages));
+    }
     for input in inputs.iter() {
         assert!(input.native_transport.is_none());
         let directive: ProviderRecoveryDirective = serde_json::from_value(
@@ -884,7 +914,13 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
         "continuation_owner_unavailable"
     };
     let mut failure = unavailable_owner_output(reason);
-    if matches!(mode, "streamed" | "semantic") {
+    if mode == "upstream_owner_loss" {
+        // A peer can reject continuation on a live socket, unlike a fresh worker
+        // that has no local owner. Both require the same durable reconstruction.
+        failure.result.provider_metadata["__fixture_recovery_failure"]["socket_incarnation"] =
+            json!(5);
+    }
+    if matches!(mode, "streamed" | "semantic" | "upstream_owner_loss") {
         failure.result.provider_metadata["__fixture_recovery_streamed"] = json!(true);
     }
     if mode == "semantic" {
@@ -1063,7 +1099,10 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
         )
         .await
         .unwrap();
-    let succeeds = matches!(mode, "complete" | "legacy" | "streamed");
+    let succeeds = matches!(
+        mode,
+        "complete" | "legacy" | "streamed" | "upstream_owner_loss"
+    );
     let sends = if succeeds || mode == "repeated_owner_loss" {
         4
     } else {
@@ -1159,6 +1198,7 @@ async fn native_owner_loss_rebuilds_complete_real_custom_and_function_tool_chain
     }
     recover_native_source_chain("legacy", true).await;
     recover_native_source_chain("streamed", true).await;
+    recover_native_source_chain("upstream_owner_loss", false).await;
 }
 
 #[tokio::test]
