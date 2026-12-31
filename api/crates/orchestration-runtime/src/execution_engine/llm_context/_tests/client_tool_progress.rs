@@ -455,3 +455,24 @@ fn chat_clear_keeps_only_active_frozen_internal_registration() {
     assert_eq!(mounted[0]["function"]["name"], "host");
     assert_ne!(mounted[1]["function"]["name"], "host");
 }
+
+#[test]
+fn generated_aliases_never_take_a_declared_identity() {
+    let local = json!({"name":"T"});
+    let blue =
+        json!({"type":"function","function":{"name":"T_run_0","parameters":{"enum":["blue"]}}});
+    let mounted = [
+        json!({"name":"T","parameters":{"enum":["green"]}}),
+        blue.clone(),
+        json!({"name":"T_run_0_1"}),
+        json!({"name":"T_configured_1"}),
+    ];
+    let result = merge_external_provider_tools(vec![local.clone(), local], &mounted);
+    assert_eq!(result[3], blue);
+    assert_eq!(&result[3..], &mounted[1..]);
+    let names = result
+        .iter()
+        .filter_map(provider_tool_name)
+        .collect::<HashSet<_>>();
+    assert_eq!(names.len(), result.len());
+}

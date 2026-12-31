@@ -1032,8 +1032,13 @@ fn merge_external_provider_tools(mut configured: Vec<Value>, mounted: &[Value]) 
     if configured == mounted {
         return configured;
     }
-    let mut names = HashSet::new();
-    for (index, tool) in configured.iter_mut().enumerate() {
+    // Reserve all original identities before allocating any transport alias.
+    // A later declaration such as T_run_0 must keep its name and schema.
+    let split = configured.len();
+    configured.extend_from_slice(mounted);
+    let mut names = HashSet::with_capacity(configured.len());
+    let mut duplicates = Vec::new();
+    for (index, tool) in configured.iter().enumerate() {
         let Some(name) = provider_tool_name(tool) else {
             continue;
         };
@@ -1041,31 +1046,28 @@ fn merge_external_provider_tools(mut configured: Vec<Value>, mounted: &[Value]) 
             .get("namespace")
             .and_then(Value::as_str)
             .map(str::to_owned);
-        if names.insert((scope.clone(), name.clone())) {
-            continue;
+        if !names.insert((scope.clone(), name.clone())) {
+            duplicates.push((index, scope, name));
         }
-        let suffix = format!("_configured_{index}");
-        let keep = 64usize.saturating_sub(suffix.len());
-        let qualified = format!("{}{suffix}", &name[..name.len().min(keep)]);
-        set_provider_tool_name(tool, &qualified);
-        names.insert((scope, qualified));
     }
-    for (index, tool) in mounted.iter().enumerate() {
-        let mut tool = tool.clone();
-        if let Some(name) = provider_tool_name(&tool) {
-            let scope = tool
-                .get("namespace")
-                .and_then(Value::as_str)
-                .map(str::to_owned);
-            if !names.insert((scope.clone(), name.clone())) {
-                let suffix = format!("_run_{index}");
-                let keep = 64usize.saturating_sub(suffix.len());
-                let qualified = format!("{}{suffix}", &name[..name.len().min(keep)]);
-                set_provider_tool_name(&mut tool, &qualified);
-                names.insert((scope, qualified));
+    for (index, scope, name) in duplicates {
+        let suffix = if index < split {
+            format!("_configured_{index}")
+        } else {
+            format!("_run_{}", index - split)
+        };
+        let mut candidate = suffix.clone();
+        let mut attempt = 0usize;
+        loop {
+            let keep = name.floor_char_boundary(64usize.saturating_sub(candidate.len()));
+            let alias = format!("{}{candidate}", &name[..keep]);
+            if names.insert((scope.clone(), alias.clone())) {
+                set_provider_tool_name(&mut configured[index], &alias);
+                break;
             }
+            attempt += 1;
+            candidate = format!("{suffix}_{attempt}");
         }
-        configured.push(tool);
     }
     configured
 }
