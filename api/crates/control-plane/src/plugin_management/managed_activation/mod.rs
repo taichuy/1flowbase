@@ -69,6 +69,11 @@ where
             .ok_or(crate::errors::ControlPlaneError::InvalidInput(
                 "managed_contribution_installation_required",
             ))?;
+        // Managed version switches also enter here directly, before any durable grants.
+        super::ensure_plugin_host_minimum(
+            &manifest.minimum_host_version,
+            &super::current_plugin_host_version(),
+        )?;
         super::dependencies::activation_preflight(
             &self.repository,
             &self.node_id,

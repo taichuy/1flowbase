@@ -418,3 +418,109 @@ async fn chat_forced_replacement_requires_proof_before_recording_the_receipt() {
         PublishedCallbackReservation::Acquired(_)
     ));
 }
+
+#[tokio::test]
+async fn semantic_cursor_relaxes_required_choice_only_in_the_verified_receipt() {
+    use crate::application_public_api::compat::openai::{history, projection};
+
+    let first = json!({"model":"fixture","input":[{"role":"user","content":"read"}],
+        "tools":[{"type":"function","name":"read","parameters":{"type":"object"}}],
+        "tool_choice":"required"});
+    let digest =
+        crate::application_public_api::compat::openai::semantic_configuration_digest(&first)
+            .unwrap();
+    let calls = vec![json!({"id":"call_read","name":"read","arguments":{}})];
+    let output = projection::function_call_items(&calls);
+    let history = history::completed_history(&first, None, &output)
+        .unwrap()
+        .unwrap();
+    for choice in ["none", "auto"] {
+        let (repository, actor, run) = fixture_with_input(json!({"sys":{
+            "responses_configuration_digest":digest
+        }}))
+        .await;
+        let callback = repository.seed_pending_llm_tool_callback_task(run, json!({
+            "tool_calls":calls,"responses_round":{"response_id":"resp_read","history":history,"output":output}
+        }));
+        let delta = json!({"model":"fixture","tools":first["tools"],"tool_choice":choice,
+            "previous_response_id":"resp_read","input":[{"type":"function_call_output",
+            "call_id":"call_read","output":[{"type":"input_text","text":"ok"}]}]});
+        for (field, value) in [
+            ("instructions", json!("changed")),
+            ("tools", json!([{"type":"web_search"}])),
+            ("model", json!("other")),
+            ("previous_response_id", json!("resp_other")),
+            ("tools", json!([{"type":"function"}])),
+            ("tool_choice", json!({"type":"function","name":"missing"})),
+        ] {
+            let mut changed = delta.clone();
+            changed[field] = value;
+            assert!(
+                correlate_semantic_responses_callback(
+                    &repository,
+                    &actor,
+                    &OpenAiResponsesEnvelope::capture(changed).unwrap()
+                )
+                .await
+                .is_err(),
+                "{field}"
+            );
+        }
+        let grant = correlate_semantic_responses_callback(
+            &repository,
+            &actor,
+            &OpenAiResponsesEnvelope::capture(delta).unwrap(),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        let policy = json!({"tools":[{"name":"read","input_schema":{"type":"object"},"source":"client"}],"tool_choice":{"type":choice}});
+        assert_eq!(grant.payload()["chat_tool_policy"], policy);
+        let command = ResumePublishedCallbackCommand {
+            anthropic_continuation: None,
+            transport_connection_scope: None,
+            observation_context: None,
+            reserved_attempt_id: None,
+            native_transport: None,
+            bearer_token: String::new(),
+            target: PublishedCallbackResumeTarget::CallbackTask {
+                callback_task_id: callback.id,
+            },
+            source: PublishedCallbackResumeSource::OpenAiResponses,
+            response_payload: grant.payload().clone(),
+            responses_continuation: Some(grant),
+            response_mode: None,
+        };
+        let service = ApplicationPublishedCallbackResumeService::new(
+            repository.clone(),
+            RecordingNativeCallbackConsumer {
+                repository: repository.clone(),
+                calls: Default::default(),
+            },
+        );
+        let mut forged = command.clone();
+        forged.response_payload["chat_tool_policy"]["tools"] = json!([]);
+        let mut unverified = command.clone();
+        unverified.responses_continuation = None;
+        unverified
+            .response_payload
+            .as_object_mut()
+            .unwrap()
+            .remove("responses_continuation");
+        for invalid in [forged, unverified] {
+            assert!(service
+                .reserve_native_callback_for_actor(actor.clone(), &invalid)
+                .await
+                .is_err());
+        }
+        assert!(repository.callback_resume_attempts().is_empty());
+        service
+            .reserve_native_callback_for_actor(actor, &command)
+            .await
+            .unwrap();
+        assert_eq!(
+            repository.callback_resume_attempts()[0].response_payload["chat_tool_policy"],
+            policy
+        );
+    }
+}

@@ -1,5 +1,12 @@
 import { ApiClientError } from '@1flowbase/api-client';
 
+export function extensionHostVersionConflictMessage(error: unknown) {
+  return error instanceof ApiClientError &&
+    error.code === 'plugin_host_version_below_minimum'
+    ? error.message
+    : null;
+}
+
 export function extensionOperationErrorText(
   error: unknown,
   t: (key: string) => string
@@ -16,6 +23,10 @@ export function extensionOperationErrorText(
   }
   if (!(error instanceof ApiClientError))
     return t('auto.extension_operation_failed');
+  const hostConflict = extensionHostVersionConflictMessage(error);
+  if (hostConflict !== null) {
+    return `${t('auto.extension_host_upgrade_required')} · ${hostConflict}`;
+  }
   switch (error.code) {
     case 'extension_active_task':
       return t('extension_market.busy');

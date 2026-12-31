@@ -1308,7 +1308,7 @@ async fn boot_preserves_first_install_when_only_disabled_sibling_is_assigned() {
 }
 
 #[tokio::test]
-async fn provider_startup_activates_only_the_exact_host_version_acknowledgement() {
+async fn provider_startup_quarantines_hard_minimum_despite_exact_acknowledgement() {
     let workspace_id = Uuid::now_v7();
     let repo = MemoryPluginManagementRepository::new(actor_with_permissions(workspace_id, &[]));
     let root = std::env::temp_dir().join(format!("provider-skew-{}", Uuid::now_v7()));
@@ -1320,13 +1320,15 @@ async fn provider_startup_activates_only_the_exact_host_version_acknowledgement(
         &root,
     );
     let current = crate::plugin_management::current_plugin_host_version();
-    let (series, patch) = current.rsplit_once('.').unwrap();
-    let minimum = format!("{series}.{}", patch.parse::<u64>().unwrap() + 1);
+    let hard_minimum = "99.0.0";
+    let legacy_host = "0.6.12";
+    let legacy_minimum = "0.6.13";
     let mut ids = Vec::new();
-    for (name, acknowledged) in [
-        ("absent_provider", None),
-        ("exact_provider", Some(&current)),
-        ("stale_provider", Some(&minimum)),
+    for (name, minimum, acknowledged) in [
+        ("legacy_provider", legacy_minimum, Some(legacy_host)),
+        ("absent_provider", hard_minimum, None),
+        ("exact_provider", hard_minimum, Some(current.as_str())),
+        ("stale_provider", hard_minimum, Some(hard_minimum)),
     ] {
         let ack = acknowledged.map(|host| {
             serde_json::json!({
@@ -1341,7 +1343,7 @@ async fn provider_startup_activates_only_the_exact_host_version_acknowledgement(
             name,
             "0.1.0",
             PluginDesiredState::ActiveRequested,
-            &minimum,
+            minimum,
             ack,
         )
         .await;
@@ -1356,7 +1358,8 @@ async fn provider_startup_activates_only_the_exact_host_version_acknowledgement(
         ids.push(id);
     }
     service.reconcile_all_installations().await.unwrap();
-    assert_eq!(runtime.loaded_installations().await, vec![ids[1]]);
+    let legacy = ids[0];
+    assert_eq!(runtime.loaded_installations().await, vec![legacy]);
     for &id in &ids {
         let local = repo
             .get_local_installation(&format!("local:{}", root.display()), id)
@@ -1368,8 +1371,36 @@ async fn provider_startup_activates_only_the_exact_host_version_acknowledgement(
             local.installation.desired_state,
             PluginDesiredState::ActiveRequested
         );
-        if id == ids[1] {
-            assert!(a.artifact_status.is_ready());
+        // The files remain intact even when startup records a non-managed load failure.
+        let scanned = crate::plugin_management::inspect_artifact_path(
+            &local.installation,
+            std::path::Path::new(a.local_path.as_deref().unwrap()),
+        )
+        .await;
+        assert_eq!(
+            scanned.artifact_status,
+            domain::PluginArtifactInstanceStatus::Ready
+        );
+        if id == legacy {
+            assert_eq!(
+                a.artifact_status,
+                domain::PluginArtifactInstanceStatus::Ready
+            );
+            // Recheck the stored acknowledgement with the host it was issued for.
+            // Startup on a newer binary alone would not exercise the legacy exception.
+            let metadata = &local.installation.metadata_json;
+            assert!(crate::plugin_management::validate_boot_requirement(
+                legacy_minimum,
+                legacy_host,
+                metadata,
+            )
+            .is_ok());
+            assert!(crate::plugin_management::validate_boot_requirement(
+                legacy_minimum,
+                "0.6.11",
+                metadata,
+            )
+            .is_err());
             assert_eq!(a.runtime_status, domain::PluginRuntimeStatus::Active);
             assert_eq!(
                 a.availability_status,
@@ -1377,7 +1408,15 @@ async fn provider_startup_activates_only_the_exact_host_version_acknowledgement(
             );
             assert!(a.last_error.is_none());
         } else {
+            assert_eq!(
+                a.artifact_status,
+                domain::PluginArtifactInstanceStatus::LoadFailed
+            );
             assert_eq!(a.runtime_status, domain::PluginRuntimeStatus::LoadFailed);
+            assert_eq!(
+                a.availability_status,
+                domain::PluginAvailabilityStatus::LoadFailed
+            );
             let diagnosis = domain::PluginFaultDiagnosis::from_artifact_state(
                 local.installation.desired_state,
                 a.artifact_status,

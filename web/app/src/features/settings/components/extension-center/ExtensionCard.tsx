@@ -1,3 +1,4 @@
+import { extensionHostUpgradeMessage } from '../../lib/extension-risk-warning';
 import { ExtensionProgress } from './ExtensionProgress';
 import { useFamilyActivity } from '../../hooks/useExtensionActivity';
 import { useState, type ReactNode } from 'react';
@@ -143,6 +144,19 @@ function ExtensionCardPrimaryControl({
           {t('auto.network_center_proxy_plugin_installed')}
         </Button>
       </span>
+    );
+  }
+
+  const upgradeMessage = extensionHostUpgradeMessage(row, t);
+  if (upgradeMessage) {
+    return (
+      <Tooltip title={upgradeMessage}>
+        <span data-update-state={dataState} tabIndex={0}>
+          <Button size="small" disabled title={upgradeMessage}>
+            {t('auto.extension_host_upgrade_required')}
+          </Button>
+        </span>
+      </Tooltip>
     );
   }
 

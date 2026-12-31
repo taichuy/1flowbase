@@ -1057,6 +1057,13 @@ fn validate_preflight_overrides(
     risk_override: Option<&PluginRiskOverrideBody>,
     compatibility_override: Option<&PluginCompatibilityOverrideBody>,
 ) -> Result<PreflightDecision, ApiError> {
+    // A hard minimum must never be presented as an operator confirmation.
+    if let Some(compatibility) = &challenge.compatibility {
+        control_plane::plugin_management::ensure_plugin_host_minimum(
+            &compatibility.minimum_host_version,
+            &compatibility.current_host_version,
+        )?;
+    }
     if !challenge.warnings.is_empty() {
         let Some(risk_override) = risk_override else {
             return Ok(PreflightDecision::Challenge);
@@ -1241,6 +1248,10 @@ async fn inspect_node_plugin(
         },
     };
     let _ = tokio::fs::remove_dir_all(&intake.extracted_root).await;
+    control_plane::plugin_management::ensure_plugin_host_minimum(
+        &inspection.minimum_host_version,
+        &control_plane::plugin_management::current_plugin_host_version(),
+    )?;
     Ok(inspection)
 }
 

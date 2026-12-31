@@ -65,7 +65,10 @@ import {
 } from '../../api/ui-management';
 import type { ExtensionApplicationTarget } from '../../components/extension-center/ExtensionApplicationFlow';
 import { extensionOperationErrorText } from '../../lib/extension-operation-error';
-import { extensionRiskWarningText } from '../../lib/extension-risk-warning';
+import {
+  extensionHostUpgradeMessage,
+  extensionRiskWarningText
+} from '../../lib/extension-risk-warning';
 import {
   extensionCatalogId,
   extensionKey,
@@ -483,6 +486,12 @@ export function useExtensionCenterController({
     },
     onSuccess: async ({ challenge, operation, result, i18nActivation }) => {
       if (challenge) {
+        const upgradeMessage = extensionHostUpgradeMessage(challenge, t);
+        if (upgradeMessage) {
+          setActiveOperationKey(null);
+          message.error(upgradeMessage);
+          return;
+        }
         const acknowledgedWarnings = challenge.warnings.flatMap((warning) =>
           warning.overridable ? [warning.code] : []
         );
@@ -705,6 +714,12 @@ export function useExtensionCenterController({
 
   const requestOperation = useCallback(
     (operation: ExtensionOperation) => {
+      const upgradeMessage = extensionHostUpgradeMessage(operation.entry, t);
+      if (upgradeMessage) {
+        setActiveOperationKey(null);
+        message.error(upgradeMessage);
+        return;
+      }
       if (operation.update && operation.entry.category === 'i18n') {
         setPendingI18nUpdate(operation);
         setActiveOperationKey(null);
@@ -712,7 +727,7 @@ export function useExtensionCenterController({
       }
       submitOperation(operation);
     },
-    [submitOperation]
+    [message, submitOperation, t]
   );
 
   const handleInstallOrUpdateCatalog = useCallback(

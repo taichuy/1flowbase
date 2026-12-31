@@ -167,6 +167,64 @@ pub fn chat_callback_tool_policy(request: &Value) -> Result<Option<Value>, OpenA
     Ok(Some(policy))
 }
 
+// The callback settles the previous call set; only the next sampling's
+// client function catalog and selection are mutable. Hosted tools keep
+// their exact transport contract. Old stored digests remain exact as well.
+pub(crate) fn semantic_configuration_digest(request: &Value) -> anyhow::Result<String> {
+    use crate::ports::ProviderTransportPayload;
+    let functions = request
+        .get("tools")
+        .and_then(Value::as_array)
+        .is_some_and(|tools| {
+            tools
+                .iter()
+                .all(|tool| tool["type"] == "function" && tool.get("namespace").is_none())
+        });
+    if !functions && request.get("tools").is_some() {
+        return ProviderTransportPayload::openai_responses_configuration_digest(request);
+    }
+    let fixed = Value::Object(
+        request
+            .as_object()
+            .ok_or_else(|| anyhow::anyhow!("expected Responses object"))?
+            .iter()
+            .filter(|(key, _)| !matches!(key.as_str(), "input" | "tools" | "tool_choice"))
+            .map(|(key, value)| (key.clone(), value.clone()))
+            .collect(),
+    );
+    let digest = ProviderTransportPayload::openai_responses_configuration_digest(&fixed)?;
+    Ok(format!("functions:{digest}"))
+}
+
+pub(crate) fn responses_callback_tool_policy(
+    request: &Value,
+) -> Result<Option<Value>, OpenAiCompatError> {
+    let Some(object) = request
+        .as_object()
+        .filter(|o| o.contains_key("tools") || o.contains_key("tool_choice"))
+    else {
+        return Ok(None);
+    };
+    let mut report = TranslationReportBuilder::new(TranslationProtocol::OpenAiResponses);
+    if let Some(choice) = object.get("tool_choice") {
+        if (choice.is_object() && choice["type"] != "function")
+            || (choice == "required"
+                && object
+                    .get("tools")
+                    .and_then(Value::as_array)
+                    .is_some_and(Vec::is_empty))
+        {
+            return Err(OpenAiCompatError::invalid(
+                "tool_choice",
+                "invalid function selection",
+            ));
+        }
+    }
+    let policy =
+        openai_inputs(object, OpenAiToolMapping::ResponsesSemantic, &mut report)?.into_value();
+    Ok(Some(policy))
+}
+
 pub fn map_chat_completion_request(request: Value) -> Result<NativeRunRequest, OpenAiCompatError> {
     translate_chat_completion_request(request).map(|translated| translated.request)
 }

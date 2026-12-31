@@ -1080,6 +1080,8 @@
     "extension_upload_failed": "上传或安装失败",
     "extension_upload_installed_only": "可在已安装扩展列表中按需启用或应用。",
     "extension_upload_refresh_failed": "扩展包已安装，但列表刷新失败，请刷新页面查看。",
+    "extension_host_upgrade_required": "需升级 1flowbase",
+    "extension_host_upgrade_detail": "当前版本为 {{current}}，请先将 1flowbase 升级至 {{minimum}} 或更高版本。",
     "extension_upload_compatibility": "当前底座版本 {{current}}，扩展要求最低版本 {{minimum}}。",
     "extension_upload_blocked": "该警告无法通过确认覆盖，未继续安装。",
     "extension_upload_back": "返回扩展列表",

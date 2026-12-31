@@ -183,8 +183,8 @@ pub(crate) fn refresh_chat_tool_context(
         execution_id,
         "chat_continuation_scope_missing",
         |pool| {
-            // Only the verified Chat mapper supplies these two fields. Replacing the
-            // list also drops an old forced choice; a choice alone leaves tools intact.
+            // Replacing the list drops an old forced choice; a choice alone
+            // (including a verified Responses cursor) leaves tools intact.
             let mut context = pool
                 .remove(KEY)
                 .and_then(|v| match v {
@@ -1134,9 +1134,12 @@ where
                 ControlPlaneError::PermissionDenied("application_public_callback_resume").into(),
             );
         }
-        // This key is constructed by Chat ingress, not a Native/console payload field.
+        // Responses must bind the policy to the exact grant payload and owner below.
         if command.response_payload.get("chat_tool_policy").is_some() {
-            if !command.has_chat_tool_policy() || command.native_transport.is_some() {
+            let semantic = command.source == PublishedCallbackResumeSource::OpenAiResponses
+                && command.responses_continuation.is_some();
+            if (!command.has_chat_tool_policy() && !semantic) || command.native_transport.is_some()
+            {
                 return Err(ControlPlaneError::PermissionDenied(
                     "chat_tool_policy_requires_chat_ingress",
                 )

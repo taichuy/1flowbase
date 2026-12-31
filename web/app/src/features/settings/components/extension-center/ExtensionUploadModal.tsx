@@ -1,7 +1,14 @@
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
-import { extensionRiskWarningText } from '../../lib/extension-risk-warning';
+import {
+  blocksUploadConfirmation,
+  extensionHostUpgradeMessage,
+  extensionRiskWarningText
+} from '../../lib/extension-risk-warning';
 import { useRef, useState } from 'react';
-import { extensionOperationErrorText } from '../../lib/extension-operation-error';
+import {
+  extensionOperationErrorText,
+  extensionHostVersionConflictMessage
+} from '../../lib/extension-operation-error';
 import {
   Alert,
   Button,
@@ -24,6 +31,7 @@ type Phase =
   | 'uploading'
   | 'installing'
   | 'confirming'
+  | 'upgrade_required'
   | 'success'
   | 'error';
 type Challenge = NonNullable<
@@ -64,8 +72,7 @@ export function ExtensionUploadModal({
   const running = useRef(false);
   const confirming = items.find((item) => item.phase === 'confirming');
   const blocked =
-    confirming?.challenge?.warnings.some((warning) => !warning.overridable) ??
-    false;
+    confirming?.challenge?.warnings.some(blocksUploadConfirmation) ?? false;
   const pending = items.filter(
     (item) => item.phase === 'ready' || item.phase === 'error'
   );
@@ -132,6 +139,17 @@ export function ExtensionUploadModal({
           needsRefresh = true;
         } catch (error) {
           const nextChallenge = getSettingsExtensionRiskChallenge(error);
+          const upgradeMessage = nextChallenge
+            ? extensionHostUpgradeMessage(nextChallenge, t)
+            : extensionHostVersionConflictMessage(error);
+          if (upgradeMessage !== null) {
+            patch(item.id, {
+              phase: 'upgrade_required',
+              challenge: null,
+              error: upgradeMessage
+            });
+            continue;
+          }
           patch(item.id, {
             phase: nextChallenge ? 'confirming' : 'error',
             challenge: nextChallenge,
@@ -184,6 +202,7 @@ export function ExtensionUploadModal({
       uploading: t('auto.extension_upload_uploading'),
       installing: t('auto.extension_upload_installing'),
       confirming: t('auto.extension_upload_confirmation'),
+      upgrade_required: t('auto.extension_host_upgrade_required'),
       success: t('auto.extension_upload_success'),
       error: t('auto.extension_upload_failed')
     }[item.phase];
@@ -191,7 +210,7 @@ export function ExtensionUploadModal({
       <Flex vertical gap={4}>
         <Typography.Text
           type={
-            item.phase === 'error'
+            item.phase === 'error' || item.phase === 'upgrade_required'
               ? 'danger'
               : item.phase === 'success'
                 ? 'success'

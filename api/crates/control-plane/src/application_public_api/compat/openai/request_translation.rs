@@ -586,7 +586,7 @@ fn translate_indexed_response_request(
     metadata.set_responses_transport_requirement(transport_requirement);
     if !uses_native_transport {
         metadata.set_responses_configuration_digest(
-            ProviderTransportPayload::openai_responses_configuration_digest(request)
+            super::semantic_configuration_digest(request)
                 .map_err(|_| OpenAiCompatError::translation_invariant(report.clone()))?,
         );
         if let Some(history) = semantic_history {

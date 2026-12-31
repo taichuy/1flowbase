@@ -13,6 +13,9 @@
     "workflow_test_run_unavailable": "当前工作流尚未配置可用触发器或登录凭证。",
     "workflow_action_bar": "Workflow 操作栏",
     "more_publish_actions": "更多发布操作",
+    "publish_success": "「{{name}}」已发布。打开“{{menu}}”查看详情。",
+    "view_published_api": "查看已发布 API",
+    "view_run_logs": "查看运行日志",
     "workflow_test_run_form": "Workflow 测试运行表单",
     "workflow_test_run_file_unavailable": "当前测试运行暂不支持文件参数。"
   },
