@@ -23,6 +23,7 @@ pub struct ExecutionRuntimeContext {
     frozen_runtime_internal_tools: BTreeMap<String, FrozenRuntimeInternalToolRegistration>,
     protocol_context: RuntimeProtocolContext,
     pub(super) native_model_prompt_context: NativeModelPromptContext,
+    pub(super) direct_query_text: Option<(String, Vec<usize>)>,
     pub(super) native_model_request_context: NativeModelRequestContext,
     pub(super) llm_routing_counter_store: Option<Arc<dyn LlmRoutingCounterStore>>,
     pub(super) provider_distribution_invocation_id: Arc<OnceLock<String>>,
@@ -57,6 +58,12 @@ impl ExecutionRuntimeContext {
         let frozen_runtime_internal_tools =
             frozen_runtime_internal_tool_registrations(plan, variable_pool);
         let tools = run_level_provider_tools(plan, variable_pool);
+        let native_model_prompt_context =
+            native_model_prompt_context_from_variable_pool(variable_pool)?;
+        let direct_query_text = variable_pool
+            .get("__native_direct_query_text")
+            .map(serde::Deserialize::deserialize)
+            .transpose()?;
         Ok(Self {
             communication: None,
             operation: ai_native_operation_from_variable_pool(plan, variable_pool)?,
@@ -64,9 +71,8 @@ impl ExecutionRuntimeContext {
             explicit_chat_tools: explicit_chat_tool_policy(variable_pool).is_some(),
             frozen_runtime_internal_tools,
             protocol_context: RuntimeProtocolContext::Absent,
-            native_model_prompt_context: native_model_prompt_context_from_variable_pool(
-                variable_pool,
-            )?,
+            native_model_prompt_context,
+            direct_query_text,
             native_model_request_context: native_model_request_context_from_variable_pool(
                 variable_pool,
             )?,

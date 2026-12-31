@@ -18,9 +18,11 @@ pub(in super::super) fn responses_previous_history(
         .unwrap_or_default()
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub(in super::super) struct ResponsesInputMapping {
     pub(in super::super) query: String,
+    pub(in super::super) query_text_bytes: Vec<usize>,
+    pub(in super::super) history_text_bytes: Vec<(usize, Vec<usize>)>,
     pub(in super::super) query_from_media: bool,
     pub(in super::super) history: Vec<Value>,
     pub(in super::super) system_parts: Vec<String>,
@@ -124,7 +126,10 @@ pub(in super::super) fn openai_content(
         .ok_or_else(|| OpenAiCompatError::invalid("messages", "content must be text"))?;
     let mut text = String::new();
     let mut blocks = Vec::new();
-    let mut has_media_blocks = false;
+    // Pure text needs only the legacy string and byte lengths, not a second body.
+    let has_media_blocks = parts
+        .iter()
+        .any(|part| matches!(part["type"].as_str(), Some("image_url" | "input_image")));
     for part in parts {
         let part_type = part.get("type").and_then(Value::as_str).unwrap_or_default();
         match part_type {
@@ -134,7 +139,9 @@ pub(in super::super) fn openai_content(
                         text.push('\n');
                     }
                     text.push_str(value);
-                    blocks.push(json!({ "type": "text", "text": value }));
+                    if has_media_blocks {
+                        blocks.push(json!({ "type": "text", "text": value }));
+                    }
                 }
             }
             "image_url" | "input_image" => {
@@ -144,7 +151,6 @@ pub(in super::super) fn openai_content(
                         "image content is invalid",
                     ));
                 };
-                has_media_blocks = true;
                 blocks.push(block);
             }
             "input_audio" | "file" | "input_file" => {

@@ -367,3 +367,118 @@ fn ac008_responses_query_origin_is_only_on_the_current_media_prompt() {
         assert_eq!(messages[0]["content_blocks"].as_array().unwrap().len(), 7);
     }
 }
+
+#[test]
+fn ac008_responses_plain_blocks_keep_legacy_selectors_and_private_byte_lengths() {
+    use crate::application_public_api::compat::openai::map_response_request;
+    let mapping = ApplicationApiMappingConfig {
+        input: ApplicationApiMappingInput {
+            query_target: "start.task".into(),
+            model_target: None,
+            inputs_target: None,
+            history_target: Some("start.history".into()),
+            attachments_target: None,
+        },
+        output: ApplicationApiMappingOutput::default(),
+        extension: None,
+    };
+    let user = json!({"role":"user","content":[
+        {"type":"input_text","text":""}, {"type":"input_text","text":"中\n🌍"},
+        {"type":"input_text","text":"中\n🌍"}, {"type":"input_text","text":""}
+    ]});
+    let text = "中\n🌍\n中\n🌍\n";
+    for (current, lengths) in [
+        (user.clone(), json!([0, 8, 8, 0])),
+        (
+            json!({"role":"user","content":[{"type":"input_text","text":text}]}),
+            Value::Null,
+        ),
+        (json!({"role":"user","content":text}), Value::Null),
+    ] {
+        let request = map_response_request(
+            json!({"model":"gpt-compatible","input":[user,current]}),
+            None,
+        )
+        .unwrap();
+        let payload = NativeInputMapper::map(&request, &mapping)
+            .unwrap()
+            .node_input_payload;
+        assert_eq!(payload["start"]["task"], text);
+        assert_eq!(
+            payload["start"]["history"],
+            json!([{"role":"user","content":text}])
+        );
+        let messages = &payload[NATIVE_MODEL_PROMPT_CONTEXT_PAYLOAD_KEY]["messages"];
+        assert_eq!(messages[0]["__text_bytes"], json!([0, 8, 8, 0]));
+        assert_eq!(messages.as_array().unwrap().len(), 1);
+        if lengths.is_array() {
+            assert_eq!(
+                payload["__native_direct_query_text"],
+                json!(["start.task", lengths])
+            );
+        } else {
+            assert!(payload.get("__native_direct_query_text").is_none());
+        }
+    }
+    let mut request =
+        map_response_request(json!({"model":"gpt-compatible","input":[user]}), None).unwrap();
+    let payload = NativeInputMapper::map(&request, &mapping)
+        .unwrap()
+        .node_input_payload;
+    assert!(payload
+        .get(NATIVE_MODEL_PROMPT_CONTEXT_PAYLOAD_KEY)
+        .is_none());
+    assert_eq!(
+        payload["__native_direct_query_text"],
+        json!(["start.task", [0, 8, 8, 0]])
+    );
+
+    // Previous turns can contain ordinary system entries that leave the history projection.
+    request.history = vec![
+        json!({"role":"user","content":text}),
+        json!({"role":"system","content":"policy"}),
+        json!({"role":"assistant","content":text}),
+        json!({"role":"system","content":"inline","__ordered_instruction":true}),
+        json!({"role":"user","content":text}),
+    ];
+    request.metadata.responses_history_text_bytes = vec![(2, vec![8, 9]), (4, vec![3, 14])];
+    let payload = NativeInputMapper::map(&request, &mapping)
+        .unwrap()
+        .node_input_payload;
+    let messages = payload[NATIVE_MODEL_PROMPT_CONTEXT_PAYLOAD_KEY]["messages"]
+        .as_array()
+        .unwrap();
+    assert_eq!(messages.len(), 4);
+    assert!(messages[0].get("__text_bytes").is_none());
+    assert_eq!(messages[1]["__text_bytes"], json!([8, 9]));
+    assert!(messages[2].get("__text_bytes").is_none());
+    assert_eq!(messages[3]["__text_bytes"], json!([3, 14]));
+    assert!(payload["start"]["history"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|m| m.get("__text_bytes").is_none()));
+}
+
+#[test]
+fn ac008_responses_plain_blocks_do_not_reinterpret_tool_json_or_instructions() {
+    use crate::application_public_api::compat::openai::map_response_request;
+    let parts = json!([{"type":"input_text","text":"a"},{"type":"input_text","text":"b"}]);
+    let request = map_response_request(
+        json!({"model":"gpt-compatible","input":[
+            {"role":"developer","content":parts},
+            {"role":"user","content":parts},
+            {"type":"function_call","call_id":"call_read","name":"read","arguments":"{}"},
+            {"type":"function_call_output","call_id":"call_read","output":parts.to_string()}
+        ]}),
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        request.metadata.responses_history_text_bytes,
+        vec![(0, vec![1, 1])]
+    );
+    assert!(request.metadata.responses_query_text_bytes.is_empty());
+    assert_eq!(request.history[2]["content"], parts.to_string());
+    assert!(request.history[2].get("content_blocks").is_none());
+}

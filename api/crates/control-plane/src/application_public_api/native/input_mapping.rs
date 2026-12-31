@@ -102,10 +102,17 @@ impl NativeInputMapper {
                 }
             }
         }
-        let (system, history) = split_system_context_from_history(request)?;
+        let boundaries = &request.metadata.responses_history_text_bytes;
+        let (system, messages) = split_prompt_history(request, boundaries)?;
+        let mut history = messages.clone();
+        if !boundaries.is_empty() {
+            for entry in history.iter_mut().filter_map(Value::as_object_mut) {
+                entry.remove("__text_bytes");
+            }
+        }
         let mut native_model_prompt_context = NativeModelPromptContext {
             system: system.clone(),
-            messages: history.clone(),
+            messages,
         };
         // Keep provenance on the host prompt only, not the application's history selector.
         if request.metadata.responses_query_from_media {
@@ -114,6 +121,16 @@ impl NativeInputMapper {
                 .last_mut()
                 .ok_or(NativeInputMappingError::InvalidPromptContext)?;
             current["__derived_query_target"] = Value::String(input.query_target.clone());
+        }
+        if !request.metadata.responses_query_text_bytes.is_empty() {
+            write_selector(
+                &mut node_input_payload,
+                "__native_direct_query_text",
+                serde_json::json!([
+                    input.query_target,
+                    request.metadata.responses_query_text_bytes
+                ]),
+            )?;
         }
         if !native_model_prompt_context.is_empty() {
             write_selector(
@@ -226,10 +243,19 @@ pub(super) fn client_protocol_envelope_payload(envelope: &ProtocolContextEnvelop
 pub(crate) fn split_system_context_from_history(
     request: &NativeRunRequest,
 ) -> std::result::Result<(Vec<NativePromptBlock>, Vec<Value>), NativeInputMappingError> {
+    split_prompt_history(request, &[])
+}
+
+fn split_prompt_history(
+    request: &NativeRunRequest,
+    boundaries: &[(usize, Vec<usize>)],
+) -> std::result::Result<(Vec<NativePromptBlock>, Vec<Value>), NativeInputMappingError> {
+    // Sparse entries follow source order, not the compacted prompt position.
+    let mut boundaries = boundaries.iter().peekable();
     let mut system_blocks = request.system.clone();
     let mut history = Vec::new();
 
-    for message in &request.history {
+    for (source, message) in request.history.iter().enumerate() {
         let role = message
             .get("role")
             .and_then(Value::as_str)
@@ -270,9 +296,15 @@ pub(crate) fn split_system_context_from_history(
                 normalized.insert(field.to_string(), value.clone());
             }
         }
+        if let Some((_, lengths)) = boundaries.next_if(|(index, _)| *index == source) {
+            normalized.insert("__text_bytes".into(), serde_json::json!(lengths));
+        }
         history.push(Value::Object(normalized));
     }
 
+    if boundaries.next().is_some() {
+        return Err(NativeInputMappingError::InvalidPromptContext);
+    }
     Ok((system_blocks, history))
 }
 

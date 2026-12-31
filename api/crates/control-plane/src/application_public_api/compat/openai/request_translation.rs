@@ -491,6 +491,7 @@ fn translate_indexed_response_request(
     } else {
         responses_previous_history(previous_response.as_ref())
     };
+    let history_offset = history.len();
     history.extend(input_mapping.history);
     let instructions = match object.get("instructions") {
         Some(Value::String(value)) if !value.trim().is_empty() => {
@@ -576,6 +577,12 @@ fn translate_indexed_response_request(
     }
     let mut metadata = openai_metadata(object, &mut report)?;
     metadata.responses_query_from_media = input_mapping.query_from_media;
+    metadata.responses_query_text_bytes = input_mapping.query_text_bytes;
+    metadata.responses_history_text_bytes = input_mapping
+        .history_text_bytes
+        .into_iter()
+        .map(|(index, lengths)| (history_offset + index, lengths))
+        .collect();
     metadata.set_responses_transport_requirement(transport_requirement);
     if !uses_native_transport {
         metadata.set_responses_configuration_digest(
