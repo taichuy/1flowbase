@@ -14,7 +14,7 @@ const { decodeSseChunks } = require('../protocol-oracle/decoder');
 
 const models = { deepseek: 'deepseek-v4.1-flash-1214', openai: 'gpt-4.1', openai_compatible: 'matrix-chat' };
 const plans = { off: [false, 2], zero: [true, 0], two: [true, 2] };
-const faults = [503, 401, 429, 'disconnect', 'partial', 'sse503', 'cancel', 'recover', 'ok'];
+const faults = [503, 401, 429, 'disconnect', 'partial', 'sse503', 'cancel', 'empty', 'recover', 'ok'];
 const files = Object.keys(models).map(code => process.env[`${code.toUpperCase()}_PACKAGE`]);
 
 async function bootstrapTargets(client, base, origin, secrets) {
@@ -49,6 +49,8 @@ function facts(db) {
     'nodes', (select count(*) from node_runs where flow_run_id=f.id and node_type='llm'),
     'attempts', (select jsonb_path_query_array(metrics_payload::jsonb,'$.**.total_attempts_charged')
                  from node_run_records where flow_run_id=f.id and node_type='llm'),
+    'terminalReceipt', (select jsonb_path_exists(metrics_payload::jsonb,'$.**.commit_level ? (@ == "terminal")')
+                        from node_run_records where flow_run_id=f.id and node_type='llm'),
     'usage', (select count(*) from runtime_usage_ledger where flow_run_id=f.id),
     'cost', (select count(*) from runtime_cost_ledger where flow_run_id=f.id),
     'billed', (select count(*) from billing_sessions where flow_run_id=f.id and settled_credit_ledger_id is not null),
@@ -70,6 +72,7 @@ function upstream(res, row, fault = row.fault) {
     model: models[row.code], created: 1700000000, choices: [{ index: 0, delta, finish_reason }],
     ...(finish_reason && { usage: { prompt_tokens: 2, completion_tokens: 1, total_tokens: 3 } }) })}\n\n`;
   res.writeHead(200, { 'content-type': 'text/event-stream' });
+  if (fault === 'empty' && n === 1) return res.end(chunk(undefined, 'stop') + 'data: [DONE]\n\n');
   res.write(chunk({ role: 'assistant', content: 'VISIBLE' }, null));
   if (fault === 'sse503') {
     const error = { message: 'fixture-rejection', code: 503, type: 'server_error', status_code: 503 };
@@ -148,11 +151,16 @@ async function main() {
             row.stops === 0 && row.errors === 1 && !row.output;
           continue;
         }
-        const success = fault === 'ok' || (fault === 'recover' && plan === 'two');
-        const expected = plan !== 'two' ? 1 : fault === 503 ? 3 : fault === 'recover' ? 2 : 1;
+        // The pinned OpenAI package reports a typed terminal even for an
+        // empty Stop. That stronger commit barrier predates node correction.
+        const terminal = fault === 'empty' && code === 'openai';
+        const corrected = ((fault === 'empty' && !terminal) || fault === 'recover') && plan === 'two';
+        const success = fault === 'ok' || corrected;
+        const expected = plan !== 'two' ? 1 : fault === 503 ? 3 : corrected ? 2 : 1;
         const partial = fault === 'partial' || fault === 'sse503';
         row.pass = res.ok && row.db.runs === report.rows.length && row.db.nodes === 1 &&
           row.db.status === (success ? 'succeeded' : 'failed') && row.db.billed === 0 && row.db.tools === 0 &&
+          (fault !== 'empty' || row.db.terminalReceipt === terminal) &&
           row.sends === expected && row.db.usage === expected && row.db.cost === expected &&
           row.db.attempts?.length === expected && row.db.attempts.every((n, i) => n === i + 1) &&
           (!partial || row.db.afterToken === true) && row.output === (success || partial ? 'VISIBLE' : '') &&

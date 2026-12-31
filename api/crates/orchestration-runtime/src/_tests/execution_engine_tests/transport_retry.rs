@@ -11,6 +11,8 @@ struct SequencedTransportInvoker {
     attempts: Mutex<VecDeque<ScriptedAttempt>>,
     invocation_ids: Arc<Mutex<Vec<String>>>,
     emit_typed_recovery_receipts: bool,
+    forward_output: bool,
+    last_message: Mutex<Option<String>>,
 }
 
 /// One scripted provider attempt. `Error` exercises the real `invoke_llm -> Err`
@@ -96,7 +98,14 @@ impl ProviderInvoker for SequencedTransportInvoker {
         {
             route.live_stream_evidence().unwrap().observe(event);
         }
-        self.invoke_llm(runtime, input).await
+        *self.last_message.lock().unwrap() = input.messages.last().map(|m| m.content.clone());
+        let output = self.invoke_llm(runtime, input).await?;
+        if self.forward_output {
+            for event in &output.events {
+                route.live_stream_evidence().unwrap().observe(event);
+            }
+        }
+        Ok(output)
     }
 
     async fn invoke_llm(
@@ -305,6 +314,8 @@ fn scripted_invoker(
             attempts: Mutex::new(attempts.into_iter().collect()),
             invocation_ids: invocation_ids.clone(),
             emit_typed_recovery_receipts: true,
+            forward_output: false,
+            last_message: Mutex::new(None),
         },
         invocation_ids,
     )
@@ -859,6 +870,13 @@ async fn observed_http_rejection_is_not_a_failed_settlement() {
         (503, json!({"cost_ledger_id":null}), false, 1),
         (503, json!({"billing_session_id":"reserved"}), false, 1),
         (503, json!({"charge_skipped":false}), false, 1),
+        (
+            503,
+            json!({"billing_status":"settled","charge_skipped":false,"billing_session_id":"paid"}),
+            false,
+            1,
+        ),
+        (503, json!({"billing_status":"unknown"}), false, 1),
     ] {
         let mut billing = observed.clone();
         billing
@@ -976,5 +994,112 @@ async fn live_output_fences_returned_http_errors_even_with_a_logical_retry_recei
                 ExecutionStopReason::Failed(_)
             ));
         }
+    }
+}
+
+#[tokio::test]
+async fn uncommitted_corrections_agree_with_or_without_live_writer() {
+    for live in [false, true] {
+        for protocol_failure in [false, true] {
+            for (enabled, retries, expected) in [(false, 1, 1), (true, 0, 1), (true, 1, 2)] {
+                let mut first = provider_output(ProviderInvocationResult {
+                    finish_reason: Some(if protocol_failure {
+                        ProviderFinishReason::Error
+                    } else {
+                        ProviderFinishReason::Stop
+                    }),
+                    provider_metadata: json!({"_1flowbase_billing":{"billing_status":"reconciliation_failed","billing_error_code":"provider_usage_unavailable","charge_skipped":true,"billing_session_id":null,"usage_ledger_id":"usage","cost_ledger_id":"cost"},"_1flowbase_upstream_provider_metadata":{}}),
+                    ..Default::default()
+                });
+                if protocol_failure {
+                    first.events.insert(
+                        0,
+                        ProviderStreamEvent::OutputProtocolFailure {
+                            failure: ProviderOutputProtocolFailure {
+                                protocol: "dsml".into(),
+                                error_code: "ambiguous_envelope".into(),
+                                message: "ambiguous tool call".into(),
+                                retry_feedback: "Emit a single envelope".into(),
+                                provider_details: json!({}),
+                            },
+                        },
+                    );
+                }
+                let (mut invoker, ids) =
+                    sequenced_invoker([first, provider_output(final_llm_response("corrected"))]);
+                invoker.forward_output = live;
+                let outcome = start_flow_debug_run(
+                    &retry_plan(enabled, retries),
+                    &json!({"node-start":{"query":"hello"}}),
+                    &invoker,
+                )
+                .await
+                .unwrap();
+                assert_eq!(
+                    ids.lock().unwrap().len(),
+                    expected,
+                    "live={live} protocol={protocol_failure}"
+                );
+                assert_eq!(llm_attempts(&outcome).len(), expected);
+                assert_eq!(
+                    matches!(outcome.stop_reason, ExecutionStopReason::Failed(_)),
+                    expected == 1
+                );
+                if expected == 2 {
+                    assert_eq!(
+                        outcome
+                            .node_traces
+                            .iter()
+                            .find(|t| t.node_id == "node-llm")
+                            .unwrap()
+                            .output_payload["text"],
+                        "corrected"
+                    );
+                    assert_eq!(
+                        invoker.last_message.lock().unwrap().as_deref()
+                            == Some("Emit a single envelope"),
+                        protocol_failure
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn settled_or_indeterminate_billing_fences_returned_errors_even_inside_wrappers() {
+    let free = json!({"billing_status":"settled","charge_skipped":true,"billing_session_id":null,"usage_ledger_id":"u","cost_ledger_id":"c"});
+    for (billing, expected) in [
+        (
+            json!({"billing_status":"settled","charge_skipped":false,"billing_session_id":"paid","usage_ledger_id":"u","cost_ledger_id":"c"}),
+            1,
+        ),
+        (json!({"billing_status":"settled"}), 1),
+        (
+            json!({"billing_status":"reconciliation_failed","billing_error_code":"billing_finalize_failed"}),
+            1,
+        ),
+        (free.clone(), 2),
+    ] {
+        let mut first = provider_output(ProviderInvocationResult {
+            finish_reason: Some(ProviderFinishReason::Error),
+            ..Default::default()
+        });
+        first.result.provider_metadata = json!({"_1flowbase_billing":billing,"_1flowbase_upstream_provider_metadata":{"_1flowbase_billing":free,"_1flowbase_upstream_provider_metadata":{}}});
+        let (invoker, ids) =
+            sequenced_invoker([first, provider_output(final_llm_response("second"))]);
+        let outcome = start_flow_debug_run(
+            &retry_plan(true, 1),
+            &json!({"node-start":{"query":"hello"}}),
+            &invoker,
+        )
+        .await
+        .unwrap();
+        assert_eq!(ids.lock().unwrap().len(), expected, "{billing}");
+        assert_eq!(llm_attempts(&outcome)[0]["billing"], billing);
+        assert_eq!(
+            matches!(outcome.stop_reason, ExecutionStopReason::Failed(_)),
+            expected == 1
+        );
     }
 }

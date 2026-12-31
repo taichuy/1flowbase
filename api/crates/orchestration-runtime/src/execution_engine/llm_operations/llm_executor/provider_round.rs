@@ -22,23 +22,19 @@ fn known_upstream_failure(error: &ProviderRuntimeError) -> bool {
             .is_some_and(|status| (500..=599).contains(&status))
 }
 
-// Missing usage is recorded as reconciliation_failed even for a successful
-// observe-only write. Only that case can clear the fee veto for an explicit
-// HTTP rejection. It never authorizes a transport replay or a new budget.
-fn observed_rejection(error: &ProviderRuntimeError) -> bool {
-    let Some(fee) = error
-        .provider_details
-        .as_ref()
-        .and_then(|d| d.get("_1flowbase_billing"))
-    else {
-        return false;
-    };
-    known_upstream_failure(error)
-        && fee["billing_error_code"] == "provider_usage_unavailable"
-        && fee["charge_skipped"] == true
+// No envelope: no host billing, or the reservation was released before
+// returning the error. With an envelope, require a completed observation
+// without any settlement. This veto also applies to typed replay grants.
+fn billing_allows_replay(fee: Option<&Value>, allow_missing_usage: bool) -> bool {
+    let Some(fee) = fee else { return true };
+    fee["charge_skipped"] == true
         && fee.get("billing_session_id") == Some(&Value::Null)
         && fee["usage_ledger_id"].is_string()
         && fee["cost_ledger_id"].is_string()
+        && (fee["billing_status"] == "settled"
+            || (allow_missing_usage
+                && fee["billing_status"] == "reconciliation_failed"
+                && fee["billing_error_code"] == "provider_usage_unavailable"))
 }
 
 #[derive(Clone)]
@@ -867,15 +863,11 @@ where
                 }
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
-                let billing_blocked = fee_details
-                    .and_then(|details| details.pointer("/_1flowbase_billing/billing_status"))
-                    .and_then(Value::as_str)
-                    == Some("reconciliation_failed");
-
-                let billing_allows_retry = !billing_blocked
-                    || (!cursor_round
+                let billing_allows_retry = billing_allows_replay(
+                    fee_details.and_then(|details| details.get("_1flowbase_billing")),
+                    !cursor_round
                         && !native_responses_passthrough
-                        && observed_rejection(&provider_error)
+                        && known_upstream_failure(&provider_error)
                         && provider_error_allows_retry(&provider_error)
                         && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
                             receipt.as_ref().is_none_or(|r| {
@@ -891,7 +883,8 @@ where
                                     && r.commit_level
                                         == extension_contracts::CommitLevel::LifecycleOnly
                             })
-                        }));
+                        }),
+                );
                 if billing_allows_retry && recovery_receipt.prepares_first_send() {
                     automatic_replay = Some(replay_attempt);
                     continue;
@@ -1060,6 +1053,7 @@ where
         } else {
             LlmFailureProjection::NoNodeOutput
         };
+        let has_stream_error = stream_provider_error.is_some();
         let provider_error = stream_provider_error
             .or(invalid_tool_call_error)
             .or(invalid_finish_reason_error)
@@ -1208,9 +1202,21 @@ where
 
         if let Some(error_payload) = &error_payload {
             failed_attempts.push(attempt);
-            if ai_native_recovery
-                .as_ref()
-                .is_some_and(AiNativeRecoveryReceipt::prepares_first_send)
+            // A completed but unusable answer may need node-level correction,
+            // not transport replay. Never override live content or tool commits.
+            let correction = !has_stream_error
+                && !cursor_round
+                && !native_responses_passthrough
+                && (output_protocol_failure.is_some()
+                    || retryable_invalid_finish_reason
+                    || (attempt_status == "empty_response"
+                        && matches!(finish_reason, Some(ProviderFinishReason::Stop))));
+            let billing_allows_retry =
+                billing_allows_replay(provider_observability.billing.as_ref(), correction);
+            if billing_allows_retry
+                && ai_native_recovery
+                    .as_ref()
+                    .is_some_and(AiNativeRecoveryReceipt::prepares_first_send)
             {
                 automatic_replay = Some(replay_attempt);
                 continue;
@@ -1242,18 +1248,19 @@ where
                             .allows_configured_replay_at(unix_millis(attempt_finished_at))
                 })
                 && !typed_commit_blocks_replay;
-            let retry_class = if !can_retry || live.blocks_replay() {
-                None
-            } else if ai_native_recovery
-                .as_ref()
-                .is_some_and(|receipt| receipt.decision == OuterReplayDecision::Retry)
-            {
-                Some(LlmRetryClass::AutomaticTransport)
-            } else if configured_retry_allowed {
-                Some(LlmRetryClass::Configured)
-            } else {
-                None
-            };
+            let retry_class =
+                if !can_retry || !billing_allows_retry || live.blocks_replay(correction) {
+                    None
+                } else if ai_native_recovery
+                    .as_ref()
+                    .is_some_and(|receipt| receipt.decision == OuterReplayDecision::Retry)
+                {
+                    Some(LlmRetryClass::AutomaticTransport)
+                } else if configured_retry_allowed {
+                    Some(LlmRetryClass::Configured)
+                } else {
+                    None
+                };
             if let Some(retry_class) = retry_class {
                 match retry_class {
                     LlmRetryClass::AutomaticTransport => {

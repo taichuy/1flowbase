@@ -202,9 +202,9 @@ impl LiveStreamEvidence {
         self.first_token.load(Ordering::Relaxed)
     }
 
-    pub(super) fn blocks_replay(&self) -> bool {
+    pub(super) fn blocks_replay(&self, correction: bool) -> bool {
         self.semantic_committed.load(Ordering::Relaxed)
-            || self.semantic_terminal.load(Ordering::Relaxed)
+            || (!correction && self.semantic_terminal.load(Ordering::Relaxed))
     }
 
     pub fn observe(&self, event: &ProviderStreamEvent) {
