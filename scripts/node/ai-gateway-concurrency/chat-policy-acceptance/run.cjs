@@ -9,7 +9,7 @@ const { randomUUID } = require('node:crypto');
 const { send } = require('../client-conversion-acceptance/run.cjs');
 const { createOwnedGateway } = require('../native-recovery-acceptance/gateway-owner.cjs');
 const { installProvider, createProviderInstance, createPublishedApplication } = require('../gateway-fixture/bootstrap');
-const { matrix, b1Matrix, b2Matrix, tool, policy, checkWire, reply } = require('./oracle.cjs');
+const { matrix, b1Matrix, b2Matrix, collisionMatrix, tool, policy, checkWire, reply } = require('./oracle.cjs');
 
 const models = { deepseek: 'deepseek-v4.1-flash-1214', openai: 'gpt-4.1', openai_compatible: 'matrix-chat' };
 const token = code => `fixture-${code}-token`;
@@ -57,8 +57,18 @@ async function mockServer(stats) {
     origin: `http://127.0.0.1:${server.address().port}`,
     async exchange(slot, request, gateway) {
       active = slot;
-      try { return await send(request, gateway); }
-      finally { active = undefined; }
+      try {
+        // send discards non-200 bodies; this probe needs the admission diagnostic.
+        if (slot.trace.kind === 'collision') {
+          return await fetch(`${gateway.base_url}/v1/${request.route}`, {
+            method: 'POST', redirect: 'error', signal: AbortSignal.timeout(60000),
+            headers: { authorization: gateway.authorization, 'session-id': request.session,
+              'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify(request.body),
+          });
+        }
+        return await send(request, gateway);
+      } finally { active = undefined; }
     },
     async close() {
       const closed = once(server, 'close');
@@ -112,6 +122,23 @@ async function exercise({ code, callback, stream, scenario, historical }, target
       function: { name, arguments: '{"mode":"red"}' } };
     const slot = { code, trace, call, answer: `ack-${randomUUID()}` };
     const request = { route: 'chat/completions', session, body: { model: target.model, stream, messages, ...fields } };
+    if (kind === 'collision') {
+      row.stage = 'collision';
+      trace.requestedChoice = fields.tool_choice;
+      trace.clientTools = fields.tools;
+      const response = await mock.exchange(slot, request, target.gateway);
+      trace.status = `HTTP ${response.status}`;
+      const body = await response.json();
+      assert.equal(trace.requests, 0, 'collision reached model');
+      assert.ok([400, 409, 422].includes(response.status) && !body.choices, 'collision not rejected');
+      const error = body.error;
+      const detail = [error?.param, error?.code, error?.message].join(' ');
+      assert.ok(typeof error?.message === 'string' && error.message.trim(), 'collision missing error');
+      assert.ok(/tool[_ -]?choice/i.test(detail) ||
+        (/tool/i.test(detail) && /ambiguous|conflict|collision|duplicate/i.test(detail)), 'collision missing tool diagnostic');
+      trace.toolDiagnostic = true;
+      return;
+    }
     if (kind === 'force-c-only') {
       row.stage = 'admission';
       try {
@@ -128,7 +155,7 @@ async function exercise({ code, callback, stream, scenario, historical }, target
     row.stage = 'gateway';
     const data = await mock.exchange(slot, request, target.gateway);
     row.stage = 'outbound';
-    assert.equal(trace.requests, 1);
+    assert.equal(trace.requests, 1, 'outbound count');
     const wire = slot.wire;
     if (seedForced) assert.deepEqual(wire.tool_choice, fields.tool_choice, 'seed choice');
     checkWire(kind, !!task, seedForced ? { tools: wire.tools } : wire, historical);
@@ -163,6 +190,12 @@ async function exercise({ code, callback, stream, scenario, historical }, target
   }
   if (callback) await turn('same', 'B');
   // No message or session change between rejection and correction of the B receipt.
+  if (scenario === 'collision') {
+    await turn('collision');
+    if (callback) await turn('force', 'C');
+    row.stage = 'passed';
+    return;
+  }
   if (scenario === 'force-a-only' || scenario === 'force-t-only') await turn('force-c-only');
   const forced = { force: 'C', 'force-a-only': 'A', 'force-t-only': 'T' }[scenario];
   let last = await turn(scenario, forced);
@@ -202,8 +235,9 @@ async function exercise({ code, callback, stream, scenario, historical }, target
 async function main() {
   const b1 = process.env.CHAT_POLICY_B1 === '1';
   const b2 = process.env.CHAT_POLICY_B2 === '1';
-  assert.ok(!(b1 && b2), 'select one chat policy mode');
-  const cases = b2 ? b2Matrix() : b1 ? b1Matrix() : matrix(process.env.CHAT_PROVIDER);
+  const collision = process.env.CHAT_POLICY_COLLISION === '1';
+  assert.ok([b1, b2, collision].filter(Boolean).length <= 1, 'select one chat policy mode');
+  const cases = collision ? collisionMatrix() : b2 ? b2Matrix() : b1 ? b1Matrix() : matrix(process.env.CHAT_PROVIDER);
   const codes = [...new Set(cases.map(c => c.code))];
   const files = codes.map(code => {
     const key = `${code.toUpperCase()}_PACKAGE`;
@@ -211,7 +245,8 @@ async function main() {
     if (!file || !path.isAbsolute(file) || !fs.statSync(file).isFile()) throw new Error(key);
     return file;
   });
-  const output = b2 ? process.env.CHAT_POLICY_B2_DIR : b1 && process.env.CHAT_POLICY_B1_DIR;
+  const output = collision ? process.env.CHAT_POLICY_COLLISION_DIR
+    : b2 ? process.env.CHAT_POLICY_B2_DIR : b1 && process.env.CHAT_POLICY_B1_DIR;
   const parent = output ? path.resolve(output)
     : path.resolve(__dirname, '../../../../tmp/test-governance/chat-policy');
   fs.mkdirSync(parent, { recursive: true });
@@ -234,7 +269,7 @@ async function main() {
           const instance = await createProviderInstance(client, installation,
             code === 'openai_compatible' ? `${origin}/v1` : origin, models[code], 1, token(code));
           const model = `policy-${code.replaceAll('_', '-')}`;
-          const app = await createPublishedApplication(b2 ? historicalClient(client) : client, instance, model, 1, secrets);
+          const app = await createPublishedApplication(b2 || collision ? historicalClient(client) : client, instance, model, 1, secrets);
           targets[code] = { model, gateway: { base_url: baseUrl, authorization: `Bearer ${app.api_key}` } };
         }
         return targets;
@@ -256,8 +291,9 @@ async function main() {
     process.off('SIGINT', stop);
     process.off('SIGTERM', stop);
     const passed = Object.values(stats.rows).filter(r => r.stage === 'passed').length;
-    // One probe, plus a pending call for callbacks and a settlement only for force/B1.
-    stats.expectedRequests = cases.reduce((n, c) => n + 1 + Number(c.callback) + Number(b1 || c.scenario === 'force'), 0);
+    // Collision probes never leave the gateway; only B and its correction reach the mock.
+    stats.expectedRequests = collision ? 2 * cases.filter(c => c.callback).length
+      : cases.reduce((n, c) => n + 1 + Number(c.callback) + Number(b1 || c.scenario === 'force'), 0);
     stats.pass = passed === cases.length && !stats.failure && !stats.interrupted && !stats.rejected &&
       stats.cleanup.owner && stats.cleanup.mock && stats.requests === stats.expectedRequests;
     const summary = path.join(artifactRoot, 'summary.json');
@@ -267,4 +303,4 @@ async function main() {
   }
 }
 module.exports = { exercise, historicalClient };
-if (require.main === module) main().catch(() => { console.error('Check CHAT_POLICY_B1/B2, CHAT_PROVIDER and absolute *_PACKAGE paths'); process.exitCode = 1; });
+if (require.main === module) main().catch(() => { console.error('Check CHAT_POLICY_B1/B2/COLLISION, CHAT_PROVIDER and absolute *_PACKAGE paths'); process.exitCode = 1; });

@@ -31,6 +31,12 @@ function b2Matrix() {
   });
 }
 
+function collisionMatrix() {
+  return b2Matrix().filter(row => row.scenario === 'replace').map(row => ({
+    ...row, scenario: 'collision', id: row.id.replace(/replace$/, 'collision'),
+  }));
+}
+
 function tool(name, modes = ['red', 'blue']) {
   return { type: 'function', function: { name, description: `Select ${name}`, strict: true,
     parameters: { type: 'object', additionalProperties: false, required: ['mode'],
@@ -48,6 +54,7 @@ function policy(scenario) {
     case 'narrow': return { tools: [tool('A', ['red']), b] };
     case 'disable': return { tools: [a, c], tool_choice: 'none' };
     case 'add': return { tools: [a, b, c] };
+    case 'collision': return { tools: [tool('T', ['green'])], ...policy('force-t-only') };
     case 'force-c-only': return { tool_choice: { type: 'function', function: { name: 'C' } } };
     case 'force-t-only': return { tool_choice: { type: 'function', function: { name: 'T' } } };
     case 'force-a-only': return { tool_choice: { type: 'function', function: { name: 'A' } } };
@@ -95,4 +102,4 @@ function reply(data, stream) {
   assert.deepEqual(choices.map(c => c.finish_reason).filter(Boolean), [call ? 'tool_calls' : 'stop']);
   return { id, call, content };
 }
-module.exports = { matrix, b1Matrix, b2Matrix, tool, policy, checkWire, reply };
+module.exports = { matrix, b1Matrix, b2Matrix, collisionMatrix, tool, policy, checkWire, reply };
