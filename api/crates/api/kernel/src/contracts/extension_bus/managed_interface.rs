@@ -478,7 +478,7 @@ impl ManagedInterfaceInvocation for FrozenInvocation {
                     input: self.view(self.input.as_ref())?,
                 },
                 ManagedInterfaceCall::After(output) => ManagedInterfaceInput::After {
-                    output: self.view(output.as_ref())?,
+                    output: self.view(output.as_deref())?,
                 },
                 ManagedInterfaceCall::Failure => ManagedInterfaceInput::Failure {
                     classification: "host-target-failed".into(),

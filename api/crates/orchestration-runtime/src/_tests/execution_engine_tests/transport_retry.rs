@@ -22,7 +22,7 @@ enum ScriptedAttempt {
     UnknownOutcome,
     ForwardedError {
         details: Value,
-        event: ProviderStreamEvent,
+        event: Box<ProviderStreamEvent>,
     },
     UpstreamRejection,
     Output(Box<ProviderInvocationOutput>),
@@ -975,8 +975,10 @@ async fn live_output_fences_returned_http_errors_even_with_a_logical_retry_recei
             } else {
                 details = Value::Null;
             }
-            let (invoker, ids) =
-                scripted_invoker([ScriptedAttempt::ForwardedError { details, event }]);
+            let (invoker, ids) = scripted_invoker([ScriptedAttempt::ForwardedError {
+                details,
+                event: Box::new(event),
+            }]);
             let outcome = start_flow_debug_run(
                 &retry_plan(true, 2),
                 &json!({"node-start":{"query":"hello"}}),
