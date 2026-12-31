@@ -340,7 +340,7 @@ async function selectWorkflow(id: string) {
 async function openMenu() {
   fireEvent.click(screen.getByRole('button', { name: '更多发布操作' }));
   const revert = await screen.findByRole('menuitem', { name: '退回草稿' });
-  return within(revert.closest<HTMLElement>('[role=menu]')!);
+  return revert.closest<HTMLElement>('[role=menu]')!;
 }
 async function publish(id: string) {
   fireEvent.click(screen.getByRole('button', { name: '发布' }));
@@ -361,9 +361,9 @@ test('member publishes A without leaving its canvas, opens the published operati
     await screen.findByText(/「Workflow A」已发布.*更多发布操作/)
   ).toBeVisible();
   const menu = await openMenu();
-  const api = await menu.findByRole('link', { name: '查看已发布 API' });
+  const api = await within(menu).findByRole('link', { name: '查看已发布 API' });
   expect(history.location.pathname).toBe('/applications/A/orchestration');
-  expect(menu.getByRole('menuitem', { name: '退回草稿' })).toHaveAttribute(
+  expect(within(menu).getByRole('menuitem', { name: '退回草稿' })).toHaveAttribute(
     'aria-disabled',
     'true'
   );
@@ -377,11 +377,11 @@ test('member publishes A without leaving its canvas, opens the published operati
   expect(await screen.findByText('Start A')).toBeVisible();
   await act(async () => history.go(-3));
   await selectWorkflow('B');
-  expect((await openMenu()).queryByRole('link')).toBeNull();
+  expect(within(await openMenu()).queryByRole('link')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '更多发布操作' }));
   await publish('B');
   fireEvent.click(
-    await (await openMenu()).findByRole('link', { name: '查看运行日志' })
+    await within(await openMenu()).findByRole('link', { name: '查看运行日志' })
   );
   expect(
     await screen.findByRole('button', { name: '刷新日志' }, { timeout: 4000 })
@@ -396,7 +396,7 @@ test('member publishes A without leaving its canvas, opens the published operati
   await act(async () => history.go(-2));
   await selectWorkflow('A');
   expect(
-    (await openMenu()).getByRole('link', { name: '查看已发布 API' })
+    within(await openMenu()).getByRole('link', { name: '查看已发布 API' })
   ).toHaveAttribute('href', '/applications/A/api');
 });
 
@@ -415,7 +415,7 @@ test('a late publish receipt belongs to A even when B is already open', async ()
   await act(async () => finish(publication('A')));
   expect(history.location.pathname).toBe('/applications/B/orchestration');
   expect(screen.queryByText(/「Workflow A」已发布/)).not.toBeInTheDocument();
-  expect((await openMenu()).queryByRole('link')).toBeNull();
+  expect(within(await openMenu()).queryByRole('link')).not.toBeInTheDocument();
   expect(
     client.getQueryData(publicApi.applicationApiPublicationQueryKey('B'))
   ).toBeUndefined();
@@ -433,8 +433,8 @@ test('publishing without the separate publication read grant still offers logs, 
   await publish('A');
   const menu = await openMenu();
   expect(
-    await menu.findByRole('link', { name: '查看运行日志' })
+    await within(menu).findByRole('link', { name: '查看运行日志' })
   ).toHaveAttribute('href', '/applications/A/logs');
-  expect(menu.queryByRole('link', { name: '查看已发布 API' })).toBeNull();
+  expect(within(menu).queryByRole('link', { name: '查看已发布 API' })).not.toBeInTheDocument();
   expect(publicApi.fetchApplicationApiPublication).not.toHaveBeenCalled();
 });

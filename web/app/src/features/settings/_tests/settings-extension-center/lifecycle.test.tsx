@@ -49,7 +49,7 @@ describe('SettingsExtensionCenterSection', () => {
           expect(within(dialog).getByText(label)).toBeVisible()
         );
       } else {
-        expect(within(row).queryByText(/节点进程加固|节点仅环境隔离/)).toBeNull();
+        expect(within(row).queryByText(/节点进程加固|节点仅环境隔离/)).not.toBeInTheDocument();
       }
     }
   );
@@ -682,11 +682,14 @@ describe('SettingsExtensionCenterSection', () => {
       const blocked = within(row).getByRole('button', {
         name: '需升级 1flowbase'
       });
-      expect(blocked).toBeDisabled();
+      expect(blocked).toHaveAttribute('aria-disabled', 'true');
+      blocked.focus();
+      expect(blocked).toHaveFocus();
+      await click(blocked);
       expect(blocked).toHaveAccessibleDescription(/0\.6\.9.*0\.7\.0/);
       expect(
         within(row).queryByRole('button', { name: /安装|更新/ })
-      ).toBeNull();
+      ).not.toBeInTheDocument();
       expect(extensionsApi.installSettingsExtension).not.toHaveBeenCalled();
     }
   );

@@ -189,7 +189,7 @@ test.each(['challenge', 'conflict'])(
     await waitFor(() => expect(status).toHaveTextContent('需升级 1flowbase'));
     expect(status).toHaveTextContent('0.7.0');
     expect(status).toHaveTextContent('0.6.9');
-    expect(screen.queryByRole('button', { name: '确认风险并安装' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '确认风险并安装' })).not.toBeInTheDocument();
     expect(await screen.findByRole('button', { name: '开始上传' })).toBeDisabled();
     expect(api.uploadSettingsExtension).toHaveBeenCalledOnce();
     expect(refresh).not.toHaveBeenCalled();

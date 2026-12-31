@@ -151,11 +151,15 @@ function ExtensionCardPrimaryControl({
   if (upgradeMessage) {
     return (
       <Tooltip title={upgradeMessage}>
-        <span data-update-state={dataState} tabIndex={0}>
-          <Button size="small" disabled title={upgradeMessage}>
-            {t('auto.extension_host_upgrade_required')}
-          </Button>
-        </span>
+        <Button
+          size="small"
+          data-update-state={dataState}
+          aria-disabled="true"
+          aria-description={upgradeMessage}
+          className="ext-card__upgrade-required"
+        >
+          {t('auto.extension_host_upgrade_required')}
+        </Button>
       </Tooltip>
     );
   }
@@ -163,9 +167,9 @@ function ExtensionCardPrimaryControl({
   const dotColor = !isCatalogInstalled
     ? 'transparent'
     : updateState === 'update_available'
-      ? '#ffba00'
+      ? 'var(--status-waiting)'
       : updateState === 'unknown_error'
-        ? '#fb565b'
+        ? 'var(--status-failed)'
         : 'transparent';
 
   return (
