@@ -498,6 +498,26 @@ runtime:
     );
     assert_eq!(manifest.slot_codes, vec!["model_provider"]);
 
+    // A catalog consumer must not be installable by a host that still emits
+    // a second, ambiguous tools list in model parameters. Legacy packages omit it.
+    let gated = format!("{raw}  capabilities: [tools.authoritative_catalog.v1]\n");
+    assert!(manifest.runtime.capabilities.is_empty());
+    assert_eq!(
+        parse_plugin_manifest(&gated)
+            .expect("host owns the effective tool catalog")
+            .runtime
+            .capabilities,
+        ["tools.authoritative_catalog.v1"]
+    );
+    for invalid in [
+        "tools.authoritative_catalog.v2",
+        "tools.authoritative_catalog.v1, tools.authoritative_catalog.v1",
+    ] {
+        let raw = gated.replace("tools.authoritative_catalog.v1", invalid);
+        let error = parse_plugin_manifest(&raw).expect_err("unknown or duplicate requirement");
+        assert!(error.to_string().contains("runtime.capabilities"));
+    }
+
     let legacy_raw = raw.replace("1flowbase.provider/v2", "1flowbase.provider/v1");
     let error = parse_plugin_manifest(&legacy_raw)
         .expect_err("legacy provider contract must be rejected during manifest intake");

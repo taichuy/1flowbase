@@ -106,6 +106,9 @@ pub(super) fn validate_provider_runtime_capabilities(
                 capability,
                 "runtime.capabilities[]",
                 &[
+                    // Admission is the compatibility boundary: only hosts that
+                    // resolve node and client tools can load a single-catalog consumer.
+                    "tools.authoritative_catalog.v1",
                     "system_prompt_blocks",
                     "system_prompt_cache_control",
                     "end_user_reference",
