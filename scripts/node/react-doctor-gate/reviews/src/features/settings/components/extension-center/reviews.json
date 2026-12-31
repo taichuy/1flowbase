@@ -142,7 +142,7 @@
           "witnesses": ["0b47e0608eda5e91266b2a6d422b0968ebddf757011a584000f4138d5353b9e2","1216c2fa65a6be71c75c8b27e8488ec889eb78dc8aff05fb96728bd518faf315","70e8c6c07431fc9666104d92341f5afe3f2450628000e3e8df13c0e2a6b45121","7fa7d9d0efc940714b3bf1e049f4289b7161dc07726759f9ca44b463a51e65e5","99409c3016b6dd5cbcd736647f35cc79c9dc65dd9ec5a99fe6afe256a978492f","c229e811553cfd491ab54b9f384ab48597bd2ab127fefe9235227983688a3799"]
         }
       ],
-      "targets": ["da7d7694b3c728526f9d48c88b19220e0ba15173ae02746609e23b7069ac4818"]
+      "targets": ["1d1294d910692b46281aa5045b0003f7a4c9b09af66e95fcaa858d408ada3803"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
@@ -156,7 +156,7 @@
           "witnesses": ["0b47e0608eda5e91266b2a6d422b0968ebddf757011a584000f4138d5353b9e2","1216c2fa65a6be71c75c8b27e8488ec889eb78dc8aff05fb96728bd518faf315","70e8c6c07431fc9666104d92341f5afe3f2450628000e3e8df13c0e2a6b45121","7fa7d9d0efc940714b3bf1e049f4289b7161dc07726759f9ca44b463a51e65e5","99409c3016b6dd5cbcd736647f35cc79c9dc65dd9ec5a99fe6afe256a978492f","c229e811553cfd491ab54b9f384ab48597bd2ab127fefe9235227983688a3799"]
         }
       ],
-      "targets": ["da7d7694b3c728526f9d48c88b19220e0ba15173ae02746609e23b7069ac4818"]
+      "targets": ["1d1294d910692b46281aa5045b0003f7a4c9b09af66e95fcaa858d408ada3803"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
@@ -170,7 +170,7 @@
           "witnesses": ["0b47e0608eda5e91266b2a6d422b0968ebddf757011a584000f4138d5353b9e2","1216c2fa65a6be71c75c8b27e8488ec889eb78dc8aff05fb96728bd518faf315","70e8c6c07431fc9666104d92341f5afe3f2450628000e3e8df13c0e2a6b45121","7fa7d9d0efc940714b3bf1e049f4289b7161dc07726759f9ca44b463a51e65e5","99409c3016b6dd5cbcd736647f35cc79c9dc65dd9ec5a99fe6afe256a978492f","c229e811553cfd491ab54b9f384ab48597bd2ab127fefe9235227983688a3799"]
         }
       ],
-      "targets": ["238b03af9240e9744435829ee31a064ba802dd14cfcd299d1ec5c1ed81a3aeed"]
+      "targets": ["cd20066759039d8fc33d58fec891bd9c6cf10db63082415b2579ef083a294e7f"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/InstalledExtensionVersionSwitch.tsx",
@@ -190,8 +190,8 @@
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
-          "sha256": "df3dbbe8eb4cccac2f6f1ccd8e211074cfc03582028d982c05b3b7b19334f84f",
-          "witnesses": ["37aa693d52048d3fc4d321af0d336b0077c4a6f87b0bbffb466beff0904effb5","4176d97c233def0486679e7413683763ea4f5f5230da737a4d6a4345678c603b","bedd1878490b0e25e43f4a19ba21448089538cd3635247ffa4735ada87441dae"]
+          "sha256": "5eb572e98421dee1bcdbdf5077cea7d9d777d17d0b7e5b46f712bf5c33acbc6c",
+          "witnesses": ["37aa693d52048d3fc4d321af0d336b0077c4a6f87b0bbffb466beff0904effb5","43587cfef12c602085e4f58f569d8f82d767f33b983dd2c3ba19d5e6bfad9bcd","bedd1878490b0e25e43f4a19ba21448089538cd3635247ffa4735ada87441dae"]
         },
         {
           "file": "web/app/src/features/settings/components/extension-center/ExtensionDetailModal.tsx",

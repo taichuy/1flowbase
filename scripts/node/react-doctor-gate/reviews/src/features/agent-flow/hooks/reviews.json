@@ -18,7 +18,7 @@
           "witnesses": ["8f8dbe01dea45f212342c8dbf38ab660eb8ee797dabe906b45064770eb1601fb"]
         }
       ],
-      "targets": ["04ff70daaece5ab49e6937854b96eb2c69804539ded1c536d4daffbaa49de7ae"]
+      "targets": ["4d718305134d04980673c43893f088e59f218d075b9c3f344dff11d37d114ed3"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
@@ -37,7 +37,7 @@
           "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
         }
       ],
-      "targets": ["04ff70daaece5ab49e6937854b96eb2c69804539ded1c536d4daffbaa49de7ae"]
+      "targets": ["4d718305134d04980673c43893f088e59f218d075b9c3f344dff11d37d114ed3"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSettings.ts",

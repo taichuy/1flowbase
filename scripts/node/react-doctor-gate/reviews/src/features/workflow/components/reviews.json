@@ -77,13 +77,13 @@
           "witnesses": ["0898d54a3f11e95ee189df6d6277e14fd2f743eed62e87eadccf98fca91b4cfd","1d77d88f5049bc5af5e45b628fb4e5a239e1c32d874dba4a71596c408b2e7044","5a9f7dd0fd70ea8781c74448366f8da3c6a2e236dd7e89e4fbd99437e5d72966","b1f71283cb08197eaf2fca7d0b2053c4a4137d2ed6d00ef139635a8b21fe01b4","f839c1e1122af66a278f5e694f159965c67b8b6f6c2f666ba31e53450d8d9343","f87f117935be1558380405119ce148e870d9ed7c08a3ea20975093557a0786ed"]
         }
       ],
-      "targets": ["efb51eb6915e15ed3d52395bc5e5cbae6fef2a0d638fa15efbc6285a475c06b2"]
+      "targets": ["e519ac20cceaebedfdfaf63c6cf72c962052a96c1fecfd5dcf19e8e451094486"]
     },
     {
       "file": "web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "20c7e0d89de57cc464f21d1af43434f8961da5954ae840b17dac7dbdeabb6de8",
-      "reason": "Both publishMutation and revertToDraftMutation call invalidatePublication on success. The helper invalidates the same applicationApiPublicationQueryKey(applicationId) used by publicationQuery and also applicationDetailQueryKey(applicationId). The overlay derives its published flag from publicationQuery, not from the success toast.",
+      "reason": "syncPublication writes the publication receipt (null on revert) to the application-specific query key before invalidating the application detail prefix. The late-receipt navigation test proves A cannot overwrite B.",
       "evidence": [
         {
           "file": "web/app/src/features/applications/api/applications.ts",
@@ -96,7 +96,7 @@
           "witnesses": ["02a7da1e403cb35a6036089262f737ab65dece6598d845738c6ccce9e722ada7","3147fa4659e4a3ddf294cd2968e6b60011cab584eebfb43593de645b2d00aca6","361f3fa11f9189f690aa2f39f287ee5c9ebd583c9aefdf66ed3f1ecc20f6fd6b","381385a025332d6d9b20ac63bf5d21b30dc18f6c83efa15db633fd9de4261f5e","39dafb113e043b9dbc8dba71960f2e75dbc3c34ef1d21c6fda39677e89ebf44a","3b158917ead2142c3850ed58b3c66a69d95fb949839023acf26c0b6729345a3f","3bcd6e280cf34c274fbc54e23a32e44629a964ccb47f2ee7190801c2f9908935","53d82738e37b257eeb7a5fb56bda36049618039a5ac531b25fb5d8405f40fe7e","6889949440eef9ebffa9993f211360c3510c8bbcb04837e5a3f3cd9906c9bade","6a88a8c08c5bf4fc754741e3fc29c230880dfda5d7c26c9e7343e4945460b450","73a53af6dc1094b11245b4f710ab1c460216201b9322497d3bd8c36c99da2629","747c234fe0f0225cc283debf730c682153d39480b1f4a4a65eb94a838fd2b7e6","7d2adf454795a114c904ca4b5c1b50f31a8e7590eaf617e66de2b4388b5edf6a","7e4e50f626011a008645d112066bb53141b850ad98a7c488759dc79cb15c4100","82e243e30bd2149b5a5c3669a3da484f7d78ff2f19417a1d9e390e16b97307cd","895495fbb4a9f6e55231cb0d3e0ce7edaf1fb25b7933c053913ad33f7332f822","9bf459daa6ab830ff5a1e554fc6648a2b2ee03e1fe64b2724421197a3653f9d0","b5def8049175159a6d8f2ebcb9f81c51ee200a1d70d85645a02ce90f907854d5","b9d32b5b5fb97a1af61a754e9d480228257155afe79323926d30d8d35d45ba0e","ba6e3391d23941372885f2159d1bc66112029b91ee8821c11a9328aa8329dbe4","c37d974a5abb5f07235ce1a2679436316c6f239efde34395d2738f0ae2cdc1a0","c72d6cb6ee58250de7a30d30c92a3318c62b09cf7e2265ae9029bc080a77582b","cc52a98acb0d34a36b0d0c05dad0adb3134874448bb7d81253543ecf0cd5d8d7","cf69e8b8c3c0ad8effa70cff137d7db2fe75a3564b11ab5d11bee6b991e14bd6","cffec00a35743cb48e033f6bc769357a79219c4c26fcf2a4de77d17908e02642","d0fd366fb9078cbbd9baae41bddcbefdcb5ed792852bc5906984aa7aa59df9f8","e11f7becea862ae4b80bfd3e8e0bd5b5303867d7ed29337e276c0f1bbffe3d0c","e7699e27b4b0cbeaceaf2549c28fa23ec5a79e45c027e6e372a275126382beff","f844fd5d45b7987d7656c139d4c03e31bc7f2227d114b7052707763cab78bea2"]
         }
       ],
-      "targets": ["bf30b6c81fbd8e9510ea12d8c40f3fb8050d6cffd2afac0f8595309ea42d2ac4"]
+      "targets": ["a2ebef43dda4babb114663b5e6c78a37169f15b54aad5a083efdfcb67f58cc9f"]
     },
     {
       "file": "web/app/src/features/workflow/components/WorkflowEditorAssembly.tsx",

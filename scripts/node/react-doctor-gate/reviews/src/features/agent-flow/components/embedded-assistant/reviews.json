@@ -154,8 +154,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
-          "sha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70",
-          "witnesses": ["2ae80655dd5cc00140a9414ca3f276807df49f7b89515f7b154586a5431c7c08"]
+          "sha256": "1d7aec735fed8e6828c60a486d2c613386b859c75302ef1b53471d385e4a3c21",
+          "witnesses": ["c619cc8e838e1324466b43bfd4b8e38a55fb1125d068f5a2e62859582d07a72d"]
         }
       ],
       "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]
@@ -168,8 +168,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
-          "sha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70",
-          "witnesses": ["2ae80655dd5cc00140a9414ca3f276807df49f7b89515f7b154586a5431c7c08"]
+          "sha256": "1d7aec735fed8e6828c60a486d2c613386b859c75302ef1b53471d385e4a3c21",
+          "witnesses": ["c619cc8e838e1324466b43bfd4b8e38a55fb1125d068f5a2e62859582d07a72d"]
         }
       ],
       "targets": ["c453fda0f99dd28ecd3dd4155964baea2ed8f0cae053463b2c8d71f21b6ed6f4"]

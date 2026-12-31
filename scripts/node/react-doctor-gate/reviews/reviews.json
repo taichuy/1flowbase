@@ -4,7 +4,7 @@
     {
       "file": "web/app/package.json",
       "rule": "deslop/unused-dependency",
-      "sourceSha256": "5ef6b728546509765994d7478bc8853b9586aa987f4bb8a8270b85191a0f2a67",
+      "sourceSha256": "aba9b0cec68c77e2d5b0d7f4dda022ea7a7ef4be33292a162811e9268662bc1c",
       "reason": "is-mobile is a direct input to the Vite development interop cache, not an application TSX import. DRS-001 checks its declaration and the optimized ESM boundary used by verifyCriticalInteropCache. Moving Vitest script selectors does not remove that consumer. Rechecked 2026-12-08: The Vite interop lists is-mobile and its direct dependency declaration is unchanged across the patch version; vite-config-text checks both.",
       "evidence": [
         {
