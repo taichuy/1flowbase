@@ -304,7 +304,7 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
     let owned_summary = match interface_id {
         "auth_center.overview.view" => Some("View auth center overview"),
         "billing.pricing_targets.list" => Some("List billing pricing targets"),
-        "evaluate" => Some("Evaluate"),
+        "evaluate" => Some("Evaluate console access"),
         "extension_center.catalog.view" => Some("View extension center catalog"),
         "extension_center.install" => Some("Install extension center"),
         "extension_center.install.upload" => Some("Upload extension center install"),
@@ -312,7 +312,8 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "extension_center.update" => Some("Update extension center"),
         "frontend_blocks.type_declarations.view" => Some("View frontend blocks type declarations"),
         "frontend_blocks.view" => Some("View frontend blocks"),
-        "get_frontstage_bootstrap" => Some("Get frontstage bootstrap"),
+        "get_frontstage_bootstrap" => Some("Bootstrap Frontstage workspace landing and visible block source codes"),
+        "get_log_record_instructions" => Some("Get log record instructions"),
         "get_mcp_interface_capability" => Some("Get MCP interface capability"),
         "get_mcp_tool" => Some("Get MCP tool"),
         "list_mcp_instances_page" => Some("List MCP instances page"),
@@ -324,7 +325,7 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "members.update" => Some("Update members"),
         "model_definitions.list" => Some("List model definitions"),
         "plugin_settings_module_asset" => Some("Plugin settings module asset"),
-        "redeem_invitation" => Some("Redeem invitation"),
+        "redeem_invitation" => Some("Redeem a workspace invitation"),
         "set_application_sharing" => Some("Set application sharing"),
         "stop_application_deletion" => Some("Stop application deletion"),
         "resume_application_deletion" => Some("Resume application deletion"),
@@ -616,8 +617,6 @@ pub(super) fn compile_console_interface_metadata(
             _ => static_english_interface_summary(&interface_id),
         };
         let description = match interface_id.as_str() {
-            "get_mobile_navigation" => "Read visible mobile shortcuts and the default home page for this workspace.".to_owned(),
-            "system.mobile_navigation.save" => "Replace the mobile home page, home icon and ordered shortcut references in the current workspace.".to_owned(),
             "patch_me" => "Update the signed-in user's profile and preferred locale. Requires the independent personal profile operation; does not change passwords or sign-in methods.".to_owned(),
             "patch_me_meta" => "Merge personal preferences into the signed-in user's metadata. Requires the independent personal preference operation.".to_owned(),
             "assistant_update_settings" => "Update the signed-in user's assistant target and model preferences. Requires the independent assistant preference operation.".to_owned(),
@@ -676,7 +675,6 @@ pub(super) fn compile_console_interface_metadata(
             "notifications.messages.read" => "Mark only the authenticated recipient message read, preserving the original read timestamp on repeated calls.".to_owned(),
             "notifications.messages.read_all" => "Mark all unread messages of the authenticated recipient in the current workspace read.".to_owned(),
 
-            "files.upload_links.create" => "Authorize one multipart file upload to the selected or default file table using the caller's current create permission.".to_owned(),
             "files.access_links.create" => "Check the current caller file record read permission and create an ephemeral, time-limited link usable without login. Does not modify the stored stable access path.".to_owned(),
             "get_current_run_context" => "Resolve client-declared MCP thread and turn metadata against readable log applications in the current workspace. Return explicit missing, invalid, conflicting, absent or ambiguous states without guessing a run identity.".to_owned(),
             "applications.runtime.record.conversation.messages.list" | "list_record_conversation_messages" => "Read up to five main-session turns ending at the selected main task, or the latest turns for a child anchor. Normalize child anchors to their canonical main conversation. Page older or newer main turns with before/after cursors bound to this authorized conversation; child and foreign cursors are rejected. Return projected user and final assistant messages, native system context when available, and each real record trajectory locator. Imported turns include recorded system, developer and context messages in event order only when instruction access is granted. Subagent events are available through the canonical conversation timeline with their original provenance.".to_owned(),
@@ -689,7 +687,6 @@ pub(super) fn compile_console_interface_metadata(
             "applications.runtime.records.query" => "Query Native and imported task snapshots in the current workspace using authorized application selection, AND/OR field predicates, optional title/input/final-output SQL contains and stable keyset paging. No exact count or raw archive search.".to_owned(),
             "applications.runtime.record.client-trajectory.query" => "Filter steps of an authorized log record, restore explicitly selected semantic section bodies for substring search, and return real step/section/sequence hit locators. Raw protocol sections remain available through the section reader.".to_owned(),
             "applications.logs.otlp.export" => "Export complete native AgentFlow or imported AgentLogs source facts as standard OTLP JSON using an independent Console operation. Exactly one nonempty record or conversation selector is required. Historical export does not require reception enabled.".to_owned(),
-            "applications.logs.reprice" => "Recalculate imported usage estimates at one server time without changing billing ledgers or event times.".to_owned(),
             "applications.logs.otlp.import" => "Import standard OTLP JSON source facts into an AgentLogs application using an independent Console operation and enabled reception. Preserve source identity and truthful partial-commit receipts; never create executable flow runs.".to_owned(),
             "applications.logs.delete" => "Delete complete imported turns from an agent_logs application only, using explicit all_time mode or a half-open [started_at_from,started_at_to) RFC3339 time_range. Optional positive batch_size limits each transaction; omit it for full-scope atomic deletion. Repeat while has_more with the first receipt ingested_at_before to exclude later imports. Preserve the application, keys, credits and other applications.".to_owned(),
             "console.departments.access" => "Return current organization operation eligibility from effective workspace role policies.".to_owned(),
@@ -706,11 +703,6 @@ pub(super) fn compile_console_interface_metadata(
             "extension_center.managed_executions.retire" => "Reject retirement while the target is current or retains frozen invocations, future publications, admitted work or unfinished durable deliveries; preserve every delivery record.".to_string(),
             "system.branding.get" => "Read installation-wide logo, system name, login tagline visibility, description and filing HTML.".to_owned(),
             "system.branding.save" => "Replace installation-wide public branding. Store administrator-authored filing HTML verbatim.".to_owned(),
-            "system.theme.list" => "Read the built-in default and all custom installation theme presets.".to_owned(),
-            "system.theme.create" => "Add an inactive custom preset to the installation.".to_owned(),
-            "system.theme.update" => "Replace the editable name, description, colors and styles of a custom preset.".to_owned(),
-            "system.theme.delete" => "Remove an inactive custom preset from the installation.".to_owned(),
-            "system.theme.activate" => "Switch the installation to a custom preset or back to the built-in default.".to_owned(),
             _ => documented.get(&(binding.route.method.to_ascii_uppercase(), route_identity_shape(&binding.route.path))).and_then(|operation| operation.description.as_deref())
                 .or_else(|| linked_description(operation?, &binding.route, registry, settings))
                 .unwrap_or_default().to_owned(),

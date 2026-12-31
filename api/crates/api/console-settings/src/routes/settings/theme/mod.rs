@@ -291,8 +291,12 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
         )
 }
 
-/// List installation-wide theme presets, including the built-in default.
-#[utoipa::path(get, path = "/api/console/settings/themes", responses((status = 200, body = Vec<SystemThemePresetResponse>)))]
+#[utoipa::path(
+    get, path = "/api/console/settings/themes",
+    summary = "List system theme presets",
+    description = "Read the built-in default and all custom installation theme presets.",
+    responses((status = 200, body = Vec<SystemThemePresetResponse>))
+)]
 pub async fn list_system_theme_presets(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -307,8 +311,13 @@ pub async fn list_system_theme_presets(
     json_contract::response(&output)
 }
 
-/// Create an inactive custom theme preset.
-#[utoipa::path(post, path = "/api/console/settings/themes", request_body = SystemThemePresetBody, responses((status = 201, body = SystemThemePresetResponse)))]
+#[utoipa::path(
+    post, path = "/api/console/settings/themes",
+    summary = "Create system theme preset",
+    description = "Add an inactive custom preset to the installation.",
+    request_body = SystemThemePresetBody,
+    responses((status = 201, body = SystemThemePresetResponse))
+)]
 pub async fn create_system_theme_preset(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -324,8 +333,14 @@ pub async fn create_system_theme_preset(
     Ok((StatusCode::CREATED, json_contract::response(&output)?))
 }
 
-/// Replace the editable fields of a custom theme preset.
-#[utoipa::path(put, path = "/api/console/settings/themes/{theme_id}", params(("theme_id" = String, Path, description = "Custom theme preset UUID (cannot be default)")), request_body = SystemThemePresetBody, responses((status = 200, body = SystemThemePresetResponse)))]
+#[utoipa::path(
+    put, path = "/api/console/settings/themes/{theme_id}",
+    summary = "Update system theme preset",
+    description = "Replace the editable name, description, colors and styles of a custom preset.",
+    params(("theme_id" = String, Path, description = "Custom theme preset UUID (cannot be default)")),
+    request_body = SystemThemePresetBody,
+    responses((status = 200, body = SystemThemePresetResponse))
+)]
 pub async fn update_system_theme_preset(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -342,8 +357,13 @@ pub async fn update_system_theme_preset(
     json_contract::response(&output)
 }
 
-/// Delete an inactive custom theme preset.
-#[utoipa::path(delete, path = "/api/console/settings/themes/{theme_id}", params(("theme_id" = String, Path, description = "Inactive custom theme preset UUID (cannot be default or active)")), responses((status = 204)))]
+#[utoipa::path(
+    delete, path = "/api/console/settings/themes/{theme_id}",
+    summary = "Delete system theme preset",
+    description = "Remove an inactive custom preset from the installation.",
+    params(("theme_id" = String, Path, description = "Inactive custom theme preset UUID (cannot be default or active)")),
+    responses((status = 204))
+)]
 pub async fn delete_system_theme_preset(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -359,8 +379,13 @@ pub async fn delete_system_theme_preset(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Make a custom preset or the built-in default active for the installation.
-#[utoipa::path(post, path = "/api/console/settings/themes/{theme_id}/activate", params(("theme_id" = String, Path, description = "Custom theme preset UUID or default")), responses((status = 200, body = ActiveSystemThemeResponse)))]
+#[utoipa::path(
+    post, path = "/api/console/settings/themes/{theme_id}/activate",
+    summary = "Activate system theme preset",
+    description = "Switch the installation to a custom preset or back to the built-in default.",
+    params(("theme_id" = String, Path, description = "Custom theme preset UUID or default")),
+    responses((status = 200, body = ActiveSystemThemeResponse))
+)]
 pub async fn activate_system_theme_preset(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

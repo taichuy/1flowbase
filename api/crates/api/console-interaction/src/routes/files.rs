@@ -650,7 +650,8 @@ impl ConsoleInterfacePort<BusinessFilesInput, BusinessFilesOutput> for BusinessF
     operation_id = "files.upload_links.create",
     path = "/api/console/files/upload-links",
     summary = "Create a single-use file upload link",
-    description = "Authorize one multipart POST with a file field to upload_url. Defaults to the workspace file table and expires after 300 seconds unless specified.",
+    description = "Authorize one multipart POST with a file field to upload_url using the caller's create permission. The workspace file table and a 300-second lifetime are the defaults. Direct HTTP callers must supply one HTTP or HTTPS origin, for example ?origin=https://uploads.example.com:8443. MCP callers may inherit the explicit origin configured on the MCP endpoint. A missing, invalid or repeated origin returns HTTP 400 (upload_origin_required).",
+    params(("origin" = String, Query, description = "Public HTTP or HTTPS origin for upload_url, including any port but no credentials, path, query or fragment. Required for direct HTTP calls; MCP can supply its configured origin.")),
     request_body = CreateFileUploadLinkInput,
     responses((status = 201, body = FileUploadLinkResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
 )]

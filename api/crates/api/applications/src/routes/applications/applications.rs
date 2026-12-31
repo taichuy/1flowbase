@@ -1005,6 +1005,7 @@ pub async fn replace_application_js_dependency_selection(
 
 #[utoipa::path(
     put, path = "/api/console/applications/{id}/sharing",
+    summary = "Set application sharing",
     description = "Set workspace-wide use of this application without changing role grants, management access or personal keys. Requires a workspace administrator.",
     params(("id" = String, Path, description = "Application id")),
     request_body = ApplicationSharing,
@@ -1105,6 +1106,7 @@ pub async fn delete_application(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/deletion/stop",
+    summary = "Stop application deletion",
     description = "Pause background deletion without reactivating the application.",
     params(("id" = Uuid, Path, description = "Application id")),
     responses(
@@ -1135,6 +1137,7 @@ pub async fn stop_application_deletion(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/deletion/resume",
+    summary = "Resume application deletion",
     description = "Resume background deletion of a frozen application.",
     params(("id" = Uuid, Path, description = "Application id")),
     responses(

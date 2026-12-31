@@ -326,7 +326,7 @@ pub async fn list_frontend_blocks(
 #[utoipa::path(
     get,
     path = "/api/console/frontend-blocks/type-declarations",
-    summary = "List frontend block module type declarations",
+    summary = "View frontend blocks type declarations",
     description = "Returns deduplicated TypeScript declaration sources for active, workspace-authorized frontend block modules on demand for code editors.",
     responses(
         (status = 200, body = [FrontendBlockTypeDeclarationResponse]),
