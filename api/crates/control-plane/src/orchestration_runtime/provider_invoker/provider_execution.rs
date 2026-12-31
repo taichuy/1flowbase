@@ -1306,6 +1306,7 @@ where
                     output.result.response_id.as_deref(),
                     history,
                     sealed_session_identity.as_deref(),
+                    recovery_receipt.as_ref().ok().cloned().flatten(),
                 )
                 .await
             {

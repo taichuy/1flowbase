@@ -212,14 +212,18 @@ async fn prepare_response(
         && !is_local_summary
         && responses_envelope.raw_body().get("generate") != Some(&Value::Bool(false))
     {
-        let encoded_resume = correlate_openai_responses_callback(
-            responses_envelope.raw_body(),
-            previous_response_id.as_deref(),
-        )
-        .map_err(|error| openai_invalid_request(error.param, error.message))?;
-        let semantic_resume = if encoded_resume.is_none() {
-            control_plane::application_public_api::native_tool_resume::correlate_semantic_responses_callback(&state.store, &application_actor, &responses_envelope)
-                .await.map_err(native::service_error)?
+        // A chained gateway can issue an opaque provider ID that itself looks
+        // like a local callback marker. Prove the whole ID against the actor's
+        // recorded round before interpreting a legacy transport prefix.
+        let semantic_resume = control_plane::application_public_api::native_tool_resume::correlate_semantic_responses_callback(
+            &state.store, &application_actor, &responses_envelope,
+        ).await.map_err(native::service_error)?;
+        let encoded_resume = if semantic_resume.is_none() {
+            correlate_openai_responses_callback(
+                responses_envelope.raw_body(),
+                previous_response_id.as_deref(),
+            )
+            .map_err(|error| openai_invalid_request(error.param, error.message))?
         } else {
             None
         };

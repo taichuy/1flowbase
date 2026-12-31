@@ -350,6 +350,7 @@ async fn warmup_evidence_crosses_flow_then_extends_through_three_tool_rounds() {
             Some("resp_warm"),
             Some(warm),
             None,
+            None,
         )
         .await
         .unwrap();
@@ -386,6 +387,7 @@ async fn warmup_evidence_crosses_flow_then_extends_through_three_tool_rounds() {
                 &issue_1743_runtime(provider_id),
                 Some("resp_next"),
                 Some(history),
+                None,
                 None,
             )
             .await

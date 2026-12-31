@@ -943,7 +943,7 @@ where
         runtime: &orchestration_runtime::compiled_plan::CompiledLlmRuntime,
         response_id: Option<&str>,
     ) -> Result<()> {
-        self.stage_provider_continuation_with_history(runtime, response_id, None, None)
+        self.stage_provider_continuation_with_history(runtime, response_id, None, None, None)
             .await
     }
 
@@ -953,6 +953,7 @@ where
         response_id: Option<&str>,
         history: Option<Value>,
         session_identity: Option<&str>,
+        receipt: Option<extension_contracts::provider_contract::ProviderRecoveryReceipt>,
     ) -> Result<()> {
         let Some(response_id) = response_id.filter(|value| !value.trim().is_empty()) else {
             return Ok(());
@@ -976,6 +977,7 @@ where
             ),
         )?
         .with_native_history(history)
+        .with_recovery_receipt(receipt)?
         .with_session_identity(session_identity)?;
         store
             .put_continuation(
