@@ -9,7 +9,7 @@ const { randomUUID } = require('node:crypto');
 const { send } = require('../client-conversion-acceptance/run.cjs');
 const { createOwnedGateway } = require('../native-recovery-acceptance/gateway-owner.cjs');
 const { installProvider, createProviderInstance, createPublishedApplication } = require('../gateway-fixture/bootstrap');
-const { matrix, b1Matrix, b2Matrix, collisionMatrix, tool, policy, checkWire, reply } = require('./oracle.cjs');
+const { matrix, b1Matrix, b2Matrix, aliasMatrix, collisionMatrix, tool, policy, checkWire, reply } = require('./oracle.cjs');
 
 const models = { deepseek: 'deepseek-v4.1-flash-1214', openai: 'gpt-4.1', openai_compatible: 'matrix-chat' };
 const token = code => `fixture-${code}-token`;
@@ -31,6 +31,14 @@ function respond(res, { wire, call, answer }) {
   res.end(chunk(message) + chunk({}, finish_reason) + 'data: [DONE]\n\n');
 }
 
+// Echo the provider-facing name, not the client's expected name.
+function aliasCall({ wire, trace, call }) {
+  const name = wire.tool_choice?.function?.name;
+  trace.choice = wire.tool_choice;
+  trace.selectedSchema = wire.tools?.find(t => t.function.name === name)?.function.parameters;
+  return { ...call, function: { ...call.function, name } };
+}
+
 async function mockServer(stats) {
   let active;
   const server = http.createServer(async (req, res) => {
@@ -45,6 +53,7 @@ async function mockServer(stats) {
       slot.wire = JSON.parse(Buffer.concat(chunks).toString());
       assert.equal(slot.wire.model, models[slot.code]);
       assert.equal(slot, active);
+      if (slot.trace.kind === 'alias') slot.call = aliasCall(slot);
       respond(res, slot);
     } catch {
       stats.rejected++;
@@ -118,8 +127,9 @@ async function exercise({ code, callback, stream, scenario, historical }, target
     }
     const seedForced = kind === 'same' && !task && scenario === 'remove';
     if (seedForced) fields.tool_choice = { type: 'function', function: { name: 'B' } };
+    const mode = kind === 'alias' ? 'blue' : 'red';
     const call = name && { type: 'function', id: `call_${randomUUID()}`,
-      function: { name, arguments: '{"mode":"red"}' } };
+      function: { name, arguments: JSON.stringify({ mode }) } };
     const slot = { code, trace, call, answer: `ack-${randomUUID()}` };
     const request = { route: 'chat/completions', session, body: { model: target.model, stream, messages, ...fields } };
     if (kind === 'collision') {
@@ -179,7 +189,7 @@ async function exercise({ code, callback, stream, scenario, historical }, target
     const delivered = result.call;
     assert.equal(delivered.type, 'function');
     assert.equal(delivered.function.name, name);
-    assert.deepEqual(JSON.parse(delivered.function.arguments), { mode: 'red' });
+    assert.deepEqual(JSON.parse(delivered.function.arguments), { mode });
     const match = /^calltask_([a-f\d]{8})([a-f\d]{4})([a-f\d]{4})([a-f\d]{4})([a-f\d]{12})_(.+)$/.exec(delivered.id);
     assert.equal(match?.[6], call.id);
     if (historical) trace.delivered = name;
@@ -197,7 +207,7 @@ async function exercise({ code, callback, stream, scenario, historical }, target
     return;
   }
   if (scenario === 'force-a-only' || scenario === 'force-t-only') await turn('force-c-only');
-  const forced = { force: 'C', 'force-a-only': 'A', 'force-t-only': 'T' }[scenario];
+  const forced = { alias: 'T_run_0', force: 'C', 'force-a-only': 'A', 'force-t-only': 'T' }[scenario];
   let last = await turn(scenario, forced);
   // B2 stops at delivery of T on the original task, not a settlement or replay.
   if (historical) {
@@ -236,8 +246,9 @@ async function main() {
   const b1 = process.env.CHAT_POLICY_B1 === '1';
   const b2 = process.env.CHAT_POLICY_B2 === '1';
   const collision = process.env.CHAT_POLICY_COLLISION === '1';
-  assert.ok([b1, b2, collision].filter(Boolean).length <= 1, 'select one chat policy mode');
-  const cases = collision ? collisionMatrix() : b2 ? b2Matrix() : b1 ? b1Matrix() : matrix(process.env.CHAT_PROVIDER);
+  const alias = process.env.CHAT_POLICY_ALIAS === '1';
+  assert.ok([b1, b2, collision, alias].filter(Boolean).length <= 1, 'select one chat policy mode');
+  const cases = alias ? aliasMatrix() : collision ? collisionMatrix() : b2 ? b2Matrix() : b1 ? b1Matrix() : matrix(process.env.CHAT_PROVIDER);
   const codes = [...new Set(cases.map(c => c.code))];
   const files = codes.map(code => {
     const key = `${code.toUpperCase()}_PACKAGE`;
@@ -245,7 +256,8 @@ async function main() {
     if (!file || !path.isAbsolute(file) || !fs.statSync(file).isFile()) throw new Error(key);
     return file;
   });
-  const output = collision ? process.env.CHAT_POLICY_COLLISION_DIR
+  const output = alias ? process.env.CHAT_POLICY_ALIAS_DIR
+    : collision ? process.env.CHAT_POLICY_COLLISION_DIR
     : b2 ? process.env.CHAT_POLICY_B2_DIR : b1 && process.env.CHAT_POLICY_B1_DIR;
   const parent = output ? path.resolve(output)
     : path.resolve(__dirname, '../../../../tmp/test-governance/chat-policy');
@@ -269,7 +281,7 @@ async function main() {
           const instance = await createProviderInstance(client, installation,
             code === 'openai_compatible' ? `${origin}/v1` : origin, models[code], 1, token(code));
           const model = `policy-${code.replaceAll('_', '-')}`;
-          const app = await createPublishedApplication(b2 || collision ? historicalClient(client) : client, instance, model, 1, secrets);
+          const app = await createPublishedApplication(b2 || collision || alias ? historicalClient(client) : client, instance, model, 1, secrets);
           targets[code] = { model, gateway: { base_url: baseUrl, authorization: `Bearer ${app.api_key}` } };
         }
         return targets;
@@ -302,5 +314,5 @@ async function main() {
     if (!stats.pass) process.exitCode = 1;
   }
 }
-module.exports = { exercise, historicalClient };
-if (require.main === module) main().catch(() => { console.error('Check CHAT_POLICY_B1/B2/COLLISION, CHAT_PROVIDER and absolute *_PACKAGE paths'); process.exitCode = 1; });
+module.exports = { aliasCall, exercise, historicalClient };
+if (require.main === module) main().catch(() => { console.error('Check CHAT_POLICY_B1/B2/COLLISION/ALIAS, CHAT_PROVIDER and absolute *_PACKAGE paths'); process.exitCode = 1; });

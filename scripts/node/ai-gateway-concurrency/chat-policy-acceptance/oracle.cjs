@@ -31,6 +31,12 @@ function b2Matrix() {
   });
 }
 
+function aliasMatrix() {
+  return matrix().filter(row => row.scenario === 'replace').map(row => ({
+    ...row, historical: true, scenario: 'alias', id: row.id.replace(/replace$/, 'alias'),
+  }));
+}
+
 function collisionMatrix() {
   return b2Matrix().filter(row => row.scenario === 'replace').map(row => ({
     ...row, scenario: 'collision', id: row.id.replace(/replace$/, 'collision'),
@@ -54,6 +60,8 @@ function policy(scenario) {
     case 'narrow': return { tools: [tool('A', ['red']), b] };
     case 'disable': return { tools: [a, c], tool_choice: 'none' };
     case 'add': return { tools: [a, b, c] };
+    case 'alias': return { tools: [tool('T', ['green']), tool('T_run_0', ['blue'])],
+      tool_choice: { type: 'function', function: { name: 'T_run_0' } } };
     case 'collision': return { tools: [tool('T', ['green'])], ...policy('force-t-only') };
     case 'force-c-only': return { tool_choice: { type: 'function', function: { name: 'C' } } };
     case 'force-t-only': return { tool_choice: { type: 'function', function: { name: 'T' } } };
@@ -65,6 +73,23 @@ function policy(scenario) {
 
 // Independent of the request builder and of the other lane's observed payload.
 function checkWire(scenario, callback, { tools = [], tool_choice }, historical = false) {
+  if (scenario === 'alias') {
+    const schemas = new Map();
+    for (const entry of tools) {
+      assert.equal(entry.type, 'function');
+      assert.match(entry.function.name, /\S/);
+      schemas.set(entry.function.name, entry.function.parameters);
+    }
+    assert.equal(tools.length, 3, 'alias catalog size');
+    assert.equal(schemas.size, tools.length, 'duplicate wire name');
+    const blue = tool('T_run_0', ['blue']).function.parameters;
+    assert.deepEqual(new Set(schemas.values()), new Set([
+      tool('T').function.parameters, tool('T', ['green']).function.parameters, blue,
+    ]), 'alias schemas');
+    assert.equal(tool_choice?.type, 'function', 'forced function');
+    assert.deepEqual(schemas.get(tool_choice.function?.name), blue, 'forced schema must be blue');
+    return;
+  }
   const clientNames = { same: 'AB', remove: 'A', replace: 'AC', clear: '', omit: callback ? 'AB' : '',
     narrow: 'AB', disable: 'AC', add: 'ABC', force: 'AC', 'force-a-only': 'AB', 'force-t-only': 'AB' }[scenario];
   const names = historical ? `T${clientNames}` : clientNames;
@@ -102,4 +127,4 @@ function reply(data, stream) {
   assert.deepEqual(choices.map(c => c.finish_reason).filter(Boolean), [call ? 'tool_calls' : 'stop']);
   return { id, call, content };
 }
-module.exports = { matrix, b1Matrix, b2Matrix, collisionMatrix, tool, policy, checkWire, reply };
+module.exports = { matrix, b1Matrix, b2Matrix, aliasMatrix, collisionMatrix, tool, policy, checkWire, reply };
