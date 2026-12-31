@@ -80,16 +80,22 @@ export function createDeclarationResources(
     for (const target of targets) edges.add(resourceFor(target));
     dependencies.set(source, edges);
   }
+  // A closure depends on its set of quotient vertices, not the entry alias.
+  // Resource IDs are fixed-width hex, so commas cannot collide with an ID.
+  const closures = new Map<string, readonly string[]>();
   const roots = Object.fromEntries(
-    Object.entries(graph.roots).map(([root, entries]) => [
-      root,
-      [
-        ...closure(
-          entries.map(resourceFor),
-          (hash) => dependencies.get(hash) ?? []
-        )
-      ].sort()
-    ])
+    Object.entries(graph.roots).map(([root, entries]) => {
+      const seeds = [...new Set(entries.map(resourceFor))].sort();
+      const key = seeds.join(',');
+      let hashes = closures.get(key);
+      if (!hashes) {
+        hashes = Object.freeze(
+          [...closure(seeds, (hash) => dependencies.get(hash) ?? [])].sort()
+        );
+        closures.set(key, hashes);
+      }
+      return [root, hashes] as const;
+    })
   );
   return { version: 1 as const, roots, resources };
 }
