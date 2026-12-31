@@ -86,8 +86,13 @@ pub struct ResumePublishedCallbackCommand {
 
 impl ResumePublishedCallbackCommand {
     pub fn has_chat_tool_policy(&self) -> bool {
-        self.source == PublishedCallbackResumeSource::OpenAiChat
-            && self.response_payload.get("chat_tool_policy").is_some()
+        // Semantic Responses carries the same next-turn policy as Chat, but
+        // only through a verified grant. Both must prove forced tool ownership
+        // against the waiting checkpoint before reserving an attempt.
+        self.response_payload.get("chat_tool_policy").is_some()
+            && (self.source == PublishedCallbackResumeSource::OpenAiChat
+                || (self.source == PublishedCallbackResumeSource::OpenAiResponses
+                    && self.responses_continuation.is_some()))
     }
 
     pub fn has_explicit_continuation(&self) -> bool {
@@ -1136,10 +1141,7 @@ where
         }
         // Responses must bind the policy to the exact grant payload and owner below.
         if command.response_payload.get("chat_tool_policy").is_some() {
-            let semantic = command.source == PublishedCallbackResumeSource::OpenAiResponses
-                && command.responses_continuation.is_some();
-            if (!command.has_chat_tool_policy() && !semantic) || command.native_transport.is_some()
-            {
+            if !command.has_chat_tool_policy() || command.native_transport.is_some() {
                 return Err(ControlPlaneError::PermissionDenied(
                     "chat_tool_policy_requires_chat_ingress",
                 )

@@ -466,6 +466,17 @@ async fn semantic_cursor_relaxes_required_choice_only_in_the_verified_receipt() 
                 "{field}"
             );
         }
+        let mut forced = delta.clone();
+        forced["tools"][0]["name"] = json!("T");
+        forced["tool_choice"] = json!({"type":"function","name":"T"});
+        let forced = correlate_semantic_responses_callback(
+            &repository,
+            &actor,
+            &OpenAiResponsesEnvelope::capture(forced).unwrap(),
+        )
+        .await
+        .unwrap()
+        .unwrap();
         let grant = correlate_semantic_responses_callback(
             &repository,
             &actor,
@@ -507,7 +518,14 @@ async fn semantic_cursor_relaxes_required_choice_only_in_the_verified_receipt() 
             .as_object_mut()
             .unwrap()
             .remove("responses_continuation");
-        for invalid in [forged, unverified] {
+        // A verified Responses grant authenticates the old call, not ownership of
+        // the new forced tool. This consumer has no waiting checkpoint to prove it.
+        let forced = ResumePublishedCallbackCommand {
+            response_payload: forced.payload().clone(),
+            responses_continuation: Some(forced),
+            ..command.clone()
+        };
+        for invalid in [forged, unverified, forced] {
             assert!(service
                 .reserve_native_callback_for_actor(actor.clone(), &invalid)
                 .await

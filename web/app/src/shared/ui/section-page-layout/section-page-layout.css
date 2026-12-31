@@ -277,6 +277,16 @@
   .section-page-layout--full .section-page-layout__shell {
     height: auto;
   }
+  /* Compact navigation takes its natural height; the canvas fills the rest. */
+  .section-page-layout--full .section-page-layout__content {
+    min-height: var(
+      --flowbase-viewport-height,
+      calc(100dvh - var(--section-page-header-height))
+    );
+  }
+  .section-page-layout--full .section-page-layout__content > :not(:last-child) {
+    flex: none;
+  }
   .section-page-layout--viewport .section-page-layout__shell {
     height: auto;
   }
