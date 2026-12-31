@@ -217,6 +217,69 @@ describe('useAgentFlowDebugSession streaming', () => {
     expect(result.current.status).toBe('idle');
   });
 
+  test('a late cancellation cannot terminate the next draft’s active stream', async () => {
+    let finishCancel!: (
+      detail: ReturnType<typeof createStreamRunDetail>
+    ) => void;
+    vi.spyOn(runtimeApi, 'cancelFlowDebugRun').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishCancel = resolve;
+        })
+    );
+    vi.spyOn(runtimeApi, 'fetchDebugVariableSnapshot').mockResolvedValue({
+      variable_cache: {}
+    });
+    vi.spyOn(runtimeApi, 'fetchApplicationRunDebugSnapshot').mockResolvedValue(
+      createStreamRunDetail('run-B', 'answer B')
+    );
+    const controllers = [new AbortController(), new AbortController()];
+    let finishStreams!: () => void;
+    const streams = new Promise<void>((resolve) => {
+      finishStreams = resolve;
+    });
+    let index = 0;
+    vi.spyOn(runtimeApi, 'startFlowDebugRunStream').mockImplementation(
+      async (_, __, ___, handlers) => {
+        const runId = index === 0 ? 'run-A' : 'run-B';
+        handlers.getAbortController?.(controllers[index++]!);
+        handlers.onEvent({
+          type: 'flow_started',
+          run_id: runId,
+          status: 'running'
+        });
+        await streams;
+      }
+    );
+    const document = createDefaultAgentFlowDocument({ flowId: 'flow-1' });
+    const { result, rerender } = renderHook(
+      (draftId) =>
+        useAgentFlowDebugSession({ applicationId: 'app-1', draftId, document }),
+      { initialProps: 'draft-1', wrapper: createWrapper(createQueryClient()) }
+    );
+    await act(async () => {
+      void result.current.submitPrompt('first');
+    });
+    await act(async () => {
+      void result.current.stopRun();
+    });
+    expect(result.current.stopping).toBe(true);
+    rerender('draft-2');
+    expect(controllers[0]!.signal.aborted).toBe(true);
+    expect(result.current.stopping).toBe(false);
+    await act(async () => {
+      void result.current.submitPrompt('second');
+    });
+    const cancelled = createStreamRunDetail('run-A');
+    cancelled.flow_run.status = 'cancelled';
+    await act(async () => finishCancel(cancelled));
+    expect(controllers[1]!.signal.aborted).toBe(false);
+    expect(result.current.activeRunId).toBe('run-B');
+    expect(result.current.status).toBe('running');
+    await act(async () => finishStreams());
+    expect(result.current.messages.at(-1)?.content).toBe('answer B');
+  });
+
   test('keeps newer trace summary when a node event follows a pending text delta', async () => {
     vi.useFakeTimers();
 

@@ -103,11 +103,15 @@ export function useAgentFlowDebugSession({
   const [runContext, setRunContext] = useState(() =>
     buildRunContextFromDocument(document, null)
   );
-  const previousDraftScopeRef = useRef(`${applicationId}:${draftId}`);
   const debugSessionScope = `${applicationId}:${draftId}`;
   const [debugSessionState, setDebugSessionState] = useState(() =>
     createDebugSessionState(applicationId, draftId)
   );
+  const [previewOwner, setPreviewOwner] = useState({
+    document,
+    session: debugSessionState,
+    runId: activeRunId
+  });
   const lastSubmittedPromptRef = useRef<string | null>(null);
   const activeRunIdRef = useRef<string | null>(null);
   const pollTimerRef = useRef<number | null>(null);
@@ -122,44 +126,45 @@ export function useAgentFlowDebugSession({
   > | null>(null);
   const stoppingRef = useRef(false);
 
-  useEffect(() => {
-    setDebugSessionState((current) =>
-      current.scope === debugSessionScope
-        ? current
-        : createDebugSessionState(applicationId, draftId)
-    );
-    setActiveRunId(null);
-    setNodePreviewInputCache({});
-    setVariableOverrides({});
-    setMcpInstanceIds([]);
-  }, [applicationId, debugSessionScope, draftId]);
-
-  useEffect(() => {
-    const isSameDraft = previousDraftScopeRef.current === debugSessionScope;
-    previousDraftScopeRef.current = debugSessionScope;
-    if (!isSameDraft) {
-      clearSession();
-      lastSubmittedPromptRef.current = null;
-    }
-
-    setRunContext((currentRunContext) => {
-      const nextValues = isSameDraft
-        ? getRunContextValues(currentRunContext)
-        : null;
-
-      const nextRunContext = buildRunContextFromDocument(document, nextValues);
-
-      return isSameDraft
-        ? { ...nextRunContext, remembered: currentRunContext.remembered }
-        : nextRunContext;
+  // Reconcile before committing: a new owner must never render the old output.
+  // Only a draft change discards edits; a document edit rebases compatible fields.
+  const draftChanged = debugSessionState.scope !== debugSessionScope;
+  const documentChanged = previewOwner.document !== document;
+  if (
+    draftChanged ||
+    documentChanged ||
+    previewOwner.session !== debugSessionState ||
+    previewOwner.runId !== activeRunId
+  ) {
+    const session = draftChanged
+      ? createDebugSessionState(applicationId, draftId)
+      : debugSessionState;
+    setPreviewOwner({
+      document,
+      session,
+      runId: draftChanged ? null : activeRunId
     });
-  }, [debugSessionScope, document]);
+    setNodePreviewOutputCache({});
+    if (draftChanged) {
+      setDebugSessionState(session);
+      resetRunView();
+      setMessages([]);
+      setNodePreviewInputCache({});
+      setVariableOverrides({});
+      setMcpInstanceIds([]);
+      setRunContext(buildRunContextFromDocument(document, null));
+    } else if (documentChanged) {
+      setRunContext({
+        ...buildRunContextFromDocument(
+          document,
+          getRunContextValues(runContext)
+        ),
+        remembered: runContext.remembered
+      });
+    }
+  }
 
   useEffect(() => {
-    if (debugSessionState.scope !== debugSessionScope) {
-      return;
-    }
-
     let disposed = false;
     const restoreGeneration =
       (variableSnapshotRestoreGenerationRef.current += 1);
@@ -168,7 +173,6 @@ export function useAgentFlowDebugSession({
       !disposed &&
       restoreGeneration === variableSnapshotRestoreGenerationRef.current;
 
-    setNodePreviewOutputCache({});
     async function restore() {
       try {
         // Both requests resolve the current draft on the server by application.
@@ -181,7 +185,7 @@ export function useAgentFlowDebugSession({
         if (!isCurrent() || snapshot.draft_id !== draftId) return;
 
         setNodePreviewOutputCache(
-          projectVariableCache(document, snapshot.variable_cache)
+          projectVariableCache(previewOwner.document, snapshot.variable_cache)
         );
       } catch {
         // Durable variable snapshots are a convenience cache; the editor still opens without them.
@@ -192,14 +196,7 @@ export function useAgentFlowDebugSession({
     return () => {
       disposed = true;
     };
-  }, [
-    activeRunId,
-    applicationId,
-    debugSessionScope,
-    debugSessionState,
-    document,
-    draftId
-  ]);
+  }, [applicationId, draftId, previewOwner]);
 
   const traceItems = useMemo(
     () =>
@@ -267,19 +264,15 @@ export function useAgentFlowDebugSession({
     streamAbortControllerRef.current = null;
   }, []);
 
-  const startDebugStreamGeneration = useCallback(() => {
-    abortActiveDebugStream();
-    streamGenerationRef.current += 1;
-    return streamGenerationRef.current;
-  }, [abortActiveDebugStream]);
-
   const cancelActiveDebugStream = useCallback(() => {
     streamGenerationRef.current += 1;
     abortActiveDebugStream();
   }, [abortActiveDebugStream]);
 
-  function isActiveDebugStreamGeneration(generation: number) {
-    return streamGenerationRef.current === generation;
+  // Capture ownership before yielding, but check it at delivery.
+  function captureRunGuard() {
+    const generation = streamGenerationRef.current;
+    return () => streamGenerationRef.current === generation;
   }
 
   function scheduleAssistantMessageFlush(
@@ -336,12 +329,12 @@ export function useAgentFlowDebugSession({
       terminalReceived?: boolean;
     }
   ) {
-    const generation = streamGenerationRef.current;
+    const isActive = captureRunGuard();
     const hydratedDetail = await hydrateRunDetailArtifacts(
       applicationId,
       detail
     );
-    if (!isActiveDebugStreamGeneration(generation)) {
+    if (!isActive()) {
       return null;
     }
     const assistantMessage = mapRunDetailToConversation(hydratedDetail);
@@ -400,19 +393,20 @@ export function useAgentFlowDebugSession({
   }
 
   async function pollRunDetail(runId: string, terminalReceived = false) {
+    // Stopping polling can retire a read without starting a new generation.
     const generation = streamGenerationRef.current;
-    const isCurrent = () =>
-      isActiveDebugStreamGeneration(generation) &&
+    const isActive = () =>
+      streamGenerationRef.current === generation &&
       activeRunIdRef.current === runId;
     try {
       const detail = await fetchApplicationRunDebugSnapshot(
         applicationId,
         runId
       );
-      if (!isCurrent()) return;
+      if (!isActive()) return;
       if (detail.flow_run.id === runId) {
         await applyRunDetail(detail, { terminalReceived });
-        if (!isCurrent()) return;
+        if (!isActive()) return;
         if (!shouldPollRun(detail)) {
           stopPolling();
           await queryClient.invalidateQueries({
@@ -424,7 +418,7 @@ export function useAgentFlowDebugSession({
     } catch {
       // A failed observation does not change the accepted run's outcome.
     }
-    if (!isCurrent()) return;
+    if (!isActive()) return;
     if (terminalReceived) stopPolling();
     else beginPolling(runId);
   }
@@ -437,19 +431,21 @@ export function useAgentFlowDebugSession({
     }, RUN_DETAIL_POLL_INTERVAL_MS);
   }
 
-  useEffect(
-    () => () => {
-      clearPollTimer();
-      activeRunIdRef.current = null;
-      clearScheduledAssistantMessageFlush();
-      cancelActiveDebugStream();
-    },
-    [
-      cancelActiveDebugStream,
-      clearPollTimer,
-      clearScheduledAssistantMessageFlush
-    ]
-  );
+  const retireRun = useCallback(() => {
+    stoppingRef.current = false;
+    cancelActiveDebugStream();
+    stopPolling();
+    clearScheduledAssistantMessageFlush();
+  }, [
+    cancelActiveDebugStream,
+    clearScheduledAssistantMessageFlush,
+    stopPolling
+  ]);
+
+  useEffect(() => {
+    lastSubmittedPromptRef.current = null;
+    return retireRun;
+  }, [debugSessionScope, retireRun]);
 
   async function submitPrompt(prompt?: string) {
     const useStream = can('start_flow_debug_run_stream');
@@ -460,7 +456,9 @@ export function useAgentFlowDebugSession({
     const runningMessage = createRunningAssistantMessage();
 
     stopPolling();
-    const streamGeneration = startDebugStreamGeneration();
+    abortActiveDebugStream();
+    streamGenerationRef.current += 1;
+    const isActive = captureRunGuard();
     clearScheduledAssistantMessageFlush();
     setRunContext(clearRunContextQuery(nextRunContext));
     setStatus('running');
@@ -503,7 +501,7 @@ export function useAgentFlowDebugSession({
       try {
         await startFlowDebugRunStream(applicationId, runInput, csrfToken, {
           getAbortController: (abortController) => {
-            if (!isActiveDebugStreamGeneration(streamGeneration)) {
+            if (!isActive()) {
               abortController.abort();
               return;
             }
@@ -526,7 +524,7 @@ export function useAgentFlowDebugSession({
               });
             }
 
-            if (!isActiveDebugStreamGeneration(streamGeneration)) {
+            if (!isActive()) {
               return;
             }
 
@@ -609,7 +607,7 @@ export function useAgentFlowDebugSession({
       } catch (error) {
         streamError = error;
       }
-      if (!isActiveDebugStreamGeneration(streamGeneration)) return null;
+      if (!isActive()) return null;
       streamAbortControllerRef.current = null;
       const runId = activeRunIdRef.current;
       if (!runId) {
@@ -638,7 +636,7 @@ export function useAgentFlowDebugSession({
         runInput,
         csrfToken
       );
-      if (!isActiveDebugStreamGeneration(streamGeneration)) {
+      if (!isActive()) {
         return null;
       }
 
@@ -647,10 +645,7 @@ export function useAgentFlowDebugSession({
         fallbackMessageId: runningMessage.id,
         invalidateRuntime: !shouldPollRun(detail)
       });
-      if (
-        !assistantMessage ||
-        !isActiveDebugStreamGeneration(streamGeneration)
-      ) {
+      if (!assistantMessage || !isActive()) {
         return null;
       }
 
@@ -663,7 +658,7 @@ export function useAgentFlowDebugSession({
       setStatus(assistantMessage.status);
       return detail;
     } catch (error) {
-      if (!isActiveDebugStreamGeneration(streamGeneration)) {
+      if (!isActive()) {
         return null;
       }
       flushAssistantMessageImmediately(
@@ -694,14 +689,14 @@ export function useAgentFlowDebugSession({
 
     stoppingRef.current = true;
     setStopping(true);
-    let generation = streamGenerationRef.current;
+    let isActive = captureRunGuard();
     try {
       const detail = await cancelFlowDebugRun(applicationId, runId, csrfToken);
-      if (!isActiveDebugStreamGeneration(generation)) {
+      if (!isActive()) {
         return null;
       }
       cancelActiveDebugStream();
-      generation = streamGenerationRef.current;
+      isActive = captureRunGuard();
       stopPolling();
       clearScheduledAssistantMessageFlush();
       await applyRunDetail(detail, { invalidateRuntime: true });
@@ -709,24 +704,25 @@ export function useAgentFlowDebugSession({
     } catch {
       return null;
     } finally {
-      if (isActiveDebugStreamGeneration(generation)) {
+      if (isActive()) {
         stoppingRef.current = false;
         setStopping(false);
       }
     }
   }
 
-  function clearSession() {
-    stoppingRef.current = false;
+  function resetRunView() {
     setStopping(false);
-    cancelActiveDebugStream();
-    stopPolling();
-    clearScheduledAssistantMessageFlush();
     setStatus('idle');
     setActiveRunId(null);
-    setMessages([]);
     setLastDetail(null);
     setStreamTraceItems([]);
+  }
+
+  function clearSession() {
+    retireRun();
+    resetRunView();
+    setMessages([]);
   }
 
   function closeSession() {
@@ -873,18 +869,10 @@ export function useAgentFlowDebugSession({
       applicationId,
       draftId
     );
-    stoppingRef.current = false;
-    setStopping(false);
+    retireRun();
+    resetRunView();
     setDebugSessionState(nextDebugSessionState);
-    cancelActiveDebugStream();
-    stopPolling();
-    clearScheduledAssistantMessageFlush();
-    setStatus('idle');
-    setActiveRunId(null);
-    setLastDetail(null);
-    setStreamTraceItems([]);
     setNodePreviewInputCache({});
-    setNodePreviewOutputCache({});
     setVariableOverrides({});
     if (csrfToken) {
       const pendingDeletes = (pendingVariableCacheDeletesRef.current ??=

@@ -1,7 +1,7 @@
 import { createDefaultAgentFlowDocument } from '@1flowbase/flow-schema';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { StrictMode, type ReactNode } from 'react';
+import { StrictMode, useLayoutEffect, type ReactNode } from 'react';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 
 import { loadApplicationI18nResources } from '../../../../shared/i18n/app-i18n';
@@ -42,9 +42,20 @@ function createDocument(
   return document;
 }
 
-function mountSession() {
+function mountSession(
+  onCommit?: (session: ReturnType<typeof useAgentFlowDebugSession>) => void
+) {
   const client = new QueryClient();
-  return renderHook(useAgentFlowDebugSession, {
+  function useObservedSession(
+    props: Parameters<typeof useAgentFlowDebugSession>[0]
+  ) {
+    const session = useAgentFlowDebugSession(props);
+    useLayoutEffect(() => {
+      onCommit?.(session);
+    }, [session]);
+    return session;
+  }
+  return renderHook(useObservedSession, {
     initialProps: {
       applicationId: 'app-a',
       draftId: 'draft-a',
@@ -197,6 +208,67 @@ function expectOutput(
     .find(({ key }) => key === 'node-llm.text');
   expect(item?.value).toBe(value);
 }
+
+test('the first commit of a replacement draft exposes only its own state', async () => {
+  const fetchSnapshot = vi
+    .spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
+    .mockResolvedValue(snapshot('draft-a', 'output A'));
+  const commits: ReturnType<typeof useAgentFlowDebugSession>[] = [];
+  const { result, rerender } = mountSession((session) => commits.push(session));
+  await act(async () => {
+    result.current.setRunContextValue('node-start', 'query', 'edited A');
+    result.current.selectRunScope('run-a');
+    result.current.setMcpInstanceIds(['mcp-a']);
+    result.current.rememberNodePreviewInputs({
+      'node-start': { extra: 'input A' }
+    });
+  });
+  expectOutput(result.current, 'output A');
+  expect(
+    result.current.getNodePreviewVariableCache()['node-start']?.extra
+  ).toBe('input A');
+  const previousId = result.current.debugSessionId;
+  const next = deferred();
+  fetchSnapshot.mockReturnValue(next.promise);
+  commits.length = 0;
+  rerender({
+    applicationId: 'app-a',
+    draftId: 'draft-b',
+    document: createDocument('Start B', 'default-b')
+  });
+  const first = commits[0]!;
+  expect(first.debugSessionId).not.toBe(previousId);
+  expect(first.activeRunId).toBeNull();
+  expect(first.mcp_instance_ids).toEqual([]);
+  const start = first.getNodePreviewVariableCache()['node-start'];
+  expect(start?.query).toBe('default-b');
+  expect(start?.extra).toBeUndefined();
+  expectOutput(first, undefined);
+  await act(async () => next.resolve(snapshot('draft-b', 'output B')));
+  expectOutput(result.current, 'output B');
+});
+
+test('returning to the same run cannot revive a superseded output restore', async () => {
+  const fetchSnapshot = vi
+    .spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
+    .mockResolvedValue(snapshot('draft-a', 'initial'));
+  const { result } = mountSession();
+  await waitFor(() => expectOutput(result.current, 'initial'));
+  const first = deferred();
+  const latest = deferred();
+  fetchSnapshot.mockReturnValue(first.promise);
+  act(() => result.current.selectRunScope('run-a'));
+  fetchSnapshot.mockResolvedValue(snapshot('draft-a', 'output B'));
+  await act(async () => result.current.selectRunScope('run-b'));
+  expectOutput(result.current, 'output B');
+  fetchSnapshot.mockReturnValue(latest.promise);
+  act(() => result.current.selectRunScope('run-a'));
+  expectOutput(result.current, undefined);
+  await act(async () => first.resolve(snapshot('draft-a', 'retired A')));
+  expectOutput(result.current, undefined);
+  await act(async () => latest.resolve(snapshot('draft-a', 'current A')));
+  expectOutput(result.current, 'current A');
+});
 
 test.each([
   ['different draft', { draft_id: 'draft-b' }],
