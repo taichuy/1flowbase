@@ -61,6 +61,7 @@ async fn orchestration_runtime_canonicalizes_live_provider_tool_call_names() {
     let repository = test_support::InMemoryOrchestrationRuntimeRepository::with_permissions(vec![]);
     let (provider_instance_id, _) = repository.seed_included_provider_instances();
     let tool_call = ProviderToolCall {
+        namespace: None,
         id: "call_bash".to_string(),
         name: "bash".to_string(),
         arguments: json!({ "command": "pwd" }),

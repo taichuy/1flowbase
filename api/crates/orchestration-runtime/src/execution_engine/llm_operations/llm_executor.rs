@@ -6,7 +6,6 @@ use crate::execution_engine::ai_native_recovery::{
 };
 use extension_contracts::provider_contract::PROVIDER_RECOVERY_DIRECTIVE_CONTEXT_KEY;
 
-const AUTOMATIC_TRANSPORT_RETRY_LIMIT: usize = 1;
 const AUTOMATIC_TRANSPORT_RETRY_BASE_MS: u64 = 200;
 const AUTOMATIC_TRANSPORT_RETRY_CAP_MS: u64 = 1_000;
 
@@ -76,14 +75,10 @@ fn automatic_transport_retry_delay_ms(_retry_ordinal: usize) -> u64 {
     0
 }
 
-async fn wait_before_llm_retry(
-    retry_class: LlmRetryClass,
-    automatic_transport_retry_ordinal: usize,
-    configured_retry_interval_ms: u64,
-) {
+async fn wait_before_llm_retry(retry_class: LlmRetryClass, configured_retry_interval_ms: u64) {
     let delay_ms = match retry_class {
         LlmRetryClass::AutomaticTransport => {
-            automatic_transport_retry_delay_ms(automatic_transport_retry_ordinal)
+            configured_retry_interval_ms.max(automatic_transport_retry_delay_ms(0))
         }
         LlmRetryClass::Configured => configured_retry_interval_ms,
     };
@@ -267,6 +262,9 @@ where
         let internal_calls = tool_calls
             .iter()
             .filter_map(|call| {
+                if call.get("namespace").is_some() {
+                    return None;
+                }
                 let name = call
                     .get("name")
                     .or_else(|| {
@@ -331,7 +329,12 @@ where
                 .runtime_internal_tool_started(node, call, &call_usage)
                 .await?;
             let mut output = internal_invoker
-                .invoke_runtime_internal_tool(node, registration, arguments)
+                .invoke_runtime_internal_tool_for_run(
+                    node,
+                    registration,
+                    arguments,
+                    runtime_context.runtime_tool_source,
+                )
                 .await?;
             let finished_at = OffsetDateTime::now_utc();
             let duration_ms = u64::try_from(timer.elapsed().as_millis()).unwrap_or(u64::MAX);
@@ -526,6 +529,8 @@ mod recovery_deadline_tests;
 #[path = "llm_executor/semantic_replay.rs"]
 mod semantic_replay;
 
+#[path = "llm_executor/chat_tool_policy.rs"]
+mod chat_tool_policy;
 #[path = "llm_executor/provider_round.rs"]
 mod provider_round;
 

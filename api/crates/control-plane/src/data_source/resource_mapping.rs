@@ -1,9 +1,8 @@
 use super::*;
 
-impl<R, H> DataSourceService<R, H>
+impl<R> DataSourceService<R>
 where
     R: AuthRepository + PluginRepository + DataSourceRepository + ModelDefinitionRepository,
-    H: DataSourceRuntimePort,
 {
     pub async fn map_resource_to_model(
         &self,
@@ -50,7 +49,7 @@ where
             version: normalize_required_text(&command.template_version, "template_version")?,
         };
         let compatible = self
-            .runtime
+            .runtime_port()?
             .compatible_data_model_templates(
                 &installation,
                 &template_source,

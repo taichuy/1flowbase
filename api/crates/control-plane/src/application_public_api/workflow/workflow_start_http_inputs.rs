@@ -25,7 +25,7 @@ pub struct WorkflowStartHttpInputField {
     key: String,
     value_type: WorkflowStartHttpInputValueType,
     source: WorkflowStartHttpInputSource,
-    required: bool,
+    required: Option<bool>,
     default_value: Option<Value>,
 }
 
@@ -39,7 +39,7 @@ impl WorkflowStartHttpInputField {
     }
 
     pub fn required(&self) -> bool {
-        self.required
+        self.required.unwrap_or(false)
     }
 
     pub fn default_value(&self) -> Option<&Value> {
@@ -230,10 +230,7 @@ fn parse_workflow_start_inputs(
             key,
             value_type,
             source,
-            required: input_field
-                .get("required")
-                .and_then(Value::as_bool)
-                .unwrap_or(false),
+            required: input_field.get("required").and_then(Value::as_bool),
             default_value,
         });
     }
@@ -272,7 +269,7 @@ fn build_workflow_start_default_input_payload(
             Some(value) => coerce_value(&field.key, field.value_type, value)?,
             None => match &field.default_value {
                 Some(default_value) => default_value.clone(),
-                None if field.required => {
+                None if field.required() => {
                     return Err(WorkflowStartHttpInputError::RequiredValueMissing(
                         field.key.clone(),
                     ));
@@ -316,11 +313,14 @@ pub fn build_workflow_start_resolved_node_input_payload(
             Some(value) => coerce_value(&field.key, field.value_type, value)?,
             None => match &field.default_value {
                 Some(default_value) => default_value.clone(),
-                None if field.required => {
+                None if field.required() => {
                     return Err(WorkflowStartHttpInputError::RequiredValueMissing(
                         field.key.clone(),
                     ));
                 }
+                // Explicit optional HTTP fields are selectable even when omitted. Legacy
+                // declarations without `required` keep their sparse payloads.
+                None if field.required == Some(false) => Value::Null,
                 None => continue,
             },
         };

@@ -292,6 +292,16 @@ pub enum NativePluginStartupOutcome<'a> {
 
 #[async_trait]
 pub trait PluginRepository: Send + Sync {
+    /// Compare-and-set the host selection on a disabled consumer under the lifecycle fence.
+    async fn set_plugin_resource_bindings(
+        &self,
+        _installation_id: Uuid,
+        _actor_user_id: Uuid,
+        _expected_metadata: &serde_json::Value,
+        _bindings: &serde_json::Value,
+    ) -> anyhow::Result<()> {
+        anyhow::bail!("plugin resource binding is not supported")
+    }
     async fn apply_managed_plugin_settings_templates(
         &self,
         _installation_id: Uuid,

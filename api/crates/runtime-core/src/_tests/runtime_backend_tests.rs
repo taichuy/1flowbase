@@ -85,6 +85,8 @@ impl RuntimeObservationPort for CompleteFakeBackend {
     async fn snapshot(&self) -> Result<RuntimeBackendSnapshot, RuntimeBackendError> {
         Ok(RuntimeBackendSnapshot {
             backend_kind: "complete_fake".to_string(),
+            os_isolation_mode: Default::default(),
+            os_isolation_capabilities: Default::default(),
             lifecycle: RuntimeBackendLifecycle::Ready,
             registries: RuntimeRegistrySnapshot {
                 providers: 0,

@@ -103,9 +103,25 @@ pub(super) fn validate_resource_declarations(manifest: &PluginManifestV1) -> Fra
     let mut imported_collections = BTreeSet::new();
     let mut imported_resources = BTreeSet::new();
     let mut credential_owners = 0;
+    let mut optional_codes = BTreeSet::new();
     for import in &manifest.resource_imports {
         validate_non_empty(&import.resource_code, "resource_imports.resource_code")?;
-        if !dependencies.contains(&import.provider)
+        if import.is_optional() {
+            validate_publisher_namespace(&import.provider.publisher_namespace)?;
+            validate_non_empty(
+                &import.provider.plugin_code,
+                "resource_imports.provider.plugin_code",
+            )?;
+            if !optional_codes.insert(&import.resource_code)
+                || (import.provider.publisher_namespace == manifest.publisher_namespace
+                    && import.provider.plugin_code == manifest.plugin_code()?)
+            {
+                return Err(invalid(
+                    "optional imports require a unique resource code and a different provider",
+                ));
+            }
+        }
+        if (!import.is_optional() && !dependencies.contains(&import.provider))
             || !imports.insert((import.provider.clone(), &import.resource_code))
         {
             return Err(invalid(
@@ -119,9 +135,14 @@ pub(super) fn validate_resource_declarations(manifest: &PluginManifestV1) -> Fra
         }
         for collection in &import.collections {
             if !collection_code(&collection.collection_code)
-                || owned.contains(collection.collection_code.as_str())
+                || owned.contains(collection.collection_code.as_str()) != import.is_optional()
                 || !imported_collections.insert(&collection.collection_code)
             {
+                if import.is_optional() {
+                    return Err(invalid(
+                        "optional imports require a unique local owned collection",
+                    ));
+                }
                 return Err(invalid(
                     "imported collection cannot duplicate owned schema or another import",
                 ));

@@ -55,11 +55,11 @@ async fn root_2007_contribution_authority_routes_are_independent() {
     )
     .replace(
         "point_id: acme.compute",
-        "point_id: 1flowbase.model-definitions.create.before",
+        "point_id: 1flowbase.interface.model_definitions.create.admission",
     )
     .replace(
         "contract_version: acme.compute/v1",
-        "contract_version: 1\n        required_permissions: [hook.model_definitions.create.before]",
+        "contract_version: 1\n        required_permissions: [hook.interface.admission]",
     );
     let manifest = plugin_framework::parse_plugin_manifest(&raw).unwrap();
     let installation = state
@@ -102,8 +102,8 @@ async fn root_2007_contribution_authority_routes_are_independent() {
         "/api/console/settings/extension-center/installed/{}/contribution-authorizations",
         installation.id
     );
-    let grant = json!({"contribution_id":"managed_fixture.compute", "permission":"hook.model_definitions.create.before",
-        "resource_scope":{"kind":"workspace"}, "permission_contract_id":"managed-hook", "permission_contract_version":"1"});
+    let grant = json!({"contribution_id":"managed_fixture.compute", "permission":"hook.interface.admission",
+        "resource_scope":{"kind":"workspace"}, "permission_contract_id":"managed-interface", "permission_contract_version":"1"});
     let registry = state
         .extension_boot_snapshot
         .as_ref()

@@ -9,12 +9,27 @@ pub(super) struct McpIdentity {
     pub tool: Option<String>,
     pub failed: bool,
 }
-tokio::task_local! {static IDENTITY:RefCell<Option<McpIdentity>>;}
-pub(super) async fn scope_mcp<F: Future>(future: F) -> (F::Output, Option<McpIdentity>) {
-    IDENTITY
-        .scope(RefCell::default(), async move {
+#[derive(Default)]
+struct ActiveProtocolSpan {
+    source: std::cell::Cell<Option<Source>>,
+    identity: RefCell<Option<McpIdentity>>,
+}
+// Presence is the nonzero depth state. Nested console dispatch never pushes
+// another frame; a cancelled future restores the parent scope automatically.
+tokio::task_local! {static ACTIVE:ActiveProtocolSpan;}
+pub(super) fn active() -> bool {
+    ACTIVE.try_with(|_| ()).is_ok()
+}
+pub(super) fn identify_source(source: Source) {
+    let _ = ACTIVE.try_with(|s| s.source.set(Some(source)));
+}
+pub(super) async fn scope_protocol<F: Future>(
+    future: F,
+) -> (F::Output, Option<McpIdentity>, Option<Source>) {
+    ACTIVE
+        .scope(Default::default(), async move {
             let output = future.await;
-            (output, IDENTITY.with(|slot| slot.take()))
+            ACTIVE.with(|span| (output, span.identity.take(), span.source.get()))
         })
         .await
 }
@@ -31,7 +46,7 @@ fn tool_name<'a>(name: &'a str, arguments: &'a Value) -> &'a str {
 }
 /// Annotate an existing inbound request after protocol decoding, never emit a second event.
 pub fn identify_mcp(method: &str, params: &Value) {
-    let _ = IDENTITY.try_with(|slot| {
+    let _ = ACTIVE.try_with(|span| {
         let tool = if method == "tools/call" {
             params
                 .get("name")
@@ -42,7 +57,7 @@ pub fn identify_mcp(method: &str, params: &Value) {
         } else {
             None
         };
-        slot.replace(Some(McpIdentity {
+        span.identity.replace(Some(McpIdentity {
             method: if method.len() <= 128 {
                 method
             } else {
@@ -55,8 +70,8 @@ pub fn identify_mcp(method: &str, params: &Value) {
     });
 }
 pub fn fail_mcp() {
-    let _ = IDENTITY.try_with(|slot| {
-        if let Some(identity) = slot.borrow_mut().as_mut() {
+    let _ = ACTIVE.try_with(|span| {
+        if let Some(identity) = span.identity.borrow_mut().as_mut() {
             identity.failed = true;
         }
     });
@@ -66,19 +81,36 @@ pub fn fail_mcp() {
 /// invocation here, not the downstream services or virtual HTTP dispatch.
 pub struct ModelCall {
     observer: Observer,
-    policy: Arc<Policy>,
+    policy: Arc<CompiledTapPredicate>,
     start: Instant,
     record: Value,
 }
 impl ModelCall {
+    pub async fn scope<F: Future>(call: Option<&Self>, future: F) -> F::Output {
+        if call.is_some() {
+            ACTIVE.scope(Default::default(), future).await
+        } else {
+            future.await
+        }
+    }
+
     pub fn begin(
         boot: &ExtensionBootSnapshot,
         instance: &str,
         name: &str,
         arguments: &Value,
     ) -> Option<Self> {
+        Self::begin_for_run(boot, instance, name, arguments, None)
+    }
+    pub fn begin_for_run(
+        boot: &ExtensionBootSnapshot,
+        instance: &str,
+        name: &str,
+        arguments: &Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
+    ) -> Option<Self> {
         let observer = boot.request_observer.get()?;
-        Self::begin_observed(observer, instance, name, arguments)
+        Self::begin_observed(observer, instance, name, arguments, source)
     }
 
     pub(super) fn begin_observed(
@@ -86,8 +118,9 @@ impl ModelCall {
         instance: &str,
         name: &str,
         arguments: &Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
     ) -> Option<Self> {
-        let policy = observer.policy().filter(|p| p.accepts_type(true))?;
+        let policy = observer.policy()?;
         let tool = tool_name(name, arguments);
         let path = format!("/api/mcp/{instance}");
         let tool = if capture::safe_tool(tool) {
@@ -95,17 +128,23 @@ impl ModelCall {
         } else {
             "<invalid>"
         };
-        if !policy.matches_mcp(&path, &format!("MCP tools/call {tool}")) {
-            return None;
-        }
+        let debug = policy
+            .subscribers
+            .values()
+            .filter(|p| {
+                p.accepts_type(true) && p.matches_mcp(&path, &format!("MCP tools/call {tool}"))
+            })
+            .map(|p| p.debug)
+            .max()?;
         let mut record = json!({
             "request_type":"mcp", "path":path, "route_template":"/api/mcp/{instance_id}",
             "mcp_method":"tools/call", "mcp_tool":tool,
-            "capture_mode":if policy.debug {"debug"} else {"basic"},
+            "capture_mode":if debug {"debug"} else {"basic"},
             "requested_at":OffsetDateTime::now_utc().format(&Rfc3339).ok()?,
             "capture_metadata":{"origin":"model"}
         });
-        if policy.debug {
+        Source("model", source.map(|s| s.0), source.map(|s| s.1)).write(&mut record);
+        if debug {
             sample(&mut record, "request", arguments);
         }
         Some(Self {
@@ -116,14 +155,21 @@ impl ModelCall {
         })
     }
     pub fn finish(mut self, content: Option<&Value>, failed: bool) {
-        if self.policy.debug {
+        if self.record["capture_mode"] == "debug" {
             if let Some(content) = content {
                 sample(&mut self.record, "response", content);
             }
         }
         self.record["outcome"] = json!(if failed { "error" } else { "success" });
+    }
+}
+impl Drop for ModelCall {
+    fn drop(&mut self) {
+        if self.record.get("outcome").is_none() {
+            self.record["outcome"] = json!("interrupted");
+        }
         self.record["duration_ms"] = json!(self.start.elapsed().as_millis() as u64);
-        self.observer.submit(&self.policy, self.record);
+        self.observer.submit(&self.policy, self.record.take());
     }
 }
 fn sample(record: &mut Value, direction: &str, value: &Value) {

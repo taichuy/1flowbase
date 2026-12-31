@@ -4,6 +4,28 @@ pub(super) fn to_config_field_response(
     field: ProviderConfigField,
 ) -> ModelProviderConfigFieldResponse {
     ModelProviderConfigFieldResponse {
+        endpoint_preview: field.endpoint_preview.map(|preview| {
+            ModelProviderEndpointPreviewResponse {
+                prefix: preview.prefix,
+                template: preview.template,
+                protocols: preview
+                    .protocols
+                    .into_iter()
+                    .map(|(key, route)| {
+                        (
+                            key,
+                            ModelProviderEndpointRouteResponse {
+                                prefix: route.prefix,
+                                template: route.template,
+                            },
+                        )
+                    })
+                    .collect(),
+                normalize_chat_path: preview.normalize_chat_path,
+                query_defaults: preview.query_defaults,
+                version_query: preview.version_query,
+            }
+        }),
         key: field.key,
         field_type: field.field_type,
         label: field.label,
@@ -117,9 +139,66 @@ pub(super) fn to_plugin_form_schema_response(schema: PluginFormSchema) -> Plugin
     }
 }
 
+// Older installations predate manifest endpoint templates. This projection is
+// for the catalog only; it must never alter provider configuration or routing.
+fn legacy_endpoint_preview(protocol: &str) -> Option<ModelProviderEndpointPreviewResponse> {
+    let path = match protocol {
+        "openai_responses" => "/responses",
+        "openai_chat" | "openai_compatible" => "/chat/completions",
+        "anthropic_messages" => "/v1/messages",
+        "gemini" => "/v1beta/models/{model}:streamGenerateContent",
+        "aliyun_bailian" => "{+prefix}/chat/completions",
+        _ => return None,
+    };
+    let mut preview = ModelProviderEndpointPreviewResponse {
+        prefix: None,
+        template: format!("{{+base_url}}{path}"),
+        protocols: Default::default(),
+        normalize_chat_path: protocol == "openai_compatible",
+        query_defaults: Default::default(),
+        version_query: (protocol == "openai_compatible").then(|| "api-version".into()),
+    };
+    if protocol == "gemini" {
+        preview.query_defaults.insert("alt".into(), "sse".into());
+    }
+    if protocol == "aliyun_bailian" {
+        preview.prefix = Some("/compatible-mode/v1".into());
+        for (kind, prefix, action) in [
+            ("openai_responses", "/compatible-mode/v1", "/responses"),
+            ("anthropic_messages", "/apps/anthropic", "/v1/messages"),
+            (
+                "dashscope",
+                "/api/v1",
+                "/services/aigc/text-generation/generation",
+            ),
+        ] {
+            preview.protocols.insert(
+                kind.into(),
+                ModelProviderEndpointRouteResponse {
+                    prefix: Some(prefix.into()),
+                    template: format!("{{+base_url}}{{+prefix}}{action}"),
+                },
+            );
+        }
+    }
+    Some(preview)
+}
+
 pub(super) fn to_catalog_response(
     entry: ModelProviderCatalogEntry,
 ) -> Result<ModelProviderCatalogEntryResponse, ApiError> {
+    let form_schema = entry
+        .form_schema
+        .into_iter()
+        .map(|field| {
+            let mut dto = to_config_field_response(field);
+            if dto.key == "base_url" && dto.field_type == "string" && dto.endpoint_preview.is_none()
+            {
+                dto.endpoint_preview = legacy_endpoint_preview(&entry.protocol);
+            }
+            dto
+        })
+        .collect();
     Ok(ModelProviderCatalogEntryResponse {
         installation_id: entry.installation_id.to_string(),
         provider_code: entry.provider_code,
@@ -137,11 +216,7 @@ pub(super) fn to_catalog_response(
         supports_model_fetch_without_credentials: entry.supports_model_fetch_without_credentials,
         desired_state: entry.desired_state,
         availability_status: entry.availability_status,
-        form_schema: entry
-            .form_schema
-            .into_iter()
-            .map(to_config_field_response)
-            .collect(),
+        form_schema,
         auth: entry.auth.map(to_auth_projection_response),
         operational_capabilities: entry
             .operational_capabilities
@@ -583,4 +658,34 @@ pub(super) fn to_options_view_response(
             .collect(),
         pricing_targets: Vec::new(),
     }
+}
+
+#[cfg(test)]
+#[test]
+fn missing_legacy_preview_uses_protocol_not_a_provider_name() {
+    for (protocol, path) in [
+        ("openai_responses", "/responses"),
+        ("openai_compatible", "/chat/completions"),
+        ("openai_chat", "/chat/completions"),
+        ("anthropic_messages", "/v1/messages"),
+        ("gemini", "/v1beta/models/{model}:streamGenerateContent"),
+        ("aliyun_bailian", "/chat/completions"),
+    ] {
+        assert!(legacy_endpoint_preview(protocol)
+            .unwrap()
+            .template
+            .ends_with(path));
+    }
+    assert_eq!(
+        legacy_endpoint_preview("gemini").unwrap().query_defaults["alt"],
+        "sse"
+    );
+    assert_eq!(
+        legacy_endpoint_preview("aliyun_bailian")
+            .unwrap()
+            .protocols
+            .len(),
+        3
+    );
+    assert!(legacy_endpoint_preview("unknown").is_none());
 }

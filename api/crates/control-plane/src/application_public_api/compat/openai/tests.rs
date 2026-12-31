@@ -964,3 +964,59 @@ mod inline_function_replay;
 
 #[path = "_tests/inline_message_replay.rs"]
 mod inline_message_replay;
+
+#[test]
+fn responses_namespace_pairs_survive_choice_and_history() {
+    let mut request = json!({"model":"1flowbase", "input":[{"role":"user","content":"begin"},
+        {"type":"function_call","call_id":"c1","namespace":"multi_agent_v1","name":"spawn_agent","arguments":"{}"},
+        {"type":"function_call_output","call_id":"c1","output":"ok"},{"role":"user","content":"continue"}],
+        "tools":[{"type":"namespace","name":"multi_agent_v1","tools":[{"type":"function","name":"spawn_agent"}]},
+        {"type":"function","name":"spawn_agent","namespace":"other"},{"type":"function","name":"spawn_agent"}],
+        "tool_choice":{"type":"function","namespace":"multi_agent_v1","name":"spawn_agent"}});
+    let t = translate_response_request(request.clone()).unwrap();
+    let inputs = t.request.inputs.as_value();
+    assert_eq!(inputs["tools"][0], request["tools"][0]);
+    assert_eq!(inputs["tools"][1]["namespace"], "other");
+    assert_eq!(inputs["tool_choice"]["namespace"], "multi_agent_v1");
+    let call = t
+        .request
+        .history
+        .iter()
+        .find_map(|m| m.get("tool_calls"))
+        .unwrap();
+    assert_eq!(call[0]["namespace"], "multi_agent_v1");
+    request["tool_choice"]["namespace"] = json!("undeclared");
+    assert!(translate_response_request(request).is_err());
+}
+
+#[test]
+fn chat_callback_keeps_explicit_tool_policy_identical_to_fresh_turn() {
+    let declare = |name: &str| json!({"type":"function","function":{"name":name,"strict":true,"parameters":{"type":"object","properties":{"id":{"enum":[1]}}}}});
+    for fields in [
+        json!({"tools":[]}),
+        json!({"tool_choice":"none"}),
+        json!({"tools":[declare("a"),declare("c")],"tool_choice":"none"}),
+        json!({"tools":[declare("c")],"tool_choice":{"type":"function","function":{"name":"c"}}}),
+    ] {
+        let mut request = fields;
+        request["model"] = json!("m");
+        request["messages"] = json!([{"role":"user","content":"hello"}]);
+        let policy = chat_callback_tool_policy(&request).unwrap().unwrap();
+        assert_eq!(
+            policy,
+            translate_chat_completion_request(request)
+                .unwrap()
+                .request
+                .inputs
+                .into_value()
+        );
+    }
+    assert!(chat_callback_tool_policy(&json!({})).unwrap().is_none());
+    for invalid in [
+        json!({"tools":null}),
+        json!({"tools":[],"tool_choice":"required"}),
+        json!({"tools":[declare("c")],"tool_choice":{"type":"function","function":{"name":"revoked"}}}),
+    ] {
+        assert!(chat_callback_tool_policy(&invalid).is_err());
+    }
+}

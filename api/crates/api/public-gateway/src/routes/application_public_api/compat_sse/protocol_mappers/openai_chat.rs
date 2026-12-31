@@ -3,6 +3,7 @@ use crate::routes::application_public_api::compat_sse::event_forwarding::is_answ
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum OpenAiChatStreamState {
+    Pending,
     Streaming,
     Terminal,
 }
@@ -13,6 +14,7 @@ struct OpenAiChatStreamMapper {
     model: String,
     chat_completion_id: String,
     state: OpenAiChatStreamState,
+    settled_replay: bool,
     usage_baseline: crate::routes::application_public_api::openai::usage::ResponseUsageBaseline,
 }
 }
@@ -27,7 +29,8 @@ impl OpenAiChatStreamMapper {
         Self {
             model,
             chat_completion_id,
-            state: OpenAiChatStreamState::Streaming,
+            state: OpenAiChatStreamState::Pending,
+            settled_replay: false,
             usage_baseline: Default::default(),
         }
     }
@@ -39,6 +42,14 @@ impl OpenAiChatStreamMapper {
     ) -> Self {
         self.usage_baseline = baseline;
         self
+    }
+
+    test_support_item! { pub(in crate::routes::application_public_api::compat_sse), [
+    ]
+    fn with_settled_replay(mut self, settled_replay: bool) -> Self {
+        self.settled_replay = settled_replay;
+        self
+    }
     }
 
     fn finish_payload(&self, run: &NativeRunResult, reason: &'static str) -> Value {
@@ -68,7 +79,9 @@ impl OpenAiChatStreamMapper {
 
         let envelope = event.into().into_envelope();
         match envelope.event_type.as_str() {
-            "flow_started" => vec![json_sse(json!({
+            "flow_started" if self.state == OpenAiChatStreamState::Pending => {
+                self.state = OpenAiChatStreamState::Streaming;
+                vec![json_sse(json!({
                 "id": self.chat_completion_id,
                 "object": "chat.completion.chunk",
                 "created": initial_run.created_at.unix_timestamp(),
@@ -78,8 +91,11 @@ impl OpenAiChatStreamMapper {
                     "delta": { "role": "assistant" },
                     "finish_reason": null
                 }]
-            }))],
+            }))]
+            },
             "text_delta" | "reasoning_delta" if is_answer_presentation_delta(&envelope) => {
+                self.state = OpenAiChatStreamState::Streaming;
+                self.settled_replay = false;
                 openai_delta_chunk_payload(
                     initial_run,
                     &self.model,
@@ -92,7 +108,20 @@ impl OpenAiChatStreamMapper {
                 .collect()
             }
             "text_delta" | "reasoning_delta" => Vec::new(),
-            "flow_finished" => self.finish(initial_run, "stop"),
+            "flow_finished" => {
+                let mut events = self.finish(initial_run, "stop");
+                // Presentation deltas are ephemeral. Only an authenticated duplicate
+                // of an already successful callback may use its blocking Chat result.
+                // A live terminal, a different round, and partials must not synthesize text.
+                if self.settled_replay && initial_run.status == NativeRunStatus::Succeeded {
+                    if let Some(text) = initial_run.answer.as_ref().filter(|text| !text.is_empty()) {
+                        if let Some(payload) = openai_delta_chunk_payload(initial_run, &self.model, &self.chat_completion_id, "text_delta", text.clone()) {
+                            events.insert(0,json_sse(payload));
+                        }
+                    }
+                }
+                events
+            },
             "flow_incomplete" => self.finish(initial_run, "length"),
             "flow_failed" => {
                 self.state = OpenAiChatStreamState::Terminal;

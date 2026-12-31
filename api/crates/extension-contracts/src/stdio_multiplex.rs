@@ -70,6 +70,7 @@ pub enum MultiplexHostService {
     PluginEphemeralV1,
     AuthenticationExchangeV1,
     PluginExecutionGateV1,
+    ProtocolTapV1,
     WorkspaceGovernanceV1,
     FileImportV1,
     FileReadV1,

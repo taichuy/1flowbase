@@ -91,6 +91,7 @@ pub struct RuntimeExtensionHost {
     pub(crate) file_import: Option<Arc<dyn runtime_core::runtime_backend::FileImportPort>>,
     pub(crate) plugin_credentials: Option<Arc<dyn extension_contracts::PluginCredentialPort>>,
     pub(crate) execution_gate_registry: crate::execution_gate_host::ExecutionGateRegistry,
+    pub(crate) protocol_tap: Option<Arc<dyn extension_contracts::protocol_tap::ProtocolTapPort>>,
     pub(crate) workspace_governance: Option<Arc<dyn extension_contracts::WorkspaceGovernancePort>>,
     pub(crate) privacy_masking: Option<Arc<dyn extension_contracts::PrivacyMaskingPort>>,
     pub(crate) execution_gate: Option<Arc<dyn extension_contracts::PluginExecutionGateAuthority>>,
@@ -169,6 +170,8 @@ impl RuntimeExtensionHost {
         plugin_data: Arc<dyn PluginDataPort>,
         sample_source: Arc<RuntimeSampleSource>,
     ) -> Result<Self, RuntimeBackendError> {
+        // Probe once before worker admission; direct supervisor users share this snapshot.
+        crate::worker_supervisor::os_isolation::runtime();
         let profile = RuntimeProfileCollector::new_with_sample_source(
             "runtime-extension-host",
             env!("CARGO_PKG_VERSION"),
@@ -201,6 +204,7 @@ impl RuntimeExtensionHost {
             plugin_credentials: None,
             execution_gate_registry: Default::default(),
             execution_gate: None,
+            protocol_tap: None,
             workspace_governance: None,
             privacy_masking: None,
             plugin_ephemeral: None,
@@ -237,6 +241,14 @@ impl RuntimeExtensionHost {
         port: Arc<dyn runtime_core::runtime_backend::FileImportPort>,
     ) -> Self {
         self.file_import = Some(port);
+        self
+    }
+
+    pub fn with_protocol_tap(
+        mut self,
+        port: Arc<dyn extension_contracts::protocol_tap::ProtocolTapPort>,
+    ) -> Self {
+        self.protocol_tap = Some(port);
         self
     }
 
@@ -951,7 +963,10 @@ impl RuntimeObservationPort for RuntimeExtensionHost {
             .map(ToString::to_string)
             .collect::<Vec<_>>();
         active_request_ids.sort();
+        let isolation = crate::worker_supervisor::os_isolation::runtime();
         Ok(RuntimeBackendSnapshot {
+            os_isolation_mode: crate::worker_supervisor::os_isolation::mode(isolation),
+            os_isolation_capabilities: isolation,
             backend_kind: "in_process".to_string(),
             lifecycle: self.lifecycle(),
             registries: RuntimeRegistrySnapshot {

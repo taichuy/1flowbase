@@ -185,13 +185,16 @@ impl ManagedInterfaceReferenceWorkerFrame {
                 "uncorrelated response".into(),
             ));
         }
-        let veto_phase = matches!(self.phase, HookPhase::Authorization | HookPhase::Admission);
+        let veto_phase = matches!(
+            self.phase,
+            HookPhase::Authorization | HookPhase::Admission | HookPhase::Before
+        );
         let permitted = match &self.outcome {
             ManagedHookOutcome::Continue => veto_phase,
             ManagedHookOutcome::Deny { classification } => {
                 veto_phase && classification_code(classification)
             }
-            ManagedHookOutcome::Observed => !veto_phase,
+            ManagedHookOutcome::Observed => !veto_phase || self.phase == HookPhase::Before,
             ManagedHookOutcome::Failed { classification } => classification_code(classification),
         };
         if !permitted {

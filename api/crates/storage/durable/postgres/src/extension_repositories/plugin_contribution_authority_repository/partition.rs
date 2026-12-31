@@ -95,9 +95,7 @@ impl PgControlPlaneStore {
             }),
             quarantined_installations: quarantined_installations.clone(),
             lifecycle_observer: self.lifecycle_observer.clone(),
-            privacy_masking_invalidation_observer: self
-                .privacy_masking_invalidation_observer
-                .clone(),
+            plugin_cleanup: self.plugin_cleanup.clone(),
             managed_operations: self.managed_operations.clone(),
             transaction,
             snapshots,

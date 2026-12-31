@@ -229,3 +229,23 @@ fn catalog_types_preserve_legacy_slots_and_reject_invalid_routes() {
         .to_string()
         .contains("managed_manifest"));
 }
+
+#[test]
+fn capability_router_accepts_declarative_and_process_per_call_modes() {
+    let raw = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../plugins/capability-plugins/1flowbase/manifest.yaml"
+    ));
+    let mut manifest = parse_plugin_manifest(raw).unwrap();
+    assert_eq!(manifest.slot_codes, ["frontend_block"]);
+    assert_eq!(
+        route_plugin_package(&manifest).unwrap(),
+        RoutedPluginPackageKind::CapabilityPlugin
+    );
+    assert_eq!(catalog_plugin_type(&manifest).unwrap(), "capability_plugin");
+    manifest.execution_mode = plugin_framework::PluginExecutionMode::ProcessPerCall;
+    assert_eq!(
+        route_plugin_package(&manifest).unwrap(),
+        RoutedPluginPackageKind::CapabilityPlugin
+    );
+}

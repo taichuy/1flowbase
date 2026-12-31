@@ -154,7 +154,8 @@ impl MultiplexProviderWorker {
         _generation: u64,
         retention_enabled: bool,
     ) -> FrameworkResult<Self> {
-        let process = spawn_worker_process(&path, &limits)?;
+        let process =
+            spawn_worker_process(&path, &limits, extension_contracts::STDIO_JSON_MULTIPLEX_V1)?;
         let control = process.control.clone();
         let stdin = process.stdin;
         let stdout = process.stdout.into_inner().into_inner();
@@ -865,6 +866,30 @@ async fn execute_callback(
     context: Option<ProviderHostCallContext>,
 ) -> Value {
     match service {
+        MultiplexHostService::ProtocolTapV1 => {
+            use extension_contracts::{protocol_tap::ProtocolTapRequest, HostServiceError};
+            let result = async {
+                let (binding, port) = context
+                    .and_then(|context| context.protocol_tap)
+                    .ok_or_else(|| HostServiceError::new("protocol_tap_not_granted"))?;
+                let request: ProtocolTapRequest = serde_json::from_value(request)
+                    .map_err(|_| HostServiceError::new("protocol_tap_request_invalid"))?;
+                if let ProtocolTapRequest::SetSubscription {
+                    subscription: Some(subscription),
+                } = &request
+                {
+                    if subscription.capture_payload && !binding.can_capture_payload {
+                        return Err(HostServiceError::new("protocol_tap_permission_denied"));
+                    }
+                }
+                port.execute(&binding, &request).await
+            }
+            .await;
+            match result {
+                Ok(result) => serde_json::json!({"result": result}),
+                Err(error) => serde_json::json!({"error": error}),
+            }
+        }
         MultiplexHostService::WorkspaceGovernanceV1 => {
             let result = async {
                 let (binding, port) = context
@@ -1204,6 +1229,9 @@ mod ephemeral_tests;
 #[path = "../_tests/host_services/execution_gate_dispatch.rs"]
 mod execution_gate_dispatch;
 
+#[cfg(test)]
+#[path = "../_tests/host_services/protocol_tap_callbacks.rs"]
+mod protocol_tap_callbacks;
 #[cfg(test)]
 #[path = "../_tests/host_services/workspace_governance_callbacks.rs"]
 mod workspace_governance_callbacks;

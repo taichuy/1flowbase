@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeSet;
 
+mod applications;
+pub use applications::ManagedApplicationContribution;
 mod record_permissions;
 pub use record_permissions::*;
 mod shared_streams;
@@ -240,6 +242,9 @@ pub struct ManagedServiceStream {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ManagedServiceOperation {
+    /// Host-enforced exclusion of query, request and response samples.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sensitive_payload: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub record_permission: Option<ManagedServiceRecordPermission>,
     pub interface_id: String,
@@ -290,6 +295,16 @@ pub enum ManagedServiceWorkerLifetime {
     ActorWorkspaceScope,
 }
 impl ManagedServiceWorkerLifetime {
+    fn accepts_execution_mode(self, mode: PluginExecutionMode) -> bool {
+        match mode {
+            // In legacy v2 manifests only worker_lifetime distinguished shared workers.
+            PluginExecutionMode::ProcessPerCall => true,
+            PluginExecutionMode::PerCall => self.is_per_call(),
+            PluginExecutionMode::ScopedLease => self.is_shared(),
+            _ => false,
+        }
+    }
+
     pub fn is_shared(&self) -> bool {
         !self.is_per_call()
     }
@@ -323,6 +338,8 @@ pub struct ManagedServiceMcpInstance {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ManagedServiceManifest {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub application_contributions: Vec<ManagedApplicationContribution>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub root_workspace_only: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -351,6 +368,7 @@ pub(crate) fn validate_managed_service(manifest: &PluginManifestV1) -> Framework
         return Ok(());
     };
     record_permissions::validate_record_permissions(manifest, service)?;
+    service.validate_applications(manifest.plugin_code()?)?;
     if service.worker_idle_timeout_ms == Some(0)
         || (service.worker_lifetime == ManagedServiceWorkerLifetime::PerCall
             && service.worker_idle_timeout_ms.is_some())
@@ -365,12 +383,14 @@ pub(crate) fn validate_managed_service(manifest: &PluginManifestV1) -> Framework
         .as_ref()
         .ok_or_else(|| invalid("managed_service requires managed declarations"))?;
     if manifest.manifest_version != 2
-        || manifest.execution_mode != PluginExecutionMode::ProcessPerCall
+        || !service
+            .worker_lifetime
+            .accepts_execution_mode(manifest.execution_mode)
         || manifest.binding_targets != ["system"]
         || service.operations.is_empty()
     {
         return Err(invalid(
-            "managed_service requires v2 process_per_call system package and at least one operation",
+            "managed_service requires a v2 system package, execution_mode matching worker_lifetime and at least one operation",
         ));
     }
     if let Some(instance) = &service.mcp_instance {
@@ -545,7 +565,9 @@ pub(crate) fn validate_managed_service(manifest: &PluginManifestV1) -> Framework
                 .required_permissions
                 .iter()
                 .any(|p| p.as_str() == "service.execute")
-            || binding.execution_mode != PluginExecutionMode::ProcessPerCall
+            || !service
+                .worker_lifetime
+                .accepts_execution_mode(binding.execution_mode)
             || !(binding.runtime.protocol == extension_contracts::STDIO_JSON_MULTIPLEX_V1
                 || (binding.runtime.protocol == "stdio_json"
                     && service.worker_lifetime == ManagedServiceWorkerLifetime::PerCall

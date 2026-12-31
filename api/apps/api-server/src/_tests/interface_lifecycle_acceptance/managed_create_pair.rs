@@ -18,7 +18,7 @@ use control_plane::{
     plugin_management::*,
     ports::{AuthRepository, PluginRepository},
 };
-use extension_contracts::ManagedHookHostFrame;
+use extension_contracts::ManagedInterfaceReferenceHostFrame;
 use runtime_extension_host::RuntimeArtifactResolver;
 use serde_json::{json, Value};
 use std::{
@@ -113,12 +113,16 @@ fn package() -> Vec<u8> {
     let mut manifest = raw.split("data_models:\n").next().unwrap().to_string();
     manifest.push_str("managed:\n  module:\n    bus_version: v1\n    module_id: acme.composition-a\n    module_version: 1.0.0\n    module_kind: runtime\n    contributions:\n");
     for phase in PHASES {
-        manifest.push_str(&format!("      - contribution_id: acme.composition-a.{phase}\n        contributor_module_id: acme.composition-a\n        point_id: 1flowbase.model-definitions.create.{phase}\n        contract_version: 1\n        required_permissions: [hook.model_definitions.create.{phase}]\n        mode: append\n"));
+        manifest.push_str(&format!("      - contribution_id: acme.composition-a.{phase}\n        contributor_module_id: acme.composition-a\n        point_id: 1flowbase.interface.model_definitions.create.{phase}\n        contract_version: 1\n        required_permissions: [hook.interface.{phase}]\n        mode: append\n"));
     }
     manifest.push_str("  execution_bindings:\n");
     for phase in PHASES {
-        manifest.push_str(&format!("    - contribution_id: acme.composition-a.{phase}\n      execution_mode: process_per_call\n      runtime:\n        protocol: stdio_json\n        entry: bin/worker.py\n      handler: trace.{phase}\n"));
+        manifest.push_str(&format!("    - contribution_id: acme.composition-a.{phase}\n      execution_mode: process_per_call\n      runtime:\n        protocol: stdio_json\n        entry: bin/worker.py\n      handler: trace.{phase}\n      interface_protocol: reference-v2\n"));
     }
+    archive_with_worker(&manifest)
+}
+
+fn archive_with_worker(manifest: &str) -> Vec<u8> {
     let mut archive = tar::Builder::new(flate2::write::GzEncoder::new(
         Vec::new(),
         flate2::Compression::default(),
@@ -140,9 +144,9 @@ fn package() -> Vec<u8> {
 fn grant(phase: &str) -> GrantContributionPermission {
     GrantContributionPermission {
         contribution_id: format!("acme.composition-a.{phase}"),
-        permission: format!("hook.model_definitions.create.{phase}"),
+        permission: format!("hook.interface.{phase}"),
         resource_scope: domain::ContributionResourceScope::Workspace,
-        permission_contract_id: "managed-hook".into(),
+        permission_contract_id: "managed-interface".into(),
         permission_contract_version: "1".into(),
     }
 }
@@ -269,7 +273,7 @@ impl Fixture {
         let _ = std::fs::remove_file(self.worker.with_extension("started"));
         let _ = std::fs::remove_file(self.worker.with_extension("release"));
     }
-    fn trace(&self) -> Vec<ManagedHookHostFrame> {
+    fn trace(&self) -> Vec<ManagedInterfaceReferenceHostFrame> {
         std::fs::read_to_string(self.worker.with_extension("trace"))
             .unwrap_or_default()
             .lines()
@@ -346,6 +350,8 @@ fn assert_trace(fixture: &Fixture, expected: &[&str]) {
     );
     if let Some(first) = trace.first() {
         for frame in &trace {
+            frame.validate().unwrap();
+            assert_eq!(frame.interface_id, "model_definitions.create");
             assert_eq!(
                 frame.context.invocation.invocation_id,
                 first.context.invocation.invocation_id
@@ -435,9 +441,13 @@ async fn root_2007_ac_003_004_managed_create_pair() {
                 ],
             ),
         ] {
-            fixture.mode(&format!("deny.{phase}"));
+            let veto = phase != "before";
+            fixture.mode(&format!("{}.{phase}", if veto { "deny" } else { "fail" }));
             let code = format!("root2007_deny_{phase}");
-            assert_eq!(fixture.call(mcp, body(&code)).await.0, 403);
+            assert_eq!(
+                fixture.call(mcp, body(&code)).await.0,
+                if veto { 403 } else { 500 }
+            );
             assert_eq!(fixture.model_count(&code).await, 0);
             assert_trace(&fixture, &expected);
         }
@@ -771,7 +781,7 @@ async fn cancelled_and_observer_receipt(fixture: &Fixture) {
     use crate::routes::{
         console_interface,
         model_definitions::{
-            interface::{managed_hooks, ModelDefinitionsInput, ModelDefinitionsOutput},
+            interface::{ModelDefinitionsInput, ModelDefinitionsOutput},
             CreateModelDefinitionBody,
         },
     };
@@ -810,9 +820,6 @@ async fn cancelled_and_observer_receipt(fixture: &Fixture) {
                 serde_json::from_value::<CreateModelDefinitionBody>(body(code)).unwrap(),
             ),
         );
-        let envelope = managed_hooks::freeze(&fixture.state, &registry, envelope)
-            .await
-            .unwrap();
         let kernel = console_interface::console_invocation_kernel(
             &fixture.state,
             crate::extension_bus::ConsoleProtocolAdmission::allowed(),
@@ -839,34 +846,69 @@ async fn cancelled_and_observer_receipt(fixture: &Fixture) {
             let outcome = invocation.await.unwrap();
             assert_eq!(fixture.model_count(code).await, 1);
             let records = outcome.receipt().observer_records();
-            for (owner, expected) in [
-                (
-                    "api-server.managed-create.after",
-                    InterfaceObserverStatus::Failed,
-                ),
-                (
-                    "interface-runtime.managed.after",
-                    InterfaceObserverStatus::Executed,
-                ),
-            ] {
-                let selected = records
-                    .iter()
-                    .filter(|record| {
-                        record.point() == InterfaceExtensionPoint::After
-                            && record.plugin().as_str() == owner
-                    })
-                    .collect::<Vec<_>>();
-                assert_eq!(selected.len(), 1, "owner={owner} records={records:?}");
-                assert_eq!(
-                    selected[0].status(),
-                    expected,
-                    "owner={owner} records={records:?}"
-                );
-            }
+            let selected = records
+                .iter()
+                .filter(|record| {
+                    record.point() == InterfaceExtensionPoint::After
+                        && record.plugin().as_str() == "interface-runtime.managed.after"
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(selected.len(), 1, "records={records:?}");
+            assert_eq!(selected[0].status(), InterfaceObserverStatus::Failed);
             assert_eq!(
                 outcome.receipt().terminal(),
                 InterfaceInvocationTerminal::Completed
             );
         }
     }
+}
+
+#[tokio::test]
+async fn legacy_create_before_veto_prevents_model_write() {
+    let base = include_str!("../../../../../plugins/fixtures/acme.composition-a/manifest.yaml");
+    let mut manifest = base.split_once("data_models:\n").unwrap().0.to_owned();
+    manifest.push_str(
+        r#"managed:
+  module:
+    bus_version: v1
+    module_id: acme.composition-a
+    module_version: 1.0.0
+    module_kind: runtime
+    contributions:
+      - contribution_id: acme.composition-a.before
+        contributor_module_id: acme.composition-a
+        point_id: 1flowbase.model-definitions.create.before
+        contract_version: 1
+        required_permissions: [hook.model_definitions.create.before]
+        mode: append
+  execution_bindings:
+    - contribution_id: acme.composition-a.before
+      execution_mode: process_per_call
+      runtime:
+        protocol: stdio_json
+        entry: bin/worker.py
+      handler: veto.before
+"#,
+    );
+    let fixture = Fixture::new_with_package(
+        archive_with_worker(&manifest),
+        vec![GrantContributionPermission {
+            permission: "hook.model_definitions.create.before".into(),
+            permission_contract_id: "managed-hook".into(),
+            ..grant("before")
+        }],
+    )
+    .await;
+    let code = "legacy_veto_model";
+    assert_eq!(fixture.model_count(code).await, 0);
+    let (status, response) = fixture.call(false, body(code)).await;
+    assert_eq!(status, 403, "{response}");
+    let frame: extension_contracts::ManagedHookHostFrame =
+        serde_json::from_slice(&std::fs::read(fixture.worker.with_extension("trace")).unwrap())
+            .unwrap();
+    assert_eq!(frame.handler, "veto.before");
+    assert!(
+        matches!(frame.input, extension_contracts::ManagedCreateHookInput::Before { create } if create.code == code)
+    );
+    assert_eq!(fixture.model_count(code).await, 0);
 }

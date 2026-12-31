@@ -1,4 +1,5 @@
-import { describe, test, expect, vi } from 'vitest';
+import { loadApplicationI18nResources } from '../../../../shared/i18n/app-i18n';
+import { beforeAll, describe, test, expect, vi } from 'vitest';
 import {
   answerTextDelta,
   createQueryClient,
@@ -11,50 +12,209 @@ import { createDefaultAgentFlowDocument } from '@1flowbase/flow-schema';
 import { useAgentFlowDebugSession } from '../../hooks/runtime/useAgentFlowDebugSession';
 
 describe('useAgentFlowDebugSession streaming', () => {
-  test('keeps stream error state when a pending text delta flush exists', async () => {
-    vi.useFakeTimers();
+  beforeAll(() => loadApplicationI18nResources());
 
-    try {
-      const queryClient = createQueryClient();
-      vi.spyOn(runtimeApi, 'startFlowDebugRunStream').mockImplementation(
-        async (_applicationId, _input, _csrfToken, handlers) => {
+  function session() {
+    const document = createDefaultAgentFlowDocument({ flowId: 'flow-1' });
+    return renderHook(
+      () =>
+        useAgentFlowDebugSession({
+          applicationId: 'app-1',
+          draftId: 'draft-1',
+          document
+        }),
+      { wrapper: createWrapper(createQueryClient()) }
+    );
+  }
+
+  test.each(['error', 'EOF'])(
+    'AC009 follows the accepted run after %s despite a pending delta',
+    async (mode) => {
+      vi.useFakeTimers();
+      try {
+        const active = createStreamRunDetail('run-A', '');
+        active.flow_run.status = 'running';
+        const read = vi
+          .spyOn(runtimeApi, 'fetchApplicationRunDebugSnapshot')
+          .mockResolvedValueOnce(active)
+          .mockRejectedValueOnce(new Error('offline'))
+          .mockResolvedValue(createStreamRunDetail('run-A', 'final'));
+        vi.spyOn(runtimeApi, 'startFlowDebugRunStream').mockImplementation(
+          async (_, __, ___, handlers) => {
+            handlers.onEvent({
+              type: 'flow_started',
+              run_id: 'run-A',
+              status: 'running'
+            });
+            handlers.onEvent(answerTextDelta('partial answer'));
+            if (mode === 'error') throw new Error('stream down');
+          }
+        );
+        const { result } = session();
+        await act(async () => {
+          await result.current.submitPrompt('first');
+        });
+        expect(read).toHaveBeenCalledWith('app-1', 'run-A');
+        expect(result.current.messages.at(-1)?.content).toBe('partial answer');
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(450);
+        });
+        expect(result.current.status).toBe('completed');
+        expect(result.current.messages.at(-1)?.content).toBe('final');
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+  );
+
+  test.each(['error', 'EOF'])(
+    'AC009 unconfirmed %s does not start twice and permits the next prompt',
+    async (mode) => {
+      const start = vi
+        .spyOn(runtimeApi, 'startFlowDebugRun')
+        .mockResolvedValue(createStreamRunDetail('duplicate'));
+      vi.spyOn(runtimeApi, 'startFlowDebugRunStream')
+        .mockImplementationOnce(async () => {
+          if (mode === 'error') throw new Error('lost');
+        })
+        .mockImplementationOnce(async (_, __, ___, handlers) => {
           handlers.onEvent({
             type: 'flow_started',
-            run_id: 'flow-run-stream',
+            run_id: 'run-B',
             status: 'running'
           });
+        });
+      vi.spyOn(
+        runtimeApi,
+        'fetchApplicationRunDebugSnapshot'
+      ).mockResolvedValue(createStreamRunDetail('run-B'));
+      const { result } = session();
+      await act(async () => {
+        await result.current.submitPrompt('first');
+      });
+      expect(start).not.toHaveBeenCalled();
+      expect(result.current.messages.at(-1)?.content).toMatch(/受理|accepted/i);
+      expect(result.current.status).toBe('unconfirmed');
+      await act(async () => {
+        await result.current.submitPrompt('next');
+      });
+      expect(result.current.messages.at(-1)?.runId).toBe('run-B');
+    }
+  );
+
+  test.each(['failed', 'cancelled'])(
+    'AC009 keeps the original %s outcome after a stream error',
+    async (status) => {
+      const detail = createStreamRunDetail('run-A', '');
+      detail.flow_run.status = status;
+      detail.node_runs[1].status = status;
+      vi.spyOn(
+        runtimeApi,
+        'fetchApplicationRunDebugSnapshot'
+      ).mockResolvedValue(detail);
+      vi.spyOn(runtimeApi, 'startFlowDebugRunStream').mockImplementation(
+        async (_, __, ___, handlers) => {
+          handlers.onEvent({
+            type: 'flow_accepted',
+            run_id: 'run-A',
+            status: 'queued'
+          });
+          handlers.onEvent({
+            type: 'node_started',
+            node_run_id: 'node-run-llm',
+            node_id: 'node-llm',
+            node_type: 'llm',
+            title: 'LLM',
+            input_payload: {}
+          });
           handlers.onEvent(answerTextDelta('partial answer'));
-          throw new Error('stream down');
+          throw new Error('transport lost');
         }
       );
-      const document = createDefaultAgentFlowDocument({ flowId: 'flow-1' });
-      const { result } = renderHook(
-        () =>
-          useAgentFlowDebugSession({
-            applicationId: 'app-1',
-            draftId: 'draft-1',
-            document
-          }),
-        { wrapper: createWrapper(queryClient) }
-      );
-
+      const { result } = session();
       await act(async () => {
-        await result.current.submitPrompt('请总结退款政策');
-        await vi.runOnlyPendingTimersAsync();
+        await result.current.submitPrompt('first');
       });
+      expect(result.current.status).toBe(status);
+      expect(
+        result.current.traceItems.find((item) => item.nodeId === 'node-llm')
+          ?.status
+      ).toBe(status);
+      expect(result.current.messages.at(-1)).toMatchObject({
+        runId: 'run-A',
+        content: 'partial answer',
+        status
+      });
+    }
+  );
 
-      expect(result.current.status).toBe('failed');
-      expect(result.current.messages.at(-1)).toEqual(
-        expect.objectContaining({
-          role: 'assistant',
-          runId: 'flow-run-stream',
-          status: 'failed',
-          content: 'stream down'
-        })
+  test('AC009 allows stop by ID during snapshot outage and does not resume polling after stop', async () => {
+    vi.useFakeTimers();
+    try {
+      const detail = createStreamRunDetail('run-A', '');
+      detail.flow_run.status = 'cancelled';
+      const cancel = vi
+        .spyOn(runtimeApi, 'cancelFlowDebugRun')
+        .mockResolvedValue(detail);
+      const read = vi
+        .spyOn(runtimeApi, 'fetchApplicationRunDebugSnapshot')
+        .mockRejectedValue(new Error('offline'));
+      vi.spyOn(runtimeApi, 'startFlowDebugRunStream').mockImplementation(
+        async (_, __, ___, handlers) => {
+          handlers.onEvent({
+            type: 'flow_accepted',
+            run_id: 'run-A',
+            status: 'queued'
+          });
+        }
       );
+      const { result } = session();
+      await act(async () => {
+        await result.current.submitPrompt('first');
+      });
+      expect(result.current.activeRunId).toBe('run-A');
+      await act(async () => {
+        await result.current.stopRun();
+        await vi.advanceTimersByTimeAsync(450);
+      });
+      expect(cancel).toHaveBeenCalledWith('app-1', 'run-A', 'csrf-123');
+      expect(result.current.status).toBe('cancelled');
+      expect(read).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  test('AC009 ignores late snapshots across draft changes', async () => {
+    let resolve!: (value: ReturnType<typeof createStreamRunDetail>) => void;
+    vi.spyOn(runtimeApi, 'fetchApplicationRunDebugSnapshot').mockImplementation(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        })
+    );
+    vi.spyOn(runtimeApi, 'startFlowDebugRunStream').mockImplementation(
+      async (_, __, ___, handlers) => {
+        handlers.onEvent({
+          type: 'flow_started',
+          run_id: 'run-A',
+          status: 'running'
+        });
+      }
+    );
+    const document = createDefaultAgentFlowDocument({ flowId: 'flow-1' });
+    const { result, rerender } = renderHook(
+      (draftId) =>
+        useAgentFlowDebugSession({ applicationId: 'app-1', draftId, document }),
+      { initialProps: 'draft-1', wrapper: createWrapper(createQueryClient()) }
+    );
+    await act(async () => {
+      void result.current.submitPrompt('first');
+    });
+    rerender('draft-2');
+    await act(async () => resolve(createStreamRunDetail('run-A')));
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.status).toBe('idle');
   });
 
   test('keeps newer trace summary when a node event follows a pending text delta', async () => {

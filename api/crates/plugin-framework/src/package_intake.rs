@@ -17,7 +17,7 @@ pub use extension_contracts::TrustedPublicKey;
 
 use crate::{
     error::PluginFrameworkError,
-    manifest_v1::{parse_plugin_manifest, PluginManifestV1},
+    manifest_v1::{parse_plugin_manifest, BundledSubprocess, PluginManifestV1},
     provider_contract::CURRENT_PROVIDER_CONTRACT,
     provider_package::ProviderPackage,
     runtime_target::RuntimeTarget,
@@ -167,7 +167,15 @@ struct SignatureVerificationResult {
 }
 
 #[derive(Debug, Deserialize)]
+struct RuntimeCoreReceipt {
+    target_triple: String,
+    artifact_path: String,
+    artifact_sha256: String,
+}
+
+#[derive(Debug, Deserialize)]
 struct OfficialReleaseDocument {
+    runtime_core: Option<RuntimeCoreReceipt>,
     #[allow(dead_code)]
     schema_version: u32,
     #[allow(dead_code)]
@@ -253,11 +261,19 @@ pub async fn intake_package_bytes(
         return Err(error);
     }
 
+    let trust_level = derive_trust_level(policy, &signature);
+    if let Err(error) = manifest
+        .permissions
+        .verify_bundled_subprocesses(&extracted.package_root)
+    {
+        let _ = fs::remove_dir_all(&extracted.temp_dir);
+        return Err(error);
+    }
     Ok(PackageIntakeResult {
         extracted_root: extracted.package_root,
         manifest,
         source_kind: policy.source_kind.clone(),
-        trust_level: derive_trust_level(policy, &signature),
+        trust_level,
         signature_status: signature.status,
         checksum: signature.artifact_sha256,
         signature_algorithm: signature.signature_algorithm,
@@ -489,31 +505,60 @@ fn verify_official_release_signature(
         });
     }
     validate_release_identity(&release, manifest)?;
-
-    let trusted_key = match policy
-        .trusted_public_keys
-        .iter()
-        .find(|candidate| candidate.key_id == release.signing_key_id)
-    {
+    let entries = &manifest.permissions.bundled_allowlist;
+    // Only the pre-allowlist official releases carried this signed receipt with
+    // subprocess=deny. A caller-supplied trust mode cannot grant this exception.
+    let legacy = match validate_runtime_core(release.runtime_core.as_ref(), entries) {
+        Ok(()) => None,
+        Err(error) => {
+            let Some(core) = release.runtime_core.as_ref() else {
+                return Err(error);
+            };
+            // Finite, historical release inventory, not a publisher trust exemption.
+            const RETIRED_RECEIPTS: &[(&str, &str, &str)] = &[
+                ("1flowbase", "clash-proxy", "0.3.0"),
+                ("1flowbase", "clash-proxy", "0.3.1"),
+                ("1flowbase", "clash-proxy", "0.3.2"),
+            ];
+            let identity = (
+                manifest.publisher_namespace.as_str(),
+                manifest.plugin_code()?,
+                manifest.version.as_str(),
+            );
+            if !RETIRED_RECEIPTS.contains(&identity)
+                || manifest.contract_version != "1flowbase.network_egress_provider/v1"
+                || manifest.permissions.subprocess != "deny"
+                || !entries.is_empty()
+                || release.signature_algorithm != "ed25519"
+            {
+                return Err(error);
+            }
+            let entry = BundledSubprocess {
+                path: core.artifact_path.clone(),
+                sha256: core.artifact_sha256.clone(),
+            };
+            validate_runtime_core(Some(core), std::slice::from_ref(&entry))?;
+            Some(entry)
+        }
+    };
+    let trusted_key = match policy.trusted_public_keys.iter().find(|key| {
+        key.key_id == release.signing_key_id && key.algorithm == release.signature_algorithm
+    }) {
         Some(key) => key,
+        None if legacy.is_some() => {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "legacy runtime_core requires trusted signing key",
+            ))
+        }
         None => {
             return Ok(SignatureVerificationResult {
-                status: "unknown_key".to_string(),
+                status: "unknown_key".into(),
                 artifact_sha256,
                 signature_algorithm: Some(release.signature_algorithm),
                 signing_key_id: Some(release.signing_key_id),
             })
         }
     };
-    if trusted_key.algorithm != release.signature_algorithm {
-        return Ok(SignatureVerificationResult {
-            status: "unknown_key".to_string(),
-            artifact_sha256,
-            signature_algorithm: Some(release.signature_algorithm),
-            signing_key_id: Some(release.signing_key_id),
-        });
-    }
-
     let verifying_key =
         VerifyingKey::from_public_key_pem(&trusted_key.public_key_pem).map_err(|error| {
             PluginFrameworkError::invalid_provider_package(format!(
@@ -525,6 +570,7 @@ fn verify_official_release_signature(
         .map_err(|error| PluginFrameworkError::io(Some(&signature_path), error.to_string()))?;
     let signature = match parse_signature(&signature_bytes) {
         Ok(signature) => signature,
+        Err(error) if legacy.is_some() => return Err(error),
         Err(_) => {
             return Ok(SignatureVerificationResult {
                 status: "malformed_signature".to_string(),
@@ -540,12 +586,56 @@ fn verify_official_release_signature(
         "invalid"
     };
 
+    if let Some(mut entry) = legacy {
+        if status != "verified" {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "unverified legacy runtime_core receipt",
+            ));
+        }
+        // Reuse component-by-component link rejection and streaming digest check.
+        // This temporary verification list never changes deny into an execution grant.
+        entry.sha256 = format!("sha256:{}", normalize_sha256(&entry.sha256)?);
+        let mut verification = manifest.permissions.clone();
+        verification.bundled_allowlist.push(entry);
+        verification.verify_bundled_subprocesses(extracted_root)?;
+    }
     Ok(SignatureVerificationResult {
         status: status.to_string(),
         artifact_sha256,
         signature_algorithm: Some(release.signature_algorithm),
         signing_key_id: Some(release.signing_key_id),
     })
+}
+
+fn validate_runtime_core(
+    core: Option<&RuntimeCoreReceipt>,
+    entries: &[BundledSubprocess],
+) -> Result<(), PluginFrameworkError> {
+    let reserved = entries
+        .iter()
+        .filter(|entry| entry.path.starts_with("runtime-core/"))
+        .collect::<Vec<_>>();
+    if core.is_none() && reserved.is_empty() {
+        return Ok(());
+    }
+    let host = RuntimeTarget::current_host()?;
+    if let (Some(core), [entry]) = (core, reserved.as_slice()) {
+        if core.target_triple == host.rust_target_triple
+            && core.artifact_path
+                == format!(
+                    "runtime-core/{}/1flowbase-runtime-core{}",
+                    host.rust_target_triple,
+                    host.executable_suffix()
+                )
+            && core.artifact_path == entry.path
+            && core.artifact_sha256 == entry.sha256
+        {
+            return Ok(());
+        }
+    }
+    Err(PluginFrameworkError::invalid_provider_package(
+        "runtime_core receipt must match host target and bundled_allowlist",
+    ))
 }
 
 fn validate_release_identity(

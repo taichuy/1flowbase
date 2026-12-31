@@ -112,8 +112,14 @@ fn authorization_view_schema() -> Value {
             "delivery_window":object(json!({"status":choice(&["unknown","waiting_for_message","active","expired"]),
                 "last_received_at_ms":unsigned(),"expires_at_ms":unsigned()}), &["status"]),
             "status":choice(&["unauthorized","pending","authorized","invalid"]),
-            "user_action":object(json!({"kind":choice(&["qr_code"]),"qr_code_url":text(),
-                "poll_interval_seconds":unsigned(),"expires_at":text()}), &["kind","qr_code_url","poll_interval_seconds"])
+            "user_action":{"oneOf":[
+                // @field-contract-compat source=uri alias=qr_code_url remove_by=2027-06-30
+                object(json!({"kind":choice(&["qr_code"]),"uri":text(),
+                    "qr_code_url":{"type":"string","deprecated":true,"description":"Legacy Console alias of uri for v0.6.16/17."},
+                    "poll_interval_seconds":unsigned(),"expires_at":text()}), &["kind","uri","poll_interval_seconds"]),
+                object(json!({"kind":choice(&["external_link"]),"url":text(),"poll_interval_seconds":unsigned(),"expires_at":text()}), &["kind","url","poll_interval_seconds"]),
+                object(json!({"kind":choice(&["user_code"]),"code":text(),"verification_uri":text(),"poll_interval_seconds":unsigned(),"expires_at":text()}), &["kind","code","verification_uri","poll_interval_seconds"])
+            ]}
         }),
         &["status"],
     )
@@ -185,9 +191,10 @@ fn type_locale_schema() -> Value {
 }
 fn authorization_descriptor_schema() -> Value {
     let mut schema = fields(
-        json!({"actions":array(fields(json!({"code":text(),"label":text(),"kind":choice(&["qr_code"])}))),
+        json!({"actions":array(fields(json!({"code":text(),"label":text(),"kind":choice(&["qr_code","external_link","user_code"])}))),
         "managed_secret_keys":array(text()),"supports_delivery_window":boolean()}),
     );
+    schema["properties"]["display_challenge"] = map(text());
     schema["properties"]["managed_identity_keys"] = array(text());
     schema
 }

@@ -33,6 +33,7 @@ import {
   replaceApplicationEnvironmentVariables
 } from '../../applications/api/applications';
 import {
+  type ApplicationApiPublication,
   applicationApiPublicationQueryKey,
   fetchApplicationApiMapping,
   fetchApplicationApiPublication,
@@ -361,17 +362,28 @@ function useWorkflowCanvasController({
     }
   });
 
+  const publicationKey = applicationApiPublicationQueryKey(applicationId);
+  const canReadPublication = can('get_application_api_publication');
   const publicationQuery = useQuery({
-    queryKey: applicationApiPublicationQueryKey(applicationId),
+    queryKey: publicationKey,
     queryFn: () => fetchApplicationApiPublication(applicationId),
+    enabled: canReadPublication,
     retry: false
   });
-  const isPublished = Boolean(publicationQuery.data);
+  const isPublished =
+    publicationQuery.isSuccess && publicationQuery.data?.active;
+  const publicationTarget = !isPublished
+    ? null
+    : triggerContext.triggerType === 'extension' &&
+        canReadPublication &&
+        can('get_application_api_mapping')
+      ? ('api' as const)
+      : ('logs' as const);
 
-  function invalidatePublication() {
-    void queryClient.invalidateQueries({
-      queryKey: applicationApiPublicationQueryKey(applicationId)
-    });
+  function syncPublication(publication: ApplicationApiPublication | null) {
+    // The detail key prefixes all queries for this app, including publication.
+    // Apply the receipt before revalidation, even if the user has switched apps.
+    queryClient.setQueryData(publicationKey, publication);
     void queryClient.invalidateQueries({
       queryKey: applicationDetailQueryKey(applicationId)
     });
@@ -387,14 +399,25 @@ function useWorkflowCanvasController({
       const mapping = await fetchApplicationApiMapping(applicationId);
       return publishApplicationApiVersion(applicationId, mapping, csrfToken);
     },
-    onSuccess() {
-      invalidatePublication();
-      message.success(i18nText('agentFlow', 'auto.posted_successfully'));
-    },
-    onError() {
-      message.error(i18nText('agentFlow', 'auto.publishing_failed'));
-    }
+    onSuccess: syncPublication
   });
+
+  function publish() {
+    // Per-call feedback belongs to the initiating canvas, not the next one.
+    publishMutation.mutate(undefined, {
+      onSuccess() {
+        message.success(
+          i18nText('workflow', 'auto.publish_success', {
+            name: applicationName,
+            menu: i18nText('workflow', 'auto.more_publish_actions')
+          })
+        );
+      },
+      onError() {
+        message.error(i18nText('agentFlow', 'auto.publishing_failed'));
+      }
+    });
+  }
 
   const revertToDraftMutation = useMutation({
     mutationFn: () => {
@@ -407,7 +430,7 @@ function useWorkflowCanvasController({
       return unpublishApplicationApiVersion(applicationId, csrfToken);
     },
     onSuccess() {
-      invalidatePublication();
+      syncPublication(null);
       message.success(i18nText('applications', 'auto.revert_to_draft_success'));
     },
     onError() {
@@ -478,7 +501,8 @@ function useWorkflowCanvasController({
     autosaveStatus,
     issueErrorCount,
     documentAnalysis,
-    isPublished,
+    publicationTarget,
+    publish,
     publishMutation,
     revertToDraftMutation,
     workingDocument,
@@ -527,7 +551,8 @@ export function WorkflowCanvasFrame(
     autosaveStatus,
     issueErrorCount,
     documentAnalysis,
-    isPublished,
+    publicationTarget,
+    publish,
     publishMutation,
     revertToDraftMutation,
     workingDocument,
@@ -583,7 +608,8 @@ export function WorkflowCanvasFrame(
         }
         interactionLocked={testRun.active}
         saveLoading={autosaveStatus === 'saving'}
-        published={isPublished}
+        publicationTarget={publicationTarget}
+        applicationId={applicationId}
         publishDisabled={
           testRun.active ||
           !can('publish_application_api') ||
@@ -612,7 +638,7 @@ export function WorkflowCanvasFrame(
         onSaveDraft={() => {
           void draftSync.saveNow();
         }}
-        onPublish={() => publishMutation.mutate()}
+        onPublish={publish}
         onRevertToDraft={confirmRevertToDraft}
       />
       <div

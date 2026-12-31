@@ -148,6 +148,7 @@ async fn fast_stream_provider_events_are_durably_persisted_to_runtime_observabil
         },
         ProviderStreamEvent::ToolCallCommit {
             call: ProviderToolCall {
+                namespace: None,
                 id: "call-1".to_string(),
                 name: "lookup_policy".to_string(),
                 arguments: json!({ "query": "refund" }),

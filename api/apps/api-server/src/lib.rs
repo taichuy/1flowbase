@@ -583,7 +583,7 @@ fn configured_ingress(
 }
 
 fn configured_http_router(router: Router, config: &ApiConfig, state: &Arc<ApiState>) -> Router {
-    api_host_kernel::request_observation::attach(router, state, "taichuy", "request-logger")
+    api_host_kernel::request_observation::attach(router, state)
         .layer(axum_middleware::from_fn(
             api_host_kernel::middleware::response_compression::compress_bounded_http_response,
         ))

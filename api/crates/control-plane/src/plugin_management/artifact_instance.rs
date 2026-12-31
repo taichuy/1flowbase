@@ -48,6 +48,8 @@ struct PluginArtifactMarker {
 
 #[derive(Debug)]
 pub(crate) struct ScannedPluginArtifact {
+    // Admission consumes the verified floor from this scan, not a stale catalog or DB value.
+    minimum_host_version: Option<String>,
     pub(crate) manifest_fingerprint: Option<String>,
     pub(crate) local_version: Option<String>,
     pub(crate) local_checksum: Option<String>,
@@ -175,6 +177,11 @@ where
         let package_root = intake.extracted_root.clone();
         let install_result = async {
             let manifest = load_plugin_manifest(&package_root)?;
+            install::admit_bundled_subprocesses(
+                &manifest.permissions.bundled_subprocess_warnings(),
+                actor.is_root,
+                &installation.metadata_json,
+            )?;
             let package_id = manifest
                 .versioned_plugin_id()
                 .map_err(map_framework_error)?;
@@ -282,6 +289,7 @@ where
             true,
         )
         .await
+        .map(|(artifact, _)| artifact)
     }
 
     pub(super) async fn ready_current_node_installation(
@@ -293,14 +301,22 @@ where
             .get_installation(installation_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
-        let artifact = self
-            .refresh_current_node_artifact_snapshot(&installation)
-            .await?;
+        let (artifact, minimum) = scan_and_refresh_current_node_artifact(
+            &self.repository,
+            &self.node_id,
+            &self.install_root,
+            &installation,
+            false,
+        )
+        .await?;
         if !artifact.artifact_status.is_ready()
             || artifact.local_path.is_none()
             || domain::has_local_artifact_warning(artifact.last_error.as_deref())
         {
             return Err(ControlPlaneError::PluginUnavailable.into());
+        }
+        if let Some(minimum) = minimum {
+            ensure_plugin_host_minimum(&minimum, &self.host_version)?;
         }
         Ok(domain::LocalPluginInstallationRecord {
             installation,
@@ -426,6 +442,7 @@ where
 {
     scan_and_refresh_current_node_artifact(repository, node_id, install_root, installation, false)
         .await
+        .map(|(artifact, _)| artifact)
 }
 
 async fn scan_and_refresh_current_node_artifact<R: PluginRepository + ?Sized>(
@@ -434,7 +451,7 @@ async fn scan_and_refresh_current_node_artifact<R: PluginRepository + ?Sized>(
     install_root: &Path,
     installation: &domain::PluginInstallationRecord,
     boot_reconciliation: bool,
-) -> Result<domain::PluginArtifactInstanceRecord> {
+) -> Result<(domain::PluginArtifactInstanceRecord, Option<String>)> {
     for _ in 0..crate::plugin_lifecycle::ARTIFACT_REFRESH_ATTEMPTS {
         let observed_artifact = repository
             .get_artifact_instance(node_id, installation.id)
@@ -467,7 +484,7 @@ async fn scan_and_refresh_current_node_artifact<R: PluginRepository + ?Sized>(
             )
             .await?;
         if let Some(record) = refreshed {
-            return Ok(record);
+            return Ok((record, scanned.minimum_host_version));
         }
     }
     Err(ControlPlaneError::Conflict("plugin_artifact_state_changed").into())
@@ -620,6 +637,7 @@ async fn scan_current_node_artifact_at(
     }
 
     ScannedPluginArtifact {
+        minimum_host_version: None,
         manifest_fingerprint: None,
         local_version: None,
         local_checksum: None,
@@ -760,6 +778,7 @@ pub(crate) async fn inspect_artifact_path(
         Err(error) => {
             let missing = error == "artifact_marker_missing";
             return ScannedPluginArtifact {
+                minimum_host_version: None,
                 manifest_fingerprint: None,
                 local_version: None,
                 local_checksum: None,
@@ -774,6 +793,7 @@ pub(crate) async fn inspect_artifact_path(
         }
     };
     let base = ScannedPluginArtifact {
+        minimum_host_version: None,
         manifest_fingerprint: None,
         local_version: Some(marker.version.clone()),
         local_checksum: marker.checksum.clone(),
@@ -860,6 +880,7 @@ pub(crate) async fn inspect_artifact_path(
             )
             .map(|fault| fault.encode_last_error())
         }),
+        minimum_host_version: Some(manifest.minimum_host_version),
         ..base
     }
 }

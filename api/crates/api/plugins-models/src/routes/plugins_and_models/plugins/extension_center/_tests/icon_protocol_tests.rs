@@ -464,11 +464,11 @@ fn inventory_version_and_current_share_diagnosis_but_managed_hook_redacts_detail
 }
 
 #[tokio::test]
-async fn slot_group_projects_contribution_declarations_and_filters_the_same_dto() {
-    for (code, permission, group, excluded) in [
+async fn slot_group_projects_declared_runtime_capabilities_and_filters_the_same_dto() {
+    for (code, capability, group, excluded) in [
         (
             "redactor",
-            "privacy.policy.sync",
+            "privacy_masking",
             "gateway_network",
             "managed_service",
         ),
@@ -480,12 +480,15 @@ async fn slot_group_projects_contribution_declarations_and_filters_the_same_dto(
         ),
     ] {
         let current = sample_extension_record(code, None, json!({}));
-        let plugin = sample_plugin_record(
+        let mut plugin = sample_plugin_record(
             current.id,
             code,
             json!({
                 "slot_codes": [], "plugin_type": "managed_service",
-                "managed": { "module": { "contributions": [{"required_permissions": [permission]}] } }
+                "managed": {
+                    "module": { "contributions": [{"required_permissions": ["privacy.policy.sync"]}] },
+                    "execution_bindings": [{"runtime": {"capabilities": [capability]}}]
+                }
             }),
         );
         let mut row = to_local_inventory_entry(current.clone()).unwrap();
@@ -502,5 +505,16 @@ async fn slot_group_projects_contribution_declarations_and_filters_the_same_dto(
         assert!(row.slot_codes.is_empty());
         assert!(super::installed_entry_matches_slot(&row, group));
         assert!(!super::installed_entry_matches_slot(&row, excluded));
+        plugin.metadata_json["managed"]["execution_bindings"][0]["runtime"] = json!({});
+        populate_installed_entry_metadata(
+            &mut row,
+            &current,
+            Some(&plugin),
+            None,
+            None,
+            runtime_profile::FALLBACK_LOCALE,
+        )
+        .await;
+        assert_eq!(row.slot_group.as_deref(), Some("gateway_network"));
     }
 }

@@ -630,3 +630,386 @@ async fn symmetric_f3_switch_revalidates_cached_active_target_after_final_scan()
         .await
         .unwrap();
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn capability_lifecycle_preserves_declarative_mode_and_binds_worker_permissions() {
+    use control_plane::capability_plugin_runtime::*;
+    let package = TempProviderPackage::new();
+    let runtime = ApiProviderRuntime::new(Arc::new(
+        ApiRuntimeServices::new_without_model_provider_extension_graph_for_tests(),
+    ));
+    let mut local = fixture_installation(&package);
+    local.installation.category = domain::ExtensionCategory::CapabilityPlugins;
+    local.installation.contract_version = "1flowbase.capability/v1".into();
+    local.installation.plugin_id = "1flowbase@2.0.0".into();
+    package.write(
+        "manifest.yaml",
+        include_str!("../../../../../plugins/capability-plugins/1flowbase/manifest.yaml"),
+    );
+    // Legacy installs carry no mode metadata; no index.js or executable is present.
+    assert!(ProviderRuntimePort::activate_plugin(&runtime, &local)
+        .await
+        .unwrap()
+        .is_none());
+    let raw = r#"
+manifest_version: 1
+plugin_id: credit_fixture@0.1.0
+version: 0.1.0
+publisher_namespace: 1flowbase
+vendor: 1flowbase
+display_name: Credit Fixture
+description: Credit command fixture
+source_kind: official_registry
+trust_level: verified_official
+consumption_kind: capability_plugin
+execution_mode: process_per_call
+slot_codes: [node_contribution]
+binding_targets: [workspace]
+selection_mode: assignment_then_select
+minimum_host_version: 0.1.0
+contract_version: 1flowbase.capability/v1
+schema_version: 1flowbase.plugin.manifest/v1
+permissions:
+  network: none
+  secrets: none
+  storage: none
+  mcp: none
+  subprocess: deny
+  credit: [credit.grant, credit.refund]
+runtime:
+  protocol: stdio_json
+  entry: bin/credit-fixture
+node_contributions:
+  - contribution_code: grant_credit
+    node_shell: action
+    category: data
+    title: Grant Credit
+    description: Grants credit through Core
+    icon: wallet
+    schema_ui: {sections: []}
+    schema_version: 1flowbase.node-contribution/v2
+    output_schema: {outputs: []}
+    side_effect_policy: external_write
+    infra_contracts: []
+    required_auth: []
+    visibility: public
+    experimental: false
+    dependency:
+      installation_kind: required
+      plugin_version_range: ">=0.1.0"
+"#;
+    package.write("manifest.yaml", raw);
+    fs::create_dir_all(package.path().join("bin")).unwrap();
+    crate::_tests::support::write_test_executable(
+        &package.path().join("bin/credit-fixture"),
+        r#"#!/bin/sh
+payload=$(cat)
+case "$payload" in
+ *'"method":"validate_config"'*) result='"validated"';;
+ *'"method":"resolve_dynamic_options"'*) result='"options"';;
+ *'"method":"resolve_output_schema"'*) result='"schema"';;
+ *'"method":"execute"'*) result='{"answer":7,"granted_credit_permissions":["credit.charge"]}';;
+ *) exit 1;;
+esac
+printf '{"ok":true,"result":%s}' "$result"
+"#,
+    );
+    local.installation.plugin_id = "credit_fixture@0.1.0".into();
+    local.installation.provider_code = "credit_fixture".into();
+    local.installation.metadata_json = json!({"execution_mode":"process_per_call"});
+    local.installation.trust_level = "verified_official".into();
+    local.artifact.manifest_fingerprint = Some(plugin_framework::canonical_manifest_fingerprint(
+        raw.as_bytes(),
+    ));
+    assert!(ProviderRuntimePort::activate_plugin(&runtime, &local)
+        .await
+        .unwrap()
+        .is_some());
+    let code = "grant_credit";
+    assert_eq!(
+        CapabilityPluginRuntimePort::validate_config(
+            &runtime,
+            ValidateCapabilityConfigInput {
+                installation: local.clone(),
+                contribution_code: code.into(),
+                config_payload: json!({})
+            }
+        )
+        .await
+        .unwrap(),
+        "validated"
+    );
+    assert_eq!(
+        runtime
+            .resolve_dynamic_options(ResolveCapabilityOptionsInput {
+                installation: local.clone(),
+                contribution_code: code.into(),
+                config_payload: json!({})
+            })
+            .await
+            .unwrap(),
+        "options"
+    );
+    assert_eq!(
+        runtime
+            .resolve_output_schema(ResolveCapabilityOutputSchemaInput {
+                installation: local.clone(),
+                contribution_code: code.into(),
+                config_payload: json!({})
+            })
+            .await
+            .unwrap(),
+        "schema"
+    );
+    let output = runtime
+        .execute_node(ExecuteCapabilityNodeInput {
+            installation: local.clone(),
+            contribution_code: code.into(),
+            config_payload: json!({}),
+            input_payload: json!({}),
+        })
+        .await
+        .unwrap();
+    assert_eq!(output.output_payload["answer"], 7);
+    assert_eq!(
+        output.granted_credit_permissions,
+        ["credit.grant".into(), "credit.refund".into()].into()
+    );
+    package.write(
+        "manifest.yaml",
+        &raw.replace("credit.grant", "credit.charge"),
+    );
+    assert!(ProviderRuntimePort::activate_plugin(&runtime, &local)
+        .await
+        .is_err());
+    ProviderRuntimePort::deactivate_plugin(&runtime, &local.installation)
+        .await
+        .unwrap();
+}
+
+// Extend only the private copy: existing HTTP-only consumers must not acquire SQL.
+fn checked_http_package_with_sql() -> TempProviderPackage {
+    let source = checked_data_source_fixture_installation();
+    let root = Path::new(source.local_path().unwrap());
+    let package = TempProviderPackage::new();
+    let definition = "datasource/data_source_http_fixture.yaml";
+    let entry = "bin/data_source_http_fixture";
+    package.write(
+        "manifest.yaml",
+        &fs::read_to_string(root.join("manifest.yaml")).unwrap(),
+    );
+    let yaml = fs::read_to_string(root.join(definition)).unwrap();
+    package.write(
+        definition,
+        &yaml.replacen("capabilities:\n", "capabilities:\n  - native_sql/v1\n", 1),
+    );
+    let script = fs::read_to_string(root.join(entry)).unwrap();
+    // Accept only the test's decimal addition expression, never evaluate SQL as shell code.
+    let sql = r#"case "${payload}" in
+  *'"method":"execute_sql"'*)
+    pattern='"sql":"SELECT ([0-9]+) [+] ([0-9]+) AS total"'
+    [[ "$payload" =~ $pattern ]] || exit 1
+    total=$((10#${BASH_REMATCH[1]} + 10#${BASH_REMATCH[2]}))
+    printf '{"ok":true,"result":{"results":[{"kind":"row_batch","columns":[{"name":"total","native_type":"fixture_integer","logical_type":"integer","encoding":"json"}],"rows":[[%d]]}]}}' "$total"
+    ;;"#;
+    package.write(entry, &script.replacen(r#"case "${payload}" in"#, sql, 1));
+    fs::set_permissions(
+        package.path().join(entry),
+        fs::metadata(root.join(entry)).unwrap().permissions(),
+    )
+    .unwrap();
+    package
+}
+
+#[tokio::test]
+async fn postgres_cold_reconcile_dispatches_first_external_template_crud_and_sql() {
+    use crate::provider_runtime::ApiDataSourceRuntimeRecordBackend;
+    use control_plane::plugin_management::{InstallPluginCommand, PluginManagementService};
+    use control_plane_contracts::ports::{
+        AuthRepository, CreateDataSourceInstanceInput, CreatePluginAssignmentInput,
+        DataSourceRepository, PluginRepository, UpdatePluginDesiredStateInput,
+    };
+    use plugin_framework::{
+        DataSourceCreateRecordInput, DataSourceGetRecordInput, NativeSqlExecutionItem,
+    };
+    use runtime_core::runtime_engine::DataSourceRuntimeRecordBackend;
+
+    let (state, _) = crate::_tests::support::test_api_state_with_database_url().await;
+    let actor = sqlx::query_scalar("select id from users where account='root'")
+        .fetch_one(state.store.pool())
+        .await
+        .unwrap();
+    let workspace = state
+        .store
+        .load_actor_context_for_user(actor)
+        .await
+        .unwrap()
+        .current_workspace_id;
+    let management = |runtime| {
+        PluginManagementService::new(
+            state.store.clone(),
+            runtime,
+            state.official_plugin_source.clone(),
+            &state.provider_install_root,
+        )
+        .with_node_id(&state.api_node_id)
+    };
+
+    // Persist intent and references, not runtime state. Drop the intake host and source tree.
+    let installed = {
+        let package = checked_http_package_with_sql();
+        let intake = ApiProviderRuntime::new(Arc::new(
+            ApiRuntimeServices::new(model_provider_extension_graph()).unwrap(),
+        ));
+        management(intake)
+            .install_plugin(InstallPluginCommand {
+                actor_user_id: actor,
+                package_root: package.path().display().to_string(),
+            })
+            .await
+            .unwrap()
+    };
+    assert_eq!(
+        installed.local_artifact.runtime_status,
+        PluginRuntimeStatus::Inactive
+    );
+    let id = installed.installation.id;
+    state
+        .store
+        .update_desired_state(&UpdatePluginDesiredStateInput {
+            installation_id: id,
+            desired_state: PluginDesiredState::ActiveRequested,
+            actor_user_id: actor,
+        })
+        .await
+        .unwrap();
+    state
+        .store
+        .create_assignment(&CreatePluginAssignmentInput {
+            installation_id: id,
+            workspace_id: workspace,
+            provider_code: installed.installation.provider_code.clone(),
+            actor_user_id: actor,
+        })
+        .await
+        .unwrap();
+    let instance = DataSourceRepository::create_instance(
+        &state.store,
+        &CreateDataSourceInstanceInput {
+            instance_id: Uuid::now_v7(),
+            workspace_id: workspace,
+            installation_id: id,
+            source_code: installed.installation.provider_code.clone(),
+            display_name: "Cold contacts".into(),
+            status: domain::DataSourceInstanceStatus::Ready,
+            config_json: json!({}),
+            metadata_json: json!({}),
+            defaults: Default::default(),
+            created_by: actor,
+        },
+    )
+    .await
+    .unwrap();
+
+    let services = Arc::new(ApiRuntimeServices::new(model_provider_extension_graph()).unwrap());
+    let runtime = ApiProviderRuntime::new(services.clone());
+    let mut operation = checked_data_source_model_operation_input(json!({"reason":"duplicate"}));
+    operation.scope.scope_id = workspace.to_string();
+    operation.actor.actor_id = actor.to_string();
+    let catalog = services.data_model_template_catalog();
+    assert!(catalog.resolve(&operation.template_identity).is_err());
+    let boot =
+        api_host_kernel::plugin_execution::with_managed_activation(management(runtime.clone()));
+    api_host_kernel::plugin_execution::reconcile_all_installations(&boot)
+        .await
+        .unwrap();
+    let local = state
+        .store
+        .get_local_installation(&state.api_node_id, id)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(local.desired_state, PluginDesiredState::ActiveRequested);
+    assert_eq!(
+        local.runtime_status(),
+        PluginRuntimeStatus::Active,
+        "{:?}",
+        local.artifact.last_error
+    );
+    assert_eq!(
+        local.availability_status(),
+        PluginAvailabilityStatus::Available
+    );
+    let template = catalog.resolve(&operation.template_identity).unwrap();
+    assert_eq!(
+        template.descriptor().operations[0].handler_ref,
+        operation.handler_ref
+    );
+
+    // Call the already-published backend first: a lazy port activation could mask a broken boot.
+    let output = services
+        .runtime_backend()
+        .data_source_execute_model_operation(&local.plugin_id, operation)
+        .await
+        .unwrap();
+    assert_eq!(output["archived"], true);
+    assert_eq!(output["contact_id"], "contact-1");
+
+    let created = services
+        .runtime_backend()
+        .data_source_create_record(
+            &local.plugin_id,
+            DataSourceCreateRecordInput {
+                connection: Default::default(),
+                resource_key: "contacts".into(),
+                record: json!({"email":"created@example.com"}),
+                context: Default::default(),
+                transaction_id: None,
+                options_json: json!({}),
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(created.record["id"], "contact-created");
+    assert_eq!(created.record["email"], "created@example.com");
+
+    let records = ApiDataSourceRuntimeRecordBackend::new(
+        state.store.clone(),
+        runtime,
+        "fixture-key",
+        &state.api_node_id,
+    );
+    let contact = records
+        .get_record(
+            workspace,
+            instance.id,
+            DataSourceGetRecordInput {
+                connection: Default::default(),
+                resource_key: "contacts".into(),
+                record_id: "contact-1".into(),
+                context: Default::default(),
+                options_json: json!({}),
+            },
+        )
+        .await
+        .unwrap()
+        .record
+        .unwrap();
+    assert_eq!(contact["id"], "contact-1");
+    assert_eq!(contact["email"], "person@example.com");
+    for (sql, expected) in [
+        ("SELECT 17 + 25 AS total", 42),
+        ("SELECT 17 + 26 AS total", 43),
+    ] {
+        let output = records
+            .execute_sql(workspace, &instance.id.to_string(), sql)
+            .await
+            .unwrap();
+        let [NativeSqlExecutionItem::RowBatch { columns, rows }] = output.results.as_slice() else {
+            panic!("expected one external row batch")
+        };
+        assert_eq!(columns[0].native_type, "fixture_integer");
+        assert_eq!(rows.as_slice(), &[vec![json!(expected)]]);
+    }
+}

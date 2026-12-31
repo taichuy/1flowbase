@@ -53,7 +53,7 @@ impl Fixture {
             }]})).await;
         assert_eq!(status, axum::http::StatusCode::NO_CONTENT, "{body}");
         let switch_actor = Uuid::parse_str(&member).unwrap();
-        let runtime = RuntimeFixture::new(&state);
+        let runtime = RuntimeFixture::with_create_interface(&state);
         let management = Arc::new(
             PluginManagementService::new(
                 runtime.store.clone(),
@@ -182,9 +182,9 @@ impl Fixture {
 fn grant(name: &str) -> GrantContributionPermission {
     GrantContributionPermission {
         contribution_id: format!("acme.composition-{name}.first"),
-        permission: "hook.model_definitions.create.before".into(),
+        permission: "hook.interface.admission".into(),
         resource_scope: domain::ContributionResourceScope::Workspace,
-        permission_contract_id: "managed-hook".into(),
+        permission_contract_id: "managed-interface".into(),
         permission_contract_version: "1".into(),
     }
 }
@@ -295,7 +295,7 @@ async fn root_2007_ac_009_pause_revoke_retire_candidate_switch() {
         handle: g1.bindings[&contribution].handle.clone(),
         principal: principal(workspace, fixture.actor.user_id),
         invocation: hook_invocation(&g1),
-        input: hook_input("identify").into(),
+        input: hook_input("identify"),
     };
     assert!(fixture
         .runtime

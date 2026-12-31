@@ -41,17 +41,14 @@ pub(crate) async fn call_executable_streaming(
         event_observer,
         host_calls: _,
     } = context;
-    let mut command = Command::new(executable_path);
-    crate::sanitize_worker_command_env(&mut command);
-    command
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true);
-    apply_memory_limit(&mut command, limits.memory_bytes)?;
-
-    let mut child = command
-        .spawn()
+    let mut child =
+        crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
+            executable: executable_path,
+            protocol: "stdio_json",
+            memory_bytes: limits.memory_bytes,
+            stderr: Stdio::piped(),
+            args: &[],
+        })
         .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
 
     let mut stderr_task = None;

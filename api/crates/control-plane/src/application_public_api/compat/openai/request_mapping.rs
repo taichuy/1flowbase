@@ -35,6 +35,20 @@ pub(super) fn openai_inputs(
                 continue;
             }
             if tool_mapping == OpenAiToolMapping::ResponsesSemantic
+                && tool.get("type").and_then(Value::as_str) == Some("namespace")
+                && tool.contains_key("tools")
+            {
+                normalized.push(Value::Object(tool.clone()));
+                report.record(
+                    &format!("$.tools[{index}]"),
+                    Some("$.inputs.tools[]"),
+                    TranslationDecisionKind::Exact,
+                    None,
+                    TranslationSafeRepresentation::Redacted,
+                );
+                continue;
+            }
+            if tool_mapping == OpenAiToolMapping::ResponsesSemantic
                 && tool.get("type").and_then(Value::as_str) != Some("function")
             {
                 report.record(
@@ -80,6 +94,9 @@ pub(super) fn openai_inputs(
                 "input_schema": input_schema,
                 "source": "client"
             });
+            if let Some(ns) = function.get("namespace").and_then(Value::as_str) {
+                native_tool["namespace"] = json!(ns);
+            }
             if let Some(description) = function.get("description").and_then(Value::as_str) {
                 native_tool["description"] = Value::String(description.to_string());
             }
@@ -151,9 +168,17 @@ pub(super) fn openai_inputs(
                         .get("tools")
                         .and_then(Value::as_array)
                         .is_some_and(|tools| {
-                            tools
-                                .iter()
-                                .any(|tool| tool.get("name").and_then(Value::as_str) == Some(name))
+                            tools.iter().any(|tool| {
+                                if tool["type"] == "namespace" {
+                                    tool.get("name") == choice.get("namespace")
+                                        && tool["tools"].as_array().is_some_and(|items| {
+                                            items.iter().any(|item| item["name"] == name)
+                                        })
+                                } else {
+                                    tool.get("namespace") == choice.get("namespace")
+                                        && tool["name"] == name
+                                }
+                            })
                         })
                 {
                     return Err(OpenAiCompatError::invalid(
@@ -162,7 +187,11 @@ pub(super) fn openai_inputs(
                     )
                     .with_report(report.clone()));
                 }
-                json!({ "type": "tool", "name": name })
+                let mut selected = json!({ "type": "tool", "name": name });
+                if let Some(ns) = choice.get("namespace").and_then(Value::as_str) {
+                    selected["namespace"] = json!(ns);
+                }
+                selected
             }
             _ => {
                 return Err(
@@ -171,6 +200,34 @@ pub(super) fn openai_inputs(
                 );
             }
         };
+        // Both fresh Chat and receipts must select within an explicit client list.
+        // A choice alone is resolved later against the waiting/current node.
+        if tool_mapping == OpenAiToolMapping::ChatCompletions {
+            if let Some(tools) = inputs.get("tools").and_then(Value::as_array) {
+                let invalid = match normalized["type"].as_str() {
+                    Some("required") => tools.is_empty(),
+                    Some("tool") => {
+                        tools
+                            .iter()
+                            .filter(|tool| {
+                                tool["name"] == normalized["name"]
+                                    && tool.get("namespace").is_none()
+                            })
+                            .take(2)
+                            .count()
+                            != 1
+                    }
+                    _ => false,
+                };
+                if invalid {
+                    return Err(OpenAiCompatError::invalid(
+                        "tool_choice",
+                        "tool_choice must select a declared tool",
+                    )
+                    .with_report(report.clone()));
+                }
+            }
+        }
         report.record(
             "$.tool_choice",
             Some("$.inputs.tool_choice"),

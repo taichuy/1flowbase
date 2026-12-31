@@ -21,7 +21,8 @@ import {
 } from '../../api/runtime';
 import {
   applyDebugStreamEventToAssistantMessage,
-  applyDebugStreamEventToTrace
+  applyDebugStreamEventToTrace,
+  reconcileSnapshotTraceWithLiveEvents
 } from '../../lib/debug-console/stream-events';
 import {
   buildStreamEventDedupKeys,
@@ -32,6 +33,7 @@ import {
   replaceAssistantMessageWithError,
   resolvePrompt,
   shouldPollRun,
+  unresolvedRunMessage,
   updateRunContextQuery
 } from './debug-session-messages';
 import {
@@ -64,12 +66,7 @@ import { i18nText } from '../../../../shared/i18n/text';
 const RUN_DETAIL_POLL_INTERVAL_MS = 200;
 export type AgentFlowDebugSessionStatus =
   | 'idle'
-  | 'running'
-  | 'completed'
-  | 'waiting_callback'
-  | 'waiting_human'
-  | 'cancelled'
-  | 'failed';
+  | AgentFlowDebugMessage['status'];
 
 export function useAgentFlowDebugSession({
   applicationId,
@@ -119,9 +116,10 @@ export function useAgentFlowDebugSession({
   const streamAbortControllerRef = useRef<AbortController | null>(null);
   const streamGenerationRef = useRef(0);
   const variableSnapshotRestoreGenerationRef = useRef(0);
-  const pendingVariableCacheDeletesRef = useRef<Map<string, Promise<void>> | null>(
-    null
-  );
+  const pendingVariableCacheDeletesRef = useRef<Map<
+    string,
+    Promise<void>
+  > | null>(null);
   const stoppingRef = useRef(false);
 
   useEffect(() => {
@@ -139,6 +137,10 @@ export function useAgentFlowDebugSession({
   useEffect(() => {
     const isSameDraft = previousDraftScopeRef.current === debugSessionScope;
     previousDraftScopeRef.current = debugSessionScope;
+    if (!isSameDraft) {
+      clearSession();
+      lastSubmittedPromptRef.current = null;
+    }
 
     setRunContext((currentRunContext) => {
       const nextValues = isSameDraft
@@ -199,16 +201,13 @@ export function useAgentFlowDebugSession({
     draftId
   ]);
 
-  const rawTraceItems = useMemo(
+  const traceItems = useMemo(
     () =>
-      streamTraceItems.length > 0
+      streamTraceItems.length || !lastDetail
         ? streamTraceItems
-        : lastDetail
-          ? mapRunDetailToTrace(lastDetail)
-          : [],
+        : mapRunDetailToTrace(lastDetail),
     [lastDetail, streamTraceItems]
   );
-  const traceItems = rawTraceItems;
   const nodeVariableDisplayMetadata = useMemo(
     () => buildNodeVariableDisplayMetadata(document),
     [document]
@@ -334,6 +333,7 @@ export function useAgentFlowDebugSession({
     options?: {
       fallbackMessageId?: string | null;
       invalidateRuntime?: boolean;
+      terminalReceived?: boolean;
     }
   ) {
     const generation = streamGenerationRef.current;
@@ -345,11 +345,24 @@ export function useAgentFlowDebugSession({
       return null;
     }
     const assistantMessage = mapRunDetailToConversation(hydratedDetail);
+    if (options?.terminalReceived && assistantMessage.status === 'running')
+      return null;
     const inputVariableCache =
       buildInputVariableCacheFromRunDetail(hydratedDetail);
 
     setActiveRunId(hydratedDetail.flow_run.id);
     setLastDetail(hydratedDetail);
+    if (options?.terminalReceived === false) {
+      // Only an interrupted stream needs its live nodes advanced by snapshots.
+      setStreamTraceItems((live) =>
+        live.length
+          ? reconcileSnapshotTraceWithLiveEvents(
+              mapRunDetailToTrace(hydratedDetail),
+              live
+            )
+          : live
+      );
+    }
     setVariableOverrides((currentOverrides) => {
       return removeVariableCacheKeys(currentOverrides, inputVariableCache);
     });
@@ -357,13 +370,25 @@ export function useAgentFlowDebugSession({
       mergeVariableCache(currentCache, inputVariableCache)
     );
     setStatus(assistantMessage.status);
-    setMessages((currentMessages) =>
-      replaceAssistantMessage(
+    setMessages((currentMessages) => {
+      const live = currentMessages.find(
+        (message) =>
+          message.role === 'assistant' &&
+          message.runId === assistantMessage.runId
+      );
+      const keepLive =
+        live?.content &&
+        (!assistantMessage.content ||
+          assistantMessage.status === 'running' ||
+          assistantMessage.status === 'failed');
+      return replaceAssistantMessage(
         currentMessages,
-        assistantMessage,
+        live && keepLive
+          ? { ...assistantMessage, content: live.content }
+          : assistantMessage,
         options?.fallbackMessageId
-      )
-    );
+      );
+    });
 
     if (options?.invalidateRuntime) {
       await queryClient.invalidateQueries({
@@ -374,51 +399,34 @@ export function useAgentFlowDebugSession({
     return assistantMessage;
   }
 
-  async function pollRunDetail(runId: string) {
+  async function pollRunDetail(runId: string, terminalReceived = false) {
+    const generation = streamGenerationRef.current;
+    const isCurrent = () =>
+      isActiveDebugStreamGeneration(generation) &&
+      activeRunIdRef.current === runId;
     try {
       const detail = await fetchApplicationRunDebugSnapshot(
         applicationId,
         runId
       );
-
-      if (activeRunIdRef.current !== runId) {
-        return;
+      if (!isCurrent()) return;
+      if (detail.flow_run.id === runId) {
+        await applyRunDetail(detail, { terminalReceived });
+        if (!isCurrent()) return;
+        if (!shouldPollRun(detail)) {
+          stopPolling();
+          await queryClient.invalidateQueries({
+            queryKey: ['applications', applicationId, 'runtime']
+          });
+          return;
+        }
       }
-
-      const assistantMessage = await applyRunDetail(detail);
-      if (!assistantMessage || activeRunIdRef.current !== runId) {
-        return;
-      }
-
-      if (!shouldPollRun(detail)) {
-        stopPolling();
-        await queryClient.invalidateQueries({
-          queryKey: ['applications', applicationId, 'runtime']
-        });
-        return;
-      }
-
-      setStatus(assistantMessage.status);
-      pollTimerRef.current = window.setTimeout(() => {
-        void pollRunDetail(runId);
-      }, RUN_DETAIL_POLL_INTERVAL_MS);
-    } catch (error) {
-      if (activeRunIdRef.current !== runId) {
-        return;
-      }
-
-      stopPolling();
-      setStatus('failed');
-      setMessages((currentMessages) =>
-        replaceAssistantMessageWithError(
-          currentMessages,
-          error instanceof Error
-            ? error.message
-            : i18nText('agentFlow', 'auto.debug_run_failed'),
-          { runId }
-        )
-      );
+    } catch {
+      // A failed observation does not change the accepted run's outcome.
     }
+    if (!isCurrent()) return;
+    if (terminalReceived) stopPolling();
+    else beginPolling(runId);
   }
 
   function beginPolling(runId: string) {
@@ -444,8 +452,8 @@ export function useAgentFlowDebugSession({
   );
 
   async function submitPrompt(prompt?: string) {
-    if (!can('start_flow_debug_run_stream') && !can('start_flow_debug_run'))
-      return null;
+    const useStream = can('start_flow_debug_run_stream');
+    if (!useStream && !can('start_flow_debug_run')) return null;
     const resolvedPrompt = resolvePrompt(runContext, prompt);
     const nextRunContext = updateRunContextQuery(runContext, resolvedPrompt);
     const inputValues = getRunContextValues(nextRunContext);
@@ -456,6 +464,7 @@ export function useAgentFlowDebugSession({
     clearScheduledAssistantMessageFlush();
     setRunContext(clearRunContextQuery(nextRunContext));
     setStatus('running');
+    setActiveRunId(null);
     setLastDetail(null);
     setStreamTraceItems([]);
     setNodePreviewInputCache({});
@@ -484,185 +493,145 @@ export function useAgentFlowDebugSession({
       mcp_instance_ids
     };
 
-    try {
+    if (useStream) {
       let streamAssistantMessage = runningMessage;
+      let receivedTerminal = false;
+      let streamError: unknown;
       let streamTraceItemsSnapshot: AgentFlowTraceItem[] = [];
       const seenStreamEventKeys = new Set<string>();
 
-      if (!can('start_flow_debug_run_stream'))
-        throw new Error('permission denied');
-      await startFlowDebugRunStream(applicationId, runInput, csrfToken, {
-        getAbortController: (abortController) => {
-          if (!isActiveDebugStreamGeneration(streamGeneration)) {
-            abortController.abort();
-            return;
-          }
+      try {
+        await startFlowDebugRunStream(applicationId, runInput, csrfToken, {
+          getAbortController: (abortController) => {
+            if (!isActiveDebugStreamGeneration(streamGeneration)) {
+              abortController.abort();
+              return;
+            }
 
-          streamAbortControllerRef.current = abortController;
-        },
-        onEvent: (event) => {
-          const dedupKeys = buildStreamEventDedupKeys(event);
-          const isRepeatedStreamEvent = dedupKeys.some((key) =>
-            seenStreamEventKeys.has(key)
-          );
-
-          if (isRepeatedStreamEvent) {
-            return;
-          }
-
-          if (dedupKeys.length > 0) {
-            dedupKeys.forEach((key) => {
-              seenStreamEventKeys.add(key);
-            });
-          }
-
-          if (!isActiveDebugStreamGeneration(streamGeneration)) {
-            return;
-          }
-
-          const isTraceEvent =
-            event.type === 'node_started' ||
-            event.type === 'node_finished' ||
-            event.type === 'text_delta' ||
-            event.type === 'reasoning_delta' ||
-            event.type === 'usage_snapshot';
-          const isTerminalEvent =
-            event.type === 'flow_finished' ||
-            event.type === 'flow_failed' ||
-            event.type === 'waiting_human' ||
-            event.type === 'waiting_callback' ||
-            event.type === 'replay_expired' ||
-            event.type === 'replay_gap';
-
-          if (isTraceEvent) {
-            streamTraceItemsSnapshot = applyDebugStreamEventToTrace(
-              streamTraceItemsSnapshot,
-              event
+            streamAbortControllerRef.current = abortController;
+          },
+          onEvent: (event) => {
+            const dedupKeys = buildStreamEventDedupKeys(event);
+            const isRepeatedStreamEvent = dedupKeys.some((key) =>
+              seenStreamEventKeys.has(key)
             );
-          }
 
-          streamAssistantMessage = applyDebugStreamEventToAssistantMessage(
-            streamAssistantMessage,
-            event,
-            streamTraceItemsSnapshot
-          );
+            if (isRepeatedStreamEvent) {
+              return;
+            }
 
-          if (
-            event.type === 'flow_accepted' ||
-            event.type === 'flow_started' ||
-            event.type === 'flow_cancelled' ||
-            event.type === 'waiting_human' ||
-            event.type === 'waiting_callback'
-          ) {
-            activeRunIdRef.current = event.run_id;
-          }
+            if (dedupKeys.length > 0) {
+              dedupKeys.forEach((key) => {
+                seenStreamEventKeys.add(key);
+              });
+            }
 
-          if (isTraceEvent) {
-            setStreamTraceItems(streamTraceItemsSnapshot);
-          }
+            if (!isActiveDebugStreamGeneration(streamGeneration)) {
+              return;
+            }
 
-          if (
-            (event.type === 'text_delta' || event.type === 'reasoning_delta') &&
-            event.presentation?.kind === 'answer'
-          ) {
-            scheduleAssistantMessageFlush(
-              runningMessage.id,
-              streamAssistantMessage
-            );
-            return;
-          }
+            const isTraceEvent =
+              event.type === 'node_started' ||
+              event.type === 'node_finished' ||
+              event.type === 'text_delta' ||
+              event.type === 'reasoning_delta' ||
+              event.type === 'usage_snapshot';
+            const isTerminalEvent =
+              event.type === 'flow_finished' ||
+              event.type === 'flow_incomplete' ||
+              event.type === 'flow_failed' ||
+              event.type === 'waiting_human' ||
+              event.type === 'waiting_callback' ||
+              event.type === 'replay_expired' ||
+              event.type === 'replay_gap';
 
-          if (event.type === 'text_delta' || event.type === 'reasoning_delta') {
-            return;
-          }
+            if (isTraceEvent) {
+              streamTraceItemsSnapshot = applyDebugStreamEventToTrace(
+                streamTraceItemsSnapshot,
+                event
+              );
+            }
 
-          if (isTerminalEvent || event.type === 'flow_cancelled') {
-            flushAssistantMessageImmediately(
-              runningMessage.id,
-              streamAssistantMessage
-            );
-            return;
-          }
-
-          clearScheduledAssistantMessageFlush();
-          setStatus(streamAssistantMessage.status);
-          setMessages((currentMessages) =>
-            replaceAssistantMessage(
-              currentMessages,
+            streamAssistantMessage = applyDebugStreamEventToAssistantMessage(
               streamAssistantMessage,
-              runningMessage.id
-            )
+              event,
+              streamTraceItemsSnapshot
+            );
+
+            if ('run_id' in event && event.run_id && !activeRunIdRef.current) {
+              activeRunIdRef.current = event.run_id;
+              setActiveRunId(event.run_id);
+            }
+
+            if (isTraceEvent) {
+              setStreamTraceItems(streamTraceItemsSnapshot);
+            }
+
+            if (
+              (event.type === 'text_delta' ||
+                event.type === 'reasoning_delta') &&
+              event.presentation?.kind === 'answer'
+            ) {
+              scheduleAssistantMessageFlush(
+                runningMessage.id,
+                streamAssistantMessage
+              );
+              return;
+            }
+
+            if (
+              event.type === 'text_delta' ||
+              event.type === 'reasoning_delta'
+            ) {
+              return;
+            }
+
+            if (isTerminalEvent || event.type === 'flow_cancelled') {
+              receivedTerminal = true;
+              flushAssistantMessageImmediately(
+                runningMessage.id,
+                streamAssistantMessage
+              );
+              return;
+            }
+
+            clearScheduledAssistantMessageFlush();
+            setStatus(streamAssistantMessage.status);
+            setMessages((currentMessages) =>
+              replaceAssistantMessage(
+                currentMessages,
+                streamAssistantMessage,
+                runningMessage.id
+              )
+            );
+          }
+        });
+      } catch (error) {
+        streamError = error;
+      }
+      if (!isActiveDebugStreamGeneration(streamGeneration)) return null;
+      streamAbortControllerRef.current = null;
+      const runId = activeRunIdRef.current;
+      if (!runId) {
+        if (!receivedTerminal) {
+          flushAssistantMessageImmediately(
+            runningMessage.id,
+            unresolvedRunMessage(streamAssistantMessage, streamError)
           );
         }
-      });
-
-      if (!isActiveDebugStreamGeneration(streamGeneration)) {
         return null;
       }
-
-      streamAbortControllerRef.current = null;
-
       lastSubmittedPromptRef.current = resolvedPrompt;
-      const completedRunId =
-        activeRunIdRef.current ?? streamAssistantMessage.runId;
-      if (completedRunId) {
-        try {
-          const detail = await fetchApplicationRunDebugSnapshot(
-            applicationId,
-            completedRunId
-          );
-          if (!isActiveDebugStreamGeneration(streamGeneration)) {
-            return null;
-          }
-          await applyRunDetail(detail, {
-            fallbackMessageId: runningMessage.id,
-            invalidateRuntime: true
-          });
-        } catch {
-          if (isActiveDebugStreamGeneration(streamGeneration)) {
-            setActiveRunId(completedRunId);
-          }
-        }
-      }
-      if (!isActiveDebugStreamGeneration(streamGeneration)) {
-        return null;
-      }
-      stopPolling();
-      await queryClient.invalidateQueries({
-        queryKey: ['applications', applicationId, 'runtime']
+      // Commit pending deltas before the first read. EOF and read errors both
+      // switch to observation only; neither permits a second start.
+      flushAssistantMessageImmediately(runningMessage.id, {
+        ...streamAssistantMessage,
+        runId
       });
-
-      return null;
-    } catch (error) {
-      if (!isActiveDebugStreamGeneration(streamGeneration)) {
-        return null;
-      }
-
-      streamAbortControllerRef.current = null;
-      if (activeRunIdRef.current) {
-        const errorMessage =
-          error instanceof Error
-            ? error.message
-            : i18nText('agentFlow', 'auto.debug_stream_connection_interrupted');
-        clearScheduledAssistantMessageFlush();
-        setStatus('failed');
-        setMessages((currentMessages) =>
-          replaceAssistantMessageWithError(currentMessages, errorMessage, {
-            fallbackMessageId: runningMessage.id,
-            runId: activeRunIdRef.current
-          })
-        );
-        return null;
-      }
-
-      stopPolling();
-      setStreamTraceItems([]);
-    }
-
-    if (!can('start_flow_debug_run')) {
-      setStatus('failed');
+      await pollRunDetail(runId, receivedTerminal);
       return null;
     }
+
     try {
       const detail = await startFlowDebugRun(
         applicationId,
@@ -697,16 +666,9 @@ export function useAgentFlowDebugSession({
       if (!isActiveDebugStreamGeneration(streamGeneration)) {
         return null;
       }
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : i18nText('agentFlow', 'auto.debug_run_failed');
-
-      setStatus('failed');
-      setMessages((currentMessages) =>
-        replaceAssistantMessageWithError(currentMessages, errorMessage, {
-          fallbackMessageId: runningMessage.id
-        })
+      flushAssistantMessageImmediately(
+        runningMessage.id,
+        unresolvedRunMessage(runningMessage, error)
       );
       return null;
     }
@@ -925,7 +887,8 @@ export function useAgentFlowDebugSession({
     setNodePreviewOutputCache({});
     setVariableOverrides({});
     if (csrfToken) {
-      const pendingDeletes = (pendingVariableCacheDeletesRef.current ??= new Map());
+      const pendingDeletes = (pendingVariableCacheDeletesRef.current ??=
+        new Map());
       const deletion = deleteDebugVariableCacheEntries(
         applicationId,
         {},

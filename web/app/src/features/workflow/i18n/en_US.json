@@ -13,6 +13,9 @@
     "workflow_test_run_unavailable": "This workflow does not have an available trigger or authenticated session.",
     "workflow_action_bar": "Workflow actions",
     "more_publish_actions": "More publish actions",
+    "publish_success": "Published {{name}}. Open “{{menu}}” for details.",
+    "view_published_api": "View published API",
+    "view_run_logs": "View run logs",
     "workflow_test_run_form": "Workflow test run form",
     "workflow_test_run_file_unavailable": "File inputs are not supported in test runs yet."
   },

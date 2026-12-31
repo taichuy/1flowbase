@@ -9,8 +9,10 @@
 //! ```
 
 mod capability_host;
+#[path = "stdio_runtime/capability_stdio.rs"]
 mod capability_stdio;
 mod data_source_host;
+#[path = "stdio_runtime/data_source_stdio.rs"]
 mod data_source_stdio;
 mod managed_worker;
 mod network_egress_host;
@@ -31,7 +33,5 @@ mod file_read_host;
 
 mod execution_gate_host;
 
-// Keep the host allocator policy out of third-party workers without clearing their environment.
-fn sanitize_worker_command_env(command: &mut tokio::process::Command) {
-    command.env_remove("_RJEM_MALLOC_CONF");
-}
+mod scoped_lease_pool;
+mod worker_supervisor;

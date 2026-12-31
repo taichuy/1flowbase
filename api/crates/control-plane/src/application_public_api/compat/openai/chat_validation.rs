@@ -634,13 +634,32 @@ pub(super) fn responses_tool_is_unsupported_optional(tool: &Value) -> bool {
     tool.as_object()
         .and_then(|tool| tool.get("type"))
         .and_then(Value::as_str)
-        .is_some_and(|kind| matches!(kind, "namespace" | "web_search"))
+        .is_some_and(|kind| {
+            kind == "web_search" || (kind == "namespace" && tool.get("tools").is_none())
+        })
 }
 
 pub(super) fn responses_tool_requires_native_passthrough(tool: &Value) -> bool {
     let Some(tool) = tool.as_object() else {
         return false;
     };
+    if tool.get("namespace").is_some_and(|v| !v.is_string()) {
+        return true;
+    }
+    if tool.get("type").and_then(Value::as_str) == Some("namespace") {
+        return !tool
+            .get("name")
+            .and_then(Value::as_str)
+            .is_some_and(|n| !n.is_empty())
+            || !tool
+                .get("tools")
+                .and_then(Value::as_array)
+                .is_some_and(|items| {
+                    items
+                        .iter()
+                        .all(|t| t["type"] == "function" && t["name"].is_string())
+                });
+    }
     tool.get("type")
         .and_then(Value::as_str)
         .is_some_and(|kind| kind != "function")
@@ -651,7 +670,7 @@ pub(super) fn responses_tool_requires_native_passthrough(tool: &Value) -> bool {
         || tool.keys().any(|field| {
             !matches!(
                 field.as_str(),
-                "type" | "name" | "description" | "parameters" | "strict"
+                "type" | "name" | "namespace" | "description" | "parameters" | "strict"
             )
         })
         || tool.get("strict").and_then(Value::as_bool) == Some(true)
@@ -661,17 +680,18 @@ pub(super) fn responses_tool_choice_requires_native_passthrough(choice: &Value) 
     match choice {
         Value::String(choice) => !matches!(choice.as_str(), "auto" | "none" | "required"),
         Value::Object(choice) => {
-            choice
-                .get("type")
-                .and_then(Value::as_str)
-                .is_some_and(|kind| kind != "function")
+            choice.get("namespace").is_some_and(|v| !v.is_string())
+                || choice
+                    .get("type")
+                    .and_then(Value::as_str)
+                    .is_some_and(|kind| kind != "function")
                 || !choice
                     .get("name")
                     .and_then(Value::as_str)
                     .is_some_and(|name| !name.trim().is_empty())
                 || choice
                     .keys()
-                    .any(|field| !matches!(field.as_str(), "type" | "name"))
+                    .any(|field| !matches!(field.as_str(), "type" | "name" | "namespace"))
         }
         _ => false,
     }
@@ -792,6 +812,9 @@ pub(super) fn responses_input_item_requires_native_passthrough(item: &Value) -> 
             // A complete inline call is not a persisted-item reference. In
             // semantic mode call_id owns pairing; id/completed status are
             // response projection metadata, including IDs minted by this gateway.
+            if item.get("namespace").is_some_and(|v| !v.is_string()) {
+                return true;
+            }
             let complete_inline_call = ["call_id", "name"].iter().all(|field| {
                 item.get(*field)
                     .and_then(Value::as_str)
@@ -799,8 +822,10 @@ pub(super) fn responses_input_item_requires_native_passthrough(item: &Value) -> 
             }) && item.get("arguments").is_some_and(Value::is_string)
                 && complete_delivery_metadata(item, true);
             item.keys().any(|field| {
-                !matches!(field.as_str(), "type" | "call_id" | "name" | "arguments")
-                    && !(complete_inline_call && matches!(field.as_str(), "id" | "status"))
+                !matches!(
+                    field.as_str(),
+                    "type" | "call_id" | "name" | "namespace" | "arguments"
+                ) && !(complete_inline_call && matches!(field.as_str(), "id" | "status"))
             })
         }
         Some("function_call_output") => {

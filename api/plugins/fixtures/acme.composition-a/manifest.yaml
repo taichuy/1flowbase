@@ -45,15 +45,15 @@ managed:
     contributions:
       - contribution_id: acme.composition-a.first
         contributor_module_id: acme.composition-a
-        point_id: 1flowbase.model-definitions.create.before
+        point_id: 1flowbase.interface.model_definitions.create.admission
         contract_version: 1
-        required_permissions: [hook.model_definitions.create.before]
+        required_permissions: [hook.interface.admission]
         mode: append
       - contribution_id: acme.composition-a.second
         contributor_module_id: acme.composition-a
-        point_id: 1flowbase.model-definitions.create.before
+        point_id: 1flowbase.interface.model_definitions.create.admission
         contract_version: 1
-        required_permissions: [hook.model_definitions.create.before]
+        required_permissions: [hook.interface.admission]
         mode: append
         ordering:
           after: [acme.composition-a.first]

@@ -83,6 +83,8 @@
   "authorization_authorized": "Authorized",
   "authorization_invalid": "Authorization expired or invalid",
   "authorization_failed": "Could not update authorization. Try again.",
+  "authorization_open_link": "Open authorization page",
+  "authorization_verify_code": "Open verification page and enter the code above",
   "authorization_waiting": "Scan the QR code and confirm authorization on your device.",
   "authorization_not_delivery": "Authorization does not confirm message delivery.",
   "authorization_cancel": "Cancel authorization",

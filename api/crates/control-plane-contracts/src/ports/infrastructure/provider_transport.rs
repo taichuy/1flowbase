@@ -5,7 +5,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-use extension_contracts::provider_contract::ProtocolContextEnvelope;
+use extension_contracts::provider_contract::{ProtocolContextEnvelope, ProviderRecoveryReceipt};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -345,6 +345,8 @@ pub struct ProviderContinuation {
     affinity: ProviderTransportAffinity,
     // Host-produced evidence; never read from the client wire body. Slot + affinity own it.
     native_history: Option<Value>,
+    // Transport evidence travels with the same sealed cursor, never the public request.
+    recovery_receipt: Option<ProviderRecoveryReceipt>,
     // Host-sealed Responses session identity for headerless previous_response_id turns.
     session_identity: Option<String>,
 }
@@ -372,8 +374,24 @@ impl ProviderContinuation {
             response_id,
             affinity,
             native_history: None,
+            recovery_receipt: None,
             session_identity: None,
         })
+    }
+
+    pub fn with_recovery_receipt(
+        mut self,
+        receipt: Option<ProviderRecoveryReceipt>,
+    ) -> anyhow::Result<Self> {
+        if let Some(receipt) = &receipt {
+            receipt.validate().map_err(anyhow::Error::msg)?;
+        }
+        self.recovery_receipt = receipt;
+        Ok(self)
+    }
+
+    pub fn recovery_receipt(&self) -> Option<&ProviderRecoveryReceipt> {
+        self.recovery_receipt.as_ref()
     }
 
     pub fn with_session_identity(mut self, identity: Option<&str>) -> anyhow::Result<Self> {
@@ -634,6 +652,7 @@ impl ProviderTransportPayload {
         self.policy = ProviderTransportPolicy::Required;
         self.affinity = Some(continuation.affinity);
         self.native_history = continuation.native_history;
+        self.predecessor_recovery_receipt = continuation.recovery_receipt;
         let (digest, size_bytes) = canonical_digest_and_size(&self.wire_body)?;
         self.digest = digest;
         self.size_bytes = size_bytes;

@@ -60,6 +60,7 @@ async fn ac_002_runtime_internal_tool_lifecycle_is_durable_and_live_before_node_
     let service = OrchestrationRuntimeService::for_tests_with_provider_results(vec![
         ProviderInvocationResult {
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call-context".to_string(),
                 name: "get_client_context".to_string(),
                 arguments: json!({}),
@@ -172,8 +173,9 @@ async fn live_llm_tool_calls_create_callback_task_and_pause_downstream() {
         OrchestrationRuntimeService::for_tests_with_provider_result(ProviderInvocationResult {
             final_content: Some("need tool".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: Some("multi_agent_v1".into()),
                 id: "call_weather".to_string(),
-                name: "lookup_weather".to_string(),
+                name: "send_input".to_string(),
                 arguments: json!({ "city": "Shanghai" }),
                 provider_metadata: json!({}),
             }],
@@ -269,6 +271,19 @@ async fn live_llm_tool_calls_create_callback_task_and_pause_downstream() {
         snapshot.variable_pool["node-llm"]["__llm_tool_callback"]["pending_tool_calls"][0]["id"],
         "call_weather"
     );
+    assert_eq!(
+        waiting_detail.callback_tasks[0].request_payload["tool_calls"][0]["namespace"],
+        "multi_agent_v1"
+    );
+    let state = &snapshot.variable_pool["node-llm"]["__llm_tool_callback"];
+    assert_eq!(
+        state["pending_tool_calls"][0]["namespace"],
+        "multi_agent_v1"
+    );
+    assert_eq!(
+        state["history"].as_array().unwrap().last().unwrap()["tool_calls"][0]["namespace"],
+        "multi_agent_v1"
+    );
 }
 
 #[tokio::test]
@@ -280,6 +295,7 @@ async fn committed_tool_delivery_stays_pending_until_protocol_ack() {
 
     for fail_delivery_append in [false, true] {
         let tool_call = ProviderToolCall {
+            namespace: None,
             id: "call_weather".to_string(),
             name: "lookup_weather".to_string(),
             arguments: json!({"city":"Shanghai"}),
@@ -378,6 +394,7 @@ async fn complete_llm_tool_callback_resolves_final_llm_debug_refs() {
         ProviderInvocationResult {
             final_content: Some("need tool".to_string()),
             tool_calls: vec![ProviderToolCall {
+                namespace: None,
                 id: "call_weather".to_string(),
                 name: "lookup_weather".to_string(),
                 arguments: json!({ "city": "Shanghai" }),
@@ -493,6 +510,7 @@ async fn callback_resume_persists_final_answer_without_reopening_waiting_stream(
     };
 
     let tool_call = ProviderToolCall {
+        namespace: None,
         id: "call_weather".to_string(),
         name: "lookup_weather".to_string(),
         arguments: json!({ "city": "Shanghai" }),
@@ -659,6 +677,7 @@ async fn assistant_llm_tool_callback_keeps_the_preview_stream_open_until_the_fin
     };
 
     let tool_call = ProviderToolCall {
+        namespace: None,
         id: "call_catalog".to_string(),
         name: "lookup_catalog".to_string(),
         arguments: json!({ "sku": "sku-1" }),
@@ -781,12 +800,14 @@ async fn ac_004_answer_node_truth_two_callbacks_create_only_the_executed_final_a
     };
 
     let first_call = ProviderToolCall {
+        namespace: None,
         id: "call_weather".to_string(),
         name: "lookup_weather".to_string(),
         arguments: json!({ "city": "Shanghai" }),
         provider_metadata: json!({}),
     };
     let second_call = ProviderToolCall {
+        namespace: None,
         id: "call_policy".to_string(),
         name: "lookup_policy".to_string(),
         arguments: json!({ "topic": "refund" }),
@@ -1025,12 +1046,14 @@ async fn native_mixed_tool_wait_delivers_only_remaining_external_formal_item() {
                 finish_reason: Some(ProviderFinishReason::ToolCall),
                 tool_calls: vec![
                     ProviderToolCall {
+                        namespace: None,
                         id: "call_internal".into(),
                         name: "get_client_context".into(),
                         arguments: json!({}),
                         provider_metadata: json!({}),
                     },
                     ProviderToolCall {
+                        namespace: None,
                         id: "call_external".into(),
                         name: "exec".into(),
                         arguments: if custom {

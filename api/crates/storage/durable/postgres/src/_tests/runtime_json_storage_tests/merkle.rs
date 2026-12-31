@@ -726,3 +726,74 @@ async fn merkle_v1_recode_is_exact_scoped_and_one_way() -> anyhow::Result<()> {
     );
     Ok(())
 }
+
+#[tokio::test]
+async fn native_sidecar_append_preserves_prior_rows() -> anyhow::Result<()> {
+    let (store, run, _, _) = seed().await;
+    let mut context = json!({
+        "protocol":"openai_responses", "log_task_run_id":run, "prompt":"prompt\0exact",
+        "tool_results":[{"type":"function_call_output","call_id":"tool1","output":"large\0".repeat(1000)}]
+    });
+    async fn write_context(
+        store: &PgControlPlaneStore,
+        run: Uuid,
+        context: &Value,
+    ) -> anyhow::Result<()> {
+        let mut tx = store.pool().begin().await?;
+        let packet = PgControlPlaneStore::run_json_parameter(&mut tx, run, "log_context", context)
+            .await?
+            .unwrap();
+        assert_eq!(packet[0]["tool_results"], json!([]));
+        assert!(!packet[1].is_null());
+        sqlx::query("update flow_runs set log_context=$2,raw_json_payloads=jsonb_build_object('log_context',$3::jsonb) where id=$1")
+            .bind(run).bind(&packet[0]).bind(&packet[1]).execute(&mut *tx).await?;
+        tx.commit().await?;
+        Ok(())
+    }
+    write_context(&store, run, &context).await?;
+    let event = |id: &str| AppendRuntimeEventInput {
+        flow_run_id: run,
+        node_run_id: None,
+        span_id: None,
+        parent_span_id: None,
+        event_type: "provider_output_item_done".into(),
+        layer: domain::RuntimeEventLayer::ProviderRaw,
+        source: domain::RuntimeEventSource::ProviderPlugin,
+        trust_level: domain::RuntimeTrustLevel::ExternalOpaque,
+        item_id: None,
+        ledger_ref: None,
+        payload: json!({"item":{"type":"reasoning","id":id,"encrypted_content":"x".repeat(3960)}}),
+        visibility: domain::RuntimeEventVisibility::User,
+        durability: domain::RuntimeEventDurability::Durable,
+    };
+    let rows = || {
+        sqlx::query_as::<_,(String,Value)>("select xmin::text,runtime_original_json(native_message,raw_json_payloads,'native_message') from application_run_conversation_message_items where flow_run_id=$1 order by display_sequence").bind(run).fetch_all(store.pool())
+    };
+    store.append_runtime_event(&event("first")).await?;
+    let before = rows().await?;
+    assert_eq!(before.len(), 3);
+    store
+        .append_runtime_events(&[event("second"), event("third")])
+        .await?;
+    let after = rows().await?;
+    assert_eq!(after.len(), 5);
+    assert_eq!(before, after[..3]);
+    assert_eq!(after[4].1["_source_item"]["id"], "third");
+
+    // A different original with the same empty search stub must force repair.
+    context["tool_results"][0]["output"] = json!("changed\0".repeat(1000));
+    write_context(&store, run, &context).await?;
+    store.append_runtime_event(&event("third")).await?;
+    let repaired = rows().await?;
+    assert_eq!(repaired.len(), after.len());
+    assert_eq!(repaired[1].1["_source_item"], context["tool_results"][0]);
+    for (i, ((_, mut a), (_, mut b))) in after.into_iter().zip(repaired).enumerate() {
+        if i != 1 {
+            for body in [&mut a, &mut b] {
+                body.as_object_mut().unwrap().remove("_log_source_revision");
+            }
+            assert_eq!(a, b);
+        }
+    }
+    Ok(())
+}

@@ -129,10 +129,7 @@ function expectEmptyPreview() {
 beforeAll(() => loadApplicationI18nResources());
 beforeEach(() => {
   resetAuthStore();
-  authenticateEditor(
-    ['start_flow_debug_run_stream', 'start_flow_debug_run'],
-    'member'
-  );
+  authenticateEditor(['start_flow_debug_run'], 'member');
   vi.spyOn(runtime, 'fetchDebugVariableSnapshot').mockResolvedValue({
     variable_cache: {}
   });
@@ -184,6 +181,7 @@ test.each(['fallback', 'snapshot'] as const)(
     if (source === 'fallback') {
       vi.mocked(runtime.startFlowDebugRun).mockReturnValue(pending);
     } else {
+      authenticateEditor(['start_flow_debug_run_stream'], 'member');
       vi.mocked(runtime.startFlowDebugRunStream).mockImplementation(
         async (_app, _input, _csrf, handlers) => {
           handlers.onEvent({
@@ -225,6 +223,7 @@ test.each(['fallback', 'snapshot'] as const)(
 );
 
 test('#2022 AC-003 detaches the preview stream and ignores its late events', async () => {
+  authenticateEditor(['start_flow_debug_run_stream'], 'member');
   const controller = new AbortController();
   let handlers!: runtime.FlowDebugRunStreamHandlers;
   let finishStream!: () => void;

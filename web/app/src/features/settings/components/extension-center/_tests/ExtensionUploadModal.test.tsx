@@ -114,6 +114,88 @@ test('backend risk requires a second explicit action and transmits exact overrid
   });
 });
 
+const compatibility = {
+  reason: 'below_minimum_host_version',
+  current_host_version: '0.6.9',
+  minimum_host_version: '0.7.0'
+};
+
+test.each([true, undefined])(
+  'host warning with overridable=%s retains explicit confirmation',
+  async (overridable) => {
+    api.uploadSettingsExtension
+      .mockRejectedValueOnce(new Error('risk'))
+      .mockResolvedValueOnce({});
+    api.getSettingsExtensionRiskChallenge.mockReturnValue({
+      warnings: [
+        {
+          code: compatibility.reason,
+          message: 'Version warning',
+          ...(overridable === undefined ? {} : { overridable })
+        }
+      ],
+      compatibility
+    });
+    const { refresh } = await mount();
+    fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
+    const confirm = await screen.findByRole('button', {
+      name: '确认风险并安装'
+    });
+    await waitFor(() => expect(confirm).toBeEnabled());
+    expect(api.uploadSettingsExtension).toHaveBeenCalledOnce();
+    fireEvent.click(confirm);
+    await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+    expect(
+      api.uploadSettingsExtension.mock.calls[1][3].compatibility_override
+    ).toEqual({
+      reason: compatibility.reason,
+      acknowledged_current_host_version: '0.6.9',
+      acknowledged_minimum_host_version: '0.7.0'
+    });
+  }
+);
+
+test.each(['challenge', 'conflict'])(
+  'host upgrade required by %s is not confirmable or retryable',
+  async (source) => {
+    if (source === 'challenge') {
+      api.getSettingsExtensionRiskChallenge.mockReturnValue({
+        warnings: [
+          { code: 'signature_missing', overridable: true },
+          {
+            code: compatibility.reason,
+            message: 'Version warning',
+            overridable: false
+          }
+        ],
+        compatibility
+      });
+      api.uploadSettingsExtension.mockRejectedValueOnce(new Error('risk'));
+    } else {
+      api.uploadSettingsExtension.mockRejectedValueOnce(
+        new ApiClientError({
+          status: 409,
+          code: 'plugin_host_version_below_minimum',
+          message:
+            'This plugin requires 1flowbase 0.7.0 or later (current: 0.6.9).'
+        })
+      );
+    }
+    const { refresh } = await mount();
+    fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
+    const status = within(
+      screen.getByRole('row', { name: /ssh\.1flowbasepkg/ })
+    ).getByRole('status');
+    await waitFor(() => expect(status).toHaveTextContent('需升级 1flowbase'));
+    expect(status).toHaveTextContent('0.7.0');
+    expect(status).toHaveTextContent('0.6.9');
+    expect(screen.queryByRole('button', { name: '确认风险并安装' })).toBeNull();
+    expect(await screen.findByRole('button', { name: '开始上传' })).toBeDisabled();
+    expect(api.uploadSettingsExtension).toHaveBeenCalledOnce();
+    expect(refresh).not.toHaveBeenCalled();
+  }
+);
+
 test('non-overridable warning blocks retries and cancelling does not upload again', async () => {
   api.uploadSettingsExtension.mockRejectedValue(new Error('risk'));
   api.getSettingsExtensionRiskChallenge.mockReturnValue({

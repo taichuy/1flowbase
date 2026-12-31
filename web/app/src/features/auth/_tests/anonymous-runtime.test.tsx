@@ -164,7 +164,7 @@ test('entry choice and native Back/Forward preserve language/error without re-di
     '?language=en&auth_error=cancelled&login_entry_id=password'
   );
   expect(screen.getByRole('alert')).toHaveTextContent(
-    'GitHub authorization was cancelled.'
+    'Authorization was cancelled.'
   );
   await act(async () => {
     history.replaceState({}, '', '/sign-in?language=en&auth_error=cancelled');

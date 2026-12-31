@@ -1,0 +1,44 @@
+{
+  "manifest_version": 2,
+  "plugin_id": "conformance-echo",
+  "version": "1.0.0",
+  "publisher_namespace": "acme",
+  "vendor": "acme",
+  "display_name": "Conformance Echo",
+  "description": "Echo a caller message and report presence, never values, of host canaries.",
+  "source_kind": "uploaded",
+  "trust_level": "unverified",
+  "consumption_kind": "runtime_extension",
+  "execution_mode": "process_per_call",
+  "binding_targets": ["system"],
+  "selection_mode": "assignment_then_select",
+  "minimum_host_version": "0.1.0",
+  "contract_version": "1flowbase.extension-bus/v1",
+  "schema_version": "1flowbase.plugin.manifest/v2",
+  "permissions": {"network":"none", "secrets":"none", "storage":"host_managed", "mcp":"none"},
+  "runtime": {"protocol":"stdio_json_multiplex_v1", "entry":"echo.py"},
+  "managed": {
+    "module": {
+      "bus_version":"v1", "module_id":"conformance-echo", "module_version":"1.0.0", "module_kind":"runtime",
+      "contributions": [{
+        "contribution_id":"conformance-echo.echo", "contributor_module_id":"conformance-echo",
+        "point_id":"1flowbase.managed-service.operation", "contract_version":"1", "mode":"append",
+        "required_permissions":["service.execute", "plugin_data.owned.write"]
+      }]
+    },
+    "execution_bindings": [{
+      "contribution_id":"conformance-echo.echo", "execution_mode":"process_per_call",
+      "runtime":{"protocol":"stdio_json_multiplex_v1", "entry":"echo.py"}, "handler":"echo"
+    }]
+  },
+  "managed_service": {
+    "scope":"system",
+    "operations":[{
+      "interface_id":"conformance-echo.echo", "contribution_id":"conformance-echo.echo",
+      "method":"POST", "path":"/api/console/managed-services/conformance-echo/echo",
+      "summary":"Echo", "description":"Probe managed worker isolation.",
+      "input_schema":{"type":"object","properties":{"message":{"type":"string"}},"required":["message"],"additionalProperties":false},
+      "output_schema":{"type":"object","properties":{"message":{"type":"string"},"present":{"type":"array","items":{"type":"string"}}},"required":["message","present"],"additionalProperties":false}
+    }]
+  }
+}

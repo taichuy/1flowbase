@@ -391,6 +391,10 @@ fn validate_host_extension_installation(
     {
         bail!("native selected installation/artifact identity mismatch");
     }
+    control_plane::plugin_management::ensure_plugin_host_minimum(
+        &manifest.minimum_host_version,
+        &control_plane::plugin_management::current_plugin_host_version(),
+    )?;
     let actual_fingerprint =
         plugin_framework::canonical_manifest_fingerprint(manifest_raw.as_bytes());
     if installation

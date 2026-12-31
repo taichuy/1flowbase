@@ -39,7 +39,7 @@ import {
   createRunningAssistantMessage,
   createUserMessage,
   replaceAssistantMessage,
-  replaceAssistantMessageWithError
+  unresolvedRunMessage
 } from './runtime/debug-session-messages';
 
 function createRunContext(applicationId: string | null): AgentFlowRunContext {
@@ -80,6 +80,7 @@ function isTerminalEvent(event: ConsoleFlowDebugStreamEvent) {
     event.type === 'flow_failed' ||
     event.type === 'flow_cancelled' ||
     event.type === 'waiting_human' ||
+    event.type === 'waiting_callback' ||
     event.type === 'replay_expired' ||
     event.type === 'replay_gap'
   );
@@ -328,7 +329,8 @@ export function useEmbeddedAssistantSession(
     async (
       runApplicationId: string,
       runId: string,
-      streamGeneration: number
+      streamGeneration: number,
+      recovering = false
     ) => {
       try {
         const detail = await fetchApplicationRunDebugSnapshot(
@@ -357,12 +359,13 @@ export function useEmbeddedAssistantSession(
           setContextSnapshot(nextContextSnapshot);
         }
 
-        if (isTerminalFlowRunStatus(detail.flow_run.status)) {
+        if (recovering || isTerminalFlowRunStatus(detail.flow_run.status)) {
           const nextStatus = sessionStatusFromTerminalFlowRun(
             detail.flow_run.status
           );
           const snapshotMessage =
-            nextStatus === 'cancelled'
+            nextStatus === 'cancelled' ||
+            (recovering && nextStatus !== 'running')
               ? mapRunDetailToConversation(detail)
               : null;
           setStatus(nextStatus);
@@ -372,7 +375,10 @@ export function useEmbeddedAssistantSession(
                 ? {
                     ...message,
                     status: nextStatus,
-                    content: snapshotMessage?.content || message.content,
+                    content:
+                      nextStatus === 'failed' && message.content
+                        ? message.content
+                        : snapshotMessage?.content || message.content,
                     rawOutput: snapshotMessage?.rawOutput ?? message.rawOutput,
                     traceSummary: traceItems
                   }
@@ -388,14 +394,21 @@ export function useEmbeddedAssistantSession(
   );
 
   const attachActiveRun = useCallback(
-    (runApplicationId: string, runId: string, runningMessageId: string) => {
+    (
+      runApplicationId: string,
+      runId: string,
+      runningMessageId: string,
+      existing?: AgentFlowDebugMessage
+    ) => {
       if (!csrfToken) {
         return;
       }
       cancelActiveStream();
       const streamGeneration = streamGenerationRef.current;
+      const afterEventId = existing?.activityEvents?.at(-1)?.event_id;
       let streamAssistantMessage: AgentFlowDebugMessage = {
         ...createRunningAssistantMessage(),
+        ...(afterEventId ? existing : undefined),
         id: runningMessageId,
         runId,
         detailRunId: runId,
@@ -467,6 +480,7 @@ export function useEmbeddedAssistantSession(
         handlers,
         {
           clientTools,
+          afterEventId,
           onControl: (control) => {
             websocketControlRef.current = control;
           }
@@ -480,7 +494,8 @@ export function useEmbeddedAssistantSession(
             return reconcileRunSnapshot(
               runApplicationId,
               runId,
-              streamGeneration
+              streamGeneration,
+              true
             );
           }
         })
@@ -489,7 +504,8 @@ export function useEmbeddedAssistantSession(
             return reconcileRunSnapshot(
               runApplicationId,
               runId,
-              streamGeneration
+              streamGeneration,
+              true
             );
           }
         })
@@ -626,7 +642,12 @@ export function useEmbeddedAssistantSession(
       (message) => message.role === 'assistant' && message.runId === runId
     );
     if (runningMessage) {
-      attachActiveRun(runApplicationId, runId, runningMessage.id);
+      attachActiveRun(
+        runApplicationId,
+        runId,
+        runningMessage.id,
+        runningMessage
+      );
     }
   }, [attachActiveRun, messages, status]);
 
@@ -689,9 +710,12 @@ export function useEmbeddedAssistantSession(
       let streamAssistantMessage = runningMessage;
       let receivedTerminal = false;
       let receivedAnyEvent = false;
+      let createSent = false;
       const seenEventKeys = new Set<string>();
 
       activeApplicationIdRef.current = applicationId;
+      activeRunIdRef.current = null;
+      setActiveRunId(null);
       setStatus('running');
       setStopping(false);
       setTraceItems([]);
@@ -727,11 +751,7 @@ export function useEmbeddedAssistantSession(
           }
           eventKeys.forEach((key) => seenEventKeys.add(key));
 
-          if (
-            event.type === 'flow_accepted' ||
-            event.type === 'flow_started' ||
-            event.type === 'flow_cancelled'
-          ) {
+          if ('run_id' in event && event.run_id) {
             activeRunIdRef.current = event.run_id;
             setActiveRunId(event.run_id);
           }
@@ -792,6 +812,9 @@ export function useEmbeddedAssistantSession(
             handlers,
             {
               clientTools,
+              onCreateSent: () => {
+                createSent = true;
+              },
               onControl: (control) => {
                 websocketControlRef.current = control;
               }
@@ -799,6 +822,7 @@ export function useEmbeddedAssistantSession(
           );
         } catch (error) {
           if (
+            createSent ||
             receivedAnyEvent ||
             streamGenerationRef.current !== streamGeneration
           ) {
@@ -831,23 +855,20 @@ export function useEmbeddedAssistantSession(
         if (streamGenerationRef.current !== streamGeneration) {
           return;
         }
+        if (receivedTerminal) return;
         if (activeRunIdRef.current) {
           await reconcileRunSnapshot(
             applicationId,
             activeRunIdRef.current,
-            streamGeneration
+            streamGeneration,
+            true
           );
+          return;
         }
-        const errorMessage =
-          error instanceof Error
-            ? error.message
-            : i18nText('appShell', 'auto.assistant_run_failed');
-        setStatus('failed');
+        const unresolved = unresolvedRunMessage(runningMessage, error);
+        setStatus(unresolved.status);
         setMessages((current) =>
-          replaceAssistantMessageWithError(current, errorMessage, {
-            fallbackMessageId: runningMessage.id,
-            runId: activeRunIdRef.current
-          })
+          replaceAssistantMessage(current, unresolved, runningMessage.id)
         );
       } finally {
         if (streamGenerationRef.current === streamGeneration) {

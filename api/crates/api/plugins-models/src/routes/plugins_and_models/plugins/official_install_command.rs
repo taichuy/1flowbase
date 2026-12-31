@@ -42,6 +42,10 @@ pub async fn resolve_official_install_command(
             "official_plugin_type",
         ))?
         .to_string();
+    control_plane::plugin_management::ensure_plugin_host_minimum(
+        &entry.host_version_requirement,
+        &control_plane::plugin_management::current_plugin_host_version(),
+    )?;
     let downloaded = source
         .download_artifact_for_workspace(workspace_id, &entry)
         .await?;

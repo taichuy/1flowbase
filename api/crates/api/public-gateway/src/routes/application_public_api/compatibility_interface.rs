@@ -428,7 +428,9 @@ impl CompatibilityBlockingPort for CompatibilityExecutionAdapter {
             };
             let transport_connection_scope = request.metadata.take_transport_connection_scope();
             let observation_context = request.metadata.take_observation_context();
-            let protocol_context = request.client_protocol_envelope.clone();
+            let protocol_context = request.client_protocol_envelope.clone().and_then(
+                control_plane::application_public_api::client_protocol_envelope::provider_envelope,
+            );
             let operation = provider_transport
                 .as_ref()
                 .map(|transport| transport.operation);
@@ -501,7 +503,7 @@ impl CompatibilityBlockingPort for CompatibilityExecutionAdapter {
                 } => {
                     let transport_connection_scope = request.metadata.take_transport_connection_scope();
                     let observation_context = request.metadata.take_observation_context();
-                    let protocol_context = request.client_protocol_envelope.clone();
+                    let protocol_context = request.client_protocol_envelope.clone().and_then(control_plane::application_public_api::client_protocol_envelope::provider_envelope);
                     let operation = provider_transport
                         .as_ref()
                         .map(|transport| transport.operation);
@@ -564,13 +566,35 @@ impl CompatibilityBlockingPort for CompatibilityExecutionAdapter {
             let (publisher, stream) = interface_runtime::interface_stream_channel(32);
             tokio::spawn(async move {
                 let mut terminal_run = Arc::new(initial_run);
+                let mut open_cursor = Some(0);
                 while let Some(event) = events.recv().await {
                     let (run, envelope, delivery) = event.into_parts();
+                    open_cursor =
+                        (!super::sse::is_public_terminal_runtime_event(&envelope.event_type))
+                            .then_some(envelope.sequence);
                     terminal_run = run.clone();
                     if publisher
                         .emit(CompatibilityStreamEvent::with_delivery(
                             run, envelope, delivery,
                         ))
+                        .await
+                        .is_err()
+                    {
+                        return;
+                    }
+                }
+                // EOF is a transport failure only at the client boundary. A finite
+                // delivery batch can close normally without a business terminal;
+                // it must never acquire an extra fact or an acknowledgement.
+                if let Some(sequence) = open_cursor {
+                    let (run, envelope, _) =
+                        super::compat_sse::CompatibleProjectionInput::unverified_eof(
+                            &terminal_run,
+                            sequence,
+                        )
+                        .into_parts();
+                    if publisher
+                        .emit(CompatibilityStreamEvent::with_delivery(run, envelope, None))
                         .await
                         .is_err()
                     {

@@ -6,5 +6,6 @@ mod provider_distribution_manifest_tests;
 
 mod managed_service_tests;
 
+mod companion;
 mod notification_manifest_tests;
 mod shell_surface_tests;

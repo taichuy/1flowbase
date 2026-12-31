@@ -71,7 +71,7 @@ async fn lists_instances_in_switched_workspace_instead_of_the_default() {
     .await;
     let service = DataSourceService::for_data_model_settings(
         repository.for_actor(actor_in_b.clone()),
-        StubDataSourceRuntime::ready(),
+        Some(Box::new(StubDataSourceRuntime::ready())),
         "test-master-key",
     );
 
@@ -130,7 +130,7 @@ async fn ac_005_data_source_view_own_filters_instance_enumeration_and_resource_r
     .await;
     let service = DataSourceService::for_data_model_settings(
         repository.clone(),
-        StubDataSourceRuntime::ready(),
+        Some(Box::new(StubDataSourceRuntime::ready())),
         "test-master-key",
     );
 
@@ -138,6 +138,21 @@ async fn ac_005_data_source_view_own_filters_instance_enumeration_and_resource_r
         .list_data_sources(actor_user_id, workspace_id())
         .await
         .unwrap();
+    let offline =
+        DataSourceService::for_data_model_settings(repository.clone(), None, "test-master-key");
+    let offline_sources = offline
+        .list_data_sources(actor_user_id, workspace_id())
+        .await
+        .unwrap();
+    assert_eq!(offline_sources.len(), 2);
+    let unavailable = offline_sources[1].capabilities();
+    assert!(
+        !unavailable.can_validate
+            && !unavailable.can_discover_resources
+            && !unavailable.can_preview_resources
+            && !unavailable.can_map_resources
+    );
+    assert!(data_sources[1].capabilities().can_validate);
     let runtime_extension_ids = data_sources
         .into_iter()
         .filter_map(|data_source| match data_source.backend {
@@ -186,7 +201,7 @@ async fn compatible_templates_rejects_a_data_source_outside_actor_visibility() {
     .await;
     let service = DataSourceService::for_data_model_settings(
         repository,
-        StubDataSourceRuntime::ready(),
+        Some(Box::new(StubDataSourceRuntime::ready())),
         "test-master-key",
     );
 
@@ -223,7 +238,7 @@ async fn ac_007_data_source_simple_console_operations_do_not_fall_back_to_legacy
         .await;
     let service = DataSourceService::for_data_model_settings(
         policy_repository.clone(),
-        StubDataSourceRuntime::ready(),
+        Some(Box::new(StubDataSourceRuntime::ready())),
         "test-master-key",
     )
     .with_node_artifact_context("test-node", env!("CARGO_MANIFEST_DIR"));
@@ -267,7 +282,7 @@ async fn ac_007_data_source_simple_console_operations_do_not_fall_back_to_legacy
     );
     let legacy_service = DataSourceService::for_data_model_settings(
         InMemoryDataSourceRepository::with_actor(legacy_actor),
-        StubDataSourceRuntime::ready(),
+        Some(Box::new(StubDataSourceRuntime::ready())),
         "test-master-key",
     )
     .with_node_artifact_context("test-node", env!("CARGO_MANIFEST_DIR"));

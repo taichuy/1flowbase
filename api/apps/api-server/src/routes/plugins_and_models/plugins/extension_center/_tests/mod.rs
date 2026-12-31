@@ -1205,10 +1205,13 @@ fn root_1545_ac_4_catalog_projection_does_not_fabricate_uninstalled_artifact_kin
             "below_minimum_host_version"
         ]
     );
-    assert!(response
-        .warnings
-        .iter()
-        .all(|warning| warning.overridable && !warning.message.is_empty()));
+    for warning in &response.warnings {
+        assert!(!warning.message.is_empty());
+        assert_eq!(
+            warning.overridable,
+            warning.code != "below_minimum_host_version"
+        );
+    }
     let compatibility = response.compatibility.unwrap();
     assert_eq!(compatibility.reason, "below_minimum_host_version");
     assert_eq!(compatibility.minimum_host_version, "99.0.0");
@@ -1226,7 +1229,11 @@ fn root_1545_ac_5_preflight_requires_exact_integrity_and_compatibility_acknowled
         signature: None,
         platform: None,
     };
-    let challenge = artifact_preflight_challenge(&entry, &descriptor, &[]);
+    let mut challenge = artifact_preflight_challenge(&entry, &descriptor, &[]);
+    // The legacy challenge must still require both exact acknowledgements.
+    let legacy = challenge.compatibility.as_mut().unwrap();
+    legacy.current_host_version = "0.6.12".into();
+    legacy.minimum_host_version = "0.6.13".into();
     assert_eq!(
         challenge
             .warnings
@@ -1246,17 +1253,107 @@ fn root_1545_ac_5_preflight_requires_exact_integrity_and_compatibility_acknowled
             "signature_missing".to_string(),
         ],
     };
+    assert!(matches!(
+        validate_preflight_overrides(&challenge, Some(&risk), None).unwrap(),
+        PreflightDecision::Challenge
+    ));
     let compatibility = challenge.compatibility.as_ref().unwrap();
     let compatibility_override = super::PluginCompatibilityOverrideBody {
         reason: compatibility.reason.clone(),
         acknowledged_current_host_version: compatibility.current_host_version.clone(),
         acknowledged_minimum_host_version: compatibility.minimum_host_version.clone(),
     };
+    let stale = super::PluginCompatibilityOverrideBody {
+        reason: compatibility.reason.clone(),
+        acknowledged_current_host_version: "0.6.11".into(),
+        acknowledged_minimum_host_version: compatibility.minimum_host_version.clone(),
+    };
+    let Err(error) = validate_preflight_overrides(&challenge, Some(&risk), Some(&stale)) else {
+        panic!("a legacy receipt must identify the current host");
+    };
     assert!(matches!(
-        validate_preflight_overrides(&challenge, Some(&risk), Some(&compatibility_override))
-            .unwrap(),
-        PreflightDecision::Accepted(Some(_))
+        error
+            .0
+            .downcast_ref::<control_plane::errors::ControlPlaneError>(),
+        Some(control_plane::errors::ControlPlaneError::InvalidInput(
+            "extension_compatibility_override"
+        ))
     ));
+    let PreflightDecision::Accepted(Some(receipt)) =
+        validate_preflight_overrides(&challenge, Some(&risk), Some(&compatibility_override))
+            .unwrap()
+    else {
+        panic!("an exact legacy acknowledgement must return a receipt");
+    };
+    assert_eq!(
+        receipt["compatibility_override"],
+        json!(compatibility_override)
+    );
+    assert_eq!(receipt["risk_override"], json!(risk));
+}
+
+#[test]
+fn upload_and_catalog_hard_minimum_preempts_risk_and_compatibility_overrides() {
+    let mut entry = runtime_entry();
+    entry.host_version_requirement = ">=99.0.0".into();
+    let catalog = artifact_preflight_challenge(
+        &entry,
+        &OfficialExtensionArtifactDescriptor {
+            locator_kind: "release_asset".into(),
+            locator: "https://example.test/plugin.1flowbasepkg".into(),
+            expected_checksum: None,
+            signature: None,
+            platform: None,
+        },
+        &[],
+    );
+    let upload = upload_challenge(&UploadedExtensionArtifact::test_new(
+        UploadedExtensionArtifactTestIdentity {
+            category: super::ExtensionCatalogCategory::RuntimeExtensions,
+            organization: "acme".into(),
+            artifact_id: "runtime".into(),
+            version: "1.0.0".into(),
+        },
+        Some("99.0.0".into()),
+        true,
+        UploadedExtensionArtifactTestSignature {
+            signature_status: domain::ExtensionSignatureStatus::Missing,
+            signature_algorithm: None,
+            signing_key_id: None,
+        },
+        domain::ExtensionApplicationAction::None,
+    ));
+    for challenge in [catalog, upload] {
+        let compatibility = challenge.compatibility.as_ref().unwrap();
+        assert_eq!(compatibility.minimum_host_version, "99.0.0");
+        let risk = super::PluginRiskOverrideBody {
+            reason: "accept risk".into(),
+            acknowledged_warnings: challenge
+                .warnings
+                .iter()
+                .map(|item| item.code.clone())
+                .collect(),
+        };
+        let ack = super::PluginCompatibilityOverrideBody {
+            reason: compatibility.reason.clone(),
+            acknowledged_current_host_version: compatibility.current_host_version.clone(),
+            acknowledged_minimum_host_version: compatibility.minimum_host_version.clone(),
+        };
+        for (risk, ack) in [(None, None), (Some(&risk), Some(&ack))] {
+            let error = validate_preflight_overrides(&challenge, risk, ack)
+                .err()
+                .expect("must not offer confirmation");
+            assert!(matches!(
+                error
+                    .0
+                    .downcast_ref::<control_plane::errors::ControlPlaneError>(),
+                Some(control_plane::errors::ControlPlaneError::Conflict(
+                    "plugin_host_version_below_minimum"
+                ))
+            ));
+            assert!(error.0.to_string().contains("99.0.0"));
+        }
+    }
 }
 
 #[test]

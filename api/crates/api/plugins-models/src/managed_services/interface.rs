@@ -12,6 +12,20 @@ use control_plane_contracts::ports::ManagedServiceMutationRepository;
 use interface_runtime::{InterfaceContract, UserPrincipal};
 use std::{collections::BTreeMap, sync::Arc};
 
+pub(super) fn requires_caller(permission: &str) -> bool {
+    matches!(
+        permission,
+        "file.import.resource"
+            | "file.read.content"
+            | "application.logs.read"
+            | "application.logs.import"
+            | "network.http.request"
+            | extension_contracts::PRIVACY_SUBJECTS_READ_PERMISSION
+            | extension_contracts::PRIVACY_POLICY_SYNC_PERMISSION
+            | extension_contracts::PRIVACY_LOGS_READ_PERMISSION
+    )
+}
+
 test_support_item! { pub(crate), []
 struct ManagedServiceInput {
     pub interface_id: String,
@@ -185,19 +199,8 @@ impl Adapter {
                     .descriptor
                     .required_permissions
                     .iter()
-                    .any(|permission| {
-                        matches!(
-                            permission.as_str(),
-                            "file.import.resource"
-                                | "file.read.content"
-                                | "application.logs.read"
-                                | "application.logs.import"
-                                | "network.http.request"
-                                | "privacy.subjects.read"
-                                | "privacy.policy.sync"
-                                | "privacy.logs.read"
-                        )
-                    }) {
+                    .any(|permission| requires_caller(permission.as_str()))
+            {
                 api_host_kernel::resource_import_context::capture_caller(
                     &state,
                     principal,

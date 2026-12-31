@@ -191,6 +191,15 @@ enum ApplicationAccessRead {
 }
 
 impl PgControlPlaneStore {
+    /// Best-effort snapshots for the system request log; never join names at read time.
+    pub async fn request_source_names(&self, ids: &[Uuid]) -> Result<Vec<(Uuid, String)>> {
+        Ok(
+            sqlx::query_as("select id, name from applications where id = any($1)")
+                .bind(ids)
+                .fetch_all(self.pool())
+                .await?,
+        )
+    }
     async fn application_access_snapshot(
         &self,
         user_id: Uuid,

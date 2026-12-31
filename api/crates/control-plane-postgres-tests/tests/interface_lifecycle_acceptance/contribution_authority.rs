@@ -18,8 +18,14 @@ use uuid::Uuid;
 async fn root_2007_ac_002_009_contribution_authority() {
     let fixture = Fixture::new().await;
     let raw = include_str!("../../../extension-package-runtime/src/_tests/managed_manifest.yaml")
-        .replace("point_id: acme.compute", "point_id: 1flowbase.model-definitions.create.before")
-        .replace("contract_version: acme.compute/v1", "contract_version: 1\n        required_permissions: [hook.model_definitions.create.before]");
+        .replace(
+            "point_id: acme.compute",
+            "point_id: 1flowbase.interface.model_definitions.create.admission",
+        )
+        .replace(
+            "contract_version: acme.compute/v1",
+            "contract_version: 1\n        required_permissions: [hook.interface.admission]",
+        );
     let manifest = plugin_framework::parse_plugin_manifest(&raw).unwrap();
     let installation = fixture
         .store
@@ -63,9 +69,9 @@ async fn root_2007_ac_002_009_contribution_authority() {
     );
     let grant = GrantContributionPermission {
         contribution_id: "managed_fixture.compute".into(),
-        permission: "hook.model_definitions.create.before".into(),
+        permission: "hook.interface.admission".into(),
         resource_scope: ContributionResourceScope::Workspace,
-        permission_contract_id: "managed-hook".into(),
+        permission_contract_id: "managed-interface".into(),
         permission_contract_version: "1".into(),
     };
     let initial = service

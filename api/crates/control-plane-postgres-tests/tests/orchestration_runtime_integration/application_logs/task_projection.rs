@@ -117,6 +117,15 @@ async fn issue_2035_task_projection_owns_list_and_converged_detail() {
     let mut input = task_fixture_input(&seeded, &compiled, key, "refactor login");
     let mut members = Vec::new();
     for (index, call_kind) in ["generate", "compact", "generate"].iter().enumerate() {
+        // Dynamic client state is a trace fact, not another conversation header.
+        let context = [
+            "Initial instructions",
+            "Background state",
+            "<command_sessions>none</command_sessions>",
+        ][index];
+        input.input_payload
+            [extension_contracts::provider_contract::NATIVE_MODEL_PROMPT_CONTEXT_PAYLOAD_KEY] =
+            json!({"system": [{"text": context}]});
         input.idempotency_key = Some(format!("task-{index}"));
         input.application_run_log_context = Some(ApplicationRunLogContext {
             identity_status: "identified".into(),
@@ -377,6 +386,20 @@ async fn issue_2035_task_projection_owns_list_and_converged_detail() {
         )
         .await
         .unwrap();
+    assert_eq!(member_messages.contexts.len(), 1);
+    assert_eq!(member_messages.contexts[0].content, "Initial instructions");
+    assert_eq!(member_messages.contexts[0].flow_run_id, members[0]);
+    let stored_contexts: i64 = sqlx::query_scalar(
+        "select count(distinct flow_run_id) from application_run_conversation_message_items where flow_run_id=any($1) and context_source is not null",
+    )
+    .bind(&members)
+    .fetch_one(store.pool())
+    .await
+    .unwrap();
+    assert_eq!(
+        stored_contexts, 3,
+        "projection must not discard trace facts"
+    );
     assert_eq!(member_messages.items.len(), 1);
     assert_eq!(member_messages.items[0].id, members[0]);
     assert_eq!(member_messages.items[0].detail_run_id, Some(members[0]));

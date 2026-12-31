@@ -766,23 +766,60 @@ pub async fn delete_family(
     Ok(Json(ApiSuccess::new(task)))
 }
 
+#[derive(Debug, Deserialize, Serialize, ToSchema)]
+#[serde(untagged, deny_unknown_fields)]
+pub enum EnablePluginBody {
+    WithSources {
+        /// Root-only selection on a disabled consumer, keyed by optional resource code.
+        #[schema(value_type = Object)]
+        resource_bindings:
+            std::collections::BTreeMap<String, extension_contracts::PluginResourceSource>,
+    },
+    /// Old clients sent either an empty request or an empty JSON object.
+    Unchanged {},
+}
+
+impl EnablePluginBody {
+    fn parse(bytes: &[u8]) -> Result<Self, control_plane::errors::ControlPlaneError> {
+        use control_plane::errors::ControlPlaneError::InvalidInput;
+        if bytes.is_empty() {
+            return Ok(Self::Unchanged {});
+        }
+        // Serde struct variants also accept positional arrays, not part of this API.
+        if !bytes.trim_ascii_start().starts_with(b"{") {
+            return Err(InvalidInput("resource_bindings"));
+        }
+        serde_json::from_slice(bytes).map_err(|_| InvalidInput("resource_bindings"))
+    }
+}
+
+#[cfg(test)]
+#[path = "plugins/_tests/enable.rs"]
+mod enable_tests;
+
 #[utoipa::path(
     post,
     path = "/api/console/plugins/{installation_id}/enable",
     description = "Allow users to enable plugins",
     operation_id = "plugin_enable",
+    request_body = Option<EnablePluginBody>,
     responses((status = 200, body = PluginTaskResponse), (status = 403, body = crate::error_response::ErrorBody))
 )]
 pub async fn enable_plugin(
     State(state): State<Arc<ApiState>>,
     Path(installation_id): Path<String>,
     headers: HeaderMap,
+    bytes: axum::body::Bytes,
 ) -> Result<Json<ApiSuccess<PluginTaskResponse>>, ApiError> {
+    let body = EnablePluginBody::parse(&bytes)?;
     let output = invoke_plugin_interface(
         state,
         headers,
         "http.console.plugins.enable.v1",
-        interface::PluginInterfaceInput::Enable { installation_id },
+        interface::PluginInterfaceInput::Enable {
+            installation_id,
+            body,
+        },
         true,
     )
     .await?;

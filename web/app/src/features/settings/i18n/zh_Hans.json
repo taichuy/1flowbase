@@ -645,7 +645,6 @@
     "new_instances_automatically_injected_main_instance": "新实例自动注入主实例",
     "full_url": "完整 URL",
     "invalid_endpoint": "请输入不含 # 片段的完整 HTTP 或 HTTPS 地址。",
-    "supports_input_standard_openai_compatible_addresses_filled_plug_value_used": "支持输入标准 OpenAI 兼容地址；未填写时会优先使用插件默认值。",
     "number_limiting_tanks": "限流槽数",
     "memory": "内存",
     "request_backend_read_real_value_preview_displayed_first_may_contain": "请求后端读取真实 value，默认先展示 preview，可能包含敏感内容。",
@@ -1081,6 +1080,8 @@
     "extension_upload_failed": "上传或安装失败",
     "extension_upload_installed_only": "可在已安装扩展列表中按需启用或应用。",
     "extension_upload_refresh_failed": "扩展包已安装，但列表刷新失败，请刷新页面查看。",
+    "extension_host_upgrade_required": "需升级 1flowbase",
+    "extension_host_upgrade_detail": "当前版本为 {{current}}，请先将 1flowbase 升级至 {{minimum}} 或更高版本。",
     "extension_upload_compatibility": "当前底座版本 {{current}}，扩展要求最低版本 {{minimum}}。",
     "extension_upload_blocked": "该警告无法通过确认覆盖，未继续安装。",
     "extension_upload_back": "返回扩展列表",
@@ -1243,6 +1244,8 @@
     "column_action": "操作"
   },
   "extension_market": {
+    "worker_process_hardened": "节点进程加固",
+    "worker_portable_env_only": "节点仅环境隔离",
     "runtime_extensions": "运行时扩展",
     "host_extensions": "宿主扩展",
     "capability_plugins": "能力插件",

@@ -229,7 +229,7 @@ pub(crate) fn production_interface_contributions(
         crate::routes::billing_interface::BillingDependencies {
             store: state.store.clone(),
             cache_store: state.infrastructure.cache_store(),
-            catalog_index_url: state.official_model_pricing_catalog_index_url.clone(),
+            catalog: state.official_model_pricing_catalog.clone(),
             network_egress: state.network_egress_http_clients(),
         },
     );

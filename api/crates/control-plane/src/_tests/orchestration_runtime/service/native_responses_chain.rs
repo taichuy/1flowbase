@@ -40,6 +40,7 @@ async fn native_prewarm_tool_and_client_output_complete_without_external_callbac
                 result: ProviderInvocationResult {
                     response_id: Some("upstream-tool-round".into()),
                     tool_calls: vec![ProviderToolCall {
+                        namespace: None,
                         id: "call_native".into(),
                         name: "lookup_weather".into(),
                         arguments: json!({"city":"Shanghai"}),
@@ -524,29 +525,44 @@ async fn required_native_affinity_never_falls_back_in_the_real_executor() {
 
 #[tokio::test]
 async fn semantic_callback_resume_with_preferred_sidecar_keeps_selected_semantic_recovery() {
+    semantic_callback(false).await;
+    semantic_callback(true).await;
+}
+
+async fn semantic_callback(owner_loss: bool) {
     use plugin_framework::provider_contract::{
         ProviderRecoveryDirective, RecoveryPolicy, PROVIDER_RECOVERY_DIRECTIVE_CONTEXT_KEY,
     };
     let calls = vec![ProviderToolCall {
+        namespace: None,
         id: "call-selected".into(),
         name: "lookup_weather".into(),
         arguments: json!({}),
         provider_metadata: json!({}),
     }];
-    let (service, captured) =
-        OrchestrationRuntimeService::for_tests_with_captured_provider_outputs(vec![
-            ProviderRuntimeInvocationOutput {
-                events: vec![ProviderStreamEvent::Finish {
-                    reason: ProviderFinishReason::ToolCall,
-                }],
-                result: ProviderInvocationResult {
-                    tool_calls: calls,
-                    finish_reason: Some(ProviderFinishReason::ToolCall),
-                    ..Default::default()
-                },
+    let mut outputs = vec![
+        ProviderRuntimeInvocationOutput {
+            events: vec![ProviderStreamEvent::Finish {
+                reason: ProviderFinishReason::ToolCall,
+            }],
+            result: ProviderInvocationResult {
+                tool_calls: calls,
+                finish_reason: Some(ProviderFinishReason::ToolCall),
+                ..Default::default()
             },
-            text_output(false),
-        ]);
+        },
+        text_output(false),
+    ];
+    if owner_loss {
+        outputs[0].result.response_id = Some("resp_before_idle".into());
+        outputs[0].result.provider_metadata = json!({"transport":"responses_websocket"});
+        outputs.insert(
+            1,
+            unavailable_owner_output("continuation_owner_unavailable"),
+        );
+    }
+    let (service, captured) =
+        OrchestrationRuntimeService::for_tests_with_captured_provider_outputs(outputs);
     let seeded = service.seed_application_with_flow("Preferred resume").await;
     let started = service
         .start_flow_debug_run(StartFlowDebugRunCommand {
@@ -587,7 +603,23 @@ async fn semantic_callback_resume_with_preferred_sidecar_keeps_selected_semantic
         completed.flow_run.error_payload
     );
     let inputs = captured.lock().unwrap();
-    assert_eq!(inputs.len(), 2);
+    assert_eq!(inputs.len(), if owner_loss { 3 } else { 2 });
+    if owner_loss {
+        assert_eq!(
+            inputs[1].previous_response_id.as_deref(),
+            Some("resp_before_idle")
+        );
+        assert!(inputs[2].previous_response_id.is_none());
+        assert_eq!(
+            inputs[2]
+                .messages
+                .iter()
+                .filter(|m| m.tool_call_id.as_deref() == Some("call-selected"))
+                .count(),
+            1
+        );
+        assert!(inputs[2].messages.ends_with(&inputs[1].messages));
+    }
     for input in inputs.iter() {
         assert!(input.native_transport.is_none());
         let directive: ProviderRecoveryDirective = serde_json::from_value(
@@ -719,6 +751,7 @@ async fn native_client_tool_completion_commits_durable_formal_items() {
                 response_id: Some("provider-delivery".into()),
                 finish_reason: Some(ProviderFinishReason::ToolCall),
                 tool_calls: vec![ProviderToolCall {
+                    namespace: None,
                     id: "call_delivery".into(),
                     name: "exec".into(),
                     arguments: if custom {
@@ -881,7 +914,16 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
         "continuation_owner_unavailable"
     };
     let mut failure = unavailable_owner_output(reason);
-    if matches!(mode, "streamed" | "semantic") {
+    if matches!(mode, "upstream_owner_loss" | "upstream_disabled") {
+        // A peer can reject continuation on a live socket, unlike a fresh worker
+        // that has no local owner. Both require the same durable reconstruction.
+        failure.result.provider_metadata["__fixture_recovery_failure"]["socket_incarnation"] =
+            json!(5);
+    }
+    if matches!(
+        mode,
+        "streamed" | "semantic" | "upstream_owner_loss" | "upstream_disabled"
+    ) {
         failure.result.provider_metadata["__fixture_recovery_streamed"] = json!(true);
     }
     if mode == "semantic" {
@@ -923,6 +965,7 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
                     response_id: Some("upstream-tool-round".into()),
                     finish_reason: Some(ProviderFinishReason::ToolCall),
                     tool_calls: vec![ProviderToolCall {
+                        namespace: None,
                         id: "call_native".into(),
                         name: "exec".into(),
                         arguments: if custom {
@@ -946,11 +989,22 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
     let seeded = service
         .seed_application_with_flow("Native owner-loss recovery chain")
         .await;
+    let mut document = service
+        .editor_state_for_tests(seeded.application_id, seeded.actor_user_id)
+        .await
+        .draft
+        .document;
+    let config = &mut document["graph"]["nodes"][1]["config"];
+    // A peer rejection has already spent a send. The socketless local owner
+    // lookup must still permit the first full request with retries disabled.
+    config["retry_enabled"] = json!(mode == "upstream_owner_loss");
+    config["max_retries"] = json!(1);
+    config["retry_interval_ms"] = json!(0);
     let start = || StartFlowDebugRunCommand {
         actor_user_id: seeded.actor_user_id,
         application_id: seeded.application_id,
         input_payload: json!({"node-start":{"query":"question"}}),
-        document_snapshot: None,
+        document_snapshot: Some(document.clone()),
         debug_session_id: None,
     };
     let initial = service.start_flow_debug_run(start()).await.unwrap();
@@ -1059,7 +1113,10 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
         )
         .await
         .unwrap();
-    let succeeds = matches!(mode, "complete" | "legacy" | "streamed");
+    let succeeds = matches!(
+        mode,
+        "complete" | "legacy" | "streamed" | "upstream_owner_loss"
+    );
     let sends = if succeeds || mode == "repeated_owner_loss" {
         4
     } else {
@@ -1125,7 +1182,7 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
             );
             if matches!(
                 mode,
-                "generic_native_retry" | "auth" | "peer_refusal" | "semantic"
+                "generic_native_retry" | "auth" | "peer_refusal" | "semantic" | "upstream_disabled"
             ) {
                 assert_eq!(service.native_recovery_page_reads_fixture(), 0);
             }
@@ -1144,7 +1201,7 @@ async fn recover_native_source_chain(mode: &str, custom: bool) {
             .await
             .len(),
         if sends == 4 { 2 } else { 1 },
-        "each provider send is billed/recorded once"
+        "record each provider invocation, including local owner lookup, once"
     );
 }
 
@@ -1155,6 +1212,7 @@ async fn native_owner_loss_rebuilds_complete_real_custom_and_function_tool_chain
     }
     recover_native_source_chain("legacy", true).await;
     recover_native_source_chain("streamed", true).await;
+    recover_native_source_chain("upstream_owner_loss", false).await;
 }
 
 #[tokio::test]
@@ -1168,6 +1226,7 @@ async fn native_owner_loss_preserves_original_error_for_unprovable_sources_and_g
         "proof",
         "foreign_scope",
         "cycle",
+        "upstream_disabled",
         "generic_native_retry",
         "auth",
         "peer_refusal",

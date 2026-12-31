@@ -174,7 +174,7 @@ fn manifest_projects_real_module_and_keeps_intra_package_order_local() {
         "acme.composition-a.second".into()
     )));
     let base = [
-        "1flowbase.model-definitions.create.before",
+        "1flowbase.interface.model_definitions.create.admission",
         "1flowbase.plugin-data.owned-collection",
     ]
     .map(|s| Symbol::ExtensionPoint(s.into()).into())

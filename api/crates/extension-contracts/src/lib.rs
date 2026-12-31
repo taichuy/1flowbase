@@ -14,7 +14,10 @@ pub use application_logs_contract::*;
 #[path = "host_services/http_egress_contract.rs"]
 pub mod http_egress_contract;
 pub use http_egress_contract::*;
+#[path = "host_services/protocol_tap.rs"]
+pub mod protocol_tap;
 
+pub mod data_model;
 pub mod data_model_template_contract;
 pub mod data_source_contract;
 pub mod error;
@@ -46,8 +49,7 @@ pub mod runtime_target;
 pub mod semantic_terminal;
 pub mod stdio_multiplex;
 
-pub use data_model_template_contract::*;
-pub use data_source_contract::*;
+pub use data_model::*;
 pub use error::*;
 pub use extension_bus::*;
 pub use lifecycle_contract::*;

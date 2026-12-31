@@ -619,6 +619,7 @@ impl ExecutionLifecycle for ToolReceipts {
 async fn real_engine_compacts_then_executes_one_new_tool_and_retains_its_receipt_on_continuation() {
     let mut tool_output = result("");
     tool_output.tool_calls.push(ProviderToolCall {
+        namespace: None,
         id: "new-write".into(),
         name: "update_record".into(),
         arguments: json!({"record_id":42}),

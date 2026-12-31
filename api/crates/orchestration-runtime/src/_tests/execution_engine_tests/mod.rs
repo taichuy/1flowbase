@@ -537,6 +537,7 @@ impl ProviderInvoker for ToolMcpMetadataInvoker {
             result: ProviderInvocationResult {
                 final_content: Some("tool-aware response".to_string()),
                 tool_calls: vec![ProviderToolCall {
+                    namespace: None,
                     id: "tool-call-1".to_string(),
                     name: "lookup_order".to_string(),
                     arguments: json!({ "order_id": "order_123" }),
@@ -624,6 +625,17 @@ impl CapabilityInvoker for SequentialLlmToolCallInvoker {
     }
 }
 
+// Routing budget fixtures need a known rejection, not an unknown send outcome.
+fn failover_rejection() -> anyhow::Error {
+    ExtensionContractError::runtime(ProviderRuntimeError {
+        kind: ProviderRuntimeErrorKind::ProviderUpstreamError,
+        message: "provider unavailable".into(),
+        provider_summary: None,
+        provider_details: Some(json!({"status": 502})),
+    })
+    .into()
+}
+
 struct FailFirstFailoverInvoker {
     calls: Arc<Mutex<Vec<String>>>,
 }
@@ -643,7 +655,7 @@ impl ProviderInvoker for FailFirstFailoverInvoker {
             runtime.provider_instance_id.as_str(),
             "provider-primary" | "provider-a"
         ) {
-            anyhow::bail!("primary provider unavailable");
+            return Err(failover_rejection());
         }
 
         Ok(ProviderInvocationOutput {
@@ -777,7 +789,7 @@ impl ProviderInvoker for FailFirstAttemptsInvoker {
             )
             .is_ok()
         {
-            anyhow::bail!("provider unavailable before first token");
+            return Err(failover_rejection());
         }
 
         Ok(final_provider_output(format!(

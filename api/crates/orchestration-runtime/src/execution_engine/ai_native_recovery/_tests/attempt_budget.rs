@@ -47,7 +47,7 @@ fn actual_attempt_count_exhausts_budget_one_and_two_without_reset() {
                         .budget()
                         .max_inner_attempts
                 ),
-                total - consumed + 1
+                1
             );
             let last = receipt(&ledger, 0);
             let result = decide(&mut ledger, Some(&last));
@@ -78,22 +78,16 @@ fn configured_rotation_does_not_replenish_partial_allocation() {
         3,
     )
     .unwrap();
-    let first = receipt(&ledger, 1);
-    let result = decide(&mut ledger, Some(&first));
-    assert_eq!(result.total_attempts_charged, 2);
-    assert_eq!(
-        result.provider_directive.policy.budget().max_inner_attempts,
-        2
-    );
-    ledger.rotate_epoch_for_configured_replay().unwrap();
-    assert_eq!(
-        ledger
-            .provider_directive()
-            .policy
-            .budget()
-            .max_inner_attempts,
-        1
-    );
+    for charged in 1..=2 {
+        let first = receipt(&ledger, 0);
+        let result = decide(&mut ledger, Some(&first));
+        assert_eq!(result.total_attempts_charged, charged);
+        assert_eq!(
+            result.provider_directive.policy.budget().max_inner_attempts,
+            1
+        );
+        ledger.rotate_epoch_for_configured_replay().unwrap();
+    }
     assert_eq!(ledger.absolute_deadline_unix_ms(), 100);
     let last = receipt(&ledger, 0);
     assert_eq!(decide(&mut ledger, Some(&last)).total_attempts_charged, 3);
@@ -107,12 +101,12 @@ fn unreported_attempts_charge_allocation_without_claiming_actual_count() {
         1,
         true,
         RecoveryInputMode::SemanticMapped,
-        2,
+        1,
     )
     .unwrap();
     let result = decide(&mut ledger, None);
     assert_eq!(result.provider_attempts_consumed, None);
-    assert_eq!(result.total_attempts_charged, 2);
+    assert_eq!(result.total_attempts_charged, 1);
     assert!(!ledger.allows_configured_replay_at(1));
 }
 
@@ -127,13 +121,13 @@ fn legal_exhausted_terminal_is_accepted_but_overflow_is_not() {
             total,
         )
         .unwrap();
-        let mut last = receipt(&ledger, total as u16 - 1);
+        let mut last = receipt(&ledger, 0);
         last.commit_level = CommitLevel::Terminal;
         last.disposition = RecoveryDisposition::TerminalInterruption;
         last.reason = RecoveryReason::BudgetExhausted;
         let result = decide(&mut ledger, Some(&last));
         assert_eq!(result.decision, OuterReplayDecision::SemanticTerminal);
-        assert_eq!(result.total_attempts_charged, total);
+        assert_eq!(result.total_attempts_charged, 1);
         let mut other = AiNativeRecoveryLedger::with_total_attempt_budget(
             100,
             1,
@@ -147,7 +141,7 @@ fn legal_exhausted_terminal_is_accepted_but_overflow_is_not() {
         let result = decide(&mut other, Some(&last));
         assert_eq!(result.decision, OuterReplayDecision::InvalidReceipt);
         assert_eq!(result.provider_attempts_consumed, None);
-        assert_eq!(result.total_attempts_charged, total);
+        assert_eq!(result.total_attempts_charged, 1);
     }
 }
 
@@ -201,7 +195,7 @@ fn selected_representation_changes_policy_without_replenishing_budget_or_commit(
             .policy
             .budget()
             .max_inner_attempts,
-        2
+        1
     );
     ledger.semantic_committed = true;
     ledger.select_input_representation(RecoveryInputMode::SemanticMapped, true);
@@ -323,6 +317,63 @@ fn native_exact_authorization_does_not_erase_commit_terminal_or_deadline_gates()
         !semantic.reproducible,
         "native grant cannot authorize an unrelated semantic input"
     );
+}
+
+#[test]
+fn only_proven_local_owner_loss_can_prepare_the_first_send() {
+    for case in [
+        "local",
+        "socket",
+        "disconnect",
+        "http",
+        "stale",
+        "expired",
+        "commit",
+        "overflow",
+        "already_sent",
+    ] {
+        let mut ledger =
+            AiNativeRecoveryLedger::new(100, 0, false, RecoveryInputMode::NativeOpaque).unwrap();
+        if case == "already_sent" {
+            decide(&mut ledger, None);
+        }
+        let mut proof = receipt(&ledger, 0);
+        proof.reason = RecoveryReason::ContinuationOwnerUnavailable;
+        proof.socket_incarnation = None;
+        match case {
+            "socket" => proof.socket_incarnation = Some(SocketIncarnation::new(1).unwrap()),
+            "disconnect" => proof.reason = RecoveryReason::TransportDisconnected,
+            "http" => proof.transport = RecoveryTransport::ProviderHttp,
+            "stale" => proof.transport_epoch = allocate_transport_epoch().unwrap(),
+            "commit" => ledger.semantic_committed = true,
+            "overflow" => proof.attempt = 1,
+            _ => {}
+        }
+        let original = ledger.current_epoch();
+        let preparation =
+            ledger.prepare_local_owner(&proof, if case == "expired" { 100 } else { 1 }, 0);
+        assert_eq!(preparation.is_some(), case == "local", "{case}");
+        assert_eq!(ledger.current_epoch() != original, case == "local");
+        assert_eq!(
+            ledger.total_attempts_charged,
+            u32::from(case == "already_sent")
+        );
+        assert_eq!(ledger.outer_retries_used, 0);
+        if let Some(preparation) = preparation {
+            assert!(preparation.prepares_first_send());
+            assert_eq!(preparation.total_attempt_budget, 1);
+            let sent = decide(&mut ledger, None);
+            assert_eq!(sent.total_attempts_charged, 1);
+            assert_eq!(
+                ledger
+                    .provider_directive()
+                    .policy
+                    .budget()
+                    .max_inner_attempts,
+                0
+            );
+        }
+    }
 }
 
 #[test]

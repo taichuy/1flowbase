@@ -96,6 +96,39 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
             console_post(read_all, Op("notifications.messages.read_all".into())),
         )
 }
+
+// Select before the kernel consumes the input; project only the successful HTTP body.
+fn response_projection(input: &Input) -> fn(&mut Value) {
+    fn authorization(view: &mut Value) {
+        let Some(action) = view.get_mut("user_action") else {
+            return;
+        };
+        if action["kind"] != "qr_code" {
+            return;
+        }
+        if let Some(uri) = action["uri"].as_str() {
+            // Remove with the deprecated schema property when v0.6.16/17 consoles retire.
+            // @field-contract-compat source=uri alias=qr_code_url remove_by=2027-06-30
+            action["qr_code_url"] = Value::String(uri.to_owned());
+        }
+    }
+    fn instance(value: &mut Value) {
+        if let Some(view) = value.get_mut("authorization") {
+            authorization(view);
+        }
+    }
+    match input {
+        Input::Authorize(..) => authorization,
+        Input::Get(_) | Input::Create(_) | Input::Patch(..) => instance,
+        Input::List(_) => |value| {
+            if let Some(instances) = value.as_array_mut() {
+                instances.iter_mut().for_each(instance);
+            }
+        },
+        _ => |_| {},
+    }
+}
+
 async fn invoke(
     state: Arc<ApiState>,
     headers: HeaderMap,
@@ -129,13 +162,15 @@ async fn invoke(
             }
         }
     };
-    let NotificationOutput(value) = console_interface::invoke(
+    let project = response_projection(&input);
+    let NotificationOutput(mut value) = console_interface::invoke(
         snapshot_state,
         &format!("http.console.notifications.{operation}.v1"),
         credential,
         input,
     )
     .await?;
+    project(&mut value);
     Ok(Json(ApiSuccess::new(value)))
 }
 #[utoipa::path(

@@ -124,7 +124,7 @@ impl ScopeCandidate {
                 }),
             });
         }
-        for i in &m.resource_imports {
+        for i in m.resource_imports.iter().filter(|i| !i.is_optional()) {
             c.requirements.push(ScopeRequirement::Resource {
                 symbol: Symbol::Resource(
                     i.provider.publisher_namespace.clone(),

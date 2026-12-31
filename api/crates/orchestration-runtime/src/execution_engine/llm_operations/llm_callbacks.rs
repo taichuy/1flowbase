@@ -399,12 +399,7 @@ pub(super) fn append_llm_tool_result_messages(
             "tool_call_id".to_string(),
             Value::String(tool_call_id.clone()),
         );
-        let (content, content_blocks) = tool_result_prompt_content(
-            result
-                .get("content")
-                .cloned()
-                .unwrap_or_else(|| Value::String(String::new())),
-        );
+        let (content, content_blocks) = callback_prompt_content(result.get("content"))?;
         message.insert("content".to_string(), content);
         if let Some(content_blocks) = content_blocks {
             message.insert("content_blocks".to_string(), content_blocks);
@@ -563,6 +558,55 @@ pub(super) fn append_llm_tool_result_messages(
     variable_pool.insert(waiting_node_id.to_string(), Value::Object(node_state));
 
     Ok(())
+}
+
+// Consume the receipt, not the ordered placeholder: older checkpoints can
+// contain a text-only projection. Never reparse a string as protocol input.
+fn callback_prompt_content(content: Option<&Value>) -> Result<(Value, Option<Value>)> {
+    let Some(content) = content else {
+        return Ok((Value::String(String::new()), None));
+    };
+    let Some(parts) = content
+        .as_array()
+        .filter(|parts| parts.iter().any(|part| part["type"] == "input_image"))
+    else {
+        return Ok(tool_result_prompt_content(content.clone()));
+    };
+    let mut blocks = Vec::with_capacity(parts.len());
+    let mut text = String::new();
+    for part in parts {
+        let block = match part["type"].as_str() {
+            Some("input_text" | "text" | "output_text") => {
+                let value = part["text"]
+                    .as_str()
+                    .ok_or_else(|| anyhow!("invalid tool output text"))?;
+                if !text.is_empty() {
+                    text.push('\n');
+                }
+                text.push_str(value);
+                json!({"type":"text","text":value})
+            }
+            Some("input_image" | "image_url") => {
+                let image = &part["image_url"];
+                let url = image
+                    .as_str()
+                    .or_else(|| image["url"].as_str())
+                    .filter(|url| !url.trim().is_empty())
+                    .ok_or_else(|| anyhow!("invalid tool output image URL"))?;
+                let mut block = json!({"type":"image_url","image_url":{"url":url}});
+                if let Some(detail) = part.get("detail").or_else(|| image.get("detail")) {
+                    if !detail.is_string() {
+                        return Err(anyhow!("invalid tool output image detail"));
+                    }
+                    block["image_url"]["detail"] = detail.clone();
+                }
+                block
+            }
+            _ => return Err(anyhow!("invalid tool output part")),
+        };
+        blocks.push(block);
+    }
+    Ok((Value::String(text), Some(Value::Array(blocks))))
 }
 
 pub(super) fn tool_result_prompt_content(value: Value) -> (Value, Option<Value>) {
@@ -1112,6 +1156,51 @@ mod tests {
                 "case {index}"
             );
             assert_eq!(pool, initial, "case {index}");
+        }
+    }
+
+    #[test]
+    fn invalid_receipt_image_does_not_consume_the_pending_call() {
+        let mut pool = json!({"llm":{"__llm_tool_callback":{"pending_tool_calls":[{"id":"photo"}],"history":[]}}}).as_object().unwrap().clone();
+        let initial = pool.clone();
+        let payload =
+            json!({"tool_results":[{"tool_call_id":"photo","content":[{"type":"input_image"}]}]});
+        assert!(append_llm_tool_result_messages(&mut pool, "llm", &payload).is_err());
+        assert_eq!(pool, initial);
+        let text = json!("[{\"type\":\"input_image\"}]");
+        assert_eq!(callback_prompt_content(Some(&text)).unwrap(), (text, None));
+    }
+
+    #[test]
+    fn responses_images_survive_raw_receipt_and_ordered_waiting_resume() {
+        let url = "data:image/png;base64,YWJj";
+        let image = json!({"type":"input_image","image_url":url,"detail":"low"});
+        let block = json!({"type":"image_url","image_url":{"url":url,"detail":"low"}});
+        for (output, text, blocks) in [
+            (json!([image]), "", json!([block])),
+            (
+                json!([{"type":"input_text","text":"A"},image,image,{"type":"input_text","text":"B"}]),
+                "A\nB",
+                json!([{"type":"text","text":"A"},block,block,{"type":"text","text":"B"}]),
+            ),
+        ] {
+            let mut payload = json!({"tool_results":[{"tool_call_id":"photo","content":output}]});
+            for ordered in [false, true] {
+                let mut pool = json!({"llm":{"__llm_tool_callback":{"pending_tool_calls":[{"id":"photo","name":"lookup"}],"history":[]}}}).as_object().unwrap().clone();
+                if ordered {
+                    payload["responses_continuation"] = json!({
+                        "ordered_input":[{"type":"function_call_output","call_id":"photo","output":output}],
+                        "ordered_messages":[{"role":"tool","tool_call_id":"photo","content":"ignored"}]});
+                }
+                append_llm_tool_result_messages(&mut pool, "llm", &payload).unwrap();
+                let state = &pool["llm"]["__llm_tool_callback"];
+                assert_eq!(state["history"], state["delta_messages"]);
+                assert_eq!(
+                    state["history"][0],
+                    json!({"role":"tool","tool_call_id":"photo","name":"lookup","content":text,"content_blocks":blocks})
+                );
+                assert_eq!(payload["tool_results"][0]["content"], output);
+            }
         }
     }
 

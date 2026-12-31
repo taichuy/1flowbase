@@ -831,18 +831,53 @@ fn api_config_reads_official_plugin_and_model_pricing_settings() {
     ])
     .unwrap();
 
+    assert!(config.official_model_pricing_catalog.native_only);
     assert_eq!(
         config.official_plugin_repository,
         "taichuy/1flowbase-official-plugins"
     );
     assert_eq!(
-        config.official_model_pricing_catalog_index_url,
+        config.official_model_pricing_catalog.index_url,
         "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/index.json"
     );
     assert_eq!(
         config.model_pricing_bootstrap_root,
         "/app/api/resources/model-pricing"
     );
+}
+
+#[test]
+fn pricing_mirror_scope_is_configured_independently_of_location() {
+    let mut env = vec![
+        ("API_DATABASE_URL", "postgres://localhost/test"),
+        ("API_EPHEMERAL_BACKEND", "memory"),
+        ("BOOTSTRAP_ROOT_ACCOUNT", "root"),
+        ("BOOTSTRAP_ROOT_EMAIL", "root@example.com"),
+        ("BOOTSTRAP_ROOT_PASSWORD", "secret"),
+        ("BOOTSTRAP_WORKSPACE_NAME", "1flowbase"),
+        (
+            "API_OFFICIAL_MODEL_PRICING_CATALOG_INDEX_URL",
+            "https://mirror.invalid/index.json",
+        ),
+    ];
+    let read = |entries: &[(&str, &str)]| {
+        ApiConfig::from_env_map(entries).map(|c| c.official_model_pricing_catalog)
+    };
+    let mut official = env.clone();
+    official.last_mut().unwrap().1="https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/index.json";
+    assert!(read(&official).unwrap().native_only);
+    official.push(("API_OFFICIAL_MODEL_PRICING_CATALOG_NATIVE_ONLY", "false"));
+    assert!(!read(&official).unwrap().native_only);
+    let custom = read(&env).unwrap();
+    assert!(!custom.native_only);
+    let flag = "API_OFFICIAL_MODEL_PRICING_CATALOG_NATIVE_ONLY";
+    env.push((flag, "true"));
+    let mirror = read(&env).unwrap();
+    assert_eq!(custom.index_url, mirror.index_url);
+    assert!(mirror.native_only);
+    env.pop();
+    env.push((flag, "invalid"));
+    assert!(read(&env).is_err());
 }
 
 #[test]

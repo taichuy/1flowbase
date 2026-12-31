@@ -97,6 +97,7 @@ mod tool_call_name_tests {
                 },
                 ProviderStreamEvent::ToolCallCommit {
                     call: ProviderToolCall {
+                        namespace: None,
                         id: "call_bash".to_string(),
                         name: "bash".to_string(),
                         arguments: json!({ "command": "pwd" }),
@@ -106,6 +107,7 @@ mod tool_call_name_tests {
             ],
             result: ProviderInvocationResult {
                 tool_calls: vec![ProviderToolCall {
+                    namespace: None,
                     id: "call_bash".to_string(),
                     name: "bash".to_string(),
                     arguments: json!({ "command": "pwd" }),

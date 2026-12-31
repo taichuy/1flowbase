@@ -3,7 +3,6 @@ use anyhow::Result;
 use domain::orchestration::AnthropicContinuation;
 use plugin_framework::provider_contract::ProtocolContextEnvelope;
 use serde_json::{json, Value};
-use std::collections::BTreeSet;
 use uuid::Uuid;
 
 use super::run_service::ApplicationPublishedRunControlRepository;
@@ -108,29 +107,12 @@ pub async fn verify_anthropic_continuation<R: ApplicationPublishedRunControlRepo
     {
         return Err(ControlPlaneError::PermissionDenied("anthropic_continuation_owner").into());
     }
-    let expected = callback.request_payload["tool_calls"]
-        .as_array()
-        .ok_or(ControlPlaneError::Conflict(
-            "anthropic_callback_round_invalid",
-        ))?
-        .iter()
-        .filter(|call| !super::compat::openai::projection::llm_tool_call_is_internal(call))
-        .filter_map(|call| call["id"].as_str())
-        .collect::<BTreeSet<_>>();
-    let submitted = tool_results
-        .as_array()
-        .ok_or(ControlPlaneError::InvalidInput("tool_results"))?;
-    let submitted_ids = submitted
-        .iter()
-        .filter_map(|result| result["tool_call_id"].as_str())
-        .collect::<BTreeSet<_>>();
-    if callback.callback_kind != "llm_tool_calls"
-        || expected.is_empty()
-        || submitted_ids.len() != submitted.len()
-        || submitted_ids != expected
-    {
-        return Err(ControlPlaneError::Conflict("anthropic_callback_call_set_mismatch").into());
-    }
+    super::callback_tool_ids::verify_external_tool_round(
+        &callback,
+        &tool_results,
+        "anthropic_callback_round_invalid",
+        "anthropic_callback_call_set_mismatch",
+    )?;
     // Validate the entire request, including fields ignored by callback matching.
     let translated = super::compat::anthropic::translate_messages_request_with_context_window(
         source_body.clone(),
@@ -247,33 +229,12 @@ pub(crate) fn refresh_owned_anthropic_context(
             }
         }
     };
-    refresh_pool(&mut snapshot.variable_pool);
-    if let Some(state) = &mut snapshot.container_state {
-        refresh_pool(&mut state.root_variable_pool);
-        if let Some(execution_id) = execution_id {
-            if !state
-                .root_nodes
-                .values()
-                .any(|node| node.identity.execution_id == execution_id)
-            {
-                let round = state
-                    .frames
-                    .values_mut()
-                    .flat_map(|frame| frame.rounds.values_mut())
-                    .find(|round| {
-                        round
-                            .nodes
-                            .values()
-                            .any(|node| node.identity.execution_id == execution_id)
-                    })
-                    .ok_or(ControlPlaneError::Conflict(
-                        "anthropic_continuation_scope_missing",
-                    ))?;
-                refresh_pool(&mut round.variable_pool);
-            }
-        }
-    }
-    Ok(())
+    super::callback_resume::refresh_owned_pools(
+        snapshot,
+        execution_id,
+        "anthropic_continuation_scope_missing",
+        refresh_pool,
+    )
 }
 
 #[cfg(test)]

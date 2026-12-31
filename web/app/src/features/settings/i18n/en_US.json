@@ -645,7 +645,6 @@
     "new_instances_automatically_injected_main_instance": "New instances are automatically injected into the main instance",
     "full_url": "Full URL",
     "invalid_endpoint": "Enter an HTTP or HTTPS URL without a fragment.",
-    "supports_input_standard_openai_compatible_addresses_filled_plug_value_used": "Supports input of standard OpenAI compatible addresses; if not filled in, the plug-in default value will be used first.",
     "number_limiting_tanks": "Number of current limiting tanks",
     "memory": "memory",
     "request_backend_read_real_value_preview_displayed_first_may_contain": "Request the backend to read the real value. By default, preview is displayed first, which may contain sensitive content.",
@@ -1081,6 +1080,8 @@
     "extension_upload_failed": "Upload or installation failed",
     "extension_upload_installed_only": "Enable or apply the extension from the installed extensions list as needed.",
     "extension_upload_refresh_failed": "The package is installed, but the list could not refresh. Refresh the page to view it.",
+    "extension_host_upgrade_required": "Host upgrade required",
+    "extension_host_upgrade_detail": "Current version: {{current}}. Upgrade 1flowbase to {{minimum}} or later before installing this plugin.",
     "extension_upload_compatibility": "Current host version: {{current}}; minimum required version: {{minimum}}.",
     "extension_upload_blocked": "This warning cannot be overridden. Installation has not continued.",
     "extension_upload_back": "Return to extensions",
@@ -1243,6 +1244,8 @@
     "column_action": "Action"
   },
   "extension_market": {
+    "worker_process_hardened": "Node: process hardening",
+    "worker_portable_env_only": "Node: environment only",
     "runtime_extensions": "Runtime extensions",
     "host_extensions": "Host extensions",
     "capability_plugins": "Capability plugins",

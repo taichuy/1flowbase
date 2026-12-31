@@ -59,6 +59,7 @@ pub(super) fn context(port: Arc<Ephemeral>) -> ProviderHostCallContext {
         http_egress: None,
         file_import: None,
         execution_gate: None,
+        protocol_tap: None,
         workspace_governance: None,
         privacy_masking: None,
         plugin_ephemeral: Some((binding, port)),

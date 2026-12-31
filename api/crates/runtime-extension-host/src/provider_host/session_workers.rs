@@ -410,20 +410,16 @@ pub(super) fn release_worker(
         current.worker.binding_released()?;
     }
     let expires_at = current.expires_at;
-    let Some(session) = registry.session_workers.get_mut(&key) else {
+    // Late release cannot make a successor dormant.
+    let Some(session) = registry.session_workers.current_mut(&key, |s| {
+        s.generation == binding.identity.generation && Arc::ptr_eq(&s.worker, &binding.worker)
+    }) else {
         return Ok(());
     };
-    // A repeated late release belongs only to its physical generation. It cannot
-    // make a reactivated successor dormant or schedule that successor's death.
-    if session.generation != binding.identity.generation
-        || !Arc::ptr_eq(&session.worker, &binding.worker)
-    {
-        return Ok(());
-    }
     let state = session.worker.snapshot()?.state;
     if state != ProviderWorkerLifecycleState::Active {
         if session.shared {
-            registry.session_workers.remove(&key);
+            registry.session_workers.revoke(&key);
             return Ok(());
         }
         if state != ProviderWorkerLifecycleState::Quiescing {
@@ -455,19 +451,17 @@ pub(super) fn release_worker(
             let Ok(mut registry) = lock_provider_worker_registry(&workers) else {
                 return;
             };
-            let Some(session) = registry.session_workers.get_mut(&key) else {
+            let Some(session) = registry.session_workers.current_mut(&key, |s| {
+                s.generation == expected_generation
+                    && s.dormant_since.is_some()
+                    && Arc::ptr_eq(&s.worker, &expected_worker)
+            }) else {
                 return;
             };
-            if session.generation != expected_generation
-                || session.dormant_since.is_none()
-                || !Arc::ptr_eq(&session.worker, &expected_worker)
-            {
-                return;
-            }
             if session.shared {
                 // Expiring one logical owner must never terminate its neighbours.
                 session.expiry_task.take();
-                registry.session_workers.remove(&key);
+                registry.session_workers.revoke(&key);
                 return;
             }
             // Do not abort this timer after it becomes the cleanup owner.
@@ -512,7 +506,7 @@ fn take_all(
             all.push(worker);
         }
     }
-    for (key, session) in &mut registry.session_workers {
+    for (key, session) in registry.session_workers.iter_mut() {
         if key.0 == plugin {
             session.cancel_expiry();
         }

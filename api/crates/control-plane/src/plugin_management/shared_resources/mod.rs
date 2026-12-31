@@ -94,7 +94,7 @@ pub fn plugin_resource_dependents(
         .filter(|i| i.id != target.id && enabled(i))
         .filter(|i| {
             let deps = metadata::<PluginDependency>(i, "plugin_dependencies");
-            let imports = metadata::<PluginResourceImport>(i, "resource_imports");
+            let imports = PluginResourceImport::external_imports(&i.metadata_json);
             match (deps, imports) {
                 (Ok(deps), Ok(imports)) => {
                     deps.iter().any(|d| matches_provider(target, d))
@@ -122,7 +122,7 @@ pub fn resolve_resource_imports(
     installations: &BTreeMap<Uuid, PluginInstallationRecord>,
 ) -> Result<Vec<ResolvedPluginResource>> {
     let dependencies = metadata::<PluginDependency>(consumer, "plugin_dependencies")?;
-    let imports = metadata::<PluginResourceImport>(consumer, "resource_imports")?;
+    let imports = PluginResourceImport::external_imports(&consumer.metadata_json)?;
     ensure!(
         imports.is_empty()
             || (consumer.contract_version == "1flowbase.extension-bus/v1"
@@ -134,6 +134,8 @@ pub fn resolve_resource_imports(
     let mut collections = BTreeSet::new();
     let mut records = BTreeSet::new();
     let mut resources = BTreeSet::new();
+    let own_models =
+        metadata::<extension_contracts::PluginDataModelContribution>(consumer, "data_models")?;
     for import in imports {
         let error = || {
             dependency_error(
@@ -144,10 +146,16 @@ pub fn resolve_resource_imports(
         };
         ensure!(
             !matches_provider(consumer, &import.provider)
-                && dependencies.iter().any(|d| d == &import.provider),
+                && (import.is_optional() || dependencies.contains(&import.provider)),
             error()
         );
         let owner = provider(&import.provider, installations)?;
+        if import.is_optional() {
+            ensure!(
+                import.pinned_provider(&consumer.metadata_json)? == Some(owner.id),
+                error()
+            );
+        }
         ensure!(
             resources.insert((owner.id, import.resource_code.clone())),
             error()
@@ -162,6 +170,14 @@ pub fn resolve_resource_imports(
             metadata::<extension_contracts::PluginDataModelContribution>(owner, "data_models")?;
         let mut resolved_collections = Vec::new();
         for requested in &import.collections {
+            ensure!(
+                own_models
+                    .iter()
+                    .flat_map(|m| &m.owned_collections)
+                    .any(|c| c.collection_code == requested.collection_code)
+                    == import.is_optional(),
+                "plugin_resource_collection_ambiguous"
+            );
             ensure!(
                 collections.insert(requested.collection_code.clone()),
                 error()
@@ -289,8 +305,6 @@ pub fn resolve_plugin_data_binding(
     request: &PluginDataRequest,
 ) -> Result<PluginDataBinding> {
     let imports = resolve_resource_imports(consumer, installations)?;
-    let own_models =
-        metadata::<extension_contracts::PluginDataModelContribution>(consumer, "data_models")?;
     let mut selected: Option<(&str, &str, &str)> = None;
     for operation in &request.operations {
         let (target, write) = match operation {
@@ -311,13 +325,6 @@ pub fn resolve_plugin_data_binding(
                 .any(|c| &c.collection_code == collection_code)
         });
         let owner = if let Some(resource) = imported {
-            ensure!(
-                !own_models
-                    .iter()
-                    .flat_map(|m| &m.owned_collections)
-                    .any(|c| &c.collection_code == collection_code),
-                "plugin_resource_collection_ambiguous"
-            );
             ensure!(
                 resource.permits(collection_code, write),
                 "plugin_resource_access_denied"

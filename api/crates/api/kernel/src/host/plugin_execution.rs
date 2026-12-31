@@ -78,6 +78,14 @@ pub async fn switch_version(
     service.switch_version(command).await
 }
 
+pub async fn enable_plugin_with_sources(
+    service: &PluginService,
+    command: EnablePluginCommand,
+    sources: std::collections::BTreeMap<String, extension_contracts::PluginResourceSource>,
+) -> anyhow::Result<domain::PluginTaskRecord> {
+    service.enable_plugin_with_sources(command, sources).await
+}
+
 pub async fn enable_plugin(
     service: &PluginService,
     command: EnablePluginCommand,
@@ -118,6 +126,7 @@ pub async fn install_uploaded_network_egress_provider(
 pub async fn install_extension_node_plugin(
     service: PluginService,
     command: InstallExtensionNodePluginCommand,
+    risk_override: Option<control_plane::plugin_management::ExtensionRiskOverride>,
 ) -> anyhow::Result<(
     InstallPluginResult,
     Option<(
@@ -126,6 +135,6 @@ pub async fn install_extension_node_plugin(
     )>,
 )> {
     service
-        .install_extension_node_plugin_with_schema(command)
+        .install_extension_node_plugin_with_schema_and_risk(command, risk_override)
         .await
 }

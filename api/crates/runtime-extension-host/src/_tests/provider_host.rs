@@ -947,3 +947,82 @@ mod session_workers;
 mod invocation_dispatch;
 #[path = "provider_host/shared_workers.rs"]
 mod shared_workers;
+
+#[test]
+fn legacy_generate_projection_is_capability_gated_and_preserves_explicit_native_values() {
+    let base = json!({"model_parameters":{"transport_preference":"force_websocket","reasoning":{"mode":"enabled","budget_tokens":512,"effort":"high"}}});
+    for provider in [
+        "openai",
+        "gemini",
+        "aliyun_bailian",
+        "anthropic",
+        "deepseek",
+    ] {
+        let mut wire = base.clone();
+        project_installed_intent(&mut wire, provider, &[], None);
+        let p = &wire["model_parameters"];
+        assert_eq!(p["responses_transport_policy"], "force_websocket");
+        assert_eq!(p["use_responses_websocket"], true);
+        match provider {
+            "openai" => {
+                assert_eq!(p["reasoning"]["effort"], "high");
+                assert!(p["reasoning"]["budget_tokens"].is_null());
+                assert!(p["reasoning_effort"].is_null())
+            }
+            "gemini" => assert_eq!(p["thinking_budget"], 512),
+            "aliyun_bailian" => assert_eq!(p["enable_thinking"], true),
+            "deepseek" => assert_eq!(p["thinking_type"], "enabled"),
+            _ => assert_eq!(p["reasoning"]["budget_tokens"], 512),
+        }
+        let mut modern = base.clone();
+        project_installed_intent(
+            &mut modern,
+            provider,
+            &["transport_preference".into(), "reasoning_intent".into()],
+            None,
+        );
+        assert_eq!(modern, base);
+    }
+    let mut wire =
+        json!({"model_parameters":{"thinking_budget":17,"reasoning":{"mode":"disabled"}}});
+    project_installed_intent(&mut wire, "gemini", &[], None);
+    assert_eq!(wire["model_parameters"]["thinking_budget"], 17);
+}
+
+#[test]
+fn legacy_effort_projection_requires_a_lossless_declared_scalar() {
+    let mut form: extension_contracts::provider_contract::PluginFormSchema = serde_json::from_value(json!({
+        "schema_version":"1.0.0", "fields":[{"key":"reasoning_effort","label":"Effort","type":"string"}]
+    })).unwrap();
+    for reasoning in [
+        json!({"mode":"disabled"}),
+        json!({"effort":"high","budget_tokens":128}),
+        json!({"mode":"adaptive","effort":"high"}),
+    ] {
+        let mut wire = json!({"model_parameters":{"reasoning":reasoning}});
+        let before = wire.clone();
+        project_installed_intent(&mut wire, "third-party", &[], Some(&form));
+        assert_eq!(wire, before);
+    }
+    let input = json!({"model_parameters":{"reasoning":{"effort":"high"}}});
+    for (provider, capabilities, declared) in [
+        ("third-party", vec![], None),
+        (
+            "third-party",
+            vec!["model_intent.v1".to_string()],
+            Some(&form),
+        ),
+        ("openai", vec![], Some(&form)),
+    ] {
+        let mut wire = input.clone();
+        project_installed_intent(&mut wire, provider, &capabilities, declared);
+        assert_eq!(wire, input);
+    }
+    form.fields.push(
+        serde_json::from_value(json!({"key":"reasoning","label":"Reasoning","type":"object"}))
+            .unwrap(),
+    );
+    let mut wire = input.clone();
+    project_installed_intent(&mut wire, "third-party", &[], Some(&form));
+    assert_eq!(wire, input);
+}

@@ -31,7 +31,7 @@ use serde::{Deserialize, Serialize};
 use tokio::{
     io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines},
     net::TcpStream,
-    process::{Child, ChildStdin, ChildStdout, Command},
+    process::{ChildStdin, ChildStdout},
 };
 
 const LEASE_VERIFICATION_TIMEOUT: Duration = Duration::from_secs(1);
@@ -89,7 +89,7 @@ pub struct NetworkEgressHost {
     /// provider instance atomically moves to a newer current artifact.
     workers: HashMap<String, NetworkEgressWorker>,
     sources: HashMap<String, NetworkEgressSource>,
-    active_generations: HashMap<String, String>,
+    active_generations: crate::scoped_lease_pool::ScopedLeasePool<String, String>,
     generation_runtime_ids: HashMap<String, String>,
     retired_generations: HashSet<String>,
     lease_owners: HashMap<String, NetworkEgressLeaseOwner>,
@@ -146,6 +146,7 @@ impl NetworkEgressHost {
         )?;
         let mut worker = NetworkEgressWorker::start(
             package.runtime_entry(),
+            &package.manifest.runtime.protocol,
             package.manifest.runtime.limits,
             config,
         )?;
@@ -205,6 +206,7 @@ impl NetworkEgressHost {
 
         let worker = NetworkEgressWorker::start(
             package.runtime_entry(),
+            &package.manifest.runtime.protocol,
             package.manifest.runtime.limits,
             config,
         )
@@ -318,6 +320,9 @@ impl NetworkEgressHost {
             network_runtime_error("network egress lease worker generation is unavailable")
         })?;
         if !worker.release_lease(&owner.worker_lease_id).await {
+            if matches!(worker.transport, EgressTransport::Failed) {
+                self.retire_failed_generation(&owner.generation_id).await;
+            }
             return Err(network_runtime_error(
                 "network egress lease release did not return a matching receipt",
             ));
@@ -342,7 +347,7 @@ impl NetworkEgressHost {
             .filter(|(_, owner_runtime_id)| owner_runtime_id.as_str() == runtime_id)
             .map(|(generation_id, _)| generation_id.clone())
             .collect::<Vec<_>>();
-        self.active_generations.remove(runtime_id);
+        self.active_generations.revoke(runtime_id);
         for generation_id in generations {
             self.stop_generation(&generation_id, NetworkEgressCleanupReason::Stopped)
                 .await?;
@@ -397,13 +402,13 @@ impl NetworkEgressHost {
                 self.cleanup_receipts.insert(runtime_id.clone(), receipt);
             }
         }
-        if runtime_id
-            .as_ref()
-            .and_then(|runtime_id| self.active_generations.get(runtime_id))
-            .is_some_and(|active| active == generation_id)
-        {
+        self.forget_generation(runtime_id.as_ref(), generation_id);
+    }
+
+    fn forget_generation(&mut self, runtime_id: Option<&String>, generation_id: &str) {
+        if let Some(runtime_id) = runtime_id {
             self.active_generations
-                .remove(runtime_id.as_deref().unwrap_or_default());
+                .remove_if(runtime_id, |active| active == generation_id);
         }
         self.lease_owners
             .retain(|_, owner| owner.generation_id != generation_id);
@@ -411,7 +416,6 @@ impl NetworkEgressHost {
         self.generation_runtime_ids.remove(generation_id);
         self.sources.remove(generation_id);
     }
-
     async fn stop_generation(
         &mut self,
         generation_id: &str,
@@ -428,18 +432,7 @@ impl NetworkEgressHost {
             release_failed = receipt.cleanup_error.is_some();
             self.cleanup_receipts.insert(runtime_id.clone(), receipt);
         }
-        if self
-            .active_generations
-            .get(&runtime_id)
-            .is_some_and(|active| active == generation_id)
-        {
-            self.active_generations.remove(&runtime_id);
-        }
-        self.lease_owners
-            .retain(|_, owner| owner.generation_id != generation_id);
-        self.retired_generations.remove(generation_id);
-        self.generation_runtime_ids.remove(generation_id);
-        self.sources.remove(generation_id);
+        self.forget_generation(Some(&runtime_id), generation_id);
         if release_failed {
             return Err(network_runtime_error(
                 "network egress worker cleanup did not receive a lease release receipt",
@@ -455,11 +448,18 @@ impl NetworkEgressHost {
     }
 }
 
+enum EgressTransport {
+    Legacy,
+    Multiplex { last_id: u64 },
+    Failed,
+}
+
 struct NetworkEgressWorker {
     executable_path: PathBuf,
     limits: PluginRuntimeLimits,
     process_group_id: u32,
-    child: Child,
+    child: crate::worker_supervisor::Worker,
+    transport: EgressTransport,
     stdin: ChildStdin,
     stdout: Lines<BufReader<ChildStdout>>,
     /// Every consumer scope owns one opaque lease identity. The worker retains the complete
@@ -655,48 +655,6 @@ fn wipe_file(path: &std::path::Path) -> bool {
 fn unix_milliseconds_now() -> u64 {
     let milliseconds = time::OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000;
     u64::try_from(milliseconds).unwrap_or(u64::MAX)
-}
-
-#[cfg(unix)]
-fn configure_worker_process_group(command: &mut Command) -> FrameworkResult<()> {
-    unsafe {
-        command.pre_exec(|| {
-            if libc::setsid() == -1 {
-                return Err(std::io::Error::last_os_error());
-            }
-            Ok(())
-        });
-    }
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn configure_worker_process_group(_command: &mut Command) -> FrameworkResult<()> {
-    Ok(())
-}
-
-#[cfg(unix)]
-fn apply_memory_limit(command: &mut Command, memory_bytes: Option<u64>) -> FrameworkResult<()> {
-    if let Some(limit) = memory_bytes {
-        unsafe {
-            command.pre_exec(move || {
-                let limit = libc::rlimit {
-                    rlim_cur: limit as libc::rlim_t,
-                    rlim_max: limit as libc::rlim_t,
-                };
-                if libc::setrlimit(libc::RLIMIT_AS, &limit) != 0 {
-                    return Err(std::io::Error::last_os_error());
-                }
-                Ok(())
-            });
-        }
-    }
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn apply_memory_limit(_command: &mut Command, _memory_bytes: Option<u64>) -> FrameworkResult<()> {
-    Ok(())
 }
 
 #[cfg(unix)]
@@ -899,6 +857,57 @@ done
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.root);
         }
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn multiplex_preflight_and_generation_fence_stale_replies() {
+        let fixture = EgressWorkerFixture::new("0.2.8");
+        let manifest = fixture.path().join("manifest.yaml");
+        let yaml = fs::read_to_string(&manifest).unwrap();
+        fs::write(
+            manifest,
+            yaml.replace(
+                "stdio_json_worker",
+                extension_contracts::STDIO_JSON_MULTIPLEX_V1,
+            ),
+        )
+        .unwrap();
+        fs::write(fixture.path().join("bin/fixture-egress"), r#"#!/usr/bin/env bash
+[[ $1 == --network-egress-config-file && -f $2 ]] || exit 1
+for id in 1 2 3; do
+  IFS= read -r frame || exit 1
+  [[ $frame == *'"protocol":"stdio_json_multiplex_v1"'* && $frame == *'"kind":"call"'* &&
+     $frame == *\"call_id\":\"$id\"* && $frame == *'"request":{'* &&
+     $frame == *'"operation":"sync_egresses"'* && $frame != *private-secret* ]] || exit 1
+  if [[ $id == 3 ]]; then id=2; fi
+  printf '{"protocol":"stdio_json_multiplex_v1","kind":"response","call_id":"%s","response":{"operation":"sync_egresses","result":{"egresses":[]}}}\n' "$id"
+done
+while IFS= read -r frame; do exit 1; done
+"#).unwrap();
+        let config = NetworkEgressWorkerConfig::from_secret_json(
+            serde_json::json!({"subscription_url":"private-secret"}),
+        );
+        let root = fixture.path().to_str().unwrap();
+        let plugin = fixture.plugin_id();
+        assert!(
+            NetworkEgressHost::preflight("mux", &plugin, root, None, config.clone())
+                .await
+                .unwrap()
+                .is_empty()
+        );
+        let mut host = NetworkEgressHost::default();
+        host.load_if_needed("mux", &plugin, root, "installation", None, config)
+            .await
+            .unwrap();
+        for _ in 0..2 {
+            assert!(host.sync_egresses("mux").await.unwrap().is_empty());
+        }
+        assert!(host.sync_egresses("mux").await.is_err());
+        assert_eq!(host.loaded_count(), 0);
+        let receipt = host.cleanup_receipt("mux").unwrap();
+        assert_eq!(receipt.reason, NetworkEgressCleanupReason::RuntimeFailure);
+        assert!(receipt.process_tree_exited);
     }
 
     #[cfg(unix)]

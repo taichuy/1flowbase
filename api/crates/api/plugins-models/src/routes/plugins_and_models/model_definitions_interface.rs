@@ -2,9 +2,6 @@ use crate::openapi_interface::json_contract::{self, JsonApiInput, JsonApiOutput}
 #[path = "model_definitions_interface/managed_projection.rs"]
 mod managed_projection;
 
-#[path = "model_definitions_managed_hooks.rs"]
-pub mod managed_hooks;
-
 use std::sync::Arc;
 
 use control_plane_contracts::ports::ModelDefinitionListSource;
@@ -198,7 +195,9 @@ impl ModelDefinitionsAdapter {
     ) -> crate::app_state::ApiDataSourceService {
         control_plane::data_source::DataSourceService::for_data_model_settings(
             self.dependencies.store.for_actor(actor.clone()),
-            ApiProviderRuntime::new(self.dependencies.provider_runtime.clone()),
+            Some(Box::new(ApiProviderRuntime::new(
+                self.dependencies.provider_runtime.clone(),
+            ))),
             self.dependencies.provider_secret_master_key.clone(),
         )
         .with_node_artifact_context(
@@ -789,14 +788,13 @@ pub fn compile_registry(
         Arc::new(ModelDefinitionsAdapter { dependencies }),
     )?;
     let mut compiler = interface_runtime::RegistryCompiler::new(
-        graph.clone(),
+        graph,
         base.definitions()
             .map(|definition| definition.authorization_operation().clone()),
         base.definitions()
             .map(|definition| definition.owner().clone()),
     );
     compiler.absorb_snapshot(&base)?;
-    managed_hooks::bind(&mut compiler, graph)?;
     compiler.compile()
 }
 

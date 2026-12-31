@@ -1,4 +1,5 @@
 use super::*;
+use extension_contracts::{ReasoningIntent, TransportPreference};
 
 pub(super) fn value_to_text(value: &Value) -> Option<String> {
     match value {
@@ -17,7 +18,6 @@ pub(super) struct ResolvedLlmModelParameters {
 pub(super) fn resolve_model_parameters(
     plan: &CompiledPlan,
     node: &CompiledNode,
-    runtime: &CompiledLlmRuntime,
     resolved_inputs: &Map<String, Value>,
     variable_pool: &Map<String, Value>,
 ) -> Result<ResolvedLlmModelParameters, Value> {
@@ -29,9 +29,12 @@ pub(super) fn resolve_model_parameters(
         }));
     }
     let mut parameters = build_configured_model_parameters(&node.config);
-    if llm_follows_external_reasoning(&node.config) {
-        apply_external_reasoning_parameters(&mut parameters, runtime, variable_pool);
-    }
+    let external = llm_follows_external_reasoning(&node.config)
+        .then(|| external_reasoning(variable_pool))
+        .flatten();
+    ReasoningIntent::project(&mut parameters, external.as_ref())
+        .and_then(|()| TransportPreference::project(&mut parameters))
+        .map_err(|message| json!({"error_code": "invalid_model_parameter", "message": message}))?;
     if !parameters.contains_key("requested_context_window") {
         if let Some(requested_context_window) = external_requested_context_window(variable_pool) {
             parameters.insert(
@@ -40,7 +43,14 @@ pub(super) fn resolve_model_parameters(
             );
         }
     }
-    if !parameters.contains_key("tool_choice") {
+    if let Some(policy) = explicit_chat_tool_policy(variable_pool) {
+        if let Some(choice) = policy.get("tool_choice") {
+            parameters.insert("tool_choice".into(), choice.clone());
+        } else if policy.get("tools").is_some() {
+            parameters.remove("tool_choice");
+        }
+        parameters.remove("tools");
+    } else if !parameters.contains_key("tool_choice") {
         let external_tool_choice = resolved_inputs
             .get("tool_choice")
             .cloned()
@@ -93,6 +103,35 @@ fn legacy_max_tokens_field(config: &Value) -> Option<&'static str> {
         })
 }
 
+fn enabled_parameter(item: &Value) -> Option<&Value> {
+    (item.get("enabled") == Some(&Value::Bool(true))).then(|| &item["value"])
+}
+
+// Only lift Chat function declarations. Native provider parameters (e.g. a
+// Responses built-in) must keep their protocol-specific representation.
+pub(super) fn configured_chat_parameter_tools(config: &Value) -> Option<Vec<Value>> {
+    let value = enabled_parameter(config.pointer("/llm_parameters/items/tools")?)?;
+    chat_parameter_tools(value).map(std::borrow::Cow::into_owned)
+}
+
+fn chat_parameter_tools(value: &Value) -> Option<std::borrow::Cow<'_, [Value]>> {
+    use std::borrow::Cow;
+    let tools: Cow<'_, [Value]> = match value {
+        Value::Array(tools) => Cow::Borrowed(tools),
+        Value::String(text) => Cow::Owned(serde_json::from_str(text).ok()?),
+        _ => return None,
+    };
+    tools
+        .iter()
+        .all(|tool| {
+            tool["type"] == "function"
+                && tool["function"]["name"]
+                    .as_str()
+                    .is_some_and(|name| !name.trim().is_empty())
+        })
+        .then_some(tools)
+}
+
 pub(super) fn build_configured_model_parameters(config: &Value) -> BTreeMap<String, Value> {
     if let Some(items) = config
         .get("llm_parameters")
@@ -103,12 +142,13 @@ pub(super) fn build_configured_model_parameters(config: &Value) -> BTreeMap<Stri
         return items
             .iter()
             .filter_map(|(key, item)| {
-                let enabled = item
-                    .get("enabled")
-                    .and_then(Value::as_bool)
-                    .unwrap_or(false);
-                let value = item.get("value").cloned().unwrap_or(Value::Null);
-                enabled.then_some((key.clone(), value))
+                let value = enabled_parameter(item)?;
+                // The primary catalog now owns these declarations, including
+                // when filtering or a later pipeline stage empties that list.
+                if key == "tools" && chat_parameter_tools(value).is_some() {
+                    return None;
+                }
+                Some((key.clone(), value.clone()))
             })
             .collect();
     }
@@ -120,6 +160,11 @@ pub(super) fn build_configured_model_parameters(config: &Value) -> BTreeMap<Stri
         "frequency_penalty",
         "max_output_tokens",
         "seed",
+        "reasoning_effort",
+        "reasoning",
+        "transport_preference",
+        "responses_transport_policy",
+        "use_responses_websocket",
     ]
     .into_iter()
     .filter_map(|key| {
@@ -173,75 +218,24 @@ fn parameter_u64(value: &Value) -> Option<u64> {
     }
 }
 
-pub(super) fn apply_external_reasoning_parameters(
-    parameters: &mut BTreeMap<String, Value>,
-    runtime: &CompiledLlmRuntime,
-    variable_pool: &Map<String, Value>,
-) {
-    let Some(reasoning) = variable_pool
-        .get("sys")
-        .and_then(|value| value.get("model_parameters"))
-        .and_then(|value| value.get("reasoning"))
-        .and_then(Value::as_object)
-    else {
-        return;
-    };
-    let enabled = reasoning
-        .get("mode")
-        .and_then(Value::as_str)
-        .map(|mode| mode != "disabled")
-        .or_else(|| reasoning.get("enabled").and_then(Value::as_bool))
-        .unwrap_or(true);
-    let effort = reasoning
-        .get("effort")
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|value| !value.is_empty());
-    if is_bailian_reasoning_runtime(runtime) {
-        insert_model_parameter_if_absent(parameters, "enable_thinking", json!(enabled));
-        if enabled {
-            if let Some(effort) = effort {
-                insert_model_parameter_if_absent(parameters, "reasoning_effort", json!(effort));
-            }
-        }
-        return;
-    }
-
-    if is_anthropic_reasoning_runtime(runtime) || is_openai_reasoning_runtime(runtime) {
-        let reasoning = ["mode", "effort", "budget_tokens"]
-            .into_iter()
-            .filter_map(|key| {
-                reasoning
-                    .get(key)
-                    .cloned()
-                    .map(|value| (key.to_string(), value))
-            })
-            .collect::<Map<_, _>>();
-        if !reasoning.is_empty() {
-            insert_model_parameter_if_absent(parameters, "reasoning", Value::Object(reasoning));
+fn external_reasoning(variable_pool: &Map<String, Value>) -> Option<Value> {
+    let reasoning = variable_pool
+        .get("sys")?
+        .get("model_parameters")?
+        .get("reasoning")?
+        .as_object()?;
+    // Keep the host contract provider-neutral. Native fields belong to the plugin.
+    let mut canonical = ["mode", "effort", "budget_tokens"]
+        .into_iter()
+        .filter_map(|key| reasoning.get(key).cloned().map(|v| (key.to_string(), v)))
+        .collect::<Map<_, _>>();
+    if !canonical.contains_key("mode") {
+        if let Some(enabled) = reasoning.get("enabled").and_then(Value::as_bool) {
+            canonical.insert(
+                "mode".into(),
+                json!(if enabled { "enabled" } else { "disabled" }),
+            );
         }
     }
-}
-
-pub(super) fn insert_model_parameter_if_absent(
-    parameters: &mut BTreeMap<String, Value>,
-    key: &'static str,
-    value: Value,
-) {
-    parameters.entry(key.to_string()).or_insert(value);
-}
-
-pub(super) fn is_openai_reasoning_runtime(runtime: &CompiledLlmRuntime) -> bool {
-    runtime.provider_code == "openai"
-        || runtime.provider_code == "openai_compatible"
-        || runtime.protocol == "openai_responses"
-        || runtime.protocol == "openai_compatible"
-}
-
-pub(super) fn is_anthropic_reasoning_runtime(runtime: &CompiledLlmRuntime) -> bool {
-    runtime.provider_code == "anthropic" || runtime.protocol == "anthropic_messages"
-}
-
-pub(super) fn is_bailian_reasoning_runtime(runtime: &CompiledLlmRuntime) -> bool {
-    runtime.provider_code == "aliyun_bailian" || runtime.provider_code == "bailian"
+    (!canonical.is_empty()).then_some(Value::Object(canonical))
 }

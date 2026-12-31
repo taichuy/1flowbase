@@ -132,6 +132,10 @@ async fn root_2014_ac_014_template_commit_failure_keeps_target_pending() {
         .expect("installed list must retain the precise failed native target");
     assert_eq!(selected["desired_state"], "pending_restart");
     assert_eq!(selected["runtime_status"], "load_failed");
+    assert_eq!(
+        selected.get("os_isolation_mode"),
+        Some(&serde_json::Value::Null)
+    );
     assert_eq!(selected["availability_status"], "load_failed");
     sqlx::query("alter table ui_code_template_revisions drop constraint controlled_apply_failure")
         .execute(f.state.store.pool())

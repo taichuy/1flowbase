@@ -35,11 +35,20 @@ impl ApiInput for PluginInterfaceInput {
             Self::RefreshCatalogProjection { installation_id }
             | Self::RefreshArtifact { installation_id }
             | Self::InstallArtifact { installation_id }
-            | Self::Enable { installation_id }
             | Self::Assign { installation_id }
             | Self::ModelRefreshArtifact { installation_id }
             | Self::ModelInstallArtifact { installation_id } => {
                 json!({"path":{"installation_id":installation_id}})
+            }
+            Self::Enable {
+                installation_id,
+                body,
+            } => {
+                let mut value = json!({"path":{"installation_id":installation_id}});
+                if let EnablePluginBody::WithSources { .. } = body {
+                    value["body"] = event::to_value(body)?;
+                }
+                value
             }
             Self::UpgradeLatest {
                 provider_code,

@@ -447,9 +447,7 @@ async fn test_state_with_runtime_profile_state(
                 crate::network_egress_client::NetworkEgressHttpClientResolver::direct_for_tests(),
                 bootstrap.workspace_id,
             ),
-        official_model_pricing_catalog_index_url: config
-            .official_model_pricing_catalog_index_url
-            .clone(),
+        official_model_pricing_catalog: config.official_model_pricing_catalog.clone(),
         model_billing_require_provider_usage: config.model_billing_require_provider_usage,
         api_node_id: config.api_node_id.clone(),
         provider_install_root: config.provider_install_root.clone(),
@@ -531,7 +529,10 @@ pub async fn test_app_with_model_pricing_catalog_url(catalog_index_url: String) 
     let (mut state, _) = test_api_state_with_database_url().await;
     Arc::get_mut(&mut state)
         .expect("test API state should be uniquely owned before router construction")
-        .official_model_pricing_catalog_index_url = catalog_index_url;
+        .official_model_pricing_catalog = crate::model_pricing_catalog::PricingCatalogSource {
+        index_url: catalog_index_url,
+        native_only: false,
+    };
     crate::app_with_state_and_config(state, &default_test_config())
 }
 

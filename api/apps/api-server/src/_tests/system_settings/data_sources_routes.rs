@@ -96,6 +96,9 @@ set -euo pipefail
 
 payload="$(cat)"
 case "${payload}" in
+  *'"method":"execute_sql"'*)
+    printf '%s' '{"ok":true,"result":{"results":[{"kind":"completion","affected_rows":1,"native_status":"route-secret-echo"}]}}'
+    ;;
   *'"method":"validate_config"'*)
     printf '%s' '{"ok":true,"result":{"ok":true,"echoed":"route-secret-echo","authorization":"Bearer route-secret-echo","nested":{"token":"route-secret-echo"}}}'
     ;;
@@ -742,6 +745,51 @@ async fn ac_001_003_data_source_routes_unify_main_and_runtime_extension_sources(
     assert!(validate_payload["data"]
         .as_object()
         .is_some_and(|data| !data.contains_key("catalog")));
+
+    let capabilities = &validate_payload["data"]["data_source"]["capabilities"];
+    for key in [
+        "can_validate",
+        "can_discover_resources",
+        "can_preview_resources",
+        "can_map_resources",
+    ] {
+        assert_eq!(capabilities[key], true, "{key}");
+    }
+    let options = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/console/data-sources/agent-flow-options")
+                .header("cookie", &cookie)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(options.status(), StatusCode::OK);
+    let options: Value =
+        serde_json::from_slice(&to_bytes(options.into_body(), usize::MAX).await.unwrap()).unwrap();
+    assert_eq!(options["data"][0]["data_source_instance_id"], "main");
+    assert_eq!(options["data"][1]["data_source_instance_id"], instance_id);
+    let workspace = state.bootstrap_workspace_id;
+    let main = state
+        .runtime_engine
+        .execute_native_sql(workspace, "main", "select 1")
+        .await
+        .unwrap();
+    assert!(!main.results.is_empty());
+    let output = state
+        .runtime_engine
+        .execute_native_sql(workspace, &instance_id, "select 1")
+        .await
+        .unwrap();
+    let output = serde_json::to_value(output).unwrap();
+    assert_eq!(output["results"][0]["native_status"], "***");
+    assert!(state
+        .runtime_engine
+        .execute_native_sql(uuid::Uuid::now_v7(), &instance_id, "select 1")
+        .await
+        .is_err());
 
     let discover = app
         .clone()

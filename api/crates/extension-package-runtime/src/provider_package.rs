@@ -63,8 +63,72 @@ pub struct ProviderCapabilitiesManifest {
     pub model_types: Vec<String>,
 }
 
+/// Display-only URL example. Runtime routing stays inside the provider.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProviderEndpointPreview {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prefix: Option<String>,
+    pub template: String,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub protocols: BTreeMap<String, ProviderEndpointRoute>,
+    #[serde(default)]
+    pub normalize_chat_path: bool,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub query_defaults: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_query: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProviderEndpointRoute {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prefix: Option<String>,
+    pub template: String,
+}
+
+impl ProviderEndpointPreview {
+    /// Closed RFC 6570 subset: reserved expansion of the base and optional
+    /// literal prefix, simple model expansion. No access to arbitrary config.
+    pub(crate) fn validate(&self) -> FrameworkResult<()> {
+        fn valid_path(path: &str) -> bool {
+            path.starts_with('/')
+                && !path.contains("//")
+                && path
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || b"/-._~:".contains(&c))
+                && !path.split('/').any(|part| matches!(part, "." | ".."))
+        }
+        let routes = std::iter::once((&self.template, &self.prefix)).chain(
+            self.protocols
+                .values()
+                .map(|route| (&route.template, &route.prefix)),
+        );
+        for (template, prefix) in routes {
+            let start = if prefix.is_some() {
+                "{+base_url}{+prefix}"
+            } else {
+                "{+base_url}"
+            };
+            if prefix.as_deref().is_some_and(|p| !valid_path(p))
+                || !template
+                    .strip_prefix(start)
+                    .is_some_and(|path| valid_path(&path.replace("{model}", "model")))
+            {
+                return Err(PluginFrameworkError::invalid_provider_package(
+                    "invalid endpoint_preview RFC 6570 template or prefix",
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ProviderConfigField {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub endpoint_preview: Option<ProviderEndpointPreview>,
     pub key: String,
     #[serde(rename = "type")]
     pub field_type: String,
@@ -158,6 +222,7 @@ impl ProviderPackage {
         let manifest = parse_manifest(&manifest_raw)?;
         let provider_code = provider_code_from_plugin_id(&manifest)?;
         validate_manifest(&manifest)?;
+        manifest.permissions.verify_bundled_subprocesses(&root)?;
 
         let runtime_entry = root.join(&manifest.runtime.entry);
         if !runtime_entry.is_file() {
@@ -168,12 +233,35 @@ impl ProviderPackage {
         }
 
         let provider_path = root.join("provider").join(format!("{provider_code}.yaml"));
-        let raw_provider: RawProviderDefinition = load_yaml(&provider_path)?;
+        let mut raw_provider: RawProviderDefinition = load_yaml(&provider_path)?;
         if raw_provider.provider_code != provider_code {
             return Err(PluginFrameworkError::invalid_provider_package(format!(
                 "provider_code {} does not match plugin_id prefix {}",
                 raw_provider.provider_code, provider_code
             )));
+        }
+        // Only the manifest owns preview rules. The catalog persists the
+        // projection on the base_url field, never in instance configuration.
+        if raw_provider
+            .config_schema
+            .iter()
+            .any(|field| field.endpoint_preview.is_some())
+        {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "declare endpoint_preview in manifest.yaml",
+            ));
+        }
+        if let Some(preview) = &manifest.endpoint_preview {
+            let base = raw_provider
+                .config_schema
+                .iter_mut()
+                .find(|field| field.key == "base_url" && field.field_type == "string")
+                .ok_or_else(|| {
+                    PluginFrameworkError::invalid_provider_package(
+                        "endpoint_preview requires a base_url string field",
+                    )
+                })?;
+            base.endpoint_preview = Some(preview.clone());
         }
         if let Some(auth) = raw_provider.auth.as_ref() {
             validate_provider_auth(auth)?;

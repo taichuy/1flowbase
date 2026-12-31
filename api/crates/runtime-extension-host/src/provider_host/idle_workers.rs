@@ -212,7 +212,7 @@ impl ProviderHost {
             register_worker_notification(&registry, plugin_id, worker);
         }
         // Demand reconciliation is rare and plugin-scoped; invocation paths never scan.
-        for ((plugin, _), session) in &registry.session_workers {
+        for ((plugin, _), session) in registry.session_workers.iter() {
             if plugin == plugin_id {
                 register_worker_notification(&registry, plugin_id, &session.worker);
             }

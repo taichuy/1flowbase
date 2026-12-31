@@ -69,7 +69,10 @@ const PROVIDER_WORKER_QUIESCE_DEADLINE: std::time::Duration = std::time::Duratio
 #[derive(Debug, Default)]
 struct ProviderWorkerRegistryState {
     workers: HashMap<String, ProviderWorkerHandle>,
-    session_workers: HashMap<(String, String), session_workers::LogicalSessionWorker>,
+    session_workers: crate::scoped_lease_pool::ScopedLeasePool<
+        (String, String),
+        session_workers::LogicalSessionWorker,
+    >,
     session_capacity: SessionWorkerCapacity,
     shared_capacity: session_workers::SharedWorkerCapacity,
     epochs: HashMap<String, u64>,
@@ -1006,12 +1009,108 @@ fn current_provider_wire_input(
         ));
     }
 
-    let (wire_value, translation_receipt) = input
+    let (mut wire_value, translation_receipt) = input
         .to_current_provider_generate_wire_value(&loaded.package.manifest.runtime.capabilities)?;
+    project_installed_intent(
+        &mut wire_value,
+        &loaded.package.provider.provider_code,
+        &loaded.package.manifest.runtime.capabilities,
+        loaded.package.provider.parameter_form.as_ref(),
+    );
     Ok(PreparedProviderGenerateWire {
         wire_value,
         translation_receipt,
     })
+}
+
+// provider/v2 predates both intents. Negotiate independently at the outbound
+// boundary; never mutate the neutral invocation, fallback candidate or replay.
+fn project_installed_intent(
+    wire: &mut Value,
+    provider: &str,
+    capabilities: &[String],
+    form: Option<&extension_contracts::provider_contract::PluginFormSchema>,
+) {
+    let Some(p) = wire
+        .get_mut("model_parameters")
+        .and_then(Value::as_object_mut)
+    else {
+        return;
+    };
+    let supports = |key: &str| {
+        capabilities
+            .iter()
+            .any(|c| c == key || c == "model_intent.v1")
+    };
+    if !supports("transport_preference") {
+        if let Some(pref) = p.get("transport_preference").cloned() {
+            p.insert(
+                "use_responses_websocket".into(),
+                Value::Bool(pref == "force_websocket"),
+            );
+            p.insert("responses_transport_policy".into(), pref);
+        }
+    }
+    if supports("reasoning_intent") || supports("reasoning") {
+        return;
+    }
+    let Some(r) = p.get_mut("reasoning").and_then(Value::as_object_mut) else {
+        return;
+    };
+    let enabled = r.get("mode").and_then(Value::as_str) != Some("disabled");
+    let effort = r.get("effort").cloned();
+    match provider {
+        // Earlier Responses accepts the nested owner OR the scalar, never both.
+        "openai" => {
+            r.remove("budget_tokens");
+        }
+        "gemini" => {
+            if let Some(budget) = if enabled {
+                r.get("budget_tokens").cloned()
+            } else {
+                Some(0.into())
+            } {
+                p.entry("thinking_budget").or_insert(budget);
+            }
+        }
+        "aliyun_bailian" | "bailian" => {
+            if *p.entry("enable_thinking").or_insert(enabled.into()) == true && enabled {
+                if let Some(e) = effort {
+                    p.entry("reasoning_effort").or_insert(e);
+                }
+            }
+        }
+        "deepseek" => {
+            let mode = r.get("mode").cloned();
+            if let Some(mode) = mode.filter(|v| v == "disabled" || v == "enabled") {
+                p.entry("thinking_type").or_insert(mode);
+            }
+            if let Some(e) = effort {
+                p.entry("reasoning_effort").or_insert(e);
+            }
+        }
+        // A legacy form is evidence for a scalar field, not a general license to
+        // send two owners or discard a budget / adaptive mode on richer intents.
+        _ => {
+            let Some(form) = form.filter(|form| !form.fields.iter().any(|f| f.key == "reasoning"))
+            else {
+                return;
+            };
+            let Some(field) = form.fields.iter().find(|f| f.key == "reasoning_effort") else {
+                return;
+            };
+            let scalar =
+                if r.len() == 1 && !enabled && field.options.iter().any(|o| o.value == "none") {
+                    Some(Value::String("none".into()))
+                } else {
+                    effort.filter(|_| r.len() == 1)
+                };
+            if let Some(scalar) = scalar {
+                p.remove("reasoning");
+                p.entry("reasoning_effort").or_insert(scalar);
+            }
+        }
+    }
 }
 
 fn build_host_call_context(
@@ -1063,6 +1162,7 @@ fn build_host_call_context(
         file_import: None,
         plugin_credentials: None,
         execution_gate: None,
+        protocol_tap: None,
         workspace_governance: None,
         privacy_masking: None,
         plugin_ephemeral: None,

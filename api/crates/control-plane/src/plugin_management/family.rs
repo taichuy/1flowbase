@@ -218,6 +218,44 @@ where
         }
     }
 
+    /// A disabled installation retains the Root selection across activation retries.
+    /// No running worker can acquire a different physical owner mid-invocation.
+    pub async fn enable_plugin_with_sources(
+        &self,
+        command: EnablePluginCommand,
+        sources: BTreeMap<String, extension_contracts::PluginResourceSource>,
+    ) -> Result<domain::PluginTaskRecord> {
+        let actor = load_actor_context_for_user(&self.repository, command.actor_user_id).await?;
+        self.ensure_use_case_permission(&actor, "plugin_config.configure.all")
+            .await?;
+        let mut consumer = self
+            .repository
+            .get_installation(command.installation_id)
+            .await?
+            .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
+        self.ensure_model_provider_target(&consumer)?;
+        self.ensure_installation_host_minimum(&consumer)?;
+        let expected = consumer.metadata_json.clone();
+        super::dependencies::select_sources(&mut consumer, actor.is_root, &sources)?;
+        let inventory = self
+            .repository
+            .list_installations()
+            .await?
+            .into_iter()
+            .map(|i| (i.id, i))
+            .collect();
+        super::validate_plugin_dependencies(&consumer, &inventory)?;
+        self.repository
+            .set_plugin_resource_bindings(
+                consumer.id,
+                command.actor_user_id,
+                &expected,
+                &consumer.metadata_json["resource_bindings"],
+            )
+            .await?;
+        self.enable_plugin(command).await
+    }
+
     pub async fn enable_plugin(
         &self,
         command: EnablePluginCommand,
@@ -233,6 +271,18 @@ where
     ) -> Result<domain::PluginTaskRecord> {
         self.request_plugin_enable_with_lock_mode(command, task_kind, EnableMode::Request)
             .await
+    }
+
+    // Refuse known-incompatible selections before assignment, schema or authority changes.
+    // The activation owner also checks the actual local manifest on each node.
+    fn ensure_installation_host_minimum(
+        &self,
+        installation: &domain::PluginInstallationRecord,
+    ) -> Result<()> {
+        if let Some(minimum) = installation.metadata_json["minimum_host_version"].as_str() {
+            ensure_plugin_host_minimum(minimum, &self.host_version)?;
+        }
+        Ok(())
     }
 
     pub(super) async fn request_plugin_enable_with_lock_mode(
@@ -251,6 +301,7 @@ where
             .await?
             .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
         self.ensure_model_provider_target(&installation)?;
+        self.ensure_installation_host_minimum(&installation)?;
         let requires_restart = is_host_extension_installation(&installation);
         let workspace_managed = !requires_restart
             && supports_workspace_assignment(&installation)
@@ -1051,6 +1102,7 @@ where
         {
             return Err(ControlPlaneError::InvalidInput("plugin_family_target_mismatch").into());
         }
+        self.ensure_installation_host_minimum(target)?;
         if is_host_extension_installation(current) {
             return self
                 .request_plugin_enable(

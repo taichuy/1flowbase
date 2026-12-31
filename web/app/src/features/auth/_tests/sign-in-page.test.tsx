@@ -522,8 +522,10 @@ describe('declarative authentication entry actions', () => {
       });
       expect(externalRedirect).not.toHaveBeenCalled();
       expect(renderedBlocks).not.toHaveBeenCalled();
-      if (mode === 'cancelled' || mode === 'failed')
+      if (mode === 'cancelled' || mode === 'failed') {
         expect(screen.getByRole('alert')).toBeVisible();
+        expect(screen.getByRole('alert')).toHaveTextContent(external.title);
+      }
       fireEvent.click(button);
       expect(externalRedirect).toHaveBeenCalledExactlyOnceWith(external.id);
       expect(screen.getByRole('status', { name: 'thinking' })).toBeVisible();
@@ -532,8 +534,10 @@ describe('declarative authentication entry actions', () => {
       expect(screen.getByRole('status', { name: 'thinking' })).toHaveClass(
         'auth-sign-in-loading-overlay'
       );
-      if (mode === 'cancelled' || mode === 'failed')
+      if (mode === 'cancelled' || mode === 'failed') {
         expect(screen.getByRole('alert')).toBeVisible();
+        expect(screen.getByRole('alert')).toHaveTextContent(external.title);
+      }
     }
   );
 
@@ -564,8 +568,8 @@ describe('declarative authentication entry actions', () => {
   });
   test.each([
     ['invitation_revoked', 'This workspace invitation is invalid'],
-    ['other_methods', 'GitHub sign-in did not complete'],
-    ['constructor', 'GitHub sign-in did not complete']
+    ['other_methods', 'Sign-in did not complete'],
+    ['constructor', 'Sign-in did not complete']
   ])('maps only external callback errors to alert copy: %s', async (code, message) => {
     window.localStorage.clear();
     window.history.replaceState({}, '', `/sign-in?auth_error=${code}&language=en`);
@@ -584,7 +588,7 @@ describe('declarative authentication entry actions', () => {
       </>
     );
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('该 GitHub 身份已解绑');
+    expect(alert).toHaveTextContent('该外部身份已解绑');
     expect(alert).toHaveTextContent('原本站账号');
     expect(alert).toHaveTextContent('恢复绑定');
     expect(alert).toHaveTextContent('不会自动创建新账号');

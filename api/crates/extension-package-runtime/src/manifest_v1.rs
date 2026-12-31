@@ -32,16 +32,24 @@ use crate::{
 pub enum PluginExecutionMode {
     InProcess,
     ProcessPerCall,
+    PerCall,
+    ScopedLease,
     StatefulProviderWorker,
     StatefulRuntimeWorker,
     DeclarativeOnly,
 }
 
 impl PluginExecutionMode {
+    pub(crate) fn is_service_only(self) -> bool {
+        matches!(self, Self::PerCall | Self::ScopedLease)
+    }
+
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::InProcess => "in_process",
             Self::ProcessPerCall => "process_per_call",
+            Self::PerCall => "per_call",
+            Self::ScopedLease => "scoped_lease",
             Self::StatefulProviderWorker => "stateful_provider_worker",
             Self::StatefulRuntimeWorker => "stateful_runtime_worker",
             Self::DeclarativeOnly => "declarative_only",
@@ -56,7 +64,10 @@ pub struct PluginPermissionManifest {
     pub secrets: String,
     pub storage: String,
     pub mcp: String,
+    #[serde(default = "subprocess::deny")]
     pub subprocess: String,
+    #[serde(default)]
+    pub bundled_allowlist: Vec<BundledSubprocess>,
     #[serde(default)]
     pub credit: Vec<String>,
 }
@@ -255,6 +266,8 @@ pub struct FrontendBlockContributionManifest {
 #[serde(deny_unknown_fields)]
 pub struct PluginManifestV1 {
     #[serde(default)]
+    pub endpoint_preview: Option<crate::provider_package::ProviderEndpointPreview>,
+    #[serde(default)]
     pub plugin_dependencies: Vec<extension_contracts::PluginDependency>,
     #[serde(default)]
     pub resource_exports: Vec<extension_contracts::PluginResourceExport>,
@@ -354,9 +367,12 @@ fn parse_plugin_manifest_with_contract_policy(
     raw: &str,
     contract_policy: ManifestContractPolicy,
 ) -> FrameworkResult<PluginManifestV1> {
-    let mut manifest: PluginManifestV1 = serde_yaml::from_str(raw)
-        .or_else(|error| binaryless::parse_with_declarative_defaults(raw, error))
-        .map_err(|error| PluginFrameworkError::invalid_provider_package(error.to_string()))?;
+    let mut manifest: PluginManifestV1 = match serde_yaml::from_str(raw) {
+        Ok(manifest) => manifest,
+        Err(_) if raw.contains("permission_profiles") => compact::parse(raw)?,
+        Err(error) => binaryless::parse_with_declarative_defaults(raw, error)
+            .map_err(|error| PluginFrameworkError::invalid_provider_package(error.to_string()))?,
+    };
     // Mounting is itself a host-governed capability, independent of the audience's
     // operation permissions. A plain shell declaration must enter normal grant/revoke.
     if let Some(managed) = &mut manifest.managed {
@@ -512,6 +528,7 @@ fn validate_plugin_manifest(
     )?;
     validate_execution_runtime_pair(manifest)?;
     validate_permission_values(&manifest.permissions)?;
+    manifest.permissions.validate_subprocess(manifest)?;
     validate_binding_targets(&manifest.binding_targets)?;
     shell_surfaces::validate_shell_surfaces(manifest)?;
     crate::validate_plugin_settings_pages(manifest.plugin_code()?, &manifest.settings_pages)?;
@@ -579,6 +596,18 @@ fn validate_plugin_manifest(
         ));
     }
     validate_slot_codes(manifest)?;
+    if let Some(preview) = &manifest.endpoint_preview {
+        if !manifest
+            .slot_codes
+            .iter()
+            .any(|slot| slot == "model_provider")
+        {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "endpoint_preview requires the model_provider slot",
+            ));
+        }
+        preview.validate()?;
+    }
     validate_network_egress_provider_manifest(manifest)?;
     validate_provider_distribution_rule_manifest(manifest)?;
 
@@ -682,22 +711,33 @@ fn validate_keywords(keywords: &[String]) -> FrameworkResult<()> {
 }
 
 fn validate_execution_runtime_pair(manifest: &PluginManifestV1) -> FrameworkResult<()> {
-    if manifest.execution_mode == PluginExecutionMode::StatefulProviderWorker
-        && manifest.runtime.protocol != "stdio_json_worker"
-        && manifest.runtime.protocol != extension_contracts::STDIO_JSON_MULTIPLEX_V1
-    {
-        return Err(PluginFrameworkError::invalid_provider_package(
-            "stateful_provider_worker requires stdio_json_worker or stdio_json_multiplex_v1",
-        ));
+    if manifest.execution_mode.is_service_only() {
+        if manifest.managed_service.is_none()
+            || !(manifest.runtime.protocol == extension_contracts::STDIO_JSON_MULTIPLEX_V1
+                || (manifest.execution_mode == PluginExecutionMode::PerCall
+                    && manifest.runtime.protocol == "stdio_json"))
+        {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "per_call and scoped_lease require managed_service with multiplex runtime or per_call stdio_json",
+            ));
+        }
+        return Ok(());
     }
-    if manifest.execution_mode == PluginExecutionMode::StatefulRuntimeWorker
-        && manifest.runtime.protocol != "stdio_json_worker"
+    let worker = matches!(
+        manifest.execution_mode,
+        PluginExecutionMode::StatefulProviderWorker | PluginExecutionMode::StatefulRuntimeWorker
+    );
+    if worker
+        && !matches!(
+            manifest.runtime.protocol.as_str(),
+            "stdio_json_worker" | extension_contracts::STDIO_JSON_MULTIPLEX_V1
+        )
     {
-        return Err(PluginFrameworkError::invalid_provider_package(
-            "stateful_runtime_worker execution_mode requires runtime.protocol=stdio_json_worker",
-        ));
+        return Err(PluginFrameworkError::invalid_provider_package(format!(
+            "{} requires stdio_json_worker or stdio_json_multiplex_v1",
+            manifest.execution_mode.as_str()
+        )));
     }
-
     if manifest.runtime.protocol == "stdio_json_worker"
         && !matches!(
             manifest.execution_mode,
@@ -711,7 +751,7 @@ fn validate_execution_runtime_pair(manifest: &PluginManifestV1) -> FrameworkResu
     }
 
     if manifest.runtime.protocol == extension_contracts::STDIO_JSON_MULTIPLEX_V1
-        && manifest.execution_mode != PluginExecutionMode::StatefulProviderWorker
+        && !worker
         && !((manifest.managed_service.is_some()
             || !manifest.notification_types.is_empty()
             || !manifest.authentication_providers.is_empty()
@@ -1035,11 +1075,9 @@ fn validate_network_egress_provider_manifest(manifest: &PluginManifestV1) -> Fra
             crate::NETWORK_EGRESS_PROVIDER_CONTRACT
         )));
     }
-    if manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker
-        || manifest.runtime.protocol != "stdio_json_worker"
-    {
+    if manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker {
         return Err(PluginFrameworkError::invalid_provider_package(
-            "network_egress_provider must declare execution_mode=stateful_runtime_worker with runtime.protocol=stdio_json_worker",
+            "network_egress_provider must declare execution_mode=stateful_runtime_worker",
         ));
     }
 
@@ -1064,11 +1102,10 @@ fn validate_provider_distribution_rule_manifest(
     if manifest.consumption_kind != PluginConsumptionKind::RuntimeExtension
         || manifest.slot_codes.as_slice() != [extension_contracts::PROVIDER_DISTRIBUTION_RULE_SLOT]
         || manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker
-        || manifest.runtime.protocol != "stdio_json_worker"
         || manifest.provider_distribution_rules.len() != 1
     {
         return Err(PluginFrameworkError::invalid_provider_package(
-            "provider_distribution_rule requires one contribution and an exclusive stateful_runtime_worker stdio_json_worker slot",
+            "provider_distribution_rule requires one contribution and an exclusive stateful_runtime_worker slot",
         ));
     }
     Ok(())
@@ -1177,7 +1214,6 @@ fn validate_permission_values(permissions: &PluginPermissionManifest) -> Framewo
         &["none", "host_managed"],
     )?;
     validate_allowed(&permissions.mcp, "permissions.mcp", &["none"])?;
-    validate_allowed(&permissions.subprocess, "permissions.subprocess", &["deny"])?;
     let mut credit_permissions = HashSet::new();
     for permission in &permissions.credit {
         validate_allowed(
@@ -1215,6 +1251,9 @@ fn validate_required_auth(required_auth: &[String]) -> FrameworkResult<()> {
 }
 
 mod binaryless;
+mod compact;
+mod subprocess;
+pub use subprocess::BundledSubprocess;
 mod shell_surfaces;
 pub use shell_surfaces::{
     read_plugin_shell_surface_source, PluginShellSurfaceManifest,

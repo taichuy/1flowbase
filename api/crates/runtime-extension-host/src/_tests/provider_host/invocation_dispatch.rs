@@ -563,3 +563,53 @@ fn every_stateful_runtime_dispatch_uses_the_supervisor_admission_gate() {
     assert!(source.contains("call_executable("));
     assert!(source.contains("call_executable_streaming("));
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn legacy_form_effort_reaches_scalar_only_worker_without_changing_replay() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let package = TempProviderPackage::new();
+    let path = "provider/fixture_provider.yaml";
+    let mut definition = fs::read_to_string(package.path().join(path)).unwrap();
+    definition.push_str("parameter_form:\n  schema_version: 1.0.0\n  fields:\n    - {key: reasoning_effort, label: Effort, type: enum, options: [{label: Off, value: none}, {label: High, value: high}]}\n");
+    package.write(path, &definition);
+    package.write("bin/fixture_provider", r#"#!/usr/bin/env bash
+set -eu
+case "$(cat)" in
+  *'"reasoning":'*) value=conflicting ;;
+  *'"reasoning_effort":"high"'*) value=high ;;
+  *'"reasoning_effort":"none"'*) value=none ;;
+  *) value=missing ;;
+esac
+printf '{"type":"result","result":{"final_content":"%s","finish_reason":"stop","provider_metadata":{}}}\n' "$value"
+"#);
+    fs::set_permissions(
+        package.path().join("bin/fixture_provider"),
+        fs::Permissions::from_mode(0o755),
+    )
+    .unwrap();
+    let mut host = ProviderHost::default();
+    let plugin = host
+        .load(package.path().to_str().unwrap())
+        .unwrap()
+        .plugin_id;
+    for effort in ["high", "none"] {
+        let mut input = invocation_input("fixture-model");
+        input
+            .model_parameters
+            .insert("reasoning_effort".into(), json!(effort));
+        extension_contracts::ReasoningIntent::project(&mut input.model_parameters, None).unwrap();
+        let canonical = input.model_parameters.clone();
+        assert!(!canonical.contains_key("reasoning_effort"));
+        let prepared =
+            current_provider_wire_input(host.loaded_package(&plugin).unwrap(), &input).unwrap();
+        assert_eq!(
+            prepared.wire_value["model_parameters"]["reasoning_effort"],
+            effort
+        );
+        assert_eq!(input.model_parameters, canonical);
+        let output = host.invoke_stream(&plugin, input).await.unwrap();
+        assert_eq!(output.result.final_content.as_deref(), Some(effort));
+    }
+}

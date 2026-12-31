@@ -245,11 +245,26 @@ fn host_secret_projection_rejects_existing_and_new_credentials_and_patch_deletio
 
 #[test]
 fn encrypted_cached_qr_url_is_public_only_in_the_exact_authorization_display_field() {
-    let descriptor = system_notification_descriptor();
+    let mut descriptor = system_notification_descriptor();
+    descriptor.authorization = Some(
+        serde_json::from_value(json!({
+            "actions":[{"code":"scan","label":"Scan","kind":"qr_code"}],
+            "managed_secret_keys":["qr_code_url","qr_credential"],
+            "display_challenge":{"qr_code_url":"qr_code_url","qr_credential":"qr_code_url"}
+        }))
+        .unwrap(),
+    );
     let cached = json!("https://example.com/display-qr");
     let secrets = BTreeMap::from([("qr_code_url".into(), cached.clone())]);
     let empty = BTreeMap::new();
-    let pending = json!({"status":"pending","user_action":{"kind":"qr_code","qr_code_url":cached,"poll_interval_seconds":2}});
+    let pending = json!({"status":"pending","user_action":{"kind":"qr_code","uri":cached,"poll_interval_seconds":2}});
+    assert!(public_contains_credentials(
+        &pending,
+        &system_notification_descriptor(),
+        &json!({}),
+        &secrets,
+        &empty
+    ));
     assert!(!public_contains_credentials(
         &pending,
         &descriptor,
@@ -293,7 +308,15 @@ fn encrypted_cached_qr_url_is_public_only_in_the_exact_authorization_display_fie
 
 #[test]
 fn qr_challenge_may_appear_only_in_its_exact_cached_display_url() {
-    let descriptor = system_notification_descriptor();
+    let mut descriptor = system_notification_descriptor();
+    descriptor.authorization = Some(
+        serde_json::from_value(json!({
+            "actions":[{"code":"scan","label":"Scan","kind":"qr_code"}],
+            "managed_secret_keys":["qr_code_url","qr_credential"],
+            "display_challenge":{"qr_code_url":"qr_code_url","qr_credential":"qr_code_url"}
+        }))
+        .unwrap(),
+    );
     let challenge = "scan-challenge";
     let url = format!("https://example.com/scan?key={challenge}");
     let patch = BTreeMap::from([
@@ -301,7 +324,7 @@ fn qr_challenge_may_appear_only_in_its_exact_cached_display_url() {
         ("qr_code_url".into(), json!(url)),
     ]);
     let empty = BTreeMap::new();
-    let pending = json!({"status":"pending","user_action":{"kind":"qr_code","qr_code_url":url,"poll_interval_seconds":2}});
+    let pending = json!({"status":"pending","user_action":{"kind":"qr_code","uri":url,"poll_interval_seconds":2}});
     assert!(!public_contains_credentials(
         &pending,
         &descriptor,
@@ -326,8 +349,7 @@ fn qr_challenge_may_appear_only_in_its_exact_cached_display_url() {
         &patch
     ));
     let mut substituted = pending.clone();
-    substituted["user_action"]["qr_code_url"] =
-        json!(format!("https://example.com/other?key={challenge}"));
+    substituted["user_action"]["uri"] = json!(format!("https://example.com/other?key={challenge}"));
     assert!(public_contains_credentials(
         &substituted,
         &descriptor,
@@ -381,4 +403,56 @@ fn delivery_window_projection_expires_at_boundary_without_revoking_authorization
         unauthorized()
     );
     assert!(unauthorized().delivery_window.is_none());
+}
+
+#[test]
+fn declared_device_code_is_never_a_global_secret_exemption() {
+    let mut descriptor = system_notification_descriptor();
+    descriptor.authorization = Some(
+        serde_json::from_value(json!({
+            "actions":[{"code":"device","label":"Connect","kind":"user_code"}],
+            "managed_secret_keys":["challenge","token"],
+            "display_challenge":{"challenge":"challenge"}
+        }))
+        .unwrap(),
+    );
+    let secrets = BTreeMap::from([
+        ("challenge".into(), json!("AB-CD")),
+        ("token".into(), json!("private-token")),
+    ]);
+    let mut pending = json!({"status":"pending","user_action":{"kind":"user_code","code":"AB-CD","verification_uri":"https://example.test","poll_interval_seconds":2}});
+    let leaked = |value: &serde_json::Value| {
+        public_contains_credentials(value, &descriptor, &json!({}), &secrets, &BTreeMap::new())
+    };
+    assert!(!leaked(&pending));
+    pending["user_action"]["verification_uri"] = json!("https://example.test/AB-CD");
+    assert!(leaked(&pending));
+    pending["user_action"]["verification_uri"] = json!("https://example.test/private-token");
+    assert!(leaked(&pending));
+}
+
+#[test]
+fn legacy_scan_is_limited_to_the_pending_qr_uri_and_current_cache() {
+    let mut d = system_notification_descriptor();
+    d.authorization=Some(serde_json::from_value(json!({"actions":[{"code":"scan","label":"Scan","kind":"qr_code"}],"managed_secret_keys":["qr_code_url","qr_credential","bot_token"]})).unwrap());
+    let url = "https://example.com/qr?t=challenge";
+    let mut patch = BTreeMap::from([
+        ("qr_code_url".into(), json!(url)),
+        ("qr_credential".into(), json!("challenge")),
+    ]);
+    let pending = json!({"status":"pending","user_action":{"kind":"qr_code","uri":url,"poll_interval_seconds":2}});
+    let reflected = |v: &Value, p: &BTreeMap<String, Value>| {
+        public_contains_credentials(v, &d, &json!({}), &BTreeMap::new(), p)
+    };
+    assert!(!reflected(&pending, &patch));
+    for bad in [
+        json!({"status":"pending","user_action":{"kind":"external_link","url":url}}),
+        json!({"status":"authorized","user_action":{"kind":"qr_code","uri":url}}),
+        json!({"authorization":pending,"other":"challenge"}),
+        json!({"status":"pending","user_action":{"kind":"qr_code","uri":"https://else/qr?t=challenge"}}),
+    ] {
+        assert!(reflected(&bad, &patch));
+    }
+    patch.insert("bot_token".into(), json!("challenge"));
+    assert!(reflected(&pending, &patch));
 }

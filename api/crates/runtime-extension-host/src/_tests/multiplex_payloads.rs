@@ -132,7 +132,12 @@ impl CallbackReader {
             "#!/usr/bin/env python3\nimport sys\nfor line in sys.stdin:\n    sys.stdout.write(line)\n    sys.stdout.flush()\n",
         )
         .unwrap();
-        let process = spawn_worker_process(&executable, &PluginRuntimeLimits::default()).unwrap();
+        let process = spawn_worker_process(
+            &executable,
+            &PluginRuntimeLimits::default(),
+            extension_contracts::STDIO_JSON_MULTIPLEX_V1,
+        )
+        .unwrap();
         let (commands, receiver) = mpsc::channel(QUEUE_CAPACITY);
         let (callback_sender, callback_commands) = mpsc::channel(QUEUE_CAPACITY);
         let (writes, write_receiver) = mpsc::unbounded_channel();

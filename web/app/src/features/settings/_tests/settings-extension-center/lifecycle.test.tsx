@@ -20,6 +20,40 @@ import { ApiClientError } from '@1flowbase/api-client';
 describe('SettingsExtensionCenterSection', () => {
   setupExtensionCenterFixture();
 
+  test.each([
+    ['process_hardened', '节点进程加固'],
+    ['portable_env_only', '节点仅环境隔离'],
+    [null, null]
+  ] as const)(
+    'shows the observed worker launch mode %s separately from runtime status',
+    async (mode, label) => {
+      extensionsApi.fetchSettingsInstalledExtensions.mockResolvedValueOnce({
+        limit: 20,
+        total_entries: 1,
+        next_cursor: null,
+        entries: [
+          { ...installedEntry, runtime_status: 'active', os_isolation_mode: mode }
+        ]
+      });
+      await renderSection();
+      const row = await screen.findByRole('article', { name: /openai/ });
+      expect(within(row).getByTestId('plugin-runtime-status')).toHaveAttribute(
+        'data-runtime-status',
+        'active'
+      );
+      if (label) {
+        expect(within(row).getByText(label)).toBeVisible();
+        await click(within(row).getByRole('button', { name: '查看' }));
+        const dialog = await screen.findByRole('dialog');
+        await waitFor(() =>
+          expect(within(dialog).getByText(label)).toBeVisible()
+        );
+      } else {
+        expect(within(row).queryByText(/节点进程加固|节点仅环境隔离/)).toBeNull();
+      }
+    }
+  );
+
   test('publisher_cutover shows the dedicated artifact download failure message', async () => {
     extensionsApi.fetchSettingsExtensionCatalog.mockResolvedValue({
       category: 'runtime-extensions',
@@ -613,6 +647,139 @@ describe('SettingsExtensionCenterSection', () => {
         )
       ).toBeEnabled();
     });
+  });
+
+  const hostCompatibility = {
+    reason: 'below_minimum_host_version',
+    current_host_version: '0.6.9',
+    minimum_host_version: '0.7.0'
+  };
+  const hostWarning = {
+    code: hostCompatibility.reason,
+    message: 'Host version below minimum',
+    overridable: false
+  };
+
+  test.each([installableCatalogEntry, catalogEntry])(
+    'replaces the $installation_status catalog action with the required host upgrade',
+    async (entry) => {
+      extensionsApi.fetchSettingsExtensionCatalog.mockResolvedValue({
+        category: 'runtime-extensions',
+        next_cursor: null,
+        total_entries: 1,
+        entries: [
+          {
+            ...entry,
+            compatibility: hostCompatibility,
+            warnings: [hostWarning]
+          }
+        ]
+      });
+      await renderSection('runtime-extensions');
+      const row = await screen.findByRole('article', {
+        name: /OpenAI Provider/
+      });
+      const blocked = within(row).getByRole('button', {
+        name: '需升级 1flowbase'
+      });
+      expect(blocked).toBeDisabled();
+      expect(blocked).toHaveAccessibleDescription(/0\.6\.9.*0\.7\.0/);
+      expect(
+        within(row).queryByRole('button', { name: /安装|更新/ })
+      ).toBeNull();
+      expect(extensionsApi.installSettingsExtension).not.toHaveBeenCalled();
+    }
+  );
+
+  test('legacy host warnings retain explicit confirmation and the server version pair', async () => {
+    const legacy = {
+      compatibility: hostCompatibility,
+      warnings: [{ code: hostWarning.code, message: hostWarning.message }]
+    };
+    const entry = { ...catalogEntry, ...legacy };
+    extensionsApi.fetchSettingsExtensionCatalog.mockResolvedValue({
+      category: 'runtime-extensions',
+      next_cursor: null,
+      total_entries: 1,
+      entries: [entry]
+    });
+    extensionsApi.installSettingsExtension.mockRejectedValueOnce(
+      new Error('risk')
+    );
+    extensionsApi.getSettingsExtensionRiskChallenge.mockReturnValueOnce(legacy);
+    await renderSection('runtime-extensions');
+    const row = await screen.findByRole('article', { name: /OpenAI Provider/ });
+    await click(within(row).getByRole('button', { name: '更新' }));
+    await waitFor(() => expect(Modal.confirm).toHaveBeenCalledOnce());
+    expect(extensionsApi.installSettingsExtension).toHaveBeenCalledOnce();
+    await act(async () => {
+      await vi.mocked(Modal.confirm).mock.calls[0][0].onOk?.();
+    });
+    expect(extensionsApi.installSettingsExtension).toHaveBeenLastCalledWith(
+      entry,
+      'csrf-123',
+      {
+        compatibility_override: {
+          reason: hostCompatibility.reason,
+          acknowledged_current_host_version: '0.6.9',
+          acknowledged_minimum_host_version: '0.7.0'
+        }
+      },
+      true
+    );
+  });
+
+  test('installed update checks the resolved catalog warning before submitting', async () => {
+    extensionsApi.fetchSettingsExtensionCatalogEntry.mockResolvedValueOnce({
+      ...catalogEntry,
+      compatibility: hostCompatibility,
+      warnings: [hostWarning]
+    });
+    await renderSection();
+    const row = await screen.findByRole('article', { name: /openai/ });
+    await click(screen.getByRole('button', { name: '检查更新' }));
+    const update = await within(row).findByRole('button', {
+      name: '同步最新版本'
+    });
+    await waitFor(() => expect(update).toBeEnabled());
+    await click(update);
+    expect(await screen.findByText(/0\.6\.9.*升级.*0\.7\.0/)).toBeVisible();
+    expect(extensionsApi.installSettingsExtension).not.toHaveBeenCalled();
+    await waitFor(() => expect(update).not.toHaveClass('ant-btn-loading'));
+  });
+
+  test('a host conflict at install time prompts an upgrade without confirmation', async () => {
+    extensionsApi.installSettingsExtension.mockRejectedValueOnce(
+      new ApiClientError({
+        status: 409,
+        code: 'plugin_host_version_below_minimum',
+        message: 'This plugin requires 1flowbase 0.7.0 or later (current: 0.6.9).'
+      })
+    );
+    await renderSection('runtime-extensions');
+    const row = await screen.findByRole('article', { name: /OpenAI Provider/ });
+    await click(within(row).getByRole('button', { name: '更新' }));
+    expect(
+      await screen.findByText(/需升级 1flowbase.*0\.7\.0.*0\.6\.9/)
+    ).toBeVisible();
+    expect(Modal.confirm).not.toHaveBeenCalled();
+    expect(extensionsApi.installSettingsExtension).toHaveBeenCalledOnce();
+  });
+
+  test('a hard host warning returned at install time cannot open an override dialog', async () => {
+    extensionsApi.installSettingsExtension.mockRejectedValueOnce(
+      new Error('risk')
+    );
+    extensionsApi.getSettingsExtensionRiskChallenge.mockReturnValueOnce({
+      warnings: [{ code: 'checksum_missing', overridable: true }, hostWarning],
+      compatibility: hostCompatibility
+    });
+    await renderSection('runtime-extensions');
+    const row = await screen.findByRole('article', { name: /OpenAI Provider/ });
+    await click(within(row).getByRole('button', { name: '更新' }));
+    expect(await screen.findByText(/0\.6\.9.*升级.*0\.7\.0/)).toBeVisible();
+    expect(Modal.confirm).not.toHaveBeenCalled();
+    expect(extensionsApi.installSettingsExtension).toHaveBeenCalledOnce();
   });
 
   test('Root-AC-006 lists a structured risk challenge and retries with its exact codes', async () => {

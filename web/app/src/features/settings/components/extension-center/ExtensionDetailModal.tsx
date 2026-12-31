@@ -1,4 +1,5 @@
 import { ExtensionProgress } from './ExtensionProgress';
+import { WorkerIsolationStatus } from './ExtensionCard';
 import { useFamilyActivity } from '../../hooks/useExtensionActivity';
 import { useState, type ReactNode } from 'react';
 import {
@@ -264,6 +265,7 @@ function InstalledActivationBar({
     <div className="ext-detail__status-bar">
       <div className="ext-detail__status-meta">
         <DetailRuntimeStatus row={selected} t={t} />
+        <WorkerIsolationStatus row={selected} />
         <span className="ext-detail__version-pill">v{selected.version}</span>
       </div>
       <div className="ext-detail__switch-slot">

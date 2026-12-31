@@ -68,7 +68,7 @@ test('authorization posts canonical commands and reads only the public view', as
     status: 'pending',
     user_action: {
       kind: 'qr_code',
-      qr_code_url: 'https://example.com/qr',
+      uri: 'https://example.com/qr',
       poll_interval_seconds: 5,
       expires_at: '2026-10-15T02:00:00Z'
     }

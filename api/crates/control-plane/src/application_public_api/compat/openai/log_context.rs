@@ -1,3 +1,4 @@
+use super::super::correlation;
 use control_plane_contracts::ports::{resolve_client_log_identity, ApplicationRunLogContext};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -7,9 +8,7 @@ const OPENAI_RESPONSES_LOG_PROTOCOL: &str = "openai_responses";
 /// Logging captures independent identity and current-user text projections. It never
 /// fills the Native conversation or history that participates in inference.
 ///
-/// Codex transports one canonical turn metadata blob and projects it three
-/// ways: flat `client_metadata` keys, `client_metadata["x-codex-turn-metadata"]`
-/// and the ingress `x-codex-turn-metadata` header. All projections must agree.
+/// Flat, nested and ingress turn metadata are projections of the same identity.
 pub(crate) fn capture_application_run_log_context(
     body: &Value,
     ingress_turn_metadata: Option<&Value>,
@@ -20,7 +19,7 @@ pub(crate) fn capture_application_run_log_context(
     };
     context.prompt = capture_current_user_prompt(body);
     let metadata = body.get("client_metadata");
-    let nested = metadata.and_then(|v| v.get("x-codex-turn-metadata"));
+    let nested = metadata.and_then(|v| v.get(correlation::TURN));
     let nested = match nested {
         Some(Value::String(value)) if value.len() <= 262_144 => {
             serde_json::from_str::<Value>(value)
@@ -41,12 +40,12 @@ pub(crate) fn capture_application_run_log_context(
     if nested.is_object() {
         context
             .identity_sources
-            .push("client_metadata.x-codex-turn-metadata".into());
+            .push(format!("client_metadata.{}", correlation::TURN));
     }
     if ingress.is_object() {
         context
             .identity_sources
-            .push("header.x-codex-turn-metadata".into());
+            .push(format!("header.{}", correlation::TURN));
     }
     // HTTP sends the header per request, but a WebSocket handshake header is
     // captured once (usually from the prewarm) and replayed for every turn on
@@ -75,7 +74,7 @@ pub(crate) fn capture_application_run_log_context(
         context.thread_id = field("thread_id", "thread_id", false)?;
         context.turn_id = field("turn_id", "turn_id", true)?;
         context.session_id = field("session_id", "session_id", false)?;
-        context.parent_thread_id = field("x-codex-parent-thread-id", "parent_thread_id", false)?;
+        context.parent_thread_id = field(correlation::PARENT, "parent_thread_id", false)?;
         context.parent_turn_id = field("parent_turn_id", "parent_turn_id", true)?;
         context.forked_from_thread_id =
             field("forked_from_thread_id", "forked_from_thread_id", false)?;
@@ -83,7 +82,7 @@ pub(crate) fn capture_application_run_log_context(
         context.request_kind = field("request_kind", "request_kind", true)?;
         context.subagent_kind = resolve_client_log_identity(&[
             metadata
-                .and_then(|v| v.get("x-openai-subagent"))
+                .and_then(|v| v.get(correlation::SUBAGENT))
                 .and_then(Value::as_str)
                 .map(subagent_kind_from_header),
             nested.get("subagent_kind").and_then(Value::as_str),
@@ -181,11 +180,8 @@ fn current_user_text_projection(item: &Value) -> Value {
     projection
 }
 
-/// Ingress headers are another projection of the same Codex snapshot:
-/// `thread-id` and `x-openai-subagent` must agree with the body. The envelope's
-/// `session-id` is not consulted: the route rewrites it into a key-scoped
-/// reconnect identity, so the client session is read from the body and the
-/// `x-codex-turn-metadata` projection only.
+/// Platform declarations and protocol aliases must agree with the body.
+/// The legacy reconnect session is scoped by the route and is not a log identity.
 pub(crate) fn reconcile_client_log_headers(
     context: &mut ApplicationRunLogContext,
     headers: &BTreeMap<String, Vec<String>>,
@@ -197,16 +193,29 @@ pub(crate) fn reconcile_client_log_headers(
         return;
     }
     let reconciled = (|| -> Result<(), &'static str> {
-        if let Some(values) = headers.get("thread-id") {
-            context.identity_sources.push("header.thread-id".into());
-            let mut declarations = vec![context.thread_id.as_deref()];
-            declarations.extend(values.iter().map(|v| Some(v.as_str())));
-            context.thread_id = resolve_client_log_identity(&declarations)?;
+        let protocol = crate::application_public_api::protocol_translation::TranslationProtocol::OpenAiResponses;
+        for (names, destination) in [
+            (
+                correlation::session_names(protocol),
+                &mut context.session_id,
+            ),
+            (correlation::thread_names(protocol), &mut context.thread_id),
+        ] {
+            let mut declarations = vec![destination.as_deref()];
+            for &name in names {
+                if let Some(values) = headers.get(name) {
+                    context.identity_sources.push(format!("header.{name}"));
+                    declarations.extend(values.iter().map(|v| Some(v.as_str())));
+                }
+            }
+            if declarations.len() > 1 {
+                *destination = resolve_client_log_identity(&declarations)?;
+            }
         }
-        if let Some(values) = headers.get("x-openai-subagent") {
+        if let Some(values) = headers.get(correlation::SUBAGENT) {
             context
                 .identity_sources
-                .push("header.x-openai-subagent".into());
+                .push(format!("header.{}", correlation::SUBAGENT));
             let mut declarations = vec![context.subagent_kind.as_deref()];
             declarations.extend(
                 values
@@ -220,6 +229,7 @@ pub(crate) fn reconcile_client_log_headers(
     match reconciled {
         Ok(()) => context.identity_status = identity_status(context).into(),
         Err(reason) => {
+            context.session_id = None;
             context.thread_id = None;
             context.turn_id = None;
             context.identity_status = reason.into();
@@ -236,7 +246,7 @@ fn identity_status(context: &ApplicationRunLogContext) -> &'static str {
 }
 
 /// Codex sends `SubAgentSource::kind()` inside turn metadata but a separate
-/// header vocabulary in `x-openai-subagent`; only the thread spawn label differs.
+/// protocol header vocabulary; only the thread spawn label differs.
 fn subagent_kind_from_header(value: &str) -> &str {
     match value {
         "collab_spawn" => "thread_spawn",

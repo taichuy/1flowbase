@@ -47,7 +47,7 @@ impl GenerationDispatchAssembly for GenerationDispatch {
             crate::openapi_interface::console_router_callable_dispatch_port(router.clone()),
             Arc::new(
                 crate::routes::mcp_protocol::virtual_ui::ConsoleRouterMcpInterfaceDispatchPort::new(
-                    router,
+                    api_host_kernel::request_observation::workflow_router(router),
                 ),
             ),
             Arc::new(crate::public_gateway_assembly::PublicRuntimeInvokerAdapter),

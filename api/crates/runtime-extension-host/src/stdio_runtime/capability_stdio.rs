@@ -1,4 +1,4 @@
-use std::{path::Path, process::Stdio, time::Duration};
+use std::path::Path;
 
 pub(crate) use extension_contracts::{
     CapabilityStdioError, CapabilityStdioMethod, CapabilityStdioRequest, CapabilityStdioResponse,
@@ -9,50 +9,34 @@ use extension_package_runtime::{
     PluginRuntimeLimits,
 };
 use serde_json::Value;
-use tokio::{io::AsyncWriteExt, process::Command};
 
 pub async fn call_executable(
     executable_path: &Path,
     request: &CapabilityStdioRequest,
     limits: &PluginRuntimeLimits,
 ) -> FrameworkResult<Value> {
-    let mut command = Command::new(executable_path);
-    crate::sanitize_worker_command_env(&mut command);
-    command
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true);
-    apply_memory_limit(&mut command, limits.memory_bytes)?;
-
-    let mut child = command
-        .spawn()
-        .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
-
-    if let Some(mut stdin) = child.stdin.take() {
-        let payload = serde_json::to_vec(request)
-            .map_err(|error| PluginFrameworkError::serialization(None, error.to_string()))?;
-        stdin
-            .write_all(&payload)
-            .await
-            .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
-    }
-
-    let output = tokio::time::timeout(
-        Duration::from_millis(limits.timeout_ms.unwrap_or(30_000)),
-        child.wait_with_output(),
+    let payload = serde_json::to_vec(request)
+        .map_err(|error| PluginFrameworkError::serialization(None, error.to_string()))?;
+    let output = crate::stdio_runtime::exchange_stdio(
+        executable_path,
+        limits,
+        &payload,
+        limits.timeout_ms.unwrap_or(30_000),
+        || {
+            PluginFrameworkError::runtime(ProviderRuntimeError::normalize(
+                "capability_runtime",
+                "capability runtime timed out",
+                None,
+            ))
+        },
+        |error| PluginFrameworkError::io(Some(executable_path), error),
     )
-    .await
-    .map_err(|_| {
-        PluginFrameworkError::runtime(ProviderRuntimeError::normalize(
-            "capability_runtime",
-            "capability runtime timed out",
-            None,
-        ))
-    })?
-    .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
-
-    parse_stdio_response(executable_path, &output.stdout, &output.stderr)
+    .await?;
+    let value = parse_stdio_response(executable_path, &output.stdout, &output.stderr)?;
+    output
+        .completion
+        .map_err(|error| PluginFrameworkError::io(Some(executable_path), error.to_string()))?;
+    Ok(value)
 }
 
 pub(crate) fn parse_stdio_response(
@@ -100,33 +84,6 @@ pub(crate) fn parse_stdio_response(
             error.provider_summary.as_deref(),
         ),
     ))
-}
-
-fn apply_memory_limit(command: &mut Command, memory_bytes: Option<u64>) -> FrameworkResult<()> {
-    #[cfg(unix)]
-    {
-        if let Some(limit) = memory_bytes {
-            unsafe {
-                command.pre_exec(move || {
-                    let limit = libc::rlimit {
-                        rlim_cur: limit as libc::rlim_t,
-                        rlim_max: limit as libc::rlim_t,
-                    };
-                    if libc::setrlimit(libc::RLIMIT_AS, &limit) != 0 {
-                        return Err(std::io::Error::last_os_error());
-                    }
-                    Ok(())
-                });
-            }
-        }
-    }
-
-    #[cfg(not(unix))]
-    {
-        let _ = (command, memory_bytes);
-    }
-
-    Ok(())
 }
 
 #[cfg(all(test, unix))]

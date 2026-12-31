@@ -5,8 +5,10 @@ It reads new source facts and old bodies only for overlapping keys. All checks
 run under the existing conversation lock, before any projection write.
 
 The ordered merge remains **delta then old**. An unequal representative, owner
-move, changed special/lifecycle row, non-tail rank, original request sidecar,
+move, changed special/lifecycle row, non-tail rank, changed request sidecar,
 invalidated source or incompatible version takes the full retained-source path.
+A valid, unchanged sidecar is restored losslessly for metadata; its tool results
+were already projected. Never slice the searchable stub as an original.
 No-body-change refreshes publish progress without replacing existing messages.
 
 Native freshness and the published run revision belong to the existing progress

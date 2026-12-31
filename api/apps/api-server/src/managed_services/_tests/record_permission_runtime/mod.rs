@@ -1,6 +1,8 @@
 //! Candidate-bound process + PostgreSQL + canonical HTTP/MCP acceptance. No ACL simulator.
 mod cases;
 mod package;
+#[cfg(target_os = "linux")]
+mod request_logger;
 mod shared_streaming;
 mod streaming;
 use crate::_tests::support::{

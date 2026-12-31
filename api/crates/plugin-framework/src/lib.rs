@@ -69,7 +69,7 @@ pub use managed_schema::*;
 pub use manifest_v1::{
     parse_legacy_installed_plugin_manifest, parse_plugin_manifest,
     read_plugin_shell_surface_source, resolve_frontend_code_modules,
-    resolve_plugin_frontend_sources, FrontendBlockCodeModuleManifest,
+    resolve_plugin_frontend_sources, BundledSubprocess, FrontendBlockCodeModuleManifest,
     FrontendBlockContextContractManifest, FrontendBlockContributionManifest,
     FrontendBlockPermissionsManifest, FrontendModuleAssetManifest, FrontendModuleAssetRoleManifest,
     FrontendModuleBindingManifest, LegacyInstalledManifestEligibility,

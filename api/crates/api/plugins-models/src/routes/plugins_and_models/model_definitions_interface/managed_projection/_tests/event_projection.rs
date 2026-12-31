@@ -85,3 +85,19 @@ fn model_delete_returns_real_deleted_json_and_optional_query_fields_are_absent()
         json!({"path":{"id":"model-a","field_id":"field-a"},"query":{"confirmed":true}})
     );
 }
+
+#[test]
+fn create_workspace_hooks_follow_the_typed_target_scope() {
+    for (scope, visible) in [("workspace", true), ("system", false), ("unknown", false)] {
+        let input = ModelDefinitionsInput::Create(
+            serde_json::from_value(json!({
+                "scope_kind": scope, "template_provider":"core", "template_code":"general",
+                "template_version":"1", "code":"example", "title":"Example"
+            }))
+            .unwrap(),
+        );
+        let projection =
+            interface_runtime::ManagedInterfaceProjection::from_contract(&input).unwrap();
+        assert_eq!(projection.allows_workspace_hooks(), visible, "{scope}");
+    }
+}

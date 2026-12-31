@@ -2,6 +2,7 @@
 //! This module owns no provider, runtime, authentication, network or persistence.
 mod attributes;
 mod codec;
+mod compat;
 mod export;
 mod facts;
 mod observations;

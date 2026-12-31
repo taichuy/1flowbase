@@ -66,7 +66,7 @@ pub(super) async fn install_or_update_official_extension(
         .iter()
         .map(|key| key.key_id.clone())
         .collect::<Vec<_>>();
-    let preflight = artifact_preflight_challenge(&located.entry, &descriptor, &trusted_key_ids);
+    let mut preflight = artifact_preflight_challenge(&located.entry, &descriptor, &trusted_key_ids);
     let declared_warnings = preflight
         .warnings
         .iter()
@@ -195,6 +195,26 @@ pub(super) async fn install_or_update_official_extension(
             )
             .into());
         }
+        // The catalog cannot attest to the list. Challenge again on the exact signed
+        // paths and digests, preserving any catalog warnings already acknowledged.
+        if !inspection.bundled_warnings.is_empty() {
+            let approved = body.risk_override.as_ref().is_some_and(|receipt| {
+                !receipt.reason.trim().is_empty()
+                    && inspection
+                        .bundled_warnings
+                        .iter()
+                        .all(|code| receipt.acknowledged_warnings.contains(code))
+            });
+            if !approved {
+                preflight.warnings.extend(
+                    inspection
+                        .bundled_warnings
+                        .iter()
+                        .map(|code| bundled_warning(code)),
+                );
+                return Ok(ExtensionInstallOutcome::Challenge(preflight));
+            }
+        }
         signature_status = inspection.signature_status;
         signature_algorithm = inspection.signature_algorithm;
         signing_key_id = inspection.signing_key_id;
@@ -219,6 +239,7 @@ pub(super) async fn install_or_update_official_extension(
                 package_bytes: downloaded.artifact_bytes,
                 source_kind: source_kind.to_string(),
             },
+            risk_override,
         )
         .await?;
         let installation = control_plane::ports::ExtensionInstallationRepository::find_extension_installation_by_id(

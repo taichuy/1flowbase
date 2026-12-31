@@ -43,14 +43,19 @@ function cases(seed) {
       route: 'responses', session: seed, resume, first: user,
       body: { ...common, store: false, reasoning: { effort: 'high' },
         input: [resume ? { role: 'user', content: `recall-${seed}` } : user] } })),
-    ...['sse', 'ws'].flatMap(transport => [false, true].map(resume => ({
-      name: `responses-tool-${transport}-${resume ? 'resume' : 'start'}`,
-      ws: transport === 'ws', route: 'responses', session: `${seed}-${transport}`, resume,
-      toolRound: { id: `call_${transport}_${seed}`, fn, user, output,
-        update: inline('developer', `<command_sessions>running ${seed}</command_sessions>`) },
-      body: { ...common, store: false, reasoning: { effort: 'high' },
-        tools: [{ type: 'function', ...tool }], input: [user] },
-    }))),
+    ...['sse', 'ws', 'nested-sse', 'nested-ws'].flatMap(transport => {
+      const nested = transport.startsWith('nested-');
+      // A gateway upstream can use the same encoding as our legacy callbacks.
+      const id = nested ? `calltask_11111111111141118111111111111111_call_${transport}_${seed}` : `call_${transport}_${seed}`;
+      return [false, true].map(resume => ({
+        name: `responses-tool-${transport}-${resume ? 'resume' : 'start'}`,
+        ws: transport.endsWith('ws'), route: 'responses', session: `${seed}-${transport}`, resume,
+        toolRound: { id, fn, user, output, nested,
+          update: inline('developer', `<command_sessions>running ${seed}</command_sessions>`) },
+        body: { ...common, store: false, reasoning: { effort: 'high' },
+          tools: [{ type: 'function', ...tool }], input: [user] },
+      }));
+    }),
   ];
   // Claude may retry a failed SSE turn with the same payload in blocking mode.
   const eager = turns[0];
@@ -62,7 +67,14 @@ function bindPredecessor(c, previous) {
   if (c.toolRound) {
     const { id, output, update } = c.toolRound;
     assert.ok(previous?.id && previous.call?.call_id === id, 'missing tool predecessor');
-    const delta = [{ type: 'function_call_output', call_id: id, output }, update];
+    const result = { type: 'function_call_output', call_id: id, output };
+    if (c.toolRound.nested && c.ws) {
+      result.id = `fco_${id}`;
+      result.output = [{ type: 'input_text', text: output }];
+    }
+    const delta = [result];
+    // Keep nested results last: only trailing outputs look like legacy callbacks.
+    if (!c.toolRound.nested) delta.push(update);
     // Exercise both recovery forms. Use the actual returned call, including delivery metadata.
     return { ...c, body: c.ws
       ? { ...c.body, input: [...c.body.input, ...previous.output, ...delta] }
@@ -89,6 +101,7 @@ function checkWire({ body, visible, first, previous, toolRound, resume }, wire, 
     assert.equal(result?.role, 'tool');
     assert.equal(result.tool_call_id, id);
     assert.equal(result.content, output);
+    if (toolRound.nested) return assert.equal(messages.length, start + 3, 'one terminal result');
     assert.equal(instruction?.role, 'system', 'resumed instruction role');
     assert.equal(instruction.content, update.content[0].text, 'resumed instruction position');
     assert.equal(messages.filter(m => m.content === instruction.content).length, 1);

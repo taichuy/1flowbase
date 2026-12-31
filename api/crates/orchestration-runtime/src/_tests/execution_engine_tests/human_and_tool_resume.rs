@@ -159,6 +159,7 @@ async fn tool_node_emits_waiting_callback_stop_reason() {
 async fn llm_tool_calls_pause_current_llm_and_skip_downstream_answer() {
     let (invoker, _captured_inputs) = sequential_tool_invoker(vec![tool_call_response(vec![
         ProviderToolCall {
+            namespace: None,
             id: "call_weather".to_string(),
             name: "lookup_weather".to_string(),
             arguments: json!({ "city": "Shanghai" }),
@@ -169,6 +170,7 @@ async fn llm_tool_calls_pause_current_llm_and_skip_downstream_answer() {
             }),
         },
         ProviderToolCall {
+            namespace: None,
             id: "call_unit".to_string(),
             name: "lookup_unit".to_string(),
             arguments: json!({ "scale": "celsius" }),
@@ -345,6 +347,7 @@ async fn llm_tool_call_finish_without_tool_calls_exposes_error_text_to_answer() 
 async fn resume_llm_tool_results_recalls_same_llm_then_enters_downstream() {
     let (waiting_invoker, _waiting_inputs) =
         sequential_tool_invoker(vec![tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_weather".to_string(),
             name: "lookup_weather".to_string(),
             arguments: json!({ "city": "Shanghai" }),
@@ -490,6 +493,7 @@ async fn resume_llm_tool_results_recalls_same_llm_then_enters_downstream() {
 #[tokio::test]
 async fn issue_1743_resume_llm_tool_results_uses_native_cursor_capability_and_delta_only() {
     let mut waiting_response = tool_call_response(vec![ProviderToolCall {
+        namespace: None,
         id: "call_weather".to_string(),
         name: "lookup_weather".to_string(),
         arguments: json!({ "city": "Shanghai" }),
@@ -603,6 +607,7 @@ async fn issue_1743_resume_llm_tool_results_uses_native_cursor_capability_and_de
 #[tokio::test]
 async fn issue_1743_resume_without_native_continuation_replays_full_canonical_history() {
     let mut waiting_response = tool_call_response(vec![ProviderToolCall {
+        namespace: None,
         id: "call_weather".to_string(),
         name: "lookup_weather".to_string(),
         arguments: json!({ "city": "Shanghai" }),
@@ -683,6 +688,7 @@ async fn issue_1743_resume_without_native_continuation_replays_full_canonical_hi
 #[tokio::test]
 async fn resume_llm_tool_results_preserves_media_content_blocks() {
     let mut waiting_response = tool_call_response(vec![ProviderToolCall {
+        namespace: None,
         id: "call_read_image".to_string(),
         name: "Read".to_string(),
         arguments: json!({ "file_path": "uploads/agent-flow-preview-debug.png" }),
@@ -759,12 +765,14 @@ mod visible_internal_llm_tools;
 #[tokio::test]
 async fn multi_round_llm_tool_callbacks_keep_previous_round_debug_evidence() {
     let first_call = ProviderToolCall {
+        namespace: None,
         id: "call_weather".to_string(),
         name: "lookup_weather".to_string(),
         arguments: json!({ "city": "Shanghai" }),
         provider_metadata: json!({}),
     };
     let second_call = ProviderToolCall {
+        namespace: None,
         id: "call_time".to_string(),
         name: "lookup_time".to_string(),
         arguments: json!({ "city": "Shanghai" }),
@@ -839,12 +847,14 @@ async fn multi_round_llm_tool_callbacks_keep_previous_round_debug_evidence() {
 async fn resume_llm_tool_results_rejects_missing_tool_results() {
     let (invoker, _captured_inputs) = sequential_tool_invoker(vec![tool_call_response(vec![
         ProviderToolCall {
+            namespace: None,
             id: "call_weather".to_string(),
             name: "lookup_weather".to_string(),
             arguments: json!({ "city": "Shanghai" }),
             provider_metadata: json!({}),
         },
         ProviderToolCall {
+            namespace: None,
             id: "call_time".to_string(),
             name: "lookup_time".to_string(),
             arguments: json!({ "city": "Shanghai" }),
@@ -890,6 +900,7 @@ async fn resume_llm_tool_results_rejects_missing_tool_results() {
 }
 #[derive(Default)]
 struct StubRuntimeInternalToolInvoker {
+    sources: Mutex<Vec<Option<(uuid::Uuid, uuid::Uuid)>>>,
     calls: Mutex<Vec<Value>>,
 }
 
@@ -966,6 +977,18 @@ impl RuntimeInternalToolInvoker for StubRuntimeInternalToolInvoker {
                 "source": {"kind": "run", "key": "0"}
             }),
         }]
+    }
+
+    async fn invoke_runtime_internal_tool_for_run(
+        &self,
+        node: &CompiledNode,
+        registration: &RuntimeInternalToolRegistration,
+        arguments: Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
+    ) -> Result<RuntimeInternalToolOutput> {
+        self.sources.lock().unwrap().push(source);
+        self.invoke_runtime_internal_tool(node, registration, arguments)
+            .await
     }
 
     async fn invoke_runtime_internal_tool(

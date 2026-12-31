@@ -15,6 +15,11 @@ const METADATA_PATH: &str = "$.metadata";
 /// into the run's internal system input.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct NativeRequestMetadata {
+    // Minted by Chat translation only; never deserialized from public metadata.
+    pub(in crate::application_public_api) chat_tool_policy: bool,
+    pub(in crate::application_public_api) responses_query_from_media: bool,
+    pub(in crate::application_public_api) responses_query_text_bytes: Vec<usize>,
+    pub(in crate::application_public_api) responses_history_text_bytes: Vec<(usize, Vec<usize>)>,
     trace_id: Option<String>,
     provider_session_identity: Option<String>,
     responses_input_history: Option<Value>,
@@ -64,38 +69,16 @@ impl NativeRequestMetadata {
             ),
             None => None,
         };
-        Ok(Self {
-            trace_id,
-            provider_session_identity: None,
-            responses_input_history: None,
-            responses_configuration_digest: None,
-            recovery: None,
-            transport_connection_scope: None,
-            observation_context: None,
-            responses_transport_requirement: ResponsesTransportRequirement::default(),
-            provider_transport_payload: None,
-            provider_transport_summary: None,
-            application_run_log_context: None,
-        })
+        Ok(Self::with_trace_id(trace_id))
     }
 
     pub fn with_trace_id(trace_id: Option<String>) -> Self {
         Self {
             trace_id,
-            provider_session_identity: None,
-            responses_input_history: None,
-            responses_configuration_digest: None,
-            recovery: None,
-            transport_connection_scope: None,
-            observation_context: None,
-            responses_transport_requirement: ResponsesTransportRequirement::default(),
-            provider_transport_payload: None,
-            provider_transport_summary: None,
-            application_run_log_context: None,
+            ..Self::default()
         }
     }
 
-    /// Sealed by the authenticated protocol adapter; never accepted from public metadata.
     pub fn set_provider_session_identity(&mut self, identity: Option<String>) {
         self.provider_session_identity = identity;
     }

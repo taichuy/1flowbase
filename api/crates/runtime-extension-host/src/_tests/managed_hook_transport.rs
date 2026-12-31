@@ -31,7 +31,7 @@ impl WorkerFixture {
         std::fs::copy(source, &executable).unwrap();
         Self { root, executable }
     }
-    fn binding(&self, input: &ManagedCreateHookInput, handler: &str) -> LoadedManagedBinding {
+    fn binding(&self, input: &ManagedInterfaceInput, handler: &str) -> LoadedManagedBinding {
         LoadedManagedBinding {
             plugin_id: "publisher/plugin/1".into(),
             publisher_namespace: "fixture".into(),
@@ -52,7 +52,11 @@ impl WorkerFixture {
             contribution: ContributionDescriptor {
                 contribution_id: ContributionId::new("hook").unwrap(),
                 contributor_module_id: ModuleId::new("publisher.plugin").unwrap(),
-                point_id: ExtensionPointId::new(input.point_id()).unwrap(),
+                point_id: ExtensionPointId::new(managed_interface_hook_point_id(
+                    "model_definitions.create",
+                    input.phase(),
+                ))
+                .unwrap(),
                 contract_version: ContractVersion::new("1").unwrap(),
                 required_permissions: Default::default(),
                 mode: ContributionMode::Append,
@@ -88,23 +92,30 @@ fn identity() -> ManagedExecutionIdentity {
         ManagedBindingFingerprint::from_bytes(b"binding-1"),
     )
 }
-fn before(code: &str) -> ManagedCreateHookInput {
-    ManagedCreateHookInput::Before {
-        create: ManagedCreateView {
-            code: code.into(),
-            template_provider: "core".into(),
-            template_code: "general".into(),
-            template_version: "1".into(),
+fn view(code: &str) -> ManagedInterfaceView {
+    ManagedInterfaceView {
+        contract: ManagedProjectionContract {
+            contract_id: "fixture.model".into(),
+            contract_version: "1".into(),
+            schema: serde_json::json!({"type":"string","maxLength":64}),
         },
+        value: serde_json::json!(code),
     }
+}
+fn admission(code: &str) -> ManagedInterfaceInput {
+    ManagedInterfaceInput::Admission { input: view(code) }
 }
 fn request(
     handle: ManagedExecutionHandle,
-    input: ManagedCreateHookInput,
+    input: ManagedInterfaceInput,
 ) -> RuntimeManagedHookRequest {
     RuntimeManagedHookRequest {
         handle,
-        input: input.into(),
+        input: runtime_core::runtime_backend::RuntimeManagedHookInput::Interface {
+            interface_id: "model_definitions.create".into(),
+            interface_version: "1".into(),
+            input,
+        },
         principal: RuntimeExecutionPrincipal {
             authentication_exchange: None,
             record_permissions: None,
@@ -128,25 +139,21 @@ fn now_ms() -> i64 {
 #[tokio::test]
 async fn root_2007_ac_003_004_hook_transport_real_sdk_roundtrip_and_identity() {
     let fixture = WorkerFixture::new();
-    let create = ManagedCreateView {
-        code: "model".into(),
-        template_provider: "core".into(),
-        template_code: "general".into(),
-        template_version: "1".into(),
-    };
     for input in [
-        ManagedCreateHookInput::Authorization {
-            create: create.clone(),
+        ManagedInterfaceInput::Authorization {
+            input: view("model"),
         },
-        ManagedCreateHookInput::Admission { create },
-        before("model"),
-        ManagedCreateHookInput::After {
-            model_id: "model-1".into(),
+        admission("model"),
+        ManagedInterfaceInput::Before {
+            input: view("model"),
         },
-        ManagedCreateHookInput::Failure {
+        ManagedInterfaceInput::After {
+            output: view("model-1"),
+        },
+        ManagedInterfaceInput::Failure {
             classification: "failed".into(),
         },
-        ManagedCreateHookInput::Completion {
+        ManagedInterfaceInput::Completion {
             terminal: ManagedHookTerminal::Cancelled,
         },
     ] {
@@ -154,7 +161,10 @@ async fn root_2007_ac_003_004_hook_transport_real_sdk_roundtrip_and_identity() {
         let handle = workers
             .mount(identity(), fixture.binding(&input, "verify_context"))
             .unwrap();
-        let expected = if input.is_observer() {
+        let expected = if !matches!(
+            input.phase(),
+            HookPhase::Authorization | HookPhase::Admission
+        ) {
             ManagedHookOutcome::Observed
         } else {
             ManagedHookOutcome::Continue
@@ -173,12 +183,12 @@ async fn root_2007_ac_003_004_hook_transport_real_sdk_roundtrip_and_identity() {
     let handle = workers
         .mount(
             identity(),
-            fixture.binding(&before("denied"), "verify_context"),
+            fixture.binding(&admission("denied"), "verify_context"),
         )
         .unwrap();
     assert_eq!(
         workers
-            .admit_hook(request(handle, before("denied")))
+            .admit_hook(request(handle, admission("denied")))
             .unwrap()
             .await
             .unwrap(),
@@ -192,30 +202,30 @@ async fn root_2007_ac_003_004_hook_transport_real_sdk_roundtrip_and_identity() {
 async fn root_2007_ac_003_004_hook_transport_scope_generation_phase_and_deadline() {
     let fixture = WorkerFixture::new();
     let mut workers = ManagedWorkers::default();
-    let binding = fixture.binding(&before("model"), "verify_context");
+    let binding = fixture.binding(&admission("model"), "verify_context");
     let handle = workers.mount(identity(), binding.clone()).unwrap();
-    let mut wrong = request(handle.clone(), before("model"));
+    let mut wrong = request(handle.clone(), admission("model"));
     wrong.principal.workspace_id = "workspace-2".into();
     assert!(workers.admit_hook(wrong).is_err());
     let forged = ManagedExecutionHandle::new(identity(), handle.generation());
     assert!(workers
-        .admit_hook(request(forged, before("model")))
+        .admit_hook(request(forged, admission("model")))
         .is_err());
     assert!(workers
         .admit_hook(request(
             handle.clone(),
-            ManagedCreateHookInput::Completion {
+            ManagedInterfaceInput::Completion {
                 terminal: ManagedHookTerminal::Succeeded
             }
         ))
         .is_err());
-    let mut expired = request(handle.clone(), before("model"));
+    let mut expired = request(handle.clone(), admission("model"));
     expired.principal.deadline_unix_ms = now_ms() - 1;
     assert!(workers.admit_hook(expired).is_err());
     assert!(workers
         .execute(RuntimeManagedCapabilityRequest {
             handle: handle.clone(),
-            principal: request(handle.clone(), before("model")).principal,
+            principal: request(handle.clone(), admission("model")).principal,
             config_payload: serde_json::json!({}),
             input_payload: serde_json::json!({}),
             duplex: None,
@@ -226,11 +236,11 @@ async fn root_2007_ac_003_004_hook_transport_scope_generation_phase_and_deadline
     let replacement = workers.mount(identity(), binding).unwrap();
     assert_ne!(handle.generation(), replacement.generation());
     assert!(workers
-        .admit_hook(request(handle, before("model")))
+        .admit_hook(request(handle, admission("model")))
         .is_err());
     assert_eq!(
         workers
-            .admit_hook(request(replacement, before("model")))
+            .admit_hook(request(replacement, admission("model")))
             .unwrap()
             .await
             .unwrap(),
@@ -251,11 +261,11 @@ async fn root_2007_ac_003_004_hook_transport_untrusted_output_is_bounded_and_rej
         "attack.observer_deny",
     ] {
         let input = if matches!(handler, "attack.observer_deny" | "attack.observed_patch") {
-            ManagedCreateHookInput::Completion {
+            ManagedInterfaceInput::Completion {
                 terminal: ManagedHookTerminal::Succeeded,
             }
         } else {
-            before("model")
+            admission("model")
         };
         let mut workers = ManagedWorkers::default();
         let handle = workers
@@ -308,9 +318,9 @@ async fn root_2007_ac_003_004_hook_transport_cancel_timeout_and_scope_cleanup() 
         let fixture = WorkerFixture::new();
         let mut workers = ManagedWorkers::default();
         let handle = workers
-            .mount(identity(), fixture.binding(&before("model"), "sleep"))
+            .mount(identity(), fixture.binding(&admission("model"), "sleep"))
             .unwrap();
-        let mut invocation = request(handle.clone(), before("model"));
+        let mut invocation = request(handle.clone(), admission("model"));
         invocation.principal.deadline_unix_ms = now_ms() + if cancel { 10_000 } else { 2_000 };
         let operation = tokio::spawn(workers.admit_hook(invocation).unwrap());
         let pid = fixture.pid().await;
@@ -338,10 +348,10 @@ async fn root_2007_ac_003_004_hook_transport_cancel_timeout_and_scope_cleanup() 
     let fixture = WorkerFixture::new();
     let mut workers = ManagedWorkers::default();
     let handle = workers
-        .mount(identity(), fixture.binding(&before("model"), "sleep"))
+        .mount(identity(), fixture.binding(&admission("model"), "sleep"))
         .unwrap();
     let pending = workers
-        .admit_hook(request(handle.clone(), before("model")))
+        .admit_hook(request(handle.clone(), admission("model")))
         .unwrap();
     let scope = workers.unmount(&handle).unwrap();
     drop(pending);
@@ -359,11 +369,11 @@ async fn root_2007_ac_008_snapshot_restart_exact_worker_versions() {
     let second = WorkerFixture::new();
     let mut workers = ManagedWorkers::default();
     let g1 = workers
-        .mount(identity(), first.binding(&before("model"), "first"))
+        .mount(identity(), first.binding(&admission("model"), "first"))
         .unwrap();
     let running = tokio::spawn(
         workers
-            .admit_hook(request(g1.clone(), before("fixture_barrier")))
+            .admit_hook(request(g1.clone(), admission("fixture_barrier")))
             .unwrap(),
     );
     tokio::time::timeout(Duration::from_secs(3), async {
@@ -382,9 +392,9 @@ async fn root_2007_ac_008_snapshot_restart_exact_worker_versions() {
         ManagedBindingFingerprint::from_bytes(b"binding-2"),
     );
     let g2 = workers
-        .mount(g2_identity, second.binding(&before("model"), "second"))
+        .mount(g2_identity, second.binding(&admission("model"), "second"))
         .unwrap();
-    let mut new_request = request(g2.clone(), before("identify"));
+    let mut new_request = request(g2.clone(), admission("identify"));
     new_request.invocation.graph_fingerprint = "graph-g2".into();
     assert_eq!(
         workers.admit_hook(new_request).unwrap().await.unwrap(),
@@ -400,7 +410,7 @@ async fn root_2007_ac_008_snapshot_restart_exact_worker_versions() {
     );
     assert_eq!(
         workers
-            .admit_hook(request(g1.clone(), before("identify")))
+            .admit_hook(request(g1.clone(), admission("identify")))
             .unwrap()
             .await
             .unwrap(),
@@ -417,10 +427,12 @@ async fn root_2007_ac_008_snapshot_restart_exact_worker_versions() {
         "old artifact absence must not resolve G2"
     );
     workers.unmount(&g1).unwrap().dispose().await.unwrap();
-    assert!(workers.admit_hook(request(g1, before("identify"))).is_err());
+    assert!(workers
+        .admit_hook(request(g1, admission("identify")))
+        .is_err());
     assert_eq!(
         workers
-            .admit_hook(request(g2.clone(), before("identify")))
+            .admit_hook(request(g2.clone(), admission("identify")))
             .unwrap()
             .await
             .unwrap(),
@@ -438,18 +450,18 @@ async fn root_2007_ac_010_lane_budgets_worker_cancel_and_reap() {
     let fixture = WorkerFixture::new();
     let mut workers = ManagedWorkers::default();
     let handle = workers
-        .mount(identity(), fixture.binding(&before("model"), "sleep"))
+        .mount(identity(), fixture.binding(&admission("model"), "sleep"))
         .unwrap();
     let mut admitted = Vec::new();
     for _ in 0..32 {
         admitted.push(
             workers
-                .admit_hook(request(handle.clone(), before("model")))
+                .admit_hook(request(handle.clone(), admission("model")))
                 .unwrap(),
         );
     }
     let full = workers
-        .admit_hook(request(handle.clone(), before("model")))
+        .admit_hook(request(handle.clone(), admission("model")))
         .err()
         .unwrap();
     assert!(matches!(
@@ -459,14 +471,14 @@ async fn root_2007_ac_010_lane_budgets_worker_cancel_and_reap() {
     drop(admitted.pop());
     admitted.push(
         workers
-            .admit_hook(request(handle.clone(), before("model")))
+            .admit_hook(request(handle.clone(), admission("model")))
             .unwrap(),
     );
     let operation = tokio::spawn(admitted.pop().unwrap());
     let pid = fixture.pid().await;
     workers.close_admission().unwrap();
     assert!(workers
-        .admit_hook(request(handle.clone(), before("model")))
+        .admit_hook(request(handle.clone(), admission("model")))
         .is_err());
     let scope = workers.unmount(&handle).unwrap();
     assert!(tokio::time::timeout(Duration::ZERO, scope.dispose())
@@ -504,10 +516,13 @@ async fn root_2007_ac_010_lane_budgets_worker_cancel_and_reap() {
     let flood = WorkerFixture::new();
     let mut flooded = ManagedWorkers::default();
     let flooded_handle = flooded
-        .mount(identity(), flood.binding(&before("model"), "attack.flood"))
+        .mount(
+            identity(),
+            flood.binding(&admission("model"), "attack.flood"),
+        )
         .unwrap();
     assert!(flooded
-        .admit_hook(request(flooded_handle.clone(), before("model")))
+        .admit_hook(request(flooded_handle.clone(), admission("model")))
         .unwrap()
         .await
         .is_err());
@@ -521,7 +536,7 @@ async fn root_2007_ac_010_lane_budgets_worker_cancel_and_reap() {
     flooded.finish_unmount(&flooded_handle);
 
     // Registered identities do not consume the active-call budget or evict old handles.
-    let binding = fixture.binding(&before("model"), "sleep");
+    let binding = fixture.binding(&admission("model"), "sleep");
     let mut identities = ManagedWorkers::default();
     let mut first = None;
     for i in 0..4097 {
@@ -538,7 +553,7 @@ async fn root_2007_ac_010_lane_budgets_worker_cancel_and_reap() {
         }
     }
     assert!(identities
-        .admit_hook(request(first.unwrap(), before("model")))
+        .admit_hook(request(first.unwrap(), admission("model")))
         .is_ok());
     assert_eq!(identities.loaded_count(), 4097);
     identities.close_admission().unwrap();
@@ -567,14 +582,14 @@ async fn root_2007_ac_010_lane_budgets_capability_output_and_reap() {
         .unwrap();
         std::fs::set_permissions(&fixture.executable, std::fs::Permissions::from_mode(0o755))
             .unwrap();
-        let mut binding = fixture.binding(&before("model"), "execute");
+        let mut binding = fixture.binding(&admission("model"), "execute");
         binding.contribution.point_id = ExtensionPointId::new("acme.capability.execute").unwrap();
         let mut workers = ManagedWorkers::default();
         let handle = workers.mount(identity(), binding).unwrap();
         let operation = workers
             .execute(RuntimeManagedCapabilityRequest {
                 handle: handle.clone(),
-                principal: request(handle.clone(), before("model")).principal,
+                principal: request(handle.clone(), admission("model")).principal,
                 config_payload: serde_json::json!({}),
                 input_payload: serde_json::json!({}),
                 duplex: None,
@@ -611,7 +626,7 @@ async fn root_2007_ac_010_lane_budgets_capability_output_and_reap() {
 async fn root_2014_interface_transport_real_sdk_and_peer_rejection() {
     use runtime_core::runtime_backend::RuntimeManagedHookInput;
     let fixture = WorkerFixture::new();
-    let legacy = ManagedCreateHookInput::Completion {
+    let completion = ManagedInterfaceInput::Completion {
         terminal: ManagedHookTerminal::Succeeded,
     };
     for handler in [
@@ -622,7 +637,7 @@ async fn root_2014_interface_transport_real_sdk_and_peer_rejection() {
         "attack.observer_deny",
         "attack.phase",
     ] {
-        let mut binding = fixture.binding(&legacy, handler);
+        let mut binding = fixture.binding(&completion, handler);
         binding.contribution.point_id = ExtensionPointId::new(managed_interface_hook_point_id(
             "host_infrastructure.providers.view",
             HookPhase::Completion,
@@ -630,7 +645,7 @@ async fn root_2014_interface_transport_real_sdk_and_peer_rejection() {
         .unwrap();
         let mut workers = ManagedWorkers::default();
         let handle = workers.mount(identity(), binding).unwrap();
-        let mut call = request(handle.clone(), legacy.clone());
+        let mut call = request(handle.clone(), completion.clone());
         call.input = RuntimeManagedHookInput::Interface {
             interface_id: "host_infrastructure.providers.view".into(),
             interface_version: "1".into(),
@@ -648,9 +663,9 @@ async fn root_2014_interface_transport_real_sdk_and_peer_rejection() {
     }
     let mut workers = ManagedWorkers::default();
     let handle = workers
-        .mount(identity(), fixture.binding(&legacy, "completion"))
+        .mount(identity(), fixture.binding(&completion, "completion"))
         .unwrap();
-    let mut call = request(handle.clone(), legacy);
+    let mut call = request(handle.clone(), completion);
     call.input = RuntimeManagedHookInput::Interface {
         interface_id: "different.interface".into(),
         interface_version: "1".into(),
@@ -791,7 +806,7 @@ async fn root_2014_r3_probe_reference_worker_roundtrip() {
         assert!(load(&fixture.root, &[activation.clone(), wrong_plugin]).is_err());
         let mut workers = ManagedWorkers::default();
         let handle = workers.mount(bound, loaded).unwrap();
-        let mut call = request(handle.clone(), before("unused"));
+        let mut call = request(handle.clone(), admission("unused"));
         call.input = RuntimeManagedHookInput::InterfaceReference {
             interface_id: "probe.values".into(),
             interface_version: "1".into(),
@@ -861,6 +876,14 @@ async fn root_2014_r3_probe_reference_worker_roundtrip() {
                 workers.admit_hook(call).is_err(),
                 "installed v2 rejects old input before spawn"
             );
+        } else if handler == "attack.observer_deny" {
+            // A correlated Before denial is legal, unlike a terminal observer denial.
+            assert_eq!(
+                result.unwrap(),
+                ManagedHookOutcome::Deny {
+                    classification: "denied".into()
+                }
+            );
         } else {
             assert!(
                 result.is_err(),
@@ -874,7 +897,7 @@ async fn root_2014_r3_probe_reference_worker_roundtrip() {
 #[test]
 fn frozen_executable_rejects_one_changed_byte_and_missing_file() {
     let fixture = WorkerFixture::new();
-    let binding = fixture.binding(&before("identify"), "identify");
+    let binding = fixture.binding(&admission("identify"), "identify");
     binding.verify_executable().unwrap();
     let mut bytes = std::fs::read(&fixture.executable).unwrap();
     bytes[64 * 1024] ^= 1;

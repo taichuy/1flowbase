@@ -497,3 +497,57 @@ fn anthropic_mixed_context_retains_duplicate_foreign_and_missing_receipt_checks(
         .message
         .contains("does not match"));
 }
+
+#[test]
+fn responses_image_receipts_preserve_parts_and_submitted_call_order() {
+    let task = callback(71);
+    let a = encode_openai_callback_tool_call_id(task, "call_a");
+    let b = encode_openai_callback_tool_call_id(task, "call_b");
+    let image =
+        json!({"type":"input_image","image_url":"data:image/png;base64,YWJj","detail":"high"});
+    let parts = json!([{"type":"input_text","text":"look"}, image, image]);
+    let plain = json!([{"type":"input_text","text":"plain"}]);
+    let mut request = json!({"input":[
+        {"type":"function_call","call_id":a},
+        {"type":"function_call","call_id":b},
+        {"type":"function_call_output","call_id":b,"output":parts},
+        {"type":"function_call_output","call_id":a,"output":plain}
+    ]});
+    for previous in [None, Some("resp_previous")] {
+        let result = correlate_openai_responses_callback(&request, previous)
+            .unwrap()
+            .unwrap();
+        assert_eq!(result.callback_task_id, task);
+        assert_eq!(
+            result.tool_results,
+            json!([
+                {"tool_call_id":"call_b","content":parts},
+                {"tool_call_id":"call_a","content":plain.to_string()}
+            ])
+        );
+    }
+    request["input"][3]["output"] = json!(parts.to_string());
+    let result = correlate_openai_responses_callback(&request, None)
+        .unwrap()
+        .unwrap();
+    assert_eq!(result.tool_results[1]["content"], parts.to_string());
+    request["input"][3]["call_id"] = json!(b);
+    assert!(correlate_openai_responses_callback(&request, None).is_err());
+}
+
+#[test]
+fn responses_reject_malformed_image_receipts_before_resume() {
+    let id = encode_openai_callback_tool_call_id(callback(71), "call_a");
+    for output in [
+        json!([{"type":"input_image"}]),
+        json!([{"type":"input_image","image_url":{"url":" "}}]),
+        json!([{"type":"input_image","image_url":"photo","detail":false}]),
+        json!([{"type":"input_image","image_url":"photo"},{"type":"input_text","text":1}]),
+    ] {
+        let request =
+            json!({"input":[{"type":"function_call_output","call_id":id,"output":output}]});
+        let error =
+            correlate_openai_responses_callback(&request, Some("resp_previous")).unwrap_err();
+        assert_eq!(error.param, "input");
+    }
+}

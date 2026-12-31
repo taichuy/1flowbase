@@ -84,8 +84,8 @@ impl ApplicationPublishedCallbackAttemptRepository for PgControlPlaneStore {
                           and task.callback_kind = 'llm_tool_calls'
                           and task.status = 'completed'
                     )))
-                   or (a.source = 'anthropic_messages'
-                       and jsonb_typeof(a.response_payload -> 'anthropic_continuation') = 'object'
+                   or (((a.source = 'anthropic_messages' and jsonb_typeof(a.response_payload -> 'anthropic_continuation') = 'object')
+                         or (a.source = 'openai_chat' and jsonb_typeof(a.response_payload -> 'chat_tool_policy') = 'object'))
                        and exists (
                            select 1 from flow_run_callback_tasks task
                            where task.id = a.callback_task_id

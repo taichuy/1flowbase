@@ -305,6 +305,13 @@ impl HostContributionGrantPolicy {
                                 .and_then(serde_json::Value::as_str)
                                 == Some("host_managed")
                     }
+                    extension_contracts::protocol_tap::PROTOCOL_TAP_READ
+                    | extension_contracts::protocol_tap::PROTOCOL_TAP_PAYLOAD
+                        if !is_policy =>
+                    {
+                        request.permission_contract_id == "protocol-tap"
+                            && request.resource_scope == ContributionResourceScope::System
+                    }
                     "plugin_data.owned.read" | "plugin_data.owned.write" => {
                         request.permission_contract_id == "plugin-data"
                             && matches!(&request.resource_scope, ContributionResourceScope::OwnedCollection { collection_code }

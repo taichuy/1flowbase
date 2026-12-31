@@ -8,6 +8,7 @@ const {
   ensurePluginScaffoldExists,
   removeDirIfExists,
 } = require('./fs.js');
+const { expandCompactManifest } = require('./compact.js');
 const { readManifestField, readPluginCode } = require('./manifest.js');
 const {
   payloadSha256,
@@ -117,6 +118,23 @@ function runtimeCoreArtifactForTarget(target) {
     target.rustTargetTriple,
     `1flowbase-runtime-core${target.executableSuffix}`,
   ].join('/');
+}
+
+// Only the staged copy may acquire a target-specific digest. Never upgrade deny implicitly.
+function stageBundledAllowlist(stagedRoot, runtimeCore) {
+  const file = path.join(stagedRoot, 'manifest.yaml');
+  const manifest = fs.readFileSync(file, 'utf8');
+  const declaration = /^  subprocess: bundled_allowlist\r?\n  bundled_allowlist: \[\]$/m;
+  if (!runtimeCore && !/^  subprocess:\s*['"]?bundled_allowlist\b/m.test(manifest)) return;
+  if (!runtimeCore || !declaration.test(manifest)) {
+    throw new Error('bundled_allowlist requires an explicit empty build list and a runtime core');
+  }
+  fs.writeFileSync(file, manifest.replace(declaration, [
+    '  subprocess: bundled_allowlist',
+    '  bundled_allowlist:',
+    `    - path: ${runtimeCore.artifact_path}`,
+    `      sha256: ${runtimeCore.artifact_sha256}`,
+  ].join('\n')));
 }
 
 function writeStagedRuntimeEntry(manifestPath, runtimeEntry) {
@@ -310,6 +328,9 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
       const stagedRuntimeEntry = runtimeEntryForTarget(runtimeEntry, target);
       if (!fs.existsSync(runtimeBinaryFile)) throw new Error(`runtime binary 不存在：${runtimeBinaryFile}`);
       if (stagedRuntimeEntry !== runtimeEntry) writeStagedRuntimeEntry(manifestPath, stagedRuntimeEntry);
+      const source = fs.readFileSync(manifestPath, 'utf8');
+      const expanded = expandCompactManifest(source);
+      if (expanded !== source) fs.writeFileSync(manifestPath, expanded);
       const stagedBinaryPath = path.join(stagedRoot, ...stagedRuntimeEntry.split('/'));
       fs.mkdirSync(path.dirname(stagedBinaryPath), { recursive: true });
       fs.copyFileSync(runtimeBinaryFile, stagedBinaryPath);
@@ -318,9 +339,6 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
     let signatureMetadata = null;
     let runtimeCore = null;
     if (hasRuntimeCoreReceipt) {
-      if (!hasSigningKeyPemFile) {
-        throw new Error('runtime core receipt 需要同时提供签名 key PEM 与 key id');
-      }
       if (!runtimeCoreBinaryFile) {
         throw new Error('runtime core 签名包需要 --runtime-core-binary 指向已编译 runtime core CLI');
       }
@@ -336,7 +354,7 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
       if (!fs.existsSync(runtimeCoreBinaryFile)) {
         throw new Error(`runtime core binary 不存在：${runtimeCoreBinaryFile}`);
       }
-      if (!fs.statSync(runtimeCoreBinaryFile).isFile()) {
+      if (!fs.lstatSync(runtimeCoreBinaryFile).isFile()) {
         throw new Error(`runtime core binary 必须是普通文件：${runtimeCoreBinaryFile}`);
       }
       const runtimeCoreArtifactPath = runtimeCoreArtifactForTarget(target);
@@ -354,6 +372,7 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
         correspondingSource: options.runtimeCoreCorrespondingSource,
       });
     }
+    stageBundledAllowlist(stagedRoot, runtimeCore);
     if (hasSigningKeyPemFile) {
       signatureMetadata = writeOfficialSignatureFiles(stagedRoot, {
         pluginId: manifestPluginId,

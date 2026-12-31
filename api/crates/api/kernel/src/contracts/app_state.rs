@@ -29,10 +29,7 @@ pub type ApiPluginManagementService = control_plane::plugin_management::PluginMa
 >;
 pub type ApiExtensionInstallationService =
     control_plane::plugin_management::ExtensionInstallationService<MainDurableStore>;
-pub type ApiDataSourceService = control_plane::data_source::DataSourceService<
-    MainDurableStore,
-    crate::provider_runtime::ApiProviderRuntime,
->;
+pub type ApiDataSourceService = control_plane::data_source::DataSourceService<MainDurableStore>;
 pub type ApiModelDefinitionMutationService =
     control_plane::runtime_registry_sync::ModelDefinitionMutationService<
         MainDurableStore,
@@ -205,7 +202,7 @@ pub struct ApiState {
     pub official_extension_catalog_source: Arc<dyn OfficialExtensionCatalogSourcePort>,
     pub official_i18n_catalog_update_service:
         Arc<control_plane::i18n_catalog::OfficialI18nCatalogUpdateService<MainDurableStore>>,
-    pub official_model_pricing_catalog_index_url: String,
+    pub official_model_pricing_catalog: crate::model_pricing_catalog::PricingCatalogSource,
     pub model_billing_require_provider_usage: bool,
     pub api_node_id: String,
     pub provider_install_root: String,

@@ -362,6 +362,7 @@
     "file": "File",
     "delete_variable": "Delete variable {{value1}}",
     "message_role": "message role",
+    "run_acceptance_unconfirmed": "Connection lost. We could not confirm whether the request was accepted. Check the run history before submitting again.",
     "debug_stream_connection_interrupted": "Debugging streaming connection interruptions",
     "matching_variable_found": "No matching variable found",
     "cancel": "Cancel",

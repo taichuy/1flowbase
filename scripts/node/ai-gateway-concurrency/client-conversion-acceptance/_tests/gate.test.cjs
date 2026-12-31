@@ -90,6 +90,15 @@ test('tool recovery binds the actual call and keeps instructions after its resul
     assert.throws(() => bindPredecessor(c, { id: 'resp', call: { call_id: 'unowned' } }));
     const { body } = bindPredecessor(c, predecessor(c));
     assert.equal(body.previous_response_id, c.ws ? undefined : 'resp');
+    if (c.toolRound.nested) {
+      assert.match(c.toolRound.id, /^calltask_[0-9a-f]{32}_call_/);
+      assert.equal(body.input.length, c.ws ? 3 : 1);
+      const result = body.input.at(-1);
+      assert.equal(result.type, 'function_call_output');
+      assert.equal(result.call_id, c.toolRound.id);
+      assert.deepEqual(result.output, c.ws ? [{ type: 'input_text', text: c.toolRound.output }] : c.toolRound.output);
+      continue;
+    }
     assert.equal(body.input.length, c.ws ? 4 : 2);
     assert.equal(body.input.at(-2).call_id, c.toolRound.id);
     assert.equal(body.input.at(-1).role, 'developer');

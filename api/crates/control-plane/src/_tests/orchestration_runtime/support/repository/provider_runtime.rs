@@ -341,7 +341,13 @@ impl ProviderRuntimePort for InMemoryProviderRuntime {
             .iter()
             .any(|model| model == &input.model)
         {
-            anyhow::bail!("provider unavailable before first token");
+            // This failover fixture models a known upstream rejection, not an
+            // unacknowledged invocation whose outcome cannot be established.
+            let error = plugin_framework::provider_contract::ProviderRuntimeError::new(
+                plugin_framework::provider_contract::ProviderRuntimeErrorKind::ProviderUpstreamError,
+                "provider unavailable before first token",
+            ).with_provider_details(json!({"status": 502}));
+            return Err(plugin_framework::PluginFrameworkError::runtime(error).into());
         }
         if let Some(delay) = self.invoke_delay {
             tokio::time::sleep(delay).await;

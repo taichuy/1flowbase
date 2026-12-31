@@ -45,8 +45,9 @@ fn notification_openapi_matches_real_public_instance_and_authorization_serializa
         }),
         status: NotificationAuthorizationStatus::Pending,
         user_action: Some(NotificationAuthorizationUserAction {
-            kind: NotificationAuthorizationActionKind::QrCode,
-            qr_code_url: "https://example.test/qr".into(),
+            challenge: extension_contracts::AuthChallenge::QrCode {
+                uri: "https://example.test/qr".into(),
+            },
             poll_interval_seconds: 3,
             expires_at: Some("2030-01-01T00:00:00Z".into()),
         }),
@@ -139,6 +140,7 @@ fn notification_openapi_matches_real_descriptor_forms_locales_and_receive_metada
             kind: NotificationAuthorizationActionKind::QrCode,
         }],
         managed_secret_keys: vec!["managed_token".into(), "account_identity".into()],
+        display_challenge: Default::default(),
         managed_identity_keys: vec!["account_identity".into()],
         supports_delivery_window: true,
     });
@@ -265,4 +267,91 @@ fn notification_success_counts_and_null_delete_are_declared_as_their_actual_wire
     );
     validate::<super::super::UnreadNotificationCount>(&json!({"unread_count":2}));
     validate::<super::super::UpdatedNotificationCount>(&json!({"updated_count":3}));
+}
+
+#[test]
+fn openapi_supports_device_and_link_challenges() {
+    for action in [
+        json!({"kind":"external_link","url":"https://example.org","poll_interval_seconds":2}),
+        json!({"kind":"user_code","verification_uri":"https://example.org","code":"ABC","poll_interval_seconds":2}),
+    ] {
+        validate::<NotificationAuthorizationViewSchema>(
+            &json!({"status":"pending","user_action":action}),
+        );
+    }
+}
+
+#[test]
+fn console_qr_projection_preserves_canonical_uri_on_every_authorization_response() {
+    use super::super::{response_projection, Input};
+    let id = Uuid::nil();
+    let uri = "https://example.test/qr?token=a%2Bb&next=1";
+    let canonical = serde_json::to_value(NotificationAuthorizationView {
+        delivery_window: None,
+        status: NotificationAuthorizationStatus::Pending,
+        user_action: Some(NotificationAuthorizationUserAction {
+            challenge: extension_contracts::AuthChallenge::QrCode { uri: uri.into() },
+            poll_interval_seconds: 5,
+            expires_at: None,
+        }),
+    })
+    .unwrap();
+    assert!(canonical["user_action"].get("qr_code_url").is_none());
+    let mut expected = canonical.clone();
+    expected["user_action"]["qr_code_url"] = json!(uri);
+    for operation in [
+        NotificationAuthorizationOperation::Begin {
+            action: "qr".into(),
+        },
+        NotificationAuthorizationOperation::Poll,
+        NotificationAuthorizationOperation::Cancel,
+        NotificationAuthorizationOperation::Maintain,
+    ] {
+        let mut view = canonical.clone();
+        response_projection(&Input::Authorize(id, operation))(&mut view);
+        assert_eq!(view, expected);
+        validate::<NotificationAuthorizationViewSchema>(&view);
+    }
+    let instance = json!({"authorization":canonical,"config_json":{"authorization":canonical}});
+    let mut projected = instance.clone();
+    projected["authorization"] = expected;
+    for input in [
+        Input::Get(id),
+        Input::Create(
+            serde_json::from_value(
+                json!({"type_code":"fixture/chat","display_name":"Test","config_json":{}}),
+            )
+            .unwrap(),
+        ),
+        Input::Patch(id, Default::default()),
+    ] {
+        let mut wire = instance.clone();
+        response_projection(&input)(&mut wire);
+        assert_eq!(wire, projected);
+    }
+    let mut list = json!([instance, {"authorization":null}, instance]);
+    response_projection(&Input::List(Default::default()))(&mut list);
+    assert_eq!(list, json!([projected, {"authorization":null}, projected]));
+    let mut unrelated = instance.clone();
+    response_projection(&Input::Send(id, Value::Null))(&mut unrelated);
+    assert_eq!(unrelated, instance);
+}
+
+#[test]
+fn console_poll_leaves_non_qr_and_terminal_views_untouched() {
+    use super::super::{response_projection, Input};
+    let project = response_projection(&Input::Authorize(
+        Uuid::nil(),
+        NotificationAuthorizationOperation::Poll,
+    ));
+    for original in [
+        json!({"status":"authorized"}),
+        json!({"status":"pending","user_action":{"kind":"external_link","url":"https://example.test","poll_interval_seconds":2}}),
+        json!({"status":"pending","user_action":{"kind":"user_code","verification_uri":"https://example.test","code":"abc","poll_interval_seconds":2}}),
+        json!({"status":"pending","user_action":{"kind":"other","uri":"not a QR"}}),
+    ] {
+        let mut view = original.clone();
+        project(&mut view);
+        assert_eq!(view, original);
+    }
 }

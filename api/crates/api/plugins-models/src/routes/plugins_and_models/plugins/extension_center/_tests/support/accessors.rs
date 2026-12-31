@@ -53,6 +53,7 @@ impl UploadedExtensionArtifact {
             version: identity.version,
             minimum_host_version,
             node_plugin,
+            bundled_warnings: Vec::new(),
             signature_status: signature.signature_status,
             signature_algorithm: signature.signature_algorithm,
             signing_key_id: signature.signing_key_id,

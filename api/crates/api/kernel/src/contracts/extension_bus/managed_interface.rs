@@ -9,7 +9,8 @@ use extension_contracts::{
 };
 use interface_runtime::*;
 use plugin_framework::extension_bus::{
-    ContributionId, ContributionResolutionStatus, EffectiveExtensionGraph, MANAGED_INTERFACE_PHASES,
+    managed_interface_is_observer, managed_interface_points, ContributionId,
+    ContributionResolutionStatus, EffectiveExtensionGraph, MANAGED_INTERFACE_PHASES,
 };
 use runtime_core::runtime_backend::{RuntimeExecutionPrincipal, RuntimeManagedHookInput};
 use std::{
@@ -65,6 +66,19 @@ impl FrozenManagedProjection {
             .map_err(|_| "managed-projection-invalid")
     }
 }
+
+// compile_managed_interface_module sorts declarations by point_id; compile_points
+// walks its BTreeMap in the same order, omitting inactive owners without reordering.
+fn point_by_id<'a, T>(points: &'a [T], id: &str, key: impl Fn(&T) -> &str) -> Option<&'a T> {
+    points
+        .binary_search_by(|point| key(point).cmp(id))
+        .ok()
+        .map(|index| &points[index])
+}
+
+#[cfg(test)]
+#[path = "_tests/managed_lookup.rs"]
+mod managed_lookup_tests;
 
 pub struct ManagedInterfaceFactory {
     state: Weak<ApiState>,
@@ -173,7 +187,7 @@ struct WorkspaceInvocation {
     composition: Arc<dyn ManagedCompositionPort>,
     snapshot: Arc<ManagedWorkspaceSnapshot>,
     _reference: Box<dyn Send + Sync>,
-    stages: BTreeMap<HookPhase, Vec<ContributionId>>,
+    stages: BTreeMap<HookPhase, Vec<(ContributionId, bool)>>,
 }
 struct FrozenInvocation {
     invocation: InvocationId,
@@ -204,6 +218,13 @@ impl ManagedInterfaceInvocationFactory for ManagedInterfaceFactory {
                 principal: None,
                 workspace: None,
             };
+            if frozen
+                .input
+                .as_ref()
+                .is_some_and(|input| !input.allows_workspace_hooks())
+            {
+                return Ok(Arc::new(frozen) as Arc<dyn ManagedInterfaceInvocation>);
+            }
             // Execution workspace comes only from the sealed principal, never from business target fields.
             let Some(principal) = request.context.principal() else {
                 return Ok(Arc::new(frozen) as Arc<dyn ManagedInterfaceInvocation>);
@@ -240,65 +261,60 @@ impl ManagedInterfaceInvocationFactory for ManagedInterfaceFactory {
                 .ok_or("managed-point-catalog-missing")?;
             let mut stages = BTreeMap::new();
             for phase in MANAGED_INTERFACE_PHASES {
-                let id = extension_contracts::managed_interface_hook_point_id(
-                    &frozen.interface_id,
-                    phase,
-                );
-                let declared = module
-                    .extension_points
-                    .iter()
-                    .find(|point| point.point_id.as_str() == id)
-                    .ok_or("managed-point-not-declared")?;
-                let point = snapshot
-                    .graph
-                    .points()
-                    .iter()
-                    .find(|point| point.descriptor().point_id.as_str() == id);
-                let Some(point) = point else {
-                    // An older workspace cannot have an active hook for a newly registered
-                    // service endpoint it has never declared. Its other hooks keep their
-                    // frozen graph and backlog identity until that workspace is rebuilt.
-                    if self
-                        .managed_service_interfaces
-                        .contains(&frozen.interface_id)
-                        && !snapshot
-                            .graph
-                            .contribution_receipts()
-                            .iter()
-                            .any(|receipt| receipt.descriptor().point_id.as_str() == id)
-                    {
-                        stages.insert(phase, Vec::new());
-                        continue;
-                    }
-                    return Err("managed-point-not-compiled");
-                };
-                if point.descriptor() != declared {
-                    return Err("managed-point-contract-mismatch");
-                }
                 let mut ids = Vec::new();
-                for contribution in point.contributions() {
-                    let id = &contribution.descriptor().contribution_id;
-                    if !snapshot.authority.contributions.contains_key(id) {
-                        continue;
+                for (id, legacy) in managed_interface_points(&frozen.interface_id, phase) {
+                    let declared =
+                        point_by_id(&module.extension_points, &id, |p| p.point_id.as_str())
+                            .ok_or("managed-point-not-declared")?;
+                    let point = point_by_id(snapshot.graph.points(), &id, |p| {
+                        p.descriptor().point_id.as_str()
+                    });
+                    let Some(point) = point else {
+                        // An older workspace cannot have an active hook for a newly registered
+                        // service endpoint it has never declared. Its other hooks keep their
+                        // frozen graph and backlog identity until that workspace is rebuilt.
+                        if self
+                            .managed_service_interfaces
+                            .contains(&frozen.interface_id)
+                            && !snapshot
+                                .graph
+                                .contribution_receipts()
+                                .iter()
+                                .any(|receipt| receipt.descriptor().point_id.as_str() == id)
+                        {
+                            stages.insert(phase, Vec::new());
+                            continue;
+                        }
+                        return Err("managed-point-not-compiled");
+                    };
+                    if point.descriptor() != declared {
+                        return Err("managed-point-contract-mismatch");
                     }
-                    let binding = snapshot
-                        .bindings
-                        .get(id)
-                        .ok_or("managed-executable-missing")?;
-                    if binding.handle.identity().workspace_id().as_str() != workspace_id.to_string()
-                        || &binding.descriptor != contribution.descriptor()
-                        || !snapshot
-                            .graph
-                            .contribution_receipts()
-                            .iter()
-                            .any(|receipt| {
-                                &receipt.descriptor().contribution_id == id
-                                    && receipt.status() == &ContributionResolutionStatus::Active
-                            })
-                    {
-                        return Err("managed-frozen-binding-mismatch");
+                    for contribution in point.contributions() {
+                        let id = &contribution.descriptor().contribution_id;
+                        if !snapshot.authority.contributions.contains_key(id) {
+                            continue;
+                        }
+                        let binding = snapshot
+                            .bindings
+                            .get(id)
+                            .ok_or("managed-executable-missing")?;
+                        if binding.handle.identity().workspace_id().as_str()
+                            != workspace_id.to_string()
+                            || &binding.descriptor != contribution.descriptor()
+                            || !snapshot
+                                .graph
+                                .contribution_receipts()
+                                .iter()
+                                .any(|receipt| {
+                                    &receipt.descriptor().contribution_id == id
+                                        && receipt.status() == &ContributionResolutionStatus::Active
+                                })
+                        {
+                            return Err("managed-frozen-binding-mismatch");
+                        }
+                        ids.push((id.clone(), legacy));
                     }
-                    ids.push(id.clone());
                 }
                 stages.insert(phase, ids);
             }
@@ -476,11 +492,8 @@ impl ManagedInterfaceInvocation for FrozenInvocation {
                     },
                 },
             };
-            let observer = matches!(
-                phase,
-                HookPhase::After | HookPhase::Failure | HookPhase::Completion
-            );
-            for id in ids {
+            let observer = managed_interface_is_observer(phase);
+            for (id, legacy) in ids {
                 let mut principal = principal.clone();
                 if observer {
                     principal.deadline_unix_ms =
@@ -493,6 +506,42 @@ impl ManagedInterfaceInvocation for FrozenInvocation {
                     .get(id)
                     .ok_or("managed-executable-missing")?;
                 let selected_input = match binding.interface_protocol {
+                    None if *legacy => {
+                        use extension_contracts::ManagedCreateHookInput as Old;
+                        let create = || {
+                            serde_json::from_value(
+                                self.input
+                                    .as_ref()
+                                    .and_then(|v| v.legacy())
+                                    .ok_or("managed-create-view-missing")?
+                                    .clone(),
+                            )
+                            .map_err(|_| "managed-create-invalid")
+                        };
+                        RuntimeManagedHookInput::LegacyCreate(match &input {
+                            ManagedInterfaceInput::Authorization { .. } => {
+                                Old::Authorization { create: create()? }
+                            }
+                            ManagedInterfaceInput::Admission { .. } => {
+                                Old::Admission { create: create()? }
+                            }
+                            ManagedInterfaceInput::Before { .. } => {
+                                Old::Before { create: create()? }
+                            }
+                            ManagedInterfaceInput::After { output } => Old::After {
+                                model_id: output.value["0"]["id"]
+                                    .as_str()
+                                    .ok_or("managed-create-invalid")?
+                                    .into(),
+                            },
+                            ManagedInterfaceInput::Failure { classification } => Old::Failure {
+                                classification: classification.clone(),
+                            },
+                            ManagedInterfaceInput::Completion { terminal } => Old::Completion {
+                                terminal: *terminal,
+                            },
+                        })
+                    }
                     Some(ManagedInterfaceProtocol::ReferenceV2) => {
                         RuntimeManagedHookInput::InterfaceReference {
                             interface_id: self.interface_id.clone(),
@@ -531,7 +580,11 @@ impl ManagedInterfaceInvocation for FrozenInvocation {
                 match outcome {
                     Ok(ManagedHookOutcome::Continue | ManagedHookOutcome::Observed) => {}
                     Ok(ManagedHookOutcome::Deny { .. }) if !observer => {
-                        return Err("managed-interface-rejected");
+                        return Err(if *legacy {
+                            "managed-create-rejected"
+                        } else {
+                            "managed-interface-rejected"
+                        });
                     }
                     _ if observer => context.report_observer_failure(),
                     _ => return Err("managed-interface-execution-failed"),

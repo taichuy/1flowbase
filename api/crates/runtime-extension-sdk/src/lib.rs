@@ -3,6 +3,8 @@
 //! This crate contains typed clients and a versioned stdio dispatcher with cooperative write flow control.
 //! It owns no Host registry, process supervisor, storage or business routing.
 
+/// Reuse the SDK runtime for worker entrypoints without a second runtime dependency.
+pub use tokio;
 mod application_logs;
 pub use application_logs::{ApplicationLogsClient, ApplicationLogsClientError};
 pub use extension_contracts::{
@@ -29,6 +31,22 @@ mod plugin_data;
 mod simulator;
 
 pub use extension_contracts::{
+    AuthChallenge, NotificationActivityState, NotificationAttachmentDownloadOutcome,
+    NotificationAttachmentReference, NotificationAuthorizationAction,
+    NotificationAuthorizationActionKind, NotificationAuthorizationDescriptor,
+    NotificationAuthorizationOperation, NotificationAuthorizationStatus,
+    NotificationAuthorizationUserAction, NotificationAuthorizationView, NotificationContractError,
+    NotificationDeliveryWindowStatus, NotificationDeliveryWindowView, NotificationFailureCode,
+    NotificationMcpOperation, NotificationMcpToolDescriptor, NotificationMessageReference,
+    NotificationOperation, NotificationReceiveBatch, NotificationReceiveDescriptor,
+    NotificationReceiveOutcome, NotificationReceivedAttachment, NotificationReceivedMessage,
+    NotificationRuntimeInput, NotificationRuntimeResult, NotificationSendOutcome,
+    NotificationSendReceipt, NotificationSendTarget, NotificationSender,
+    NOTIFICATION_MAX_ATTACHMENT_CHUNK_BYTES, NOTIFICATION_MAX_RECEIVE_BATCH_BYTES,
+    NOTIFICATION_MAX_RECEIVE_MESSAGES, NOTIFICATION_MAX_RECEIVE_WAIT_SECONDS,
+    NOTIFICATION_RECEIVE_PERMISSION, NOTIFICATION_RECEIVE_POINT,
+};
+pub use extension_contracts::{
     CapabilityStdioError, CapabilityStdioMethod, CapabilityStdioRequest, CapabilityStdioResponse,
     NotificationAuthorizationActionLocale, NotificationAuthorizationLocale,
     NotificationFieldLocale, NotificationFormLocale, NotificationLogDescriptor,
@@ -51,22 +69,6 @@ pub use extension_contracts::{
 pub use extension_contracts::{
     MultiplexEnvelope, MultiplexHostMessage, MultiplexHostService, MultiplexWorkerMessage,
     MULTIPLEX_CALL_EVENT_BUDGET_BYTES, MULTIPLEX_OUTPUT_BUDGET_BYTES, STDIO_JSON_MULTIPLEX_V1,
-};
-pub use extension_contracts::{
-    NotificationActivityState, NotificationAttachmentDownloadOutcome,
-    NotificationAttachmentReference, NotificationAuthorizationAction,
-    NotificationAuthorizationActionKind, NotificationAuthorizationDescriptor,
-    NotificationAuthorizationOperation, NotificationAuthorizationStatus,
-    NotificationAuthorizationUserAction, NotificationAuthorizationView, NotificationContractError,
-    NotificationDeliveryWindowStatus, NotificationDeliveryWindowView, NotificationFailureCode,
-    NotificationMcpOperation, NotificationMcpToolDescriptor, NotificationMessageReference,
-    NotificationOperation, NotificationReceiveBatch, NotificationReceiveDescriptor,
-    NotificationReceiveOutcome, NotificationReceivedAttachment, NotificationReceivedMessage,
-    NotificationRuntimeInput, NotificationRuntimeResult, NotificationSendOutcome,
-    NotificationSendReceipt, NotificationSendTarget, NotificationSender,
-    NOTIFICATION_MAX_ATTACHMENT_CHUNK_BYTES, NOTIFICATION_MAX_RECEIVE_BATCH_BYTES,
-    NOTIFICATION_MAX_RECEIVE_MESSAGES, NOTIFICATION_MAX_RECEIVE_WAIT_SECONDS,
-    NOTIFICATION_RECEIVE_PERMISSION, NOTIFICATION_RECEIVE_POINT,
 };
 pub use managed_hook::{
     serve_managed_hook, serve_managed_interface_hook, serve_managed_interface_reference_hook,
@@ -148,6 +150,15 @@ pub use extension_contracts::{
 pub use plugin_execution_gate::{
     PluginExecutionGateClient, PluginExecutionGateClientError, PluginExecutionGatePermit,
 };
+
+#[path = "host_services/protocol_tap.rs"]
+mod protocol_tap;
+pub use extension_contracts::protocol_tap::{
+    ProtocolTapIngestBatch, ProtocolTapRequest, ProtocolTapResponse, ProtocolTapSubscription,
+    TapMode, TapProtocol, PROTOCOL_TAP_PAYLOAD, PROTOCOL_TAP_READ, PROTOCOL_TAP_V1,
+    TELEMETRY_GET_SUBSCRIPTION, TELEMETRY_INGEST_BATCH, TELEMETRY_SET_SUBSCRIPTION,
+};
+pub use protocol_tap::{ProtocolTapClient, ProtocolTapClientError};
 
 #[path = "host_services/workspace_governance.rs"]
 mod workspace_governance;

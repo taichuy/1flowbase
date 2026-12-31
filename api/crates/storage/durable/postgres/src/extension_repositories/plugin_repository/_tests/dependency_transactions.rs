@@ -1016,3 +1016,60 @@ async fn removal_only_protects_healthy_provider_consumer_pairs_on_the_same_node(
         .unwrap();
     tx.rollback().await.unwrap();
 }
+
+#[tokio::test]
+async fn optional_binding_cas_and_removal_are_fenced_for_both_uninstall_orders() {
+    use domain::PluginDesiredState::{ActiveRequested, Disabled};
+    use serde_json::json;
+    for remove_provider in [true, false] {
+        let (store, actor) = store().await;
+        let p = provider();
+        let mut c = consumer();
+        c.metadata_json["plugin_dependencies"] = json!([]);
+        c.metadata_json["resource_imports"][0]["mode"] = json!("optional");
+        c.metadata_json["data_models"] = p.metadata_json["data_models"].clone();
+        seed(&store, &c, actor).await;
+        seed(&store, &p, actor).await;
+        let external =
+            json!({"records":{"source_mode":"external","provider_installation_id":p.id}});
+        let local = json!({"records":{"source_mode":"local"}});
+        assert!(store
+            .set_plugin_resource_bindings(c.id, actor, &c.metadata_json, &external)
+            .await
+            .is_err());
+        let original = desired(&store, c.id, actor, Disabled).await.unwrap();
+        store
+            .set_plugin_resource_bindings(c.id, actor, &original.metadata_json, &external)
+            .await
+            .unwrap();
+        assert!(store
+            .set_plugin_resource_bindings(c.id, actor, &original.metadata_json, &local)
+            .await
+            .is_err());
+        desired(&store, c.id, actor, ActiveRequested).await.unwrap();
+        assert!(desired(&store, p.id, actor, Disabled).await.is_err());
+        assert!(store.delete_installation(p.id).await.is_err());
+        let selected = desired(&store, c.id, actor, Disabled).await.unwrap();
+        assert_eq!(selected.metadata_json["resource_bindings"], external);
+        if remove_provider {
+            store
+                .set_plugin_resource_bindings(c.id, actor, &selected.metadata_json, &local)
+                .await
+                .unwrap();
+            desired(&store, c.id, actor, ActiveRequested).await.unwrap();
+            store.delete_installation(p.id).await.unwrap();
+        } else {
+            store.delete_installation(c.id).await.unwrap();
+        }
+        let survivor = if remove_provider { c.id } else { p.id };
+        assert_eq!(
+            store
+                .get_installation(survivor)
+                .await
+                .unwrap()
+                .unwrap()
+                .desired_state,
+            ActiveRequested
+        );
+    }
+}

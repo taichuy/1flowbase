@@ -567,6 +567,7 @@ async fn native_client_tool_turn_completes_with_formal_output() {
     for formal in [false, true] {
         let plan = llm_answer_plan();
         let mut response = tool_call_response(vec![ProviderToolCall {
+            namespace: None,
             id: "call_native".into(),
             name: "exec".into(),
             arguments: json!({"input":"text(1)"}),

@@ -1,4 +1,5 @@
 use super::client_observer::{self, CaptureGuard};
+use control_plane::application_public_api::compat::correlation;
 use control_plane::client_trajectory::{
     ClientTrajectoryFrameKind, ClientTrajectoryRecorder, ClientTrajectoryTransport,
 };
@@ -216,7 +217,7 @@ async fn dispatch_message(
     let document =
         compatibility_interface::document_projection::ProtocolRequestDocument::anthropic(&value);
     let source_body = value.clone();
-    super::provider_session::session_header(&headers, "x-claude-code-session-id")?;
+    super::provider_session::session_header(&headers, correlation::MESSAGES_SESSION)?;
     merge_claude_code_session_header(&mut value, &headers);
     let model = value
         .get("model")
@@ -494,7 +495,7 @@ async fn dispatch_count_message_tokens(
     let document =
         compatibility_interface::document_projection::ProtocolRequestDocument::anthropic(&value);
     let source_body = value.clone();
-    super::provider_session::session_header(&headers, "x-claude-code-session-id")?;
+    super::provider_session::session_header(&headers, correlation::MESSAGES_SESSION)?;
     merge_claude_code_session_header(&mut value, &headers);
     let mut translation = translate_messages_request_with_context_window(
         value,
@@ -591,7 +592,7 @@ fn parse_anthropic_json_body(body: Bytes) -> Result<Value, AnthropicRouteError> 
 
 fn merge_claude_code_session_header(value: &mut Value, headers: &HeaderMap) {
     let Some(session_id) = headers
-        .get("x-claude-code-session-id")
+        .get(correlation::MESSAGES_SESSION)
         .and_then(|value| value.to_str().ok())
         .map(str::trim)
         .filter(|value| !value.is_empty())

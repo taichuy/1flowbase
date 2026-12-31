@@ -107,7 +107,28 @@ pub struct ModelProviderCatalogQuery {
 }
 
 #[derive(Debug, Serialize, ToSchema)]
+pub struct ModelProviderEndpointRouteResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prefix: Option<String>,
+    pub template: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ModelProviderEndpointPreviewResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prefix: Option<String>,
+    pub template: String,
+    pub protocols: std::collections::BTreeMap<String, ModelProviderEndpointRouteResponse>,
+    pub normalize_chat_path: bool,
+    pub query_defaults: std::collections::BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version_query: Option<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
 pub struct ModelProviderConfigFieldResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub endpoint_preview: Option<ModelProviderEndpointPreviewResponse>,
     pub key: String,
     pub field_type: String,
     #[serde(skip_serializing_if = "Option::is_none")]

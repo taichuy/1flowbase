@@ -306,12 +306,12 @@ test('hides failure reasons for successful delivery and retains a safe reason fo
 test.each([
   [
     'authorization_required',
-    '渠道尚未授权，请先完成扫码授权',
+    '渠道尚未授权，请先完成授权',
     'This channel needs authorization before sending'
   ],
   [
     'authorization_invalid',
-    '渠道授权已失效，请重新扫码授权',
+    '渠道授权已失效，请重新授权',
     'Channel authorization is invalid. Authorize again'
   ],
   [

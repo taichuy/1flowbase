@@ -365,3 +365,140 @@ fn callback_system_order_real_selector_preserves_duplicate_app_and_source_text()
         assert_eq!(context.system, blocks(&["same", "same", "same", "same"]));
     }
 }
+
+#[test]
+fn ac008_responses_consumes_only_one_direct_query_when_media_is_admitted() {
+    use crate::binding_runtime::{render_templated_bindings, resolve_node_inputs};
+
+    let (plan, mut node, mut runtime, _) = fixture();
+    runtime.native_model_prompt_context.system.clear();
+    let blocks = json!([{"type":"text","text":"M"},{"type":"image_url","image_url":{"url":"https://example.invalid/a.png"}},{"type":"text","text":"M"}]);
+    runtime.native_model_prompt_context.messages = vec![json!({
+        "role":"user","content":"M\nM","content_blocks":blocks,"__derived_query_target":"start.task"
+    })];
+    node.bindings.insert(
+        "prompt_messages".into(),
+        serde_json::from_value(json!({
+            "kind":"prompt_messages", "selector_paths":[["start","task"],["start","other"]],
+            "raw_value":[
+                {"role":"user","content":{"value":"{{start.task}}"}},
+                {"role":"user","content":{"value":"M\nM"}},
+                {"role":"user","content":{"value":"{{start.other}}"}},
+                {"role":"user","content":{"value":"explain {{start.task}}"}},
+                {"role":"user","content":{"value":"{{start.task}}"}}
+            ]
+        }))
+        .unwrap(),
+    );
+    let pool = serde_json::from_value(json!({"start":{
+        "task":"M\nM","other":"M\nM","history":[{"role":"user","content":"M\nM"}]
+    }}))
+    .unwrap();
+    let resolved = resolve_node_inputs(&node, &pool).unwrap();
+    let templates = render_templated_bindings(&node, &resolved);
+    let initial = assembled(&plan, &node, &runtime, &templates, None, json!({}));
+    assert_eq!(initial[0]["content_blocks"], blocks);
+    assert!(initial[0].get("__derived_query_target").is_none());
+    assert_eq!(initial.len(), 5);
+    assert_eq!(initial[3]["content"], "explain M\nM");
+    let disabled = assembled(
+        &plan,
+        &node,
+        &runtime,
+        &templates,
+        None,
+        json!({"integration_context":"disabled"}),
+    );
+    assert_eq!(disabled.len(), 5);
+    assert_eq!(disabled[0]["content"], "M\nM");
+
+    let selected = binding_prompt_messages_with_context_sources(
+        &plan,
+        &node,
+        &templates,
+        &resolved,
+        &pool,
+        &json!({"context_selector":["start","history"]}),
+        &runtime,
+    )
+    .unwrap();
+    assert_eq!(selected.len(), 6);
+    assert!(selected[0].get("content_blocks").is_none());
+}
+
+#[test]
+fn ac008_responses_plain_blocks_restore_only_the_admitted_direct_query() {
+    use crate::binding_runtime::{render_templated_bindings, resolve_node_inputs};
+    use extension_contracts::provider_contract::NATIVE_MODEL_PROMPT_CONTEXT_PAYLOAD_KEY;
+    let (plan, mut node, _, _) = fixture();
+    let text = "中\n🌍\n中\n🌍\n";
+    let parts = json!([{"type":"text","text":""},{"type":"text","text":"中\n🌍"},
+        {"type":"text","text":"中\n🌍"},{"type":"text","text":""}]);
+    node.bindings.insert(
+        "prompt_messages".into(),
+        serde_json::from_value(json!({
+            "kind":"prompt_messages","selector_paths":[["start","task"]],"raw_value":[
+                {"role":"user","content":{"value":text}},
+                {"role":"user","content":{"value":"explain {{start.task}}"}},
+                {"role":"user","content":{"value":"{{start.task}}"}}
+            ]
+        }))
+        .unwrap(),
+    );
+    let pool = serde_json::from_value(json!({"start":{"task":text},
+        (NATIVE_MODEL_PROMPT_CONTEXT_PAYLOAD_KEY):{"messages":[
+            {"role":"assistant","content":text,"__text_bytes":[8,9]},
+            {"role":"system","content":"inline","__ordered_instruction":true}
+        ]},
+        "__native_direct_query_text":["start.task",[0,8,8,0]]
+    }))
+    .unwrap();
+    let runtime = ExecutionRuntimeContext::from_plan_input(&plan, &pool).unwrap();
+    let resolved = resolve_node_inputs(&node, &pool).unwrap();
+    let templates = render_templated_bindings(&node, &resolved);
+    let context = provider_context_from_prompt_messages(assembled(
+        &plan,
+        &node,
+        &runtime,
+        &templates,
+        None,
+        json!({}),
+    ))
+    .unwrap();
+    assert_eq!(context.messages.len(), 5);
+    assert_eq!(
+        context.messages[0].content_blocks,
+        Some(json!([{ "type":"text","text":"中\n🌍"},{"type":"text","text":"中\n🌍\n"}]))
+    );
+    assert_eq!(context.messages[1].content, "inline");
+    assert!(context.messages[2..4]
+        .iter()
+        .all(|m| m.content_blocks.is_none()));
+    assert_eq!(context.messages[4].content_blocks.as_ref(), Some(&parts));
+    let disabled = assembled(
+        &plan,
+        &node,
+        &runtime,
+        &templates,
+        None,
+        json!({"integration_context":"disabled"}),
+    );
+    assert_eq!(disabled.len(), 3);
+    assert!(disabled.iter().all(|m| m.get("content_blocks").is_none()));
+}
+
+#[test]
+fn ac008_responses_plain_blocks_keep_empty_parts_and_reject_stale_boundaries() {
+    let mut empty = json!({"role":"user","content":""});
+    restore_text_blocks(&mut empty, &[0, 0]);
+    let context = provider_context_from_prompt_messages(vec![empty]).unwrap();
+    assert_eq!(
+        context.messages[0].content_blocks,
+        Some(json!([{"type":"text","text":""},{"type":"text","text":""}]))
+    );
+    for lengths in [[1, 4], [3, 1], [3, usize::MAX], [0, 3]] {
+        let mut message = json!({"role":"user","content":"中\n🌍"});
+        restore_text_blocks(&mut message, &lengths);
+        assert!(message.get("content_blocks").is_none());
+    }
+}

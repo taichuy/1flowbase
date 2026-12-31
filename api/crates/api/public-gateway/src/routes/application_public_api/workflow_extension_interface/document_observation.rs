@@ -123,7 +123,9 @@ impl DocumentOperationCodec<WorkflowExtensionInput, WorkflowExtensionOutput> for
             .ok_or("workflow-input-values-invalid")?;
         let mut projected = Map::new();
         for field in contract.fields() {
-            let Some(value) = values.get(field.key()) else {
+            // Omitted explicit optional fields materialize as null for workflow selectors;
+            // HTTP event documents omit them so payloads match parameter_schema.
+            let Some(value) = values.get(field.key()).filter(|value| !value.is_null()) else {
                 continue;
             };
             let location = match field.source() {

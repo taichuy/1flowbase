@@ -5,6 +5,9 @@ use serde_json::Value;
 
 use crate::error::ExtensionContractError;
 
+mod model_intent;
+pub use model_intent::{ReasoningIntent, ReasoningMode, TransportPreference};
+
 mod count_tokens;
 pub use count_tokens::*;
 
@@ -488,6 +491,8 @@ pub struct ProviderModelDescriptor {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ProviderToolCall {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub namespace: Option<String>,
     pub id: String,
     pub name: String,
     #[serde(default)]
@@ -849,6 +854,9 @@ pub struct ProviderInvocationInput {
     #[serde(default)]
     pub mcp_bindings: Vec<Value>,
     pub response_format: Option<Value>,
+    /// Opted-in external reasoning is conveyed as `reasoning` (mode, effort,
+    /// budget_tokens). Providers lower supported fields to their native wire;
+    /// explicitly configured native parameters take precedence.
     #[serde(default)]
     pub model_parameters: BTreeMap<String, Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

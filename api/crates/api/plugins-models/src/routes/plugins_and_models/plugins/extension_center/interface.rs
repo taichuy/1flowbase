@@ -385,6 +385,14 @@ impl ExtensionCenterAdapter {
                 }
                 let (total_entries, next_cursor, page_entries) =
                     paginate_installed_families(families, query.cursor.as_deref(), limit);
+                let worker_mode = if page_entries
+                    .iter()
+                    .any(|family| uses_worker_host(&family.current))
+                {
+                    worker_isolation_mode(&self.0).await
+                } else {
+                    None
+                };
                 let mut entries = Vec::with_capacity(page_entries.len());
                 for family in page_entries {
                     let current_record = family.current.clone();
@@ -494,6 +502,9 @@ impl ExtensionCenterAdapter {
                         }
                     }
                     project_current_state(&mut response);
+                    if uses_worker_host(&current_record) && response.runtime_status.is_some() {
+                        response.os_isolation_mode = worker_mode;
+                    }
                     let catalog_fallback = catalog_fallbacks.get(&response.catalog_id);
                     populate_installed_entry_metadata(
                         &mut response,

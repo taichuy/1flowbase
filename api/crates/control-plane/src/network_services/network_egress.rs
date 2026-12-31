@@ -601,7 +601,7 @@ fn network_egress_sync_failure(error: &anyhow::Error) -> NetworkEgressSyncFailur
         },
         Some("network_egress_subscription_invalid") => NetworkEgressSyncFailure {
             code: "network_egress_subscription_invalid",
-            message: "the proxy subscription is not a supported raw Clash/Mihomo YAML document",
+            message: "the proxy subscription must be a supported YAML configuration",
         },
         Some("network_egress_proxy_invalid") => NetworkEgressSyncFailure {
             code: "network_egress_proxy_invalid",
@@ -776,6 +776,20 @@ mod tests {
         .expect_err("blank required fields must still reject saving");
 
         assert_eq!(error.to_string(), "invalid input: config");
+    }
+
+    #[test]
+    fn subscription_format_error_is_provider_neutral() {
+        let error = anyhow::Error::from(PluginFrameworkError::runtime(
+            ProviderRuntimeError::new(ProviderRuntimeErrorKind::ProviderInvalidResponse, "private")
+                .with_provider_details(json!({"code":"network_egress_subscription_invalid"})),
+        ));
+        let failure = network_egress_sync_failure(&error);
+        assert_eq!(failure.code, "network_egress_subscription_invalid");
+        assert_eq!(
+            failure.message,
+            "the proxy subscription must be a supported YAML configuration"
+        );
     }
 
     #[test]

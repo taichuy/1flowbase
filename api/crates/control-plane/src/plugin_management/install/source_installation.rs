@@ -96,7 +96,7 @@ where
         &self,
         command: InstallExtensionNodePluginCommand,
     ) -> Result<InstallPluginResult> {
-        Ok(self.admit_extension_node_plugin(command).await?.0)
+        Ok(self.admit_extension_node_plugin(command, None).await?.0)
     }
 
     pub async fn install_extension_node_plugin(
@@ -104,7 +104,7 @@ where
         command: InstallExtensionNodePluginCommand,
     ) -> Result<InstallPluginResult> {
         let actor = command.actor_user_id;
-        let (install, intent, _) = self.admit_extension_node_plugin(command).await?;
+        let (install, intent, _) = self.admit_extension_node_plugin(command, None).await?;
         self.finish_source_install(actor, install, intent).await
     }
 
@@ -112,7 +112,7 @@ where
     /// admitted archive's declaration before making any selection. The activation owner
     /// still verifies the package and grants; only this command's schema work is reused.
     pub async fn install_extension_node_plugin_with_schema(
-        mut self,
+        self,
         command: InstallExtensionNodePluginCommand,
     ) -> Result<(
         InstallPluginResult,
@@ -130,8 +130,34 @@ where
             + Clone
             + 'static,
     {
+        self.install_extension_node_plugin_with_schema_and_risk(command, None)
+            .await
+    }
+
+    pub async fn install_extension_node_plugin_with_schema_and_risk(
+        mut self,
+        command: InstallExtensionNodePluginCommand,
+        risk_override: Option<ExtensionRiskOverride>,
+    ) -> Result<(
+        InstallPluginResult,
+        Option<(
+            crate::ports::ManagedSchemaPreview,
+            crate::ports::ManagedSchemaApplyReceipt,
+        )>,
+    )>
+    where
+        R: crate::ports::ManagedSchemaRepository
+            + crate::ports::ModelDefinitionRepository
+            + crate::ports::PluginContributionAuthorityRepository
+            + RoleConsolePolicyReader
+            + crate::ports::McpManagementRepository
+            + Clone
+            + 'static,
+    {
         let actor_id = command.actor_user_id;
-        let (install, intent, manifest) = self.admit_extension_node_plugin(command).await?;
+        let (install, intent, manifest) = self
+            .admit_extension_node_plugin(command, risk_override)
+            .await?;
         let actor = load_actor_context_for_user(&self.repository, actor_id).await?;
         let schema = super::super::managed_activation::apply_manifest_schema(
             &self.repository,
@@ -159,6 +185,7 @@ where
     async fn admit_extension_node_plugin(
         &self,
         command: InstallExtensionNodePluginCommand,
+        risk_override: Option<ExtensionRiskOverride>,
     ) -> Result<(InstallPluginResult, InstallIntent, PluginManifestV1)> {
         let intake = intake_package_bytes(
             &command.package_bytes,
@@ -181,16 +208,27 @@ where
         }
         route_plugin_package(&intake.manifest)?;
         let manifest = intake.manifest.clone();
+        let mut detail = json!({
+            "install_kind": "extension_inventory_node_registration",
+            "file_name": command.file_name,
+            "category": command.category.as_str(),
+        });
+        let warnings = manifest.permissions.bundled_subprocess_warnings();
+        if !warnings.is_empty() {
+            detail["risk_warnings"] = json!(warnings);
+            if let Some(receipt) = risk_override {
+                detail["risk_override"] = json!({
+                    "reason": receipt.reason,
+                    "acknowledged_warnings": receipt.acknowledged_warnings,
+                });
+            }
+        }
         let install = self
             .install_intake_result(
                 command.actor_user_id,
                 intake,
                 Some(command.package_bytes),
-                json!({
-                    "install_kind": "extension_inventory_node_registration",
-                    "file_name": command.file_name,
-                    "category": command.category.as_str(),
-                }),
+                detail,
             )
             .await?;
         let intent = if command.source_kind == "uploaded" {

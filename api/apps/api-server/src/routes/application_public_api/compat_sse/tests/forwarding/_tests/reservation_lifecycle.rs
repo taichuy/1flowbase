@@ -1056,6 +1056,7 @@ async fn complete_original_callback(
     let completed = state
         .store
         .commit_tool_callback_results(&control_plane::ports::CommitToolCallbackResultsInput {
+            chat_tool_policy: None,
             anthropic_continuation: None,
             responses_continuation: None,
             scope_id,

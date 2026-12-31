@@ -106,7 +106,7 @@ pub enum BillingOutput {
 pub struct BillingDependencies {
     pub store: MainDurableStore,
     pub cache_store: Arc<dyn CacheStore>,
-    pub catalog_index_url: String,
+    pub catalog: crate::model_pricing_catalog::PricingCatalogSource,
     pub network_egress: crate::network_egress_client::NetworkEgressHttpClientResolver,
 }
 
@@ -140,9 +140,7 @@ impl BillingAdapter {
                 Duration::from_secs(20),
             )
             .await?;
-        match RemotePricingCatalogReader::open(request.http_client(), &self.0.catalog_index_url)
-            .await
-        {
+        match RemotePricingCatalogReader::open(request.http_client(), &self.0.catalog).await {
             Ok(catalog) => Ok((catalog, request)),
             Err(error) => request.finish(Err(error)).await,
         }

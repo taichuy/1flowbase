@@ -89,6 +89,23 @@ where
         let context = self
             .resolve_resume_context_for_actor(actor, command)
             .await?;
+        // Validate before the first durable attempt: a rejected choice must
+        // leave no fingerprint that prevents correction of the same receipt.
+        if context.callback_task.status == domain::CallbackTaskStatus::Pending
+            && command.has_chat_tool_policy()
+        {
+            let policy = &command.response_payload["chat_tool_policy"];
+            let choice = &policy["tool_choice"];
+            if matches!(choice["type"].as_str(), Some("tool" | "required")) {
+                self.consumer
+                    .verify_chat_tool_choice(
+                        context.actor.application_id,
+                        context.callback_task.id,
+                        policy,
+                    )
+                    .await?;
+            }
+        }
         if let Some(existing) = self
             .repository
             .get_published_callback_resume_attempt(context.callback_task.id)
@@ -97,8 +114,7 @@ where
             if existing.source != command.source.as_str() {
                 return Err(ControlPlaneError::Conflict("callback_resume_source_conflict").into());
             }
-            if (command.responses_continuation.is_some()
-                || command.anthropic_continuation.is_some())
+            if command.has_explicit_continuation()
                 && matches!(
                     existing.status,
                     domain::FlowRunCallbackResumeAttemptStatus::Processing

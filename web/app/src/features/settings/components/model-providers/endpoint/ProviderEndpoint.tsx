@@ -1,22 +1,20 @@
 import { Flex, Form, Input, Switch } from 'antd';
 import { i18nText } from '../../../../../shared/i18n/text';
-import { previewEndpoint } from './preview-endpoint';
+import { previewEndpoint, type EndpointPreview } from './preview-endpoint';
 
 type Props = {
   label: string;
-  protocol: string;
+  endpoint_preview?: EndpointPreview;
   required: boolean;
   defaultUrl?: string | null;
   placeholder?: string | null;
-  normalizeChatPath?: boolean;
 };
 export function ProviderEndpoint({
   label,
-  protocol,
+  endpoint_preview,
   required,
   defaultUrl,
-  placeholder,
-  normalizeChatPath
+  placeholder
 }: Props) {
   const form = Form.useFormInstance();
   const full = Form.useWatch(['config', 'full_url'], form) === true;
@@ -30,14 +28,7 @@ export function ProviderEndpoint({
   });
   const raw = value?.trim() || (!full && !required ? defaultUrl : '');
   const preview = raw
-    ? previewEndpoint(
-        raw,
-        protocol,
-        full,
-        apiProtocol,
-        apiVersion,
-        normalizeChatPath
-      )
+    ? previewEndpoint(raw, endpoint_preview, full, apiProtocol, apiVersion)
     : undefined;
   const switchLabel = i18nText('settings', 'auto.full_url');
   const invalid = i18nText('settings', 'auto.invalid_endpoint');
@@ -72,7 +63,7 @@ export function ProviderEndpoint({
             },
             {
               validator: (_, v) =>
-                v?.trim() && previewEndpoint(v, protocol, true) === null
+                v?.trim() && previewEndpoint(v, undefined, true) === null
                   ? Promise.reject(new Error(invalid))
                   : Promise.resolve()
             }

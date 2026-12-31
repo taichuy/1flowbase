@@ -84,6 +84,29 @@ impl VerifiedResponsesContinuation {
     }
 }
 
+fn semantic_callback_tool_policy(
+    envelope: &OpenAiResponsesEnvelope,
+    stored_digest: Option<&str>,
+) -> Result<Option<Value>> {
+    let conflict =
+        || ControlPlaneError::Conflict("semantic_responses_configuration_change_unsupported");
+    let stored_digest = stored_digest.ok_or_else(conflict)?;
+    let request = envelope.raw_body();
+    if !stored_digest.starts_with("functions:") {
+        if ProviderTransportPayload::openai_responses_configuration_digest(request)?
+            != stored_digest
+        {
+            return Err(conflict().into());
+        }
+        return Ok(None);
+    }
+    use super::super::compat::openai;
+    if openai::semantic_configuration_digest(request)? != stored_digest {
+        return Err(conflict().into());
+    }
+    openai::responses_callback_tool_policy(request).map_err(|_| conflict().into())
+}
+
 pub async fn correlate_semantic_responses_callback<R: ApplicationPublishedRunControlRepository>(
     repository: &R,
     actor: &ApplicationApiKeyActor,
@@ -254,18 +277,12 @@ pub async fn correlate_semantic_responses_callback<R: ApplicationPublishedRunCon
     if !remaining.is_empty() {
         return Err(ControlPlaneError::Conflict("responses_tool_output_incomplete_round").into());
     }
-    let digest = ProviderTransportPayload::openai_responses_configuration_digest(request)?;
-    if run
-        .input_payload
-        .pointer("/sys/responses_configuration_digest")
-        .and_then(Value::as_str)
-        != Some(digest.as_str())
-    {
-        return Err(ControlPlaneError::Conflict(
-            "semantic_responses_configuration_change_unsupported",
-        )
-        .into());
-    }
+    let policy = semantic_callback_tool_policy(
+        envelope,
+        run.input_payload
+            .pointer("/sys/responses_configuration_digest")
+            .and_then(Value::as_str),
+    )?;
     let ordered_messages = super::super::compat::openai::continuation_messages(&ordered_input)
         .map_err(|_| {
             ControlPlaneError::InvalidInput("semantic_responses_continuation_item_unsupported")
@@ -276,7 +293,10 @@ pub async fn correlate_semantic_responses_callback<R: ApplicationPublishedRunCon
         ordered_input,
         ordered_messages,
     };
-    let payload = json!({"tool_results":results,"responses_continuation":continuation});
+    let mut payload = json!({"tool_results":results,"responses_continuation":continuation});
+    if let Some(policy) = policy {
+        payload["chat_tool_policy"] = policy;
+    }
     Ok(Some(VerifiedResponsesContinuation {
         application_id: actor.application_id,
         actor_user_id: actor.creator_user_id,

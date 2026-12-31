@@ -23,7 +23,10 @@ transcript on the provider wire without injecting the missing history from the c
 stop between turns. Two further pairs start a real tool round against the fixture and
 return its call ID with a developer update. SSE uses a public predecessor and delta.
 WebSocket replays the actual returned output. Both require the instruction directly
-after the correlated tool result on the Chat wire, exactly once. Any failed turn, unmatched request, interruption or cleanup
+after the correlated tool result on the Chat wire, exactly once. Two more pairs
+end in a tool result whose opaque upstream ID resembles a legacy `calltask_`
+marker. Both cursor and full-history replay must retain the entire ID on the
+assistant call and its single result. Any failed turn, unmatched request, interruption or cleanup
 failure exits nonzero. Each run prints its `summary.json` path under `NRA_ARTIFACT_DIR`
 (default `tmp/test-governance/client-conversion`); inspect per-case counts, first
 failure stage and owned service logs there. Unit tests use no sockets or database.

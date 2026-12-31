@@ -339,3 +339,27 @@ fn low_level_projection_guards_identity_exports_and_newly_visible_versions() {
         "plugin_dependency_in_use",
     );
 }
+
+#[test]
+fn optional_import_blocks_provider_removal_only_after_explicit_binding() {
+    let p = provider();
+    let mut c = consumer();
+    c.metadata_json["plugin_dependencies"] = json!([]);
+    c.metadata_json["resource_imports"][0]["mode"] = json!("optional");
+    c.metadata_json["data_models"] = p.metadata_json["data_models"].clone();
+    let alone = facts(std::slice::from_ref(&c));
+    alone.validate(&c, None).unwrap();
+    assert!(!alone.references(&c, &p).unwrap());
+    c.metadata_json["resource_bindings"] =
+        json!({"records":{"source_mode":"external","provider_installation_id":p.id}});
+    assert!(alone.validate(&c, None).is_err());
+    let both = facts(&[p.clone(), c.clone()]);
+    both.validate(&c, None).unwrap();
+    assert!(both.references(&c, &p).unwrap());
+    assert!(both.guard_removal(&[p.id], None, None).is_err());
+    both.guard_removal(&[c.id], None, None).unwrap();
+    c.metadata_json["resource_bindings"]["records"] = json!({"source_mode":"local"});
+    facts(&[p.clone(), c])
+        .guard_removal(&[p.id], None, None)
+        .unwrap();
+}

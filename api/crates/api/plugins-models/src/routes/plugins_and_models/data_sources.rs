@@ -615,6 +615,7 @@ fn to_validate_response(
 ) -> Result<ValidateDataSourceResponse, ApiError> {
     Ok(ValidateDataSourceResponse {
         data_source: to_runtime_extension_data_source_response(DataSourceInstanceView {
+            runtime_available: true,
             instance: result.instance,
             catalog: None,
         })?,
@@ -646,11 +647,15 @@ impl DataSourcesAdapter {
         let service = if settings {
             DataSourceService::for_data_model_settings(
                 store,
-                runtime,
+                Some(Box::new(runtime)),
                 self.provider_secret_master_key.clone(),
             )
         } else {
-            DataSourceService::new(store, runtime, self.provider_secret_master_key.clone())
+            DataSourceService::new(
+                store,
+                Some(Box::new(runtime)),
+                self.provider_secret_master_key.clone(),
+            )
         };
         service.with_node_artifact_context(
             self.api_node_id.clone(),
@@ -741,6 +746,7 @@ impl DataSourcesAdapter {
                         })
                         .await?;
                     to_runtime_extension_data_source_response(DataSourceInstanceView {
+                        runtime_available: true,
                         instance,
                         catalog: None,
                     })?

@@ -70,6 +70,7 @@ impl DataSourcePackage {
             .map_err(|error| PluginFrameworkError::io(Some(&manifest_path), error.to_string()))?;
         let manifest = parse_manifest(&manifest_raw)?;
         validate_manifest(&manifest)?;
+        manifest.permissions.verify_bundled_subprocesses(&root)?;
 
         let source_code = source_code_from_plugin_id(&manifest)?;
         let definition_path = root.join("datasource").join(format!("{source_code}.yaml"));

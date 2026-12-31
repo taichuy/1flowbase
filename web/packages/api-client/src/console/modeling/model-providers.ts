@@ -2,6 +2,14 @@ import type { ConsolePricingConditionalRule } from '../administration/billing';
 import { apiFetch } from '../../transport';
 
 export interface ConsoleModelProviderConfigField {
+  endpoint_preview?: {
+    prefix?: string;
+    template: string;
+    protocols?: Record<string, { prefix?: string; template: string }>;
+    normalize_chat_path?: boolean;
+    query_defaults?: Record<string, string>;
+    version_query?: string;
+  };
   key: string;
   field_type: string;
   label?: string | null;

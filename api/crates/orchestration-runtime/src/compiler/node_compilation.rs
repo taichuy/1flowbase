@@ -286,14 +286,14 @@ fn compile_llm_runtime(
 
     let Some(provider_code) = provider_code else {
         compile_issues.push(CompileIssue {
-            field_path: None,
+            field_path: Some("config.model_provider.provider_code".into()),
             node_id: node_id.to_string(),
             code: CompileIssueCode::MissingProviderInstance,
             message: format!("node {node_id} is missing config.model_provider.provider_code"),
         });
         if model.is_none() {
             compile_issues.push(CompileIssue {
-                field_path: None,
+                field_path: Some("config.model_provider.model_id".into()),
                 node_id: node_id.to_string(),
                 code: CompileIssueCode::MissingModel,
                 message: format!("node {node_id} is missing config.model_provider.model_id"),
@@ -304,7 +304,7 @@ fn compile_llm_runtime(
 
     let Some(model) = model else {
         compile_issues.push(CompileIssue {
-            field_path: None,
+            field_path: Some("config.model_provider.model_id".into()),
             node_id: node_id.to_string(),
             code: CompileIssueCode::MissingModel,
             message: format!("node {node_id} is missing config.model_provider.model_id"),
@@ -350,13 +350,20 @@ fn resolve_fixed_model_provider_instances<'a>(
     context: &'a FlowCompileContext,
     compile_issues: &mut Vec<CompileIssue>,
 ) -> Option<Vec<&'a FlowCompileProviderInstance>> {
+    // The workspace snapshot is not an authorization grant. Do not distinguish
+    // hidden, uninjected and non-runnable installations by probing raw instances.
+    let unavailable = || {
+        CompileIssue {
+        field_path: Some("config.model_provider.provider_code".into()),
+        node_id: node_id.to_string(),
+        code: CompileIssueCode::ProviderInstanceNotFound,
+        message: format!(
+            "provider {provider_code} is unavailable; check included_in_main and installation status"
+        ),
+    }
+    };
     if !context.provider_families.contains_key(provider_code) {
-        compile_issues.push(CompileIssue {
-            field_path: None,
-            node_id: node_id.to_string(),
-            code: CompileIssueCode::ProviderInstanceNotFound,
-            message: format!("provider {provider_code} was not found"),
-        });
+        compile_issues.push(unavailable());
         return None;
     }
 
@@ -367,12 +374,7 @@ fn resolve_fixed_model_provider_instances<'a>(
         .collect::<Vec<_>>();
 
     if candidates.is_empty() {
-        compile_issues.push(CompileIssue {
-            field_path: None,
-            node_id: node_id.to_string(),
-            code: CompileIssueCode::ProviderInstanceNotFound,
-            message: format!("provider {provider_code} has no included runtime instance"),
-        });
+        compile_issues.push(unavailable());
         return None;
     }
 
@@ -390,7 +392,7 @@ fn resolve_fixed_model_provider_instances<'a>(
 
     if model_candidates.is_empty() {
         compile_issues.push(CompileIssue {
-            field_path: None,
+            field_path: Some("config.model_provider.model_id".into()),
             node_id: node_id.to_string(),
             code: CompileIssueCode::ModelNotAvailable,
             message: format!("model {model} is not available for provider {provider_code}"),
@@ -432,7 +434,7 @@ fn resolve_fixed_model_provider_instances<'a>(
     }
 
     compile_issues.push(CompileIssue {
-        field_path: None,
+        field_path: Some("config.model_provider.provider_code".into()),
         node_id: node_id.to_string(),
         code: CompileIssueCode::ProviderInstanceNotReady,
         message: format!("provider {provider_code} has no runnable instance for model {model}"),
@@ -1023,5 +1025,65 @@ fn optional_string<'a>(value: &'a Value, key: &str) -> Result<Option<&'a str>> {
         Some(Value::Null) | None => Ok(None),
         Some(Value::String(text)) => Ok(Some(text.as_str())),
         Some(_) => bail!("{key} must be a string or null"),
+    }
+}
+
+#[cfg(test)]
+mod fixed_model_diagnostics {
+    use super::*;
+
+    #[test]
+    fn ac_008_missing_family_locates_injection_without_enumerating_instances() {
+        let config = serde_json::json!({"model_provider":{"provider_code":"p","model_id":"m"}});
+        let issue = |context: &FlowCompileContext| {
+            let mut issues = Vec::new();
+            assert!(compile_llm_runtime("llm", &config, context, &mut issues).is_none());
+            assert_eq!(issues.len(), 1);
+            issues.remove(0)
+        };
+        let mut context = FlowCompileContext::default();
+        let absent = issue(&context);
+        assert_eq!(absent.node_id, "llm");
+        assert_eq!(
+            absent.field_path.as_deref(),
+            Some("config.model_provider.provider_code")
+        );
+        assert!(absent.message.contains("included_in_main"));
+        for (included_in_main, is_runnable) in [(false, true), (true, false)] {
+            context.provider_instances.insert(
+                "private".into(),
+                FlowCompileProviderInstance {
+                    provider_instance_id: "private".into(),
+                    display_name: "hidden".into(),
+                    provider_code: "p".into(),
+                    protocol: String::new(),
+                    is_ready: true,
+                    included_in_main,
+                    is_runnable,
+                    available_models: Default::default(),
+                    allow_custom_models: false,
+                },
+            );
+            assert_eq!(issue(&context), absent);
+        }
+        context.provider_families.insert(
+            "p".into(),
+            FlowCompileProviderFamily {
+                provider_code: "p".into(),
+                protocol: String::new(),
+                is_ready: true,
+                available_models: ["other".into()].into(),
+                allow_custom_models: false,
+            },
+        );
+        let instance = context.provider_instances.get_mut("private").unwrap();
+        instance.is_runnable = true;
+        instance.available_models.insert("other".into());
+        let unavailable = issue(&context);
+        assert_eq!(unavailable.code, CompileIssueCode::ModelNotAvailable);
+        assert_eq!(
+            unavailable.field_path.as_deref(),
+            Some("config.model_provider.model_id")
+        );
     }
 }

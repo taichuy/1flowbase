@@ -464,12 +464,12 @@ async fn ac_001_ac_002_upgrade_latest_installs_and_loads_existing_global_target_
 }
 
 #[tokio::test]
-async fn plugin_management_service_requires_override_when_upgrading_to_below_minimum_latest() {
+async fn upgrade_latest_rejects_hard_minimum_for_already_installed_target() {
     #[derive(Clone)]
-    struct IncompatibleLatestAlreadyInstalledSource;
+    struct InstalledTargetSource(&'static str);
 
     #[async_trait]
-    impl OfficialPluginSourcePort for IncompatibleLatestAlreadyInstalledSource {
+    impl OfficialPluginSourcePort for InstalledTargetSource {
         async fn list_official_catalog(&self) -> Result<OfficialPluginCatalogSnapshot> {
             Ok(OfficialPluginCatalogSnapshot {
                 source: OfficialPluginCatalogSource {
@@ -485,7 +485,7 @@ async fn plugin_management_service_requires_override_when_upgrading_to_below_min
                     namespace: "plugin.fixture_provider".into(),
                     protocol: "openai_compatible".into(),
                     latest_version: "0.2.0".into(),
-                    minimum_host_version: "999.0.0".into(),
+                    minimum_host_version: self.0.into(),
                     icon: None,
                     selected_artifact: super::support::sample_artifact(
                         "linux",
@@ -520,12 +520,15 @@ async fn plugin_management_service_requires_override_when_upgrading_to_below_min
     ));
     let install_root =
         std::env::temp_dir().join(format!("plugin-upgrade-incompatible-{}", Uuid::now_v7()));
-    let service = PluginManagementService::new(
-        repository.clone(),
-        MemoryProviderRuntime::default(),
-        Arc::new(IncompatibleLatestAlreadyInstalledSource),
-        &install_root,
-    );
+    let service_for = |minimum: &'static str| {
+        PluginManagementService::new(
+            repository.clone(),
+            MemoryProviderRuntime::default(),
+            Arc::new(InstalledTargetSource(minimum)),
+            &install_root,
+        )
+    };
+    let service = service_for(">=999.0.0");
 
     let current_installation = seed_test_installation(
         &repository,
@@ -535,12 +538,26 @@ async fn plugin_management_service_requires_override_when_upgrading_to_below_min
         PluginDesiredState::ActiveRequested,
     )
     .await;
-    let target_installation = seed_test_installation(
+    let legacy = PluginCompatibilityOverride {
+        reason: "below_minimum_host_version".into(),
+        acknowledged_current_host_version: "0.6.12".into(),
+        acknowledged_minimum_host_version: "0.6.13".into(),
+    };
+    let receipt = crate::plugin_management::validate_plugin_compatibility_requirement(
+        ">=0.6.13",
+        "0.6.12",
+        Some(&legacy),
+    )
+    .unwrap()
+    .unwrap();
+    let target_installation = super::support::seed_provider_with_compatibility(
         &repository,
         &install_root,
         "fixture_provider",
         "0.2.0",
         PluginDesiredState::Disabled,
+        "0.6.13",
+        Some(receipt.clone()),
     )
     .await;
     repository
@@ -553,49 +570,75 @@ async fn plugin_management_service_requires_override_when_upgrading_to_below_min
         .await
         .unwrap();
 
-    let blocked = service
-        .upgrade_latest(UpgradeLatestPluginFamilyCommand {
-            actor_user_id: repository.actor.user_id,
-            provider_code: "fixture_provider".into(),
-            compatibility_override: None,
-            risk_override: Some(PluginRiskOverride {
-                reason: "test acknowledges unsigned fixture".into(),
-                acknowledged_warnings: vec![PLUGIN_RISK_SIGNATURE_MISSING.into()],
-            }),
-        })
+    let exact = PluginCompatibilityOverride {
+        reason: "below_minimum_host_version".into(),
+        acknowledged_current_host_version: crate::plugin_management::current_plugin_host_version(),
+        acknowledged_minimum_host_version: "999.0.0".into(),
+    };
+    for compatibility_override in [None, Some(exact)] {
+        let blocked = service
+            .upgrade_latest(UpgradeLatestPluginFamilyCommand {
+                actor_user_id: repository.actor.user_id,
+                provider_code: "fixture_provider".into(),
+                compatibility_override,
+                risk_override: Some(PluginRiskOverride {
+                    reason: "test acknowledges unsigned fixture".into(),
+                    acknowledged_warnings: vec![PLUGIN_RISK_SIGNATURE_MISSING.into()],
+                }),
+            })
+            .await
+            .expect_err("a cached target cannot bypass its catalog minimum");
+        assert!(matches!(
+            blocked.downcast_ref::<crate::errors::ControlPlaneError>(),
+            Some(crate::errors::ControlPlaneError::Conflict(
+                "plugin_host_version_below_minimum"
+            ))
+        ));
+        let assignments = repository.list_assignments(workspace_id).await.unwrap();
+        assert_eq!(assignments.len(), 1);
+        assert_eq!(assignments[0].installation_id, current_installation);
+        assert_eq!(
+            repository
+                .get_installation(target_installation)
+                .await
+                .unwrap()
+                .unwrap()
+                .desired_state,
+            PluginDesiredState::Disabled
+        );
+    }
+    assert!(repository
+        .list_tasks()
         .await
-        .unwrap_err();
-    assert!(matches!(
-        blocked.downcast_ref::<crate::errors::ControlPlaneError>(),
-        Some(crate::errors::ControlPlaneError::Conflict(
-            "plugin_host_version_below_minimum"
-        ))
-    ));
-
-    let task = service
+        .unwrap()
+        .iter()
+        .all(|task| task.task_kind != PluginTaskKind::SwitchVersion));
+    // The same cached package remains selectable when its catalog floor matches
+    // its pre-0.7 manifest. A rejected attempt must not destroy the old receipt.
+    let task = service_for(">=0.6.13")
         .upgrade_latest(UpgradeLatestPluginFamilyCommand {
             actor_user_id: repository.actor.user_id,
             provider_code: "fixture_provider".into(),
-            compatibility_override: Some(PluginCompatibilityOverride {
-                reason: "below_minimum_host_version".into(),
-                acknowledged_current_host_version: env!("CARGO_PKG_VERSION").into(),
-                acknowledged_minimum_host_version: "999.0.0".into(),
-            }),
-            risk_override: Some(PluginRiskOverride {
-                reason: "test acknowledges unsigned fixture".into(),
-                acknowledged_warnings: vec![PLUGIN_RISK_SIGNATURE_MISSING.into()],
-            }),
+            compatibility_override: Some(legacy),
+            risk_override: None,
         })
         .await
         .unwrap();
-
     assert_eq!(task.task_kind, PluginTaskKind::SwitchVersion);
+    assert_eq!(task.status, PluginTaskStatus::Succeeded);
     assert_eq!(
-        task.detail_json["compatibility_override"]["reason"],
-        "below_minimum_host_version"
+        repository
+            .assignment_installation_id("fixture_provider")
+            .await,
+        target_installation
     );
-    let assignments = repository.list_assignments(workspace_id).await.unwrap();
-    assert_eq!(assignments[0].installation_id, target_installation);
+    let selected = repository
+        .get_installation(target_installation)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(selected.metadata_json["compatibility_override"], receipt);
+    fs::remove_dir_all(install_root).unwrap();
 }
 
 #[tokio::test]

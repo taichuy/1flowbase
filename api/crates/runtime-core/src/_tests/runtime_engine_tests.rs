@@ -1050,3 +1050,103 @@ fn runtime_model_snapshot_cannot_authorize_a_different_models_grant() {
         )
         .is_err());
 }
+
+struct MainSqlOnlyRepository {
+    captured_sql: Mutex<Vec<String>>,
+}
+
+#[async_trait::async_trait]
+impl runtime_core::runtime_record_repository::RuntimeRecordRepository for MainSqlOnlyRepository {
+    async fn list_records(
+        &self,
+        _metadata: &ModelMetadata,
+        _query: runtime_core::runtime_engine::RuntimeListQuery,
+    ) -> anyhow::Result<runtime_core::runtime_engine::RuntimeListResult> {
+        unimplemented!()
+    }
+
+    async fn get_record(
+        &self,
+        _metadata: &ModelMetadata,
+        _scope_id: Option<Uuid>,
+        _owner_user_id: Option<Uuid>,
+        _record_id: &str,
+    ) -> anyhow::Result<Option<serde_json::Value>> {
+        unimplemented!()
+    }
+
+    async fn create_record(
+        &self,
+        _metadata: &ModelMetadata,
+        _actor_user_id: Uuid,
+        _scope_id: Uuid,
+        _payload: serde_json::Value,
+    ) -> anyhow::Result<serde_json::Value> {
+        unimplemented!()
+    }
+
+    async fn update_record(
+        &self,
+        _metadata: &ModelMetadata,
+        _actor_user_id: Uuid,
+        _scope_id: Option<Uuid>,
+        _owner_user_id: Option<Uuid>,
+        _record_id: &str,
+        _payload: serde_json::Value,
+    ) -> anyhow::Result<serde_json::Value> {
+        unimplemented!()
+    }
+
+    async fn delete_record(
+        &self,
+        _metadata: &ModelMetadata,
+        _scope_id: Option<Uuid>,
+        _owner_user_id: Option<Uuid>,
+        _record_id: &str,
+    ) -> anyhow::Result<bool> {
+        unimplemented!()
+    }
+
+    async fn execute_native_sql(
+        &self,
+        sql: &str,
+    ) -> anyhow::Result<extension_contracts::NativeSqlExecutionOutput> {
+        self.captured_sql.lock().unwrap().push(sql.to_string());
+        Ok(extension_contracts::NativeSqlExecutionOutput {
+            results: vec![extension_contracts::NativeSqlExecutionItem::Completion {
+                affected_rows: 1,
+                native_status: None,
+            }],
+        })
+    }
+}
+
+#[tokio::test]
+async fn execute_native_sql_routes_main_source_through_record_repository_when_external_backend_is_retired(
+) {
+    let repository = Arc::new(MainSqlOnlyRepository {
+        captured_sql: Mutex::new(Vec::new()),
+    });
+    let engine = RuntimeEngine::new(
+        runtime_core::runtime_model_registry::RuntimeModelRegistry::default(),
+        repository.clone(),
+    );
+
+    let output = engine
+        .execute_native_sql(Uuid::nil(), "main", "select 1")
+        .await
+        .expect("built-in main SQL must execute without an external data source plugin backend");
+    assert_eq!(output.results.len(), 1);
+    assert_eq!(
+        repository.captured_sql.lock().unwrap().as_slice(),
+        &["select 1".to_string()]
+    );
+
+    let external_error = engine
+        .execute_native_sql(Uuid::nil(), &Uuid::now_v7().to_string(), "select 1")
+        .await
+        .expect_err("external data source IDs must still fail when retired");
+    assert!(external_error
+        .to_string()
+        .contains("data source runtime is not configured"));
+}

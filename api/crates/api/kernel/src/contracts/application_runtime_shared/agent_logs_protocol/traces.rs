@@ -1,6 +1,6 @@
 use super::{
     attributes::{attributes, text, Attributes},
-    facts::{hex, source_fact, Batches, SELF_NAMESPACE, SOURCE_FACT_ATTRIBUTE},
+    facts::{hex, Batches},
     observations::Observation,
     ExportTraceServiceRequest,
 };
@@ -39,21 +39,7 @@ pub fn traces_to_batches(request: &ExportTraceServiceRequest) -> Result<Vec<Agen
                     "agent_logs.otlp_parent_identity"
                 );
                 let span_attrs = attributes(&span.attributes)?;
-                ensure!(
-                    span_attrs
-                        .get(SOURCE_FACT_ATTRIBUTE)
-                        .is_none_or(|value| value.is_string()),
-                    "agent_logs.source_fact_encoding"
-                );
-                let neutral = span_attrs
-                    .get(SOURCE_FACT_ATTRIBUTE)
-                    .map(|value| json!({SELF_NAMESPACE: value}));
-                let legacy = span_attrs.get("langfuse.observation.metadata");
-                ensure!(
-                    neutral.is_none() || legacy.is_none(),
-                    "agent_logs.source_fact_ambiguous"
-                );
-                if let Some(fact) = source_fact(neutral.as_ref().or(legacy))? {
+                if let Some(fact) = super::compat::read_source_fact(&span_attrs)? {
                     batches.push(fact.source_id, fact.source_client, fact.event)?;
                     continue;
                 }

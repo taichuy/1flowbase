@@ -100,3 +100,20 @@ fn responses_tool_strictness_true_keeps_existing_native_transport_and_wire_body(
         .expect("native transport should retain the original wire body");
     assert_eq!(payload.wire_body(), &body);
 }
+
+#[test]
+fn chat_callback_forced_choice_counts_only_its_namespace() {
+    let scoped = json!({"type":"function","function":{"name":"T","namespace":"other"}});
+    let plain = json!({"type":"function","function":{"name":"T"}});
+    let choice = json!({"type":"function","function":{"name":"T"}});
+    for (tools, accepted) in [
+        (json!([scoped, plain]), true),
+        (json!([scoped]), false),
+        (json!([plain, plain]), false),
+        (json!([]), false),
+    ] {
+        let request = json!({"model":"m","messages":[{"role":"user","content":"hi"}],"tools":tools,"tool_choice":choice});
+        assert_eq!(chat_callback_tool_policy(&request).is_ok(), accepted);
+        assert_eq!(translate_chat_completion_request(request).is_ok(), accepted);
+    }
+}

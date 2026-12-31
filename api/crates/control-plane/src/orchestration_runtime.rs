@@ -389,7 +389,13 @@ struct RuntimeDataModelExecutionContext {
     runtime_engine: Arc<runtime_core::runtime_engine::RuntimeEngine>,
 }
 
+enum AdmittedToolContext<'a> {
+    Chat(&'a Value),
+    Anthropic(&'a domain::orchestration::AnthropicContinuation),
+}
+
 struct ResumeExecutionSegmentInput<'a> {
+    tool_context: Option<AdmittedToolContext<'a>>,
     transport_connection_scope: Option<String>,
     observation_context: Option<control_plane_contracts::ports::WorkflowObservationContext>,
     resumed_node_run: Option<crate::ports::CallbackResumeWaitingNode>,
@@ -577,6 +583,7 @@ where
 
     pub(super) fn execution_runtime_context(
         &self,
+        flow_run: &domain::FlowRunRecord,
         plan: &orchestration_runtime::compiled_plan::CompiledPlan,
         variable_pool: &serde_json::Map<String, Value>,
     ) -> Result<orchestration_runtime::execution_engine::ExecutionRuntimeContext> {
@@ -584,7 +591,8 @@ where
             orchestration_runtime::execution_engine::ExecutionRuntimeContext::from_plan_input(
                 plan,
                 variable_pool,
-            )?;
+            )?
+            .with_runtime_tool_source(flow_run.application_id, flow_run.id);
         let context = match &self.llm_routing_counter_store {
             Some(store) => context.with_llm_routing_counter_store(store.clone()),
             None => context,
@@ -696,11 +704,7 @@ where
             input.waiting_node_run_id,
         )
         .await?;
-        let continuation_snapshot = if let Some(value) =
-            input.resume_payload.get("anthropic_continuation")
-        {
-            let continuation: domain::orchestration::AnthropicContinuation =
-                serde_json::from_value(value.clone())?;
+        let continuation_snapshot = if let Some(context) = &input.tool_context {
             let mut snapshot = input.snapshot.clone();
             let start_node_ids = input
                 .compiled_plan
@@ -709,12 +713,14 @@ where
                 .filter(|node| node.node_type == "start")
                 .map(|node| node.node_id.clone())
                 .collect::<Vec<_>>();
-            crate::application_public_api::anthropic_continuation::refresh_owned_anthropic_context(
-                &mut snapshot,
-                &start_node_ids,
-                scoped_execution_id,
-                &continuation,
-            )?;
+            match context {
+                AdmittedToolContext::Chat(policy) => crate::application_public_api::callback_resume::refresh_chat_tool_context(
+                    &mut snapshot, &start_node_ids, scoped_execution_id, policy,
+                )?,
+                AdmittedToolContext::Anthropic(continuation) => crate::application_public_api::anthropic_continuation::refresh_owned_anthropic_context(
+                    &mut snapshot, &start_node_ids, scoped_execution_id, continuation,
+                )?,
+            }
             Some(snapshot)
         } else {
             None
@@ -871,8 +877,11 @@ where
             }
             None => invoker,
         };
-        let mut runtime_context =
-            self.execution_runtime_context(input.compiled_plan, &input.snapshot.variable_pool)?;
+        let mut runtime_context = self.execution_runtime_context(
+            input.flow_run,
+            input.compiled_plan,
+            &input.snapshot.variable_pool,
+        )?;
         runtime_context = self
             .attach_provider_protocol_context(
                 input.flow_run.id,

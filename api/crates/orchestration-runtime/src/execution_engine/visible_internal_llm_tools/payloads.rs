@@ -51,6 +51,9 @@ pub(super) fn visible_internal_tool_calls<'a>(
     tool_calls
         .iter()
         .filter_map(|tool_call| {
+            if tool_call.get("namespace").is_some() {
+                return None;
+            }
             let name = tool_call.get("name").and_then(Value::as_str)?;
             let tool = tools.iter().find(|tool| tool.name == name)?;
             Some((tool_call.clone(), tool))

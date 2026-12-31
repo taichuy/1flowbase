@@ -179,3 +179,44 @@ fn dsh_compact_requires_one_literal_one_and_never_invents_identity() {
     assert!(capture(&request, TranslationProtocol::OpenAiResponses).is_none());
     assert!(capture(&request, TranslationProtocol::Native).is_none());
 }
+
+#[test]
+fn platform_headers_require_agreement_with_legacy_declarations() {
+    let headers = [
+        ("X-1Flowbase-Client-Session", "a"),
+        ("X-1Flowbase-Client-Thread", "b"),
+    ];
+    let context = capture(&chat(&headers), TranslationProtocol::OpenAiChat).unwrap();
+    assert_eq!(context.session_id.as_deref(), Some("a"));
+    assert_eq!(context.thread_id.as_deref(), Some("b"));
+    assert!(capture(
+        &chat(&[headers[0], ("x-opencode-session", "other")]),
+        TranslationProtocol::OpenAiChat
+    )
+    .is_none());
+}
+
+#[test]
+fn responses_platform_headers_are_log_only_and_conflicts_fail_closed() {
+    use crate::application_public_api::{
+        client_protocol_envelope::provider_envelope,
+        compat::openai::log_context::reconcile_client_log_headers,
+    };
+    let envelope = capture_client_protocol_envelope(
+        ClientProtocolIngressPolicy::OpenAiResponses,
+        [
+            ("x-1flowbase-client-session", "a"),
+            ("x-1flowbase-client-thread", "b"),
+            ("x-1flowbase-private", "blocked"),
+        ],
+    )
+    .unwrap();
+    let mut context = ApplicationRunLogContext::default();
+    reconcile_client_log_headers(&mut context, &envelope.headers);
+    assert_eq!(context.session_id.as_deref(), Some("a"));
+    assert_eq!(context.thread_id.as_deref(), Some("b"));
+    context.thread_id = Some("conflict".into());
+    reconcile_client_log_headers(&mut context, &envelope.headers);
+    assert_eq!(context.identity_status, "conflicting_identity");
+    assert!(provider_envelope(envelope).is_none());
+}

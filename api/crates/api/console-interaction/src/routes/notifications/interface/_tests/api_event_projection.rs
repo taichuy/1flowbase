@@ -41,17 +41,17 @@ fn notification_before_omits_mixed_secret_config_but_send_business_input_matches
 #[test]
 fn notification_authorization_challenge_is_omitted_from_schema_and_value() {
     let op = operation("notifications.instances.authorization");
-    let original = json!({"status":"pending","delivery_window":{"status":"waiting_for_message"},"user_action":{"kind":"qr_code","qr_code_url":"https://provider.test/qr?proof=QR-CHALLENGE-SENTINEL","poll_interval_seconds":5,"expires_at":"2026-11-07"}});
+    let original = json!({"status":"pending","delivery_window":{"status":"waiting_for_message"},"user_action":{"kind":"qr_code","uri":"https://provider.test/qr?proof=QR-CHALLENGE-SENTINEL","poll_interval_seconds":5,"expires_at":"2026-11-07"}});
     let output = NotificationOutput(original.clone());
     let value = output.project_document_output(&op).unwrap();
     assert_eq!(value["status"], "pending");
     assert_eq!(value["user_action"]["poll_interval_seconds"], 5);
-    assert!(value["user_action"].get("qr_code_url").is_none());
+    assert!(value["user_action"].get("uri").is_none());
     assert!(!value.to_string().contains("SENTINEL"));
     assert!(!NotificationOutput::document_output_schema(&op)
         .unwrap()
         .to_string()
-        .contains("qr_code_url"));
+        .contains("\"uri\""));
     assert_eq!(output.0, original);
 }
 #[test]
@@ -59,7 +59,7 @@ fn notification_instance_public_config_is_complete_while_nested_challenge_is_saf
     let op = operation("notifications.instances.get");
     let public = json!({"business_metadata":{"secret_label":"Public metadata","entries":(0..100).collect::<Vec<_>>()}});
     let output = NotificationOutput(
-        json!({"id":Uuid::nil(),"workspace_id":Uuid::nil(),"type_code":"type-a","installation_id":null,"display_name":"Sender","status":"enabled","config_json":public,"configured_secret_fields":["token"],"created_at":"2026-11-07","updated_at":"2026-11-07","available":true,"unavailable_reason":null,"authorization":{"status":"pending","user_action":{"kind":"qr_code","qr_code_url":"QR-SECRET-SENTINEL","poll_interval_seconds":5}}}),
+        json!({"id":Uuid::nil(),"workspace_id":Uuid::nil(),"type_code":"type-a","installation_id":null,"display_name":"Sender","status":"enabled","config_json":public,"configured_secret_fields":["token"],"created_at":"2026-11-07","updated_at":"2026-11-07","available":true,"unavailable_reason":null,"authorization":{"status":"pending","user_action":{"kind":"qr_code","uri":"QR-SECRET-SENTINEL","poll_interval_seconds":5}}}),
     );
     let value = output.project_document_output(&op).unwrap();
     assert_eq!(value["config_json"], public);
@@ -76,4 +76,20 @@ fn notification_instance_public_config_is_complete_while_nested_challenge_is_saf
         expected
     );
     assert_eq!(output.project_for_event().unwrap(), expected);
+}
+
+#[test]
+fn link_and_device_challenges_are_not_logged() {
+    let op = operation("notifications.instances.authorization");
+    for mut action in [
+        json!({"kind":"external_link","url":"https://example.test/SENTINEL"}),
+        json!({"kind":"user_code","code":"SENTINEL","verification_uri":"https://example.test/SENTINEL"}),
+    ] {
+        action["poll_interval_seconds"] = json!(2);
+        let projected = NotificationOutput(json!({"status":"pending","user_action":action}))
+            .project_document_output(&op)
+            .unwrap();
+        assert_eq!(projected["user_action"]["kind"], action["kind"]);
+        assert!(!projected.to_string().contains("SENTINEL"));
+    }
 }

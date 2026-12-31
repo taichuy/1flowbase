@@ -529,16 +529,27 @@ impl RuntimeInternalToolInvoker for AssistantRuntimeToolInvoker {
         registration: &RuntimeInternalToolRegistration,
         arguments: Value,
     ) -> Result<RuntimeInternalToolOutput> {
+        self.invoke_runtime_internal_tool_for_run(node, registration, arguments, None)
+            .await
+    }
+
+    async fn invoke_runtime_internal_tool_for_run(
+        &self,
+        node: &CompiledNode,
+        registration: &RuntimeInternalToolRegistration,
+        arguments: Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
+    ) -> Result<RuntimeInternalToolOutput> {
         if registration.owner.get("kind").and_then(Value::as_str) == Some("assistant_client") {
             return self
                 .client
                 .as_ref()
                 .ok_or_else(|| anyhow!("assistant client tool is unavailable"))?
-                .invoke_runtime_internal_tool(node, registration, arguments)
+                .invoke_runtime_internal_tool_for_run(node, registration, arguments, source)
                 .await;
         }
         self.mcp
-            .invoke_runtime_internal_tool(node, registration, arguments)
+            .invoke_runtime_internal_tool_for_run(node, registration, arguments, source)
             .await
     }
 }

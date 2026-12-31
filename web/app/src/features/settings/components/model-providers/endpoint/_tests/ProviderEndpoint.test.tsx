@@ -15,7 +15,7 @@ test('switch changes the preview, not the input, and submits a boolean', async (
     >
       <ProviderEndpoint
         label="API Endpoint"
-        protocol="openai_responses"
+        endpoint_preview={{ template: '{+base_url}/responses' }}
         required
       />
       <button type="submit">Save</button>
@@ -39,34 +39,60 @@ test('switch changes the preview, not the input, and submits a boolean', async (
   );
 });
 
-test('protocol examples preserve prefixes, queries and version parameters', () => {
+test('plugin paths are declarative; absent metadata never guesses a protocol', () => {
   const base = 'https://example.org';
-  expect(previewEndpoint(base, 'anthropic_messages', false)).toBe(
-    base + '/v1/messages'
+  expect(previewEndpoint(base, undefined, false)).toBeUndefined();
+  expect(previewEndpoint('bad', undefined, true)).toBeNull();
+  const spec = {
+    template: '{+base_url}/models/{model}:stream',
+    protocols: {
+      custom: { prefix: '/api', template: '{+base_url}{+prefix}/invoke' }
+    },
+    query_defaults: { alt: 'sse' }
+  };
+  expect(previewEndpoint(base, spec, false)).toBe(
+    base + '/models/{model}:stream?alt=sse'
   );
-  expect(previewEndpoint(base, 'gemini', false)).toBe(
-    base + '/v1beta/models/{model}:streamGenerateContent?alt=sse'
+  expect(previewEndpoint(base + '/api/?alt=x', spec, false, 'custom')).toBe(
+    base + '/api/invoke?alt=x'
+  );
+  expect(previewEndpoint(base + '/fixed', spec, true)).toBe(
+    base + '/fixed?alt=sse'
   );
   expect(
     previewEndpoint(
-      base + '/compatible-mode/v1/',
-      'aliyun_bailian',
-      false,
-      'openai_chat'
+      base + '/api',
+      { prefix: '/api', template: '{+base_url}{+prefix}/invoke' },
+      false
     )
-  ).toBe(base + '/compatible-mode/v1/chat/completions');
+  ).toBe(base + '/api/invoke');
+  const versioned = {
+    template: '{+base_url}/invoke',
+    normalize_chat_path: true,
+    version_query: 'api-version'
+  };
   expect(
-    previewEndpoint(base, 'aliyun_bailian', false, 'anthropic_messages')
-  ).toBe(base + '/apps/anthropic/v1/messages');
+    previewEndpoint(base + '/v1/INVOKE/', versioned, false, undefined, '2025')
+  ).toBe(base + '/v1/invoke?api-version=2025');
   expect(
     previewEndpoint(
-      base + '/v1/chat/completions',
-      'openai_compatible',
-      false,
+      base + '?API-Version=old',
+      versioned,
+      true,
       undefined,
-      '2025',
-      true
+      'new'
     )
-  ).toBe(base + '/v1/chat/completions?api-version=2025');
-  expect(previewEndpoint('bad', 'gemini', true)).toBeNull();
+  ).toBe(base + '/?API-Version=old');
+});
+
+test('templates cannot select an authority or interpolate configuration secrets', () => {
+  for (const template of [
+    'https://other.test/',
+    '{+base_url}/{api_key}',
+    '{+base_url}/../other'
+  ]) {
+    expect(
+      previewEndpoint('https://example.org/v1', { template }, false)
+    ).toBeUndefined();
+  }
 });

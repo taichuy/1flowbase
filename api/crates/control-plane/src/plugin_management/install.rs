@@ -77,7 +77,7 @@ fn official_package_risk_warnings(
         "sha256:{:x}",
         base16ct::HexDisplay(&Sha256::digest(package_bytes))
     );
-    let mut warnings = Vec::new();
+    let mut warnings = intake.manifest.permissions.bundled_subprocess_warnings();
     if actual != expected_checksum {
         warnings.push(PLUGIN_RISK_CHECKSUM_MISMATCH.to_string());
     }
@@ -89,6 +89,42 @@ fn official_package_risk_warnings(
     }
     warnings
 }
+
+// Never treat a package's trust claim or a Root session alone as approval. The
+// receipt survives node repair; changing any executable invalidates its warning.
+pub(super) fn admit_bundled_subprocesses(
+    warnings: &[String],
+    is_root: bool,
+    detail: &serde_json::Value,
+) -> Result<()> {
+    if warnings.is_empty() {
+        return Ok(());
+    }
+    if !is_root {
+        return Err(ControlPlaneError::PermissionDenied("bundled_subprocess_requires_root").into());
+    }
+    let receipt = &detail["risk_override"];
+    if !receipt["reason"]
+        .as_str()
+        .is_some_and(|reason| !reason.trim().is_empty())
+        || !receipt["acknowledged_warnings"]
+            .as_array()
+            .is_some_and(|codes| {
+                warnings.iter().all(|warning| {
+                    codes
+                        .iter()
+                        .any(|code| code.as_str() == Some(warning.as_str()))
+                })
+            })
+    {
+        return Err(ControlPlaneError::Conflict("plugin_risk_confirmation_required").into());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "install/_tests/subprocess_admission.rs"]
+mod subprocess_admission;
 
 #[derive(Debug, Clone)]
 pub struct InstallPluginResult {
@@ -147,6 +183,11 @@ pub(super) fn load_plugin_manifest(path: impl AsRef<Path>) -> Result<PluginManif
         )
     })?;
     let manifest = parse_plugin_manifest(&raw).map_err(map_framework_error)?;
+    // Check the actual package, even if a catalog advertised a lower minimum.
+    ensure_plugin_host_minimum(
+        &manifest.minimum_host_version,
+        &current_plugin_host_version(),
+    )?;
     plugin_framework::validate_binaryless_entries(package_root, &manifest)
         .map_err(map_framework_error)?;
     plugin_framework::validate_frontend_module_assets(package_root, &manifest)
@@ -252,9 +293,17 @@ fn prepare_installation_commit_blocking(
     manifest: &PluginManifestV1,
     package_catalog: Option<UpsertPluginPackageCatalogProjectionInput>,
 ) -> Result<CommitPluginInstallationInput> {
+    // Resource selection is a host-only Root decision, never package metadata.
+    if let Some(metadata) = installation.metadata_json.as_object_mut() {
+        metadata.remove("resource_bindings");
+    }
     // Live import resolution reads the verified provider schema from this durable projection.
     installation.metadata_json["description"] =
         serde_json::Value::String(manifest.description.clone());
+    if manifest.consumption_kind == PluginConsumptionKind::CapabilityPlugin {
+        installation.metadata_json["execution_mode"] =
+            serde_json::to_value(manifest.execution_mode)?;
+    }
     installation.metadata_json["slot_codes"] = serde_json::to_value(&manifest.slot_codes)?;
     installation.metadata_json["minimum_host_version"] =
         serde_json::Value::String(manifest.minimum_host_version.clone());

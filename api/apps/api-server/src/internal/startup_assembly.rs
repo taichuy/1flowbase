@@ -210,7 +210,7 @@ pub(super) async fn app_and_runtime_host_from_config(
             runtime_artifact_resolver,
             Arc::new(control_plane::plugin_management::ManagedPluginDataService::new(Arc::new(store.clone()), Arc::new(store.clone()))),
             Arc::clone(&runtime_sample_source),
-        )?.with_file_import(file_import_port.clone()).with_file_read(file_import_port.clone()).with_application_logs(file_import_port.clone()).with_http_egress(file_import_port.clone()).with_plugin_credentials(Arc::new(
+        )?.with_protocol_tap(infrastructure.protocol_tap.clone()).with_file_import(file_import_port.clone()).with_file_read(file_import_port.clone()).with_application_logs(file_import_port.clone()).with_http_egress(file_import_port.clone()).with_plugin_credentials(Arc::new(
             control_plane::plugin_management::ManagedPluginCredentialService::new(
                 Arc::new(store.clone()),
                 Arc::new(storage_durable_postgres::PgPluginCredentialRepository::new(
@@ -537,8 +537,8 @@ pub(super) async fn app_and_runtime_host_from_config(
         official_mcp_bundle_source,
         official_extension_catalog_source,
         official_i18n_catalog_update_service,
-        official_model_pricing_catalog_index_url: config
-            .official_model_pricing_catalog_index_url
+        official_model_pricing_catalog: config
+            .official_model_pricing_catalog
             .clone(),
         model_billing_require_provider_usage: config.model_billing_require_provider_usage,
         api_node_id: config.api_node_id.clone(),

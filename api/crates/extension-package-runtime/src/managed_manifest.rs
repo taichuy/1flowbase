@@ -476,6 +476,19 @@ pub(crate) fn validate_managed_manifest(manifest: &PluginManifestV1) -> Framewor
                 "managed credit permissions require verified_official process_per_call bindings",
             ));
         }
+        let service_only = binding.execution_mode.is_service_only();
+        if service_only
+            && !manifest.managed_service.as_ref().is_some_and(|service| {
+                service
+                    .operations
+                    .iter()
+                    .any(|operation| operation.contribution_id == binding.contribution_id.as_str())
+            })
+        {
+            return Err(invalid(
+                "per_call and scoped_lease require a managed_service operation binding",
+            ));
+        }
         let native = binding.execution_mode == PluginExecutionMode::InProcess;
         let worker = matches!(
             binding.execution_mode,
@@ -500,7 +513,7 @@ pub(crate) fn validate_managed_manifest(manifest: &PluginManifestV1) -> Framewor
                             | ManagedContributionPayload::AuthenticationProvider { .. }
                     )
                 ))
-                && binding.execution_mode == PluginExecutionMode::ProcessPerCall
+                && (service_only || binding.execution_mode == PluginExecutionMode::ProcessPerCall)
                 && binding.runtime.protocol == extension_contracts::STDIO_JSON_MULTIPLEX_V1))
             || (native && module.module_kind != ModuleKind::TrustedHost)
         {

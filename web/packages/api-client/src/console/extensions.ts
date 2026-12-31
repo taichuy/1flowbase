@@ -103,6 +103,7 @@ export interface ConsoleExtensionRiskChallenge {
 }
 
 export interface ConsoleInstalledExtension {
+  os_isolation_mode: 'portable_env_only' | 'process_hardened' | null;
   contract_version: string | null;
   id: string;
   category: ConsoleExtensionCategory;

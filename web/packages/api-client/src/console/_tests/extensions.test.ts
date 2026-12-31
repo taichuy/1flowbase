@@ -82,6 +82,7 @@ describe('extension center client contract', () => {
           desired_state: 'active_requested',
           artifact_status: 'ready',
           runtime_status: 'inactive',
+          os_isolation_mode: 'process_hardened',
           availability_status: 'available',
           last_error: null,
           quarantine_reason_code: null,

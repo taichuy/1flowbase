@@ -592,28 +592,10 @@ fn failed_response_event(
 fn function_call_output_items(payload: &Value) -> Option<Vec<Value>> {
     callback_task_id(payload)?;
     let calls = tool_calls(payload)?;
-    let output = calls
-        .iter()
-        .filter_map(|call| {
-            let name = call.get("name").and_then(Value::as_str)?;
-            let original_id = call
-                .get("id")
-                .and_then(Value::as_str)
-                .unwrap_or("tool_call");
-            let arguments = call.get("arguments").cloned().unwrap_or_else(|| json!({}));
-            Some(json!({
-                "id": format!("fc_{original_id}"),
-                "type": "function_call",
-                "call_id": original_id,
-                "name": name,
-                "arguments": match arguments {
-                    Value::String(value) => value,
-                    value => value.to_string(),
-                },
-                "status": "completed"
-            }))
-        })
-        .collect::<Vec<_>>();
+    let output =
+        control_plane::application_public_api::compat::openai::projection::function_call_items(
+            calls,
+        );
     (!output.is_empty()).then_some(output)
 }
 

@@ -41,6 +41,7 @@ pub struct RegisteredInfrastructureProvider {
 
 #[derive(Clone, Default)]
 pub struct HostInfrastructureRegistry {
+    pub protocol_tap: Arc<crate::request_observation::TapService>,
     providers: BTreeMap<String, RegisteredInfrastructureProvider>,
     session_store: Option<Arc<dyn SessionStore>>,
     ephemeral_kv_store: Option<Arc<dyn control_plane::ports::EphemeralKvStore>>,

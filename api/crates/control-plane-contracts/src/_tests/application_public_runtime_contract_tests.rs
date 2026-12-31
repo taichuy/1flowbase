@@ -57,17 +57,34 @@ fn published_runtime_contracts_keep_assistant_value_guards_and_trust_wrapper() {
 fn continuation_transfers_host_history_without_trusting_wire_metadata() {
     use crate::ports::{ProviderContinuation, ProviderTransportAffinity, ProviderTransportPayload};
     let proof = serde_json::json!({"version":1,"item_count":3,"digest":"host-owned"});
+    let receipt: extension_contracts::provider_contract::ProviderRecoveryReceipt =
+        serde_json::from_value(json!({
+            "reason":"semantic_completed", "attempt":0, "transport":"provider_http",
+            "disposition":"semantic_terminal", "commit_level":"terminal", "transport_epoch":15
+        }))
+        .unwrap();
     let continuation = ProviderContinuation::new(
         "resp_upstream",
         ProviderTransportAffinity::new("instance", "openai", "responses", "model"),
     )
     .unwrap()
     .with_native_history(Some(proof.clone()));
+    let legacy =
+        ProviderTransportPayload::openai_responses(json!({"input":[], "recovery_receipt":receipt}))
+            .unwrap()
+            .bind_openai_continuation(continuation.clone())
+            .unwrap();
+    assert!(legacy.predecessor_recovery_receipt().is_none());
+    let continuation = continuation
+        .with_recovery_receipt(Some(receipt.clone()))
+        .unwrap();
     let wire = serde_json::json!({"input":[],"history":{"digest":"forged"},"native_history":{"digest":"forged"}});
     let payload = ProviderTransportPayload::openai_responses(wire).unwrap();
     assert!(payload.native_history().is_none());
     let bound = payload.bind_openai_continuation(continuation).unwrap();
     assert_eq!(bound.native_history(), Some(&proof));
+    assert_eq!(bound.predecessor_recovery_receipt(), Some(&receipt));
+    assert!(bound.wire_body().get("recovery_receipt").is_none());
     assert_eq!(bound.wire_body()["previous_response_id"], "resp_upstream");
     assert!(
         ProviderTransportPayload::openai_responses(bound.into_wire_body())

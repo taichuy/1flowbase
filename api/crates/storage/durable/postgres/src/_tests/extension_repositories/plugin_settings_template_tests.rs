@@ -434,3 +434,6 @@ mod managed_switch_repository_tests;
 
 #[path = "plugin_component_tests.rs"]
 mod plugin_components;
+
+#[path = "../plugin/companion_workflows.rs"]
+mod companion_workflows;

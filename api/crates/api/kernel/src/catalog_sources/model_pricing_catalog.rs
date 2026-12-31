@@ -22,7 +22,8 @@ struct CatalogSourceMetadata {
 #[path = "model_pricing_catalog/remote_reader.rs"]
 mod remote_reader;
 pub use remote_reader::{
-    observe_pricing_downloads, PricingDownloadEvent, RemotePricingCatalogReader,
+    observe_pricing_downloads, PricingCatalogSource, PricingDownloadEvent,
+    RemotePricingCatalogReader,
 };
 
 #[derive(Debug, Default, Serialize, PartialEq, Eq)]

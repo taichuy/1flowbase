@@ -72,7 +72,7 @@ const pending: NotificationAuthorizationView = {
   status: 'pending',
   user_action: {
     kind: 'qr_code',
-    qr_code_url: 'https://example.com/qr',
+    uri: 'https://example.com/qr',
     poll_interval_seconds: 5
   }
 };
@@ -203,7 +203,7 @@ test('persists a new instance before metadata-driven QR, retains edits and polls
   await change(screen.getByRole('textbox', { name: '服务地址' }), {
     target: { value: 'https://example.com/custom' }
   });
-  await click(screen.getByRole('button', { name: '保存并扫码授权' }));
+  await click(screen.getByRole('button', { name: '保存并授权' }));
   // beginOnMount deliberately schedules authorization at 0 ms after persistence.
   // Advance only that startup task; the 5 s polling interval remains unelapsed.
   await act(async () => {
@@ -797,4 +797,16 @@ test.each([
     client.clear();
     window.history.replaceState({}, '', '/');
   }
+});
+
+test.each([
+  { kind: 'external_link', url: 'https://example.com/link' },
+  { kind: 'user_code', code: 'AB-CD', verification_uri: 'https://example.com/device' }
+] as const)('renders $kind without requiring a QR action', async (challenge) => {
+  await renderSettled(<NotificationAuthorization instance_id={instance.id}
+    descriptor={{ ...type.authorization!, actions: [{ code: 'connect', label: 'Connect', kind: challenge.kind }] }}
+    authorization={{ status: 'pending', user_action: { ...challenge, poll_interval_seconds: 30 } }}
+    onChanged={saved} />);
+  expect(screen.getByRole('link')).toHaveAttribute('href', challenge.kind === 'user_code' ? challenge.verification_uri : challenge.url);
+  if (challenge.kind === 'user_code') expect(screen.getByText(challenge.code)).toBeInTheDocument();
 });

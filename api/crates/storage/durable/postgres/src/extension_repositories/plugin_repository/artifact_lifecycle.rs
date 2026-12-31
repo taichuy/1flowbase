@@ -603,11 +603,9 @@ impl PgControlPlaneStore {
             .bind(&installation_ids)
             .execute(&mut *transaction)
             .await?;
-        crate::privacy_masking_repository::delete_policies_for_installations_in_tx(
-            &mut transaction,
-            &installation_ids,
-        )
-        .await?;
+        self.plugin_cleanup
+            .remove_in_tx(&mut transaction, &installation_ids)
+            .await?;
         for cleanup in &input.artifact_cleanups {
             sqlx::query(
                 r#"
@@ -661,7 +659,7 @@ impl PgControlPlaneStore {
         .await?;
         transaction.commit().await?;
         for installation_id in installation_ids {
-            self.observe_privacy_installation_invalidation(installation_id);
+            self.plugin_cleanup.invalidate_after_commit(installation_id);
         }
         Ok(())
     }
@@ -853,9 +851,8 @@ impl ManagedDependencyFacts {
             )?
             .iter()
             .any(|p| dependency_matches(provider, p))
-                || dependency_metadata::<extension_contracts::PluginResourceImport>(
-                    consumer,
-                    "resource_imports",
+                || extension_contracts::PluginResourceImport::external_imports(
+                    &consumer.metadata_json,
                 )?
                 .iter()
                 .any(|r| dependency_matches(provider, &r.provider)),
@@ -923,10 +920,8 @@ impl ManagedDependencyFacts {
             consumer,
             "plugin_dependencies",
         )?;
-        let imports = dependency_metadata::<extension_contracts::PluginResourceImport>(
-            consumer,
-            "resource_imports",
-        )?;
+        let imports =
+            extension_contracts::PluginResourceImport::external_imports(&consumer.metadata_json)?;
         if dependencies.is_empty() && imports.is_empty() {
             return Ok(());
         }
@@ -961,10 +956,15 @@ impl ManagedDependencyFacts {
                         vec![dependency_identity(consumer)],
                     )
                 };
-                if !dependencies.contains(&import.provider) {
+                if !import.is_optional() && !dependencies.contains(&import.provider) {
                     return Err(denied());
                 }
                 let provider = self.provider(consumer, &import.provider, &node, workspace)?;
+                if import.is_optional()
+                    && import.pinned_provider(&consumer.metadata_json)? != Some(provider.id)
+                {
+                    return Err(denied());
+                }
                 let exports = dependency_metadata::<extension_contracts::PluginResourceExport>(
                     provider,
                     "resource_exports",
@@ -1089,9 +1089,8 @@ impl ManagedDependencyFacts {
                     new,
                     "resource_exports",
                 )?;
-                for import in dependency_metadata::<extension_contracts::PluginResourceImport>(
-                    consumer,
-                    "resource_imports",
+                for import in extension_contracts::PluginResourceImport::external_imports(
+                    &consumer.metadata_json,
                 )?
                 .iter()
                 .filter(|i| dependency_matches(old, &i.provider))
@@ -1236,9 +1235,8 @@ impl ManagedDependencyFacts {
                         candidate,
                         "resource_exports",
                     )?;
-                    dependency_metadata::<extension_contracts::PluginResourceImport>(
-                        consumer,
-                        "resource_imports",
+                    extension_contracts::PluginResourceImport::external_imports(
+                        &consumer.metadata_json,
                     )?
                     .iter()
                     .filter(|i| dependency_matches(provider, &i.provider))

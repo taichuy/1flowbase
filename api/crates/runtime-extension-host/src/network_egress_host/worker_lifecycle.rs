@@ -1,4 +1,14 @@
 use super::*;
+use extension_contracts::{
+    MultiplexEnvelope, MultiplexHostMessage, MultiplexWorkerMessage, STDIO_JSON_MULTIPLEX_V1,
+};
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum OperationReply {
+    Error(NetworkEgressWorkerErrorResponse),
+    Result(NetworkEgressProviderStdioResponse),
+}
 
 impl NetworkEgressWorker {
     pub(super) fn active_lease_count(&self) -> usize {
@@ -7,23 +17,27 @@ impl NetworkEgressWorker {
 
     pub(super) fn start(
         executable_path: PathBuf,
+        protocol: &str,
         limits: PluginRuntimeLimits,
         config: NetworkEgressWorkerConfig,
     ) -> FrameworkResult<Self> {
+        let transport = match protocol {
+            "stdio_json_worker" => EgressTransport::Legacy,
+            STDIO_JSON_MULTIPLEX_V1 => EgressTransport::Multiplex { last_id: 0 },
+            _ => return Err(network_runtime_error("unsupported network egress protocol")),
+        };
         let config_file = NetworkEgressConfigFile::create(config)?;
-        let mut command = Command::new(&executable_path);
-        crate::sanitize_worker_command_env(&mut command);
-        command
-            .arg("--network-egress-config-file")
-            .arg(config_file.path())
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .kill_on_drop(false);
-        configure_worker_process_group(&mut command)?;
-        apply_memory_limit(&mut command, limits.memory_bytes)?;
-        let mut child = command
-            .spawn()
+        let mut child =
+            crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
+                executable: &executable_path,
+                protocol,
+                memory_bytes: limits.memory_bytes,
+                stderr: Stdio::null(),
+                args: &[
+                    "--network-egress-config-file".as_ref(),
+                    config_file.path().as_os_str(),
+                ],
+            })
             .map_err(|error| PluginFrameworkError::io(Some(&executable_path), error.to_string()))?;
         let process_group_id = child.id().ok_or_else(|| {
             network_runtime_error("network egress worker process identity is unavailable")
@@ -40,6 +54,7 @@ impl NetworkEgressWorker {
             limits,
             process_group_id,
             child,
+            transport,
             stdin,
             stdout: BufReader::new(stdout).lines(),
             leases_by_id: HashMap::new(),
@@ -89,6 +104,9 @@ impl NetworkEgressWorker {
     }
 
     pub(super) fn is_live(&mut self) -> FrameworkResult<bool> {
+        if matches!(self.transport, EgressTransport::Failed) {
+            return Ok(false);
+        }
         Ok(self
             .child
             .try_wait()
@@ -165,42 +183,86 @@ impl NetworkEgressWorker {
             }
         };
         request.validate()?;
-        let payload = serde_json::to_vec(&request)
-            .map_err(|error| PluginFrameworkError::serialization(None, error.to_string()))?;
-        self.stdin.write_all(&payload).await.map_err(|error| {
-            PluginFrameworkError::io(Some(&self.executable_path), error.to_string())
-        })?;
-        self.stdin.write_all(b"\n").await.map_err(|error| {
-            PluginFrameworkError::io(Some(&self.executable_path), error.to_string())
-        })?;
         let timeout = Duration::from_millis(self.limits.timeout_ms.unwrap_or(5_000));
-        let line = tokio::time::timeout(timeout, self.stdout.next_line())
+        let reply = tokio::time::timeout(timeout, self.exchange(request))
             .await
-            .map_err(|_| network_runtime_error("network egress worker operation timed out"))?
-            .map_err(|error| {
-                PluginFrameworkError::io(Some(&self.executable_path), error.to_string())
-            })?
+            .map_err(|_| network_runtime_error("network egress worker operation timed out"))??;
+        let response = match reply {
+            OperationReply::Result(response) => response,
+            OperationReply::Error(error_response) => {
+                error_response.validate()?;
+                if error_response.operation != expected_operation {
+                    return Err(PluginFrameworkError::invalid_provider_contract(
+                        "network egress worker error operation does not match the request",
+                    ));
+                }
+                return Err(error_response.into_framework_error());
+            }
+        };
+        response.validate()?;
+        Ok(response)
+    }
+
+    // The egress supervisor owns the config-file argv, child and process-group receipt.
+    // Reuse the shared wire contract without spawning a second provider process. The
+    // exclusive worker borrow permits only one outstanding unary call per generation.
+    async fn exchange(
+        &mut self,
+        request: NetworkEgressProviderStdioRequest,
+    ) -> FrameworkResult<OperationReply> {
+        let (payload, id) = match self.transport {
+            EgressTransport::Legacy => (serde_json::to_vec(&request), None),
+            EgressTransport::Multiplex { last_id } => {
+                // A dropped/timed-out exchange must not leave a reusable partial stream.
+                self.transport = EgressTransport::Failed;
+                let id = last_id
+                    .checked_add(1)
+                    .ok_or_else(|| network_runtime_error("multiplex call id exhausted"))?;
+                let frame = MultiplexEnvelope::new(MultiplexHostMessage::Call {
+                    call_id: id.to_string(),
+                    request: serde_json::to_value(request).map_err(|error| {
+                        PluginFrameworkError::serialization(None, error.to_string())
+                    })?,
+                });
+                (serde_json::to_vec(&frame), Some(id))
+            }
+            EgressTransport::Failed => {
+                return Err(network_runtime_error("network egress transport failed"))
+            }
+        };
+        let mut payload = payload
+            .map_err(|error| PluginFrameworkError::serialization(None, error.to_string()))?;
+        payload.push(b'\n');
+        let io_error = |error: std::io::Error| {
+            PluginFrameworkError::io(Some(&self.executable_path), error.to_string())
+        };
+        self.stdin.write_all(&payload).await.map_err(io_error)?;
+        let line = self
+            .stdout
+            .next_line()
+            .await
+            .map_err(io_error)?
             .ok_or_else(|| {
                 network_runtime_error("network egress worker ended without a response")
             })?;
-        if let Ok(error_response) = serde_json::from_str::<NetworkEgressWorkerErrorResponse>(&line)
-        {
-            error_response.validate()?;
-            if error_response.operation != expected_operation {
-                return Err(PluginFrameworkError::invalid_provider_contract(
-                    "network egress worker error operation does not match the request",
-                ));
-            }
-            return Err(error_response.into_framework_error());
+        let Some(id) = id else {
+            return serde_json::from_str(&line)
+                .map_err(|_| network_runtime_error("invalid network egress stdio response"));
+        };
+        let invalid = || network_runtime_error("invalid network egress multiplex response");
+        let frame: MultiplexEnvelope<MultiplexWorkerMessage> =
+            serde_json::from_str(&line).map_err(|_| invalid())?;
+        if !frame.is_supported() {
+            return Err(invalid());
         }
-        let response =
-            serde_json::from_str::<NetworkEgressProviderStdioResponse>(&line).map_err(|error| {
-                PluginFrameworkError::invalid_provider_contract(format!(
-                    "invalid network egress stdio response: {error}"
-                ))
-            })?;
-        response.validate()?;
-        Ok(response)
+        match frame.message {
+            MultiplexWorkerMessage::Response { call_id, response } if call_id == id.to_string() => {
+                let reply = serde_json::from_value(response).map_err(|_| invalid())?;
+                self.transport = EgressTransport::Multiplex { last_id: id };
+                Ok(reply)
+            }
+            _ => Err(invalid()),
+        }
     }
 
     pub(super) async fn stop(

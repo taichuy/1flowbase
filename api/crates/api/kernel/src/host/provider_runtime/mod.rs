@@ -65,6 +65,7 @@ use crate::runtime_activity::{
 };
 
 mod capability_port;
+use capability_port::capability_is_declarative;
 mod distribution_registry;
 mod model_provider_slot;
 mod provider_port;

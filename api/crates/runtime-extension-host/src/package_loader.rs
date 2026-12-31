@@ -194,6 +194,9 @@ impl PackageLoader {
         }
         let manifest =
             parse_managed_manifest(request.identity.artifact_fingerprint(), &manifest_raw)?;
+        manifest
+            .permissions
+            .verify_bundled_subprocesses(&package_root)?;
         if manifest.versioned_plugin_id()? != request.plugin_id {
             return Err(PluginFrameworkError::invalid_provider_package(
                 "managed artifact plugin identity does not match activation",
@@ -251,7 +254,10 @@ impl PackageLoader {
             })?;
         if !matches!(
             binding.execution_mode,
-            PluginExecutionMode::ProcessPerCall | PluginExecutionMode::DeclarativeOnly
+            PluginExecutionMode::ProcessPerCall
+                | PluginExecutionMode::PerCall
+                | PluginExecutionMode::ScopedLease
+                | PluginExecutionMode::DeclarativeOnly
         ) {
             return Err(PluginFrameworkError::invalid_provider_package(
                 "managed execution mode does not have an installed runtime adapter",
@@ -292,10 +298,11 @@ impl PackageLoader {
                 .iter()
                 .any(|value| value == extension_contracts::RUNTIME_WORKER_RETENTION_V1),
             worker_idle_timeout_ms: manifest.managed_service.as_ref().and_then(|service| {
-                (service.worker_lifetime.is_shared()
-                    && service.operations.iter().any(|op| {
-                        op.contribution_id == request.identity.contribution_id().as_str()
-                    }))
+                (binding.handler == extension_contracts::protocol_tap::TELEMETRY_INGEST_BATCH
+                    || (service.worker_lifetime.is_shared()
+                        && service.operations.iter().any(|op| {
+                            op.contribution_id == request.identity.contribution_id().as_str()
+                        })))
                 .then_some(service.worker_idle_timeout_ms.unwrap_or(1_800_000))
             }),
             actor_workspace_scope: manifest.managed_service.as_ref().is_some_and(|service| {
@@ -345,6 +352,9 @@ impl PackageLoader {
                 "provider distribution package must declare exactly one rule",
             ));
         }
+        manifest
+            .permissions
+            .verify_bundled_subprocesses(&package_root)?;
         let runtime_executable = package_root.join(&manifest.runtime.entry);
         if !runtime_executable.is_file() {
             return Err(PluginFrameworkError::invalid_provider_package(format!(
@@ -519,6 +529,9 @@ impl PackageLoader {
         if eligibility.is_some() {
             validate_capability_manifest(&manifest)?;
         }
+        manifest
+            .permissions
+            .verify_bundled_subprocesses(&package_root)?;
         let runtime_executable = package_root.join(&manifest.runtime.entry);
         if !runtime_executable.is_file() {
             return Err(PluginFrameworkError::invalid_provider_package(format!(

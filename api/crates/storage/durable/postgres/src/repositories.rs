@@ -16,6 +16,26 @@ use uuid::Uuid;
 
 use crate::mappers::role_mapper::StoredRoleRow;
 
+// The adapter binds the cleanup owner once; stores and switch leases share its observer.
+pub(crate) type PluginCleanup = crate::privacy_masking_repository::PrivacyMaskingCleanup;
+
+pub(crate) trait PluginLifecycleCleanup {
+    fn handles_revocation(&self, permission: &str) -> bool;
+    async fn remove_in_tx(
+        &self,
+        transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+        installation_ids: &[Uuid],
+    ) -> Result<()>;
+    async fn transfer_in_tx(
+        &self,
+        transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+        current: Uuid,
+        target: Uuid,
+        snapshots: &[domain::PluginContributionAuthoritySnapshot],
+    ) -> Result<()>;
+    fn invalidate_after_commit(&self, installation_id: Uuid);
+}
+
 #[derive(Clone)]
 pub struct PgControlPlaneStore {
     pool: PgPool,
@@ -34,9 +54,7 @@ pub struct PgControlPlaneStore {
         Option<std::sync::Arc<dyn control_plane_contracts::ports::LifecycleFactObserver>>,
     pub(crate) agent_log_privacy:
         Option<std::sync::Arc<dyn control_plane_contracts::ports::AgentLogPrivacy>>,
-    pub(crate) privacy_masking_invalidation_observer: Option<
-        std::sync::Arc<dyn control_plane_contracts::ports::PrivacyMaskingInvalidationObserver>,
-    >,
+    pub(crate) plugin_cleanup: PluginCleanup,
     pub(crate) runtime_table_name_policy: crate::RuntimeTableNamePolicy,
     pub(crate) lifecycle_publication_catalog: std::sync::Arc<LifecyclePublicationCatalog>,
 }
@@ -69,7 +87,7 @@ impl PgControlPlaneStore {
             application_lifecycle_observer: None,
             communication_lifecycle_observer: None,
             agent_log_privacy: None,
-            privacy_masking_invalidation_observer: None,
+            plugin_cleanup: PluginCleanup::default(),
             runtime_table_name_policy: crate::RuntimeTableNamePolicy::default(),
             lifecycle_publication_catalog: std::sync::Arc::new(
                 LifecyclePublicationCatalog::default(),
@@ -141,20 +159,8 @@ impl PgControlPlaneStore {
             dyn control_plane_contracts::ports::PrivacyMaskingInvalidationObserver,
         >,
     ) -> Self {
-        self.privacy_masking_invalidation_observer = Some(observer);
+        self.plugin_cleanup = PluginCleanup::new(observer);
         self
-    }
-
-    pub(crate) fn observe_privacy_installation_invalidation(&self, installation_id: Uuid) {
-        if let Some(observer) = &self.privacy_masking_invalidation_observer {
-            observer.invalidate_installation(installation_id);
-        }
-    }
-
-    pub(crate) fn observe_privacy_workspace_invalidation(&self, workspace_id: Uuid) {
-        if let Some(observer) = &self.privacy_masking_invalidation_observer {
-            observer.invalidate_workspace(workspace_id);
-        }
     }
 
     pub(crate) fn observe_lifecycle_commit(
@@ -195,9 +201,7 @@ impl PgControlPlaneStore {
             application_lifecycle_observer: self.application_lifecycle_observer.clone(),
             communication_lifecycle_observer: self.communication_lifecycle_observer.clone(),
             agent_log_privacy: self.agent_log_privacy.clone(),
-            privacy_masking_invalidation_observer: self
-                .privacy_masking_invalidation_observer
-                .clone(),
+            plugin_cleanup: self.plugin_cleanup.clone(),
             runtime_table_name_policy: self.runtime_table_name_policy.clone(),
             lifecycle_publication_catalog: std::sync::Arc::clone(
                 &self.lifecycle_publication_catalog,

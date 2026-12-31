@@ -588,6 +588,17 @@ impl RuntimeInternalToolInvoker for ApiMcpRuntimeToolInvoker {
         registration: &RuntimeInternalToolRegistration,
         arguments: Value,
     ) -> anyhow::Result<RuntimeInternalToolOutput> {
+        self.invoke_runtime_internal_tool_for_run(node, registration, arguments, None)
+            .await
+    }
+
+    async fn invoke_runtime_internal_tool_for_run(
+        &self,
+        node: &CompiledNode,
+        registration: &RuntimeInternalToolRegistration,
+        arguments: Value,
+        source: Option<(uuid::Uuid, uuid::Uuid)>,
+    ) -> anyhow::Result<RuntimeInternalToolOutput> {
         // Runtime node execution may spawn independently of the workflow task. Restore the
         // trusted chain captured in this invoker's explicit store before entering Console.
         let observation = self.dependencies.observation.upgrade().and_then(|boot| {
@@ -598,14 +609,15 @@ impl RuntimeInternalToolInvoker for ApiMcpRuntimeToolInvoker {
                 "call" => MCP_CALL,
                 _ => return None,
             };
-            api_host_kernel::request_observation::ModelCall::begin(
+            api_host_kernel::request_observation::ModelCall::begin_for_run(
                 &boot,
                 registration.owner.get("instance_id")?.as_str()?,
                 name,
                 &arguments,
+                source,
             )
         });
-        let result = control_plane_contracts::ports::with_lifecycle_workflow_ancestors(
+        let invocation = control_plane_contracts::ports::with_lifecycle_workflow_ancestors(
             self.dependencies.store.workflow_ancestor_ids(),
             async {
                 let instance_id = registration
@@ -674,6 +686,10 @@ impl RuntimeInternalToolInvoker for ApiMcpRuntimeToolInvoker {
                 .map_err(|error| anyhow::anyhow!(error.0.to_string()))?;
                 runtime_internal_tool_output(node, registration, outcome)
             },
+        );
+        let result = api_host_kernel::request_observation::ModelCall::scope(
+            observation.as_ref(),
+            invocation,
         )
         .await;
         if let Some(call) = observation {

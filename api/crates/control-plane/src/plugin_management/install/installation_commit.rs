@@ -47,6 +47,11 @@ where
 
         let installation_result: anyhow::Result<(domain::PluginInstallationRecord, bool, Uuid)> = async {
             let manifest = load_plugin_manifest(&command.package_root)?;
+            admit_bundled_subprocesses(
+                &manifest.permissions.bundled_subprocess_warnings(),
+                actor.is_root,
+                &detail_json,
+            )?;
             let package_kind = route_plugin_package(&manifest)?;
             let plugin_code = plugin_code_from_plugin_id(&manifest.plugin_id)?;
             let package_id = manifest.versioned_plugin_id().map_err(map_framework_error)?;

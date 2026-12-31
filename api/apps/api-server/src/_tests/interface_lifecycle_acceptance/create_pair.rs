@@ -300,7 +300,7 @@ async fn root_1998_ac_005_http_mcp_create_success_and_core_deny_preserve_baselin
                 plan.binding().projection().http_route().unwrap().path(),
                 PATH
             );
-            // The trusted Create bridges are compiled even when no workspace worker is installed.
+            // The canonical interface bridges are compiled even when no workspace worker is installed.
             assert!(plan.has_executable_extensions());
             assert_eq!(
                 plan.extension_plan()
@@ -310,7 +310,7 @@ async fn root_1998_ac_005_http_mcp_create_success_and_core_deny_preserve_baselin
                         .registration()
                         .plugin()
                         .as_str()
-                        .starts_with("api-server.managed-create."))
+                        .starts_with("interface-runtime.managed."))
                     .count(),
                 6
             );

@@ -454,6 +454,7 @@ fn waiting_tool(run: &NativeRunResult, sequence: i64) -> RuntimeEventEnvelope {
                         "tool_calls": [{
                             "id": "call_weather",
                             "name": "weather",
+                            "namespace":"multi_agent_v1",
                             "arguments": { "city": "杭州" }
                         }]
                     }
@@ -590,6 +591,7 @@ fn reasoning_text_and_tool_facts_keep_order_and_durable_ids() {
     assert_eq!(events[6]["response_id"], response_id);
     assert_eq!(events[6]["item"]["id"], "fc_call_weather");
     assert_eq!(events[6]["item"]["call_id"], "call_weather");
+    assert_eq!(events[6]["item"]["namespace"], "multi_agent_v1");
     assert_eq!(events[8]["response"]["id"], response_id);
     assert_eq!(
         events[8]["response"]["previous_response_id"],

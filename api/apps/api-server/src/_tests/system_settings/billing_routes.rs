@@ -20,6 +20,13 @@ async fn response_json(response: axum::response::Response) -> Value {
     serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap()).unwrap()
 }
 
+fn fixture_source(url: &str) -> crate::model_pricing_catalog::PricingCatalogSource {
+    crate::model_pricing_catalog::PricingCatalogSource {
+        index_url: url.to_owned(),
+        native_only: false,
+    }
+}
+
 fn fixture_http_client() -> reqwest::Client {
     crate::network_egress_client::ensure_rustls_ring_provider();
     reqwest::Client::new()
@@ -29,7 +36,7 @@ async fn read_fixture_page(
     client: &reqwest::Client,
     url: &str,
 ) -> Result<Vec<crate::routes::billing::PricingRuleBody>, crate::error_response::ApiError> {
-    crate::model_pricing_catalog::RemotePricingCatalogReader::open(client, url)
+    crate::model_pricing_catalog::RemotePricingCatalogReader::open(client, &fixture_source(url))
         .await?
         .read_page(1)
         .await

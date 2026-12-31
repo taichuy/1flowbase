@@ -887,3 +887,6 @@ async fn shared_credentials_keep_live_consumer_authority_and_read_existing_owner
     assert!(service.execute(&binding, &get).await.is_err());
     assert_eq!(repository.calls.load(Ordering::SeqCst), 3);
 }
+
+#[path = "conformance_echo.rs"]
+mod conformance_echo;

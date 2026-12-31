@@ -49,7 +49,7 @@ fn one(operation: PluginDataOperation) -> PluginDataRequest {
     }
 }
 
-fn value(field: &PluginOwnedField, host: &str, credential: &str) -> PluginDataValue {
+pub(super) fn value(field: &PluginOwnedField, host: &str, credential: &str) -> PluginDataValue {
     // Every field from the authoritative old archive is populated, including nullable
     // historical columns. No synthetic cut-down schema or copied commercial manifest.
     let string = match field.field_code.as_str() {

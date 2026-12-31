@@ -40,6 +40,44 @@ fn dependency_error(
     }
     .into()
 }
+pub(super) fn select_sources(
+    consumer: &mut domain::PluginInstallationRecord,
+    is_root: bool,
+    sources: &BTreeMap<String, extension_contracts::PluginResourceSource>,
+) -> Result<()> {
+    if !is_root {
+        return Err(
+            ControlPlaneError::PermissionDenied("plugin_resource_binding_root_required").into(),
+        );
+    }
+    if consumer.desired_state != domain::PluginDesiredState::Disabled {
+        return Err(ControlPlaneError::Conflict(
+            "plugin_resource_binding_requires_disabled_consumer",
+        )
+        .into());
+    }
+    let imports = metadata::<PluginResourceImport>(consumer, "resource_imports")?;
+    if sources.is_empty()
+        || sources.keys().any(|code| {
+            !imports
+                .iter()
+                .any(|i| i.is_optional() && &i.resource_code == code)
+        })
+    {
+        return Err(ControlPlaneError::InvalidInput("resource_bindings").into());
+    }
+    let mut selected: BTreeMap<String, extension_contracts::PluginResourceSource> = consumer
+        .metadata_json
+        .get("resource_bindings")
+        .cloned()
+        .map(serde_json::from_value)
+        .transpose()?
+        .unwrap_or_default();
+    selected.extend(sources.clone());
+    consumer.metadata_json["resource_bindings"] = serde_json::to_value(selected)?;
+    Ok(())
+}
+
 fn references(
     consumer: &domain::PluginInstallationRecord,
     provider: &domain::PluginInstallationRecord,
@@ -48,7 +86,7 @@ fn references(
         metadata::<PluginDependency>(consumer, "plugin_dependencies")?
             .iter()
             .any(|dependency| matches_provider(provider, dependency))
-            || metadata::<PluginResourceImport>(consumer, "resource_imports")?
+            || PluginResourceImport::external_imports(&consumer.metadata_json)?
                 .iter()
                 .any(|import| matches_provider(provider, &import.provider)),
     )
@@ -92,7 +130,7 @@ fn validate(
             );
         }
     }
-    for import in metadata::<PluginResourceImport>(consumer, "resource_imports")? {
+    for import in PluginResourceImport::external_imports(&consumer.metadata_json)? {
         if let Some(provider) = installations.values().find(|candidate| {
             matches_provider(candidate, &import.provider)
                 && candidate.desired_state == domain::PluginDesiredState::ActiveRequested
@@ -113,7 +151,7 @@ fn validate(
     let resolved = super::resolve_resource_imports(consumer, installations)?;
     // Use the owner's permission resolution; lifecycle enable must reject, not silently clamp,
     // a request above its export. No grants/schema/MCP effects have happened at this point.
-    for import in metadata::<PluginResourceImport>(consumer, "resource_imports")? {
+    for import in PluginResourceImport::external_imports(&consumer.metadata_json)? {
         let resource = resolved.iter().find(|resource| {
             resource.publisher_namespace == import.provider.publisher_namespace
                 && resource.plugin_code == import.provider.plugin_code
@@ -337,7 +375,7 @@ pub(super) fn provider_change_preflight(
         }
         let mut affected = consumer.clone();
         // Other dependencies may belong to a different workspace. Only this provider changes.
-        let imports: Vec<_> = metadata::<PluginResourceImport>(consumer, "resource_imports")?
+        let imports: Vec<_> = PluginResourceImport::external_imports(&consumer.metadata_json)?
             .into_iter()
             .filter(|import| matches_provider(provider, &import.provider))
             .collect();

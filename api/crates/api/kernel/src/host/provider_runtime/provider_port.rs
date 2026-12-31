@@ -109,6 +109,9 @@ impl ProviderRuntimePort for ApiProviderRuntime {
                 self.ensure_data_source_loaded(installation).await.map(Some)
             }
             "1flowbase.capability/v1" => {
+                if capability_is_declarative(installation).await? {
+                    return Ok(None);
+                }
                 self.ensure_capability_loaded(installation).await.map(Some)
             }
             // Network egress workers receive their private configuration only through `sync`.

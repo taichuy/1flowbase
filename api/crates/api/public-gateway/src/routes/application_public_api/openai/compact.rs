@@ -1,4 +1,5 @@
 use axum::http::{HeaderMap, StatusCode};
+use control_plane::application_public_api::compat::correlation;
 use control_plane::application_public_api::{
     compat::openai::{OpenAiCompatError, OpenAiResponsesEndpoint, OpenAiResponsesRequestContext},
     protocol_translation::{
@@ -15,7 +16,7 @@ use super::{
 };
 use crate::routes::application_public_api::native;
 
-const CODEX_TURN_METADATA_HEADER: &str = "x-codex-turn-metadata";
+const CODEX_TURN_METADATA_HEADER: &str = correlation::TURN;
 
 /// Captures the trusted Codex turn header after the route has authenticated
 /// the application key. Its value stays in the translation context only; it

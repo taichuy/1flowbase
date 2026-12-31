@@ -322,7 +322,11 @@ pub(super) fn take_provider_observability_metadata(
         extracted.stream_timing = metadata
             .remove("_1flowbase_runtime_stream_timing")
             .or(extracted.stream_timing);
-        extracted.billing = metadata.remove("_1flowbase_billing").or(extracted.billing);
+        // The host wraps upstream metadata. Nested supplier keys must not
+        // replace its settlement receipt when deciding whether to retry.
+        if extracted.billing.is_none() {
+            extracted.billing = metadata.remove("_1flowbase_billing");
+        }
         extracted.user_account = metadata
             .remove("_1flowbase_user_account")
             .or(extracted.user_account);

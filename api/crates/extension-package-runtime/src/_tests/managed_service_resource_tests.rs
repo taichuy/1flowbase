@@ -82,3 +82,23 @@ fn resource_access_is_closed_and_credential_import_requires_host_managed_permiss
     assert!(ReadWrite.allows(ReadOnly));
     assert!(!ReadOnly.allows(ReadWrite));
 }
+
+#[test]
+fn optional_import_requires_local_schema_and_cannot_grant_itself() {
+    let mut value = record_fixture();
+    value["permissions"]["secrets"] = json!("host_managed");
+    value["resource_imports"] = consumer()["resource_imports"].clone();
+    value["resource_imports"][0]["mode"] = json!("optional");
+    assert!(parse(&value).unwrap().resource_imports[0].is_optional());
+    for mode in ["required", "auto"] {
+        let mut invalid = value.clone();
+        invalid["resource_imports"][0]["mode"] = json!(mode);
+        assert!(parse(&invalid).is_err());
+    }
+    value["resource_imports"][0]["source_mode"] = json!("external");
+    assert!(parse(&value).is_err());
+    let mut missing = consumer();
+    missing["plugin_dependencies"] = json!([]);
+    missing["resource_imports"][0]["mode"] = json!("optional");
+    assert!(parse(&missing).is_err());
+}

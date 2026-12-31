@@ -45,3 +45,45 @@ fn decode_callback_bound_id(value: &str) -> Option<(Uuid, String)> {
         original_id.to_string(),
     ))
 }
+
+/// External result sets must be a bijection, not merely a subset of issued IDs.
+/// Never let duplicate or unidentifiable calls confer continuation authority.
+pub(super) fn verify_external_tool_round(
+    callback: &domain::CallbackTaskRecord,
+    results: &serde_json::Value,
+    invalid: &'static str,
+    mismatch: &'static str,
+) -> anyhow::Result<()> {
+    use crate::errors::ControlPlaneError;
+    let calls = callback.request_payload["tool_calls"]
+        .as_array()
+        .ok_or(ControlPlaneError::Conflict(invalid))?;
+    let mut expected = std::collections::BTreeSet::new();
+    for call in calls
+        .iter()
+        .filter(|call| !super::compat::openai::projection::llm_tool_call_is_internal(call))
+    {
+        let id = call["id"]
+            .as_str()
+            .filter(|id| !id.is_empty())
+            .ok_or(ControlPlaneError::Conflict(invalid))?;
+        if !expected.insert(id) {
+            return Err(ControlPlaneError::Conflict(invalid).into());
+        }
+    }
+    let submitted = results
+        .as_array()
+        .ok_or(ControlPlaneError::InvalidInput("tool_results"))?;
+    if callback.callback_kind != "llm_tool_calls"
+        || expected.is_empty()
+        || submitted.len() != expected.len()
+        || !submitted.iter().all(|r| {
+            r["tool_call_id"]
+                .as_str()
+                .is_some_and(|id| expected.remove(id))
+        })
+    {
+        return Err(ControlPlaneError::Conflict(mismatch).into());
+    }
+    Ok(())
+}

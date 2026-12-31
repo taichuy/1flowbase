@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use anyhow::{anyhow, Result};
 use async_trait::async_trait;
-use extension_contracts::data_source_contract::{
+use extension_contracts::data_model::{
     DataSourceConfigInput, DataSourceCreateRecordInput, DataSourceCreateRecordOutput,
     DataSourceDeleteRecordInput, DataSourceDeleteRecordOutput,
     DataSourceExecuteModelOperationInput, DataSourceGetRecordInput, DataSourceGetRecordOutput,
@@ -411,6 +411,24 @@ impl RuntimeEngine {
         }
     }
 
+    pub fn new_with_templates_and_ordered_tree(
+        registry: RuntimeModelRegistry,
+        records: Arc<dyn RuntimeRecordRepository>,
+        ordered_tree_records: Arc<dyn OrderedTreeRuntimeRepository>,
+        template_catalog: crate::data_model_template_registry::DataModelTemplateCatalog,
+    ) -> Self {
+        Self {
+            default_value_resolver: Arc::new(PassthroughValueResolver),
+            validator: Arc::new(NoopRecordValidator),
+            registry,
+            computed_fields: None,
+            records,
+            ordered_tree_records: Some(ordered_tree_records),
+            data_source_records: None,
+            template_catalog,
+        }
+    }
+
     pub fn for_tests() -> Self {
         Self::for_tests_with_models(vec![test_model_metadata()])
     }
@@ -815,13 +833,15 @@ impl RuntimeEngine {
         data_source_instance_id: &str,
         sql: &str,
     ) -> Result<NativeSqlExecutionOutput> {
-        let backend = self
-            .data_source_records
-            .as_ref()
-            .ok_or_else(|| anyhow!("data source runtime is not configured"))?;
-        backend
-            .execute_sql(workspace_id, data_source_instance_id, sql)
-            .await
+        if let Some(backend) = self.data_source_records.as_ref() {
+            return backend
+                .execute_sql(workspace_id, data_source_instance_id, sql)
+                .await;
+        }
+        if data_source_instance_id == "main" {
+            return self.records.execute_native_sql(sql).await;
+        }
+        Err(anyhow!("data source runtime is not configured"))
     }
 
     pub async fn list_records(&self, input: RuntimeListInput) -> Result<RuntimeListResult> {

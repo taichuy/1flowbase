@@ -1,3 +1,4 @@
+import { extensionHostUpgradeMessage } from '../../lib/extension-risk-warning';
 import { ExtensionProgress } from './ExtensionProgress';
 import { useFamilyActivity } from '../../hooks/useExtensionActivity';
 import { useState, type ReactNode } from 'react';
@@ -146,6 +147,19 @@ function ExtensionCardPrimaryControl({
     );
   }
 
+  const upgradeMessage = extensionHostUpgradeMessage(row, t);
+  if (upgradeMessage) {
+    return (
+      <Tooltip title={upgradeMessage}>
+        <span data-update-state={dataState} tabIndex={0}>
+          <Button size="small" disabled title={upgradeMessage}>
+            {t('auto.extension_host_upgrade_required')}
+          </Button>
+        </span>
+      </Tooltip>
+    );
+  }
+
   const dotColor = !isCatalogInstalled
     ? 'transparent'
     : updateState === 'update_available'
@@ -186,6 +200,22 @@ function ExtensionCardPrimaryControl({
       </Badge>
     </span>
   );
+}
+
+export function WorkerIsolationStatus({
+  row
+}: {
+  row: SettingsInstalledExtension;
+}) {
+  const { t } = useTranslation('settings');
+  if (row.status === 'uninstalled') return null;
+  const label =
+    row.os_isolation_mode === 'process_hardened'
+      ? t('extension_market.worker_process_hardened')
+      : row.os_isolation_mode === 'portable_env_only'
+        ? t('extension_market.worker_portable_env_only')
+        : null;
+  return label ? <span className="ext-card__status">{label}</span> : null;
 }
 
 function ExtensionCardRuntimeStatus({ row }: { row: ExtensionRow }) {
@@ -590,7 +620,10 @@ export function ExtensionCard({
           {activity ? (
             <ExtensionProgress kind={activity} />
           ) : (
-            <ExtensionCardRuntimeStatus row={row} />
+            <>
+              <ExtensionCardRuntimeStatus row={row} />
+              {isInstalledRow(row) && <WorkerIsolationStatus row={row} />}
+            </>
           )}
         </div>
 

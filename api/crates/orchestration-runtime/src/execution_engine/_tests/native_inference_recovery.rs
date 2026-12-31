@@ -628,11 +628,7 @@ async fn run_exact_replay_fixture(
     )
     .await
     .unwrap();
-    let should_recover = if native {
-        authorize && typed_receipt
-    } else {
-        configured || typed_receipt
-    };
+    let should_recover = configured && (!native || (authorize && typed_receipt));
     assert_eq!(
         execution.error_payload.is_none(), should_recover,
         "native={native} authorize={authorize} typed={typed_receipt} configured={configured} error_return={error_return}; error={:?}; metrics={}; calls={}",
@@ -649,7 +645,7 @@ async fn engine_native_exact_transport_replay_reuses_selected_route_runtime_and_
     use extension_contracts::provider_contract::{
         ProviderRecoveryDirective, RecoveryPolicy, PROVIDER_RECOVERY_DIRECTIVE_CONTEXT_KEY,
     };
-    let invoker = run_exact_replay_fixture(true, true, true, false, false).await;
+    let invoker = run_exact_replay_fixture(true, true, true, true, false).await;
     let calls = invoker.calls.lock().unwrap();
     assert_eq!(
         calls.len(),
@@ -728,6 +724,14 @@ async fn engine_native_exact_transport_replay_reuses_selected_route_runtime_and_
 
 #[tokio::test]
 async fn engine_native_replay_capability_never_enables_configured_retry() {
+    for error_return in [false, true] {
+        let disabled = run_exact_replay_fixture(true, true, true, false, error_return).await;
+        assert_eq!(
+            disabled.calls.lock().unwrap().len(),
+            1,
+            "a typed disconnect is not a first-send preparation"
+        );
+    }
     let denied = run_exact_replay_fixture(true, false, true, true, false).await;
     assert_eq!(
         denied.calls.lock().unwrap().len(),
@@ -779,7 +783,7 @@ async fn engine_native_replay_capability_never_enables_configured_retry() {
 
 #[tokio::test]
 async fn engine_native_exact_replay_also_recovers_a_typed_invocation_error() {
-    let invoker = run_exact_replay_fixture(true, true, true, false, true).await;
+    let invoker = run_exact_replay_fixture(true, true, true, true, true).await;
     let calls = invoker.calls.lock().unwrap();
     assert_eq!(calls.len(), 2);
     assert_eq!(
@@ -880,8 +884,8 @@ async fn typed_native_owner_loss_without_host_materializer_preserves_error_witho
         "non_reproducible"
     );
     assert_eq!(
-        output.metrics_payload["attempts"][0]["ai_native_recovery"]["total_attempts_charged"],
-        1
+        output.metrics_payload["attempts"][0]["ai_native_recovery"]["total_attempts_charged"], 0,
+        "the local owner lookup did not send inference"
     );
 }
 

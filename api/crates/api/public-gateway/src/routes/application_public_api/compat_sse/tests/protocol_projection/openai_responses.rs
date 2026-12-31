@@ -629,12 +629,15 @@ async fn semantic_responses_done_completed_and_blocking_preserve_presented_prefi
     let mut run = native_run();
     let round = Uuid::now_v7();
     run.metadata["response_round_id"] = json!(round);
-    let calls = vec![json!({"id":"call_visible","name":"read","arguments":{"path":"src"}})];
+    let calls = vec![
+        json!({"id":"call_visible","name":"spawn_agent","namespace":"multi_agent_v1","arguments":{"path":"src"}}),
+    ];
     let mut expected = vec![
         output_item(run.id, OutputKind::Reasoning, Some("plan".into())),
         output_item(run.id, OutputKind::Message, Some("checking".into())),
     ];
     expected.extend(function_call_items(&calls));
+    assert_eq!(expected[2]["namespace"], "multi_agent_v1");
     let mut mapper = OpenAiResponseStreamMapper::new("fixture".into(), Some("resp_parent".into()));
     let mut events = Vec::new();
     for (index, event) in [

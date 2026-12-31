@@ -11,7 +11,7 @@ fn translated_chat_and_semantic_responses_mount_tools_independent_of_inputs_sele
     let chat = translate_chat_completion_request(json!({"model":"deepseek-flash","messages":[{"role":"user","content":"Use a tool"}],"tools":chat_tools,"tool_choice":"required"})).unwrap().request;
     let responses = translate_response_request(json!({"model":"deepseek-flash","input":"Use a tool","tools":responses_tools,"tool_choice":"required"})).unwrap().request;
     let native: NativeRunRequest = serde_json::from_value(json!({"query":"Use a tool","inputs":{"tools":native_tools,"tool_choice":{"type":"required"}}})).unwrap();
-    for request in [chat, responses, native] {
+    for (request, is_chat) in [(chat, true), (responses, false), (native, false)] {
         for selector in [
             Some("node-start.inputs"),
             Some("sys.inputs"),
@@ -24,6 +24,8 @@ fn translated_chat_and_semantic_responses_mount_tools_independent_of_inputs_sele
                 .unwrap()
                 .node_input_payload;
             let context = &mapped[NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY];
+            assert_eq!(context["chat_tool_policy"] == true, is_chat);
+            assert!(context.get("replace_client_tools").is_none());
             assert_eq!(context["tools"], json!(native_tools));
             assert_eq!(context["tool_choice"], json!({"type":"required"}));
             if let Some(selector) = selector {

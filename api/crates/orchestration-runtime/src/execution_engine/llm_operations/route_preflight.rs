@@ -333,11 +333,14 @@ pub(super) fn llm_request_count(node: &CompiledNode) -> usize {
         .and_then(Value::as_bool)
         .unwrap_or(false)
     {
-        1 + node
+        let retries = node
             .config
             .get("max_retries")
             .and_then(Value::as_u64)
-            .unwrap_or(1) as usize
+            .unwrap_or(1);
+        usize::try_from(retries)
+            .unwrap_or(usize::MAX)
+            .saturating_add(1)
     } else {
         1
     }

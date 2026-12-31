@@ -117,19 +117,20 @@ impl ManagedInstallationSwitchLease for PgManagedInstallationSwitchLease {
                     control_plane_contracts::ports::LifecycleDeliveryPauseReason::InstallationInactive,
                 ).await?;
                 if self.system_service {
-                    crate::privacy_masking_repository::transfer_policies_for_switch_in_tx(
-                        transaction,
-                        self.current,
-                        self.target,
-                        &self.authority.snapshots,
-                    )
-                    .await?;
+                    self.authority
+                        .plugin_cleanup
+                        .transfer_in_tx(
+                            transaction,
+                            self.current,
+                            self.target,
+                            &self.authority.snapshots,
+                        )
+                        .await?;
                 } else {
-                    crate::privacy_masking_repository::delete_policies_for_installations_in_tx(
-                        transaction,
-                        &[self.current],
-                    )
-                    .await?;
+                    self.authority
+                        .plugin_cleanup
+                        .remove_in_tx(transaction, &[self.current])
+                        .await?;
                 }
             }
             if self.system_service {
@@ -185,13 +186,11 @@ impl ManagedInstallationSwitchLease for PgManagedInstallationSwitchLease {
             let mut audit_log = audit_log;
             audit_log.payload["migrated_instance_count"] = serde_json::json!(migrated_instances);
             append_audit(transaction, &audit_log, revision).await?;
-            let privacy_observer = self.authority.privacy_masking_invalidation_observer.clone();
-            let retired_installation = retire_current.then_some(self.current);
             self.authority.transaction.commit().await?;
-            if let (Some(observer), Some(installation_id)) =
-                (privacy_observer, retired_installation)
-            {
-                observer.invalidate_installation(installation_id);
+            if retire_current {
+                self.authority
+                    .plugin_cleanup
+                    .invalidate_after_commit(self.current);
             }
             Ok(migrated_instances)
         })

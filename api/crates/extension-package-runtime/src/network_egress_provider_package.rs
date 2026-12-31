@@ -47,6 +47,7 @@ impl NetworkEgressProviderPackage {
             .map_err(|error| PluginFrameworkError::io(Some(&manifest_path), error.to_string()))?;
         let manifest = parse_plugin_manifest(&manifest_raw)?;
         validate_manifest(&manifest)?;
+        manifest.permissions.verify_bundled_subprocesses(&root)?;
 
         let runtime_entry = root.join(&manifest.runtime.entry);
         if !runtime_entry.is_file() {
@@ -125,11 +126,9 @@ fn validate_manifest(manifest: &PluginManifestV1) -> FrameworkResult<()> {
             "network egress provider package must declare contract_version={NETWORK_EGRESS_PROVIDER_CONTRACT}",
         )));
     }
-    if manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker
-        || manifest.runtime.protocol != "stdio_json_worker"
-    {
+    if manifest.execution_mode != PluginExecutionMode::StatefulRuntimeWorker {
         return Err(PluginFrameworkError::invalid_provider_package(
-            "network egress provider package must declare execution_mode=stateful_runtime_worker with runtime.protocol=stdio_json_worker",
+            "network egress provider package must declare execution_mode=stateful_runtime_worker",
         ));
     }
     Ok(())

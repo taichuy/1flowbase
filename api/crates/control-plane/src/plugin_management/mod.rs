@@ -605,17 +605,46 @@ fn parse_semver(value: &str) -> Option<Version> {
     Version::parse(version).ok()
 }
 
+// Package manifests use a bare minimum; catalog entries can spell the same floor as >=.
+fn minimum_version_text(requirement: &str) -> &str {
+    let requirement = requirement.trim();
+    requirement.strip_prefix(">=").unwrap_or(requirement).trim()
+}
+
+fn unmet_host_minimum(requirement: &str, current: &str) -> Option<Version> {
+    // Wildcards and unrelated catalog syntax do not declare a comparable minimum.
+    let minimum = parse_semver(minimum_version_text(requirement))?;
+    let unmet = match parse_semver(current) {
+        Some(host) => host.cmp_precedence(&minimum).is_lt(),
+        None => minimum >= HARD_PLUGIN_HOST_MINIMUM,
+    };
+    unmet.then_some(minimum)
+}
+
+const HARD_PLUGIN_HOST_MINIMUM: Version = Version::new(0, 7, 0);
+
+/// Hard floors apply to the declared minimum, not the package version. Older
+/// declarations retain their existing confirmation policy at each entry point.
+pub fn ensure_plugin_host_minimum(requirement: &str, current: &str) -> Result<()> {
+    if unmet_host_minimum(requirement, current)
+        .is_some_and(|minimum| minimum >= HARD_PLUGIN_HOST_MINIMUM)
+    {
+        let conflict = ControlPlaneError::Conflict(PLUGIN_HOST_VERSION_BELOW_MINIMUM_CONFLICT);
+        let minimum = minimum_version_text(requirement);
+        return Err(anyhow::Error::new(conflict).context(format!(
+            "This plugin requires 1flowbase {minimum} or later (current: {current}). \
+             Upgrade the host; this requirement cannot be overridden."
+        )));
+    }
+    Ok(())
+}
+
 pub fn official_plugin_host_compatibility(
     minimum_host_version: &str,
     current_host_version: &str,
 ) -> OfficialPluginHostCompatibility {
-    let is_below_minimum = match (
-        parse_semver(current_host_version),
-        parse_semver(minimum_host_version),
-    ) {
-        (Some(current), Some(minimum)) => current < minimum,
-        _ => false,
-    };
+    let is_below_minimum = unmet_host_minimum(minimum_host_version, current_host_version).is_some();
+    let minimum_host_version = minimum_version_text(minimum_host_version);
     let status = if is_below_minimum {
         PLUGIN_HOST_COMPATIBILITY_BELOW_MINIMUM
     } else {
@@ -665,12 +694,14 @@ pub(super) fn validate_plugin_compatibility_requirement(
         return Ok(None);
     }
 
+    ensure_plugin_host_minimum(minimum_host_version, current_host_version)?;
     let Some(compatibility_override) = compatibility_override else {
         return Err(ControlPlaneError::Conflict(PLUGIN_HOST_VERSION_BELOW_MINIMUM_CONFLICT).into());
     };
     if compatibility_override.reason != PLUGIN_HOST_COMPATIBILITY_BELOW_MINIMUM
         || compatibility_override.acknowledged_current_host_version != current_host_version
-        || compatibility_override.acknowledged_minimum_host_version != minimum_host_version
+        || compatibility_override.acknowledged_minimum_host_version
+            != compatibility.minimum_host_version
     {
         return Err(ControlPlaneError::InvalidInput(PLUGIN_COMPATIBILITY_OVERRIDE_INVALID).into());
     }

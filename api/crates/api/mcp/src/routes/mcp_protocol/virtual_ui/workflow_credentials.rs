@@ -109,6 +109,21 @@ impl ApiMcpRuntimeToolInvoker {
             .await?
             .ok_or_else(|| anyhow!("workflow_run_identity_missing"))?;
         validate_snapshot(&run, &snapshot)?;
+        // An edited companion must not turn an installer's authority into arbitrary
+        // console access. Recheck active ownership for each batch, not just at enqueue.
+        if let Some(paths) = self
+            .dependencies
+            .store
+            .companion_paths(run.application_id)
+            .await?
+        {
+            ensure!(
+                subject == WorkflowCredentialSubject::Executor
+                    && request.method == "POST"
+                    && paths.contains(&request.url),
+                "companion_operation_not_authorized"
+            );
+        }
         let identity = match subject {
             WorkflowCredentialSubject::Creator => snapshot
                 .creator
@@ -126,7 +141,12 @@ impl ApiMcpRuntimeToolInvoker {
             self.dependencies.store.workflow_ancestor_ids(),
             with_server_delegated_request_context(
                 context,
-                self.interface_dispatch.execute_workflow_http(request),
+                api_host_kernel::request_observation::observe_workflow(
+                    self.dependencies.observation.upgrade().as_deref(),
+                    run.application_id,
+                    run.flow_run_id,
+                    self.interface_dispatch.execute_workflow_http(request),
+                ),
             ),
         )
         .await

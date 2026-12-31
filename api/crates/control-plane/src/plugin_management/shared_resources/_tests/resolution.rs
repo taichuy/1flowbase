@@ -389,3 +389,80 @@ fn shared_read_provider_projection_resolves_the_same_imports_as_full_inventory()
         full
     );
 }
+
+#[test]
+fn optional_resource_four_lifecycle_scenarios_preserve_owner_acl_and_credential_identity() {
+    let (mut monitor, providers, binding) = fixture();
+    let ssh = providers.values().next().unwrap();
+    monitor.metadata_json["plugin_dependencies"] = json!([]);
+    monitor.metadata_json["resource_imports"][0]["mode"] = json!("optional");
+    monitor.metadata_json["data_models"] = ssh.metadata_json["data_models"].clone();
+    let local = monitor.metadata_json.clone();
+    let credentials = PluginCredentialBinding {
+        installation_id: monitor.id.to_string(),
+        contribution_id: "monitor.read".into(),
+        publisher_namespace: monitor.organization.clone(),
+        plugin_code: monitor.provider_code.clone(),
+        plugin_version: monitor.plugin_version.clone(),
+        scope_id: domain::SYSTEM_SCOPE_ID.to_string(),
+        deadline_unix_ms: i64::MAX,
+    };
+    let get = PluginCredentialRequest::Get {
+        credential_id: "existing".into(),
+    };
+    let empty = BTreeMap::new();
+    // Provider alone, consumer alone, and co-installation without a grant.
+    validate_plugin_dependencies(ssh, &empty).unwrap();
+    for inventory in [&empty, &providers] {
+        validate_plugin_dependencies(&monitor, inventory).unwrap();
+        assert_eq!(
+            resolve_plugin_data_binding(&monitor, inventory, &binding, &request(true)).unwrap(),
+            binding
+        );
+        assert_eq!(
+            resolve_plugin_credential_binding(&monitor, inventory, &credentials, &get).unwrap(),
+            credentials
+        );
+        assert!(
+            plugin_resource_dependents(ssh, &[(monitor.id, monitor.clone())].into()).is_empty()
+        );
+    }
+    // Explicit owner pin routes both writes and secrets; caller and record ACL remain intact.
+    monitor.metadata_json["resource_bindings"] =
+        json!({"ssh-hosts-v1":{"source_mode":"external","provider_installation_id":ssh.id}});
+    let mut expected = binding.clone();
+    expected.publisher_namespace = ssh.organization.clone();
+    expected.plugin_code = ssh.provider_code.clone();
+    expected.plugin_version = ssh.plugin_version.clone();
+    for write in [true, false] {
+        assert_eq!(
+            resolve_plugin_data_binding(&monitor, &providers, &binding, &request(write)).unwrap(),
+            expected
+        );
+    }
+    let secret =
+        resolve_plugin_credential_binding(&monitor, &providers, &credentials, &get).unwrap();
+    assert_eq!(secret.plugin_code, ssh.provider_code);
+    assert_eq!(secret.installation_id, credentials.installation_id);
+    // Removing consumer leaves provider alone. Removing a pinned provider is blocked, not fallback.
+    assert!(plugin_resource_dependents(ssh, &providers).is_empty());
+    assert_eq!(
+        plugin_resource_dependents(ssh, &[(monitor.id, monitor.clone())].into()).len(),
+        1
+    );
+    assert!(resolve_plugin_data_binding(&monitor, &empty, &binding, &request(false)).is_err());
+    assert!(resolve_plugin_credential_binding(&monitor, &empty, &credentials, &get).is_err());
+    let mut replacement = ssh.clone();
+    replacement.id = Uuid::now_v7();
+    assert!(resolve_resource_imports(&monitor, &[(replacement.id, replacement)].into()).is_err());
+    monitor
+        .metadata_json
+        .as_object_mut()
+        .unwrap()
+        .remove("resource_bindings");
+    assert_eq!(monitor.metadata_json, local);
+    assert_eq!(
+        resolve_plugin_data_binding(&monitor, &empty, &binding, &request(false)).unwrap(),
+        binding
+    );
+}

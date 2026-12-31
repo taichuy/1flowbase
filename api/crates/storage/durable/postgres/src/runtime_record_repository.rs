@@ -626,6 +626,15 @@ impl RuntimeRecordRepository for PgControlPlaneStore {
             .await?;
         Ok(result.rows_affected() > 0)
     }
+
+    async fn execute_native_sql(
+        &self,
+        sql: &str,
+    ) -> Result<extension_contracts::NativeSqlExecutionOutput> {
+        crate::execute_native_sql(self.pool(), sql)
+            .await
+            .map_err(anyhow::Error::msg)
+    }
 }
 
 impl PgControlPlaneStore {

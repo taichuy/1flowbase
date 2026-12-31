@@ -868,23 +868,11 @@ pub fn console_invocation_kernel(
 
 fn console_invocation_error(error: interface_runtime::InterfaceInvocationError) -> ApiError {
     match error {
-        interface_runtime::InterfaceInvocationError::AuthorizationContributionRejected(error)
-            if error.classification() == "managed-create-rejected" =>
-        {
-            control_plane::errors::ControlPlaneError::PermissionDenied("managed_create_rejected")
-                .into()
-        }
-        interface_runtime::InterfaceInvocationError::AdmissionContributionRejected(error)
-            if error.classification() == "managed-create-rejected" =>
-        {
-            control_plane::errors::ControlPlaneError::PermissionDenied("managed_create_rejected")
-                .into()
-        }
-        interface_runtime::InterfaceInvocationError::BeforeHookRejected(error)
-            if error.classification() == "managed-create-rejected" =>
-        {
-            control_plane::errors::ControlPlaneError::PermissionDenied("managed_create_rejected")
-                .into()
+        rejected @ (interface_runtime::InterfaceInvocationError::AuthorizationContributionRejected(_)
+        | interface_runtime::InterfaceInvocationError::AdmissionContributionRejected(_)
+        | interface_runtime::InterfaceInvocationError::BeforeHookRejected(_)) if matches!(rejected.classification(),"managed-create-rejected"|"managed-interface-rejected")=>{
+          let code=if rejected.classification()=="managed-create-rejected"{"managed_create_rejected"}else{"managed_interface_rejected"};
+          control_plane::errors::ControlPlaneError::PermissionDenied(code).into()
         }
         interface_runtime::InterfaceInvocationError::TargetFailed(error) => error
             .into_source::<ConsoleInterfaceTargetError>()
@@ -923,37 +911,23 @@ pub trait ConsoleInvocationPreparation<I: InterfaceContract>: Send + Sync {
     ) -> Result<InvocationEnvelope<I, UserPrincipal>, ApiError>;
 }
 
-/// Application adapters have no Model Definition Create preparation authority.
 pub async fn invoke_non_create<I: InterfaceContract, O: InterfaceContract>(
     state: Arc<ApiState>,
     binding_id: &str,
     credential: crate::extension_bus::ConsoleAuthenticationCredential,
     input: I,
 ) -> Result<O, ApiError> {
-    invoke_prepared(state, binding_id, credential, input, NonCreatePreparation).await
+    invoke_prepared(state, binding_id, credential, input, DefaultPreparation).await
 }
-struct NonCreatePreparation;
-fn reject_create_plan(
-    registry: &CompiledInterfaceRegistry,
-    binding: &BindingId,
-) -> Result<(), ApiError> {
-    if registry
-        .plan(binding)
-        .is_some_and(|plan| plan.definition().interface_id().as_str() == "model_definitions.create")
-    {
-        return Err(anyhow::anyhow!("Create binding requires its typed Create input").into());
-    }
-    Ok(())
-}
+struct DefaultPreparation;
 #[async_trait::async_trait]
-impl<I: InterfaceContract> ConsoleInvocationPreparation<I> for NonCreatePreparation {
+impl<I: InterfaceContract> ConsoleInvocationPreparation<I> for DefaultPreparation {
     async fn prepare(
         &self,
         _state: &ApiState,
-        registry: &Arc<CompiledInterfaceRegistry>,
+        _registry: &Arc<CompiledInterfaceRegistry>,
         envelope: InvocationEnvelope<I, UserPrincipal>,
     ) -> Result<InvocationEnvelope<I, UserPrincipal>, ApiError> {
-        reject_create_plan(registry, envelope.binding_id())?;
         Ok(envelope)
     }
 }
@@ -968,5 +942,5 @@ pub async fn invoke_with_principal_non_create<I: InterfaceContract, O: Interface
     principal: UserPrincipal,
     input: I,
 ) -> Result<O, ApiError> {
-    invoke_with_principal_prepared(state, binding_id, principal, input, NonCreatePreparation).await
+    invoke_with_principal_prepared(state, binding_id, principal, input, DefaultPreparation).await
 }

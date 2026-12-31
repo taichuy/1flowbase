@@ -89,6 +89,12 @@ enum ConsoleRunPrompt {
     Communication,
 }
 
+/// Only the insert winner owns initial execution, even while the run is still queued.
+pub enum NativeRunAdmission {
+    Created(NativeRunResult),
+    Replayed(NativeRunResult),
+}
+
 pub struct ApplicationPublishedRunService<R> {
     repository: R,
     last_used_cache: Option<Arc<dyn CacheStore>>,
@@ -159,7 +165,12 @@ where
         request: NativeRunRequest,
         protocol: TranslationProtocol,
     ) -> std::result::Result<NativeRunResult, NativeRunError> {
-        self.start_agentflow_run(actor, request, protocol).await
+        match self
+            .admit_native_run_for_actor(actor, request, protocol)
+            .await?
+        {
+            NativeRunAdmission::Created(run) | NativeRunAdmission::Replayed(run) => Ok(run),
+        }
     }
 
     pub async fn create_assistant_run(
@@ -306,12 +317,12 @@ where
         Ok(flow_run)
     }
 
-    async fn start_agentflow_run(
+    pub async fn admit_native_run_for_actor(
         &self,
         actor: ApplicationApiKeyActor,
         client_request: NativeRunRequest,
         protocol: TranslationProtocol,
-    ) -> std::result::Result<NativeRunResult, NativeRunError> {
+    ) -> std::result::Result<NativeRunAdmission, NativeRunError> {
         self.ensure_application_exists(&actor).await?;
 
         let publication = self.load_enabled_publication(&actor).await?;
@@ -349,20 +360,6 @@ where
         {
             return Err(NativeRunValidationError::IdempotencyConflict.into());
         }
-        let idempotency_fingerprint = idempotency_key
-            .as_ref()
-            .map(|_| public_run_idempotency_fingerprint(&client_request, protocol))
-            .transpose()?;
-        let responses_configuration_digest = client_request
-            .metadata
-            .responses_configuration_digest()
-            .map(str::to_owned);
-        let responses_input_history = client_request.metadata.responses_input_history().cloned();
-        let provider_transport_summary = client_request.metadata.provider_transport_summary_value();
-        let supersedes_callback_predecessors = matches!(
-            client_request.execution.execution_operation(),
-            domain::AiNativeOperation::Generate(domain::AiNativeGenerateProfile::LocalSummary)
-        );
         let mut application_run_log_context = client_request
             .metadata
             .application_run_log_context()
@@ -381,6 +378,24 @@ where
             application_run_log_context = client_session_log::capture(&client_request, protocol);
         }
 
+        let mut client_request = client_request;
+        client_request.client_protocol_envelope = client_request
+            .client_protocol_envelope
+            .and_then(super::client_protocol_envelope::provider_envelope);
+        let idempotency_fingerprint = idempotency_key
+            .as_ref()
+            .map(|_| public_run_idempotency_fingerprint(&client_request, protocol))
+            .transpose()?;
+        let responses_configuration_digest = client_request
+            .metadata
+            .responses_configuration_digest()
+            .map(str::to_owned);
+        let responses_input_history = client_request.metadata.responses_input_history().cloned();
+        let provider_transport_summary = client_request.metadata.provider_transport_summary_value();
+        let supersedes_callback_predecessors = matches!(
+            client_request.execution.execution_operation(),
+            domain::AiNativeOperation::Generate(domain::AiNativeGenerateProfile::LocalSummary)
+        );
         let request = self
             .bind_conversation(actor.application_id, actor.api_key_id, client_request)
             .await?;
@@ -426,7 +441,9 @@ where
                     &flow_run,
                     idempotency_fingerprint.as_deref(),
                 )?;
-                return Ok(native_result_from_flow_run(&flow_run, metadata));
+                return Ok(NativeRunAdmission::Replayed(native_result_from_flow_run(
+                    &flow_run, metadata,
+                )));
             }
         }
 
@@ -544,13 +561,17 @@ where
                 return Err(NativeRunValidationError::IdempotencyConflict.into());
             }
             ensure_idempotency_fingerprint_matches(&flow_run, idempotency_fingerprint.as_deref())?;
-            return Ok(native_result_from_flow_run(&flow_run, metadata));
+            return Ok(NativeRunAdmission::Replayed(native_result_from_flow_run(
+                &flow_run, metadata,
+            )));
         }
 
         self.append_started_audit(&actor, &publication, &flow_run, &metadata)
             .await;
 
-        Ok(native_result_from_flow_run(&flow_run, metadata))
+        Ok(NativeRunAdmission::Created(native_result_from_flow_run(
+            &flow_run, metadata,
+        )))
     }
 
     pub async fn cancel_published_run(

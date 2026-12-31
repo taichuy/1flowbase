@@ -1,12 +1,14 @@
-// The catalog protocol is the default. Individual requests can select another
-// protocol, model or streaming action, so this is an example, not a routing rule.
+import type { ModelProviderConfigField } from '../model-provider-instance-config';
+
+export type EndpointPreview = ModelProviderConfigField['endpoint_preview'];
+
+// Display example only. The provider owns request routing, including model overrides.
 export function previewEndpoint(
   raw: string,
-  protocol: string,
+  spec: EndpointPreview,
   full: boolean,
   apiProtocol?: string,
-  apiVersion?: string,
-  normalizeChatPath = false
+  apiVersion?: string
 ) {
   let url: URL;
   try {
@@ -17,56 +19,63 @@ export function previewEndpoint(
   if (!['http:', 'https:'].includes(url.protocol) || raw.includes('#'))
     return null;
   if (!full) {
-    let base = url.pathname.replace(/\/+$/, '');
-    if (normalizeChatPath) base = base.replace(/\/+chat\/completions$/i, '');
-    let path: string;
-    switch (protocol) {
-      case 'openai_responses':
-        path = '/responses';
-        break;
-      case 'openai_compatible':
-      case 'openai_chat':
-        path = '/chat/completions';
-        break;
-      case 'anthropic_messages':
-        path = '/v1/messages';
-        break;
-      case 'gemini':
-        path = '/v1beta/models/{model}:streamGenerateContent';
-        break;
-      case 'aliyun_bailian': {
-        const [prefix, action] =
-          apiProtocol === 'anthropic_messages'
-            ? ['/apps/anthropic', '/v1/messages']
-            : apiProtocol === 'dashscope'
-              ? ['/api/v1', '/services/aigc/text-generation/generation']
-              : [
-                  '/compatible-mode/v1',
-                  apiProtocol === 'openai_responses'
-                    ? '/responses'
-                    : '/chat/completions'
-                ];
-        path = (base.endsWith(prefix) ? '' : prefix) + action;
-        break;
-      }
-      default:
-        return undefined;
+    if (!spec) return undefined;
+    const route =
+      apiProtocol &&
+      spec.protocols &&
+      Object.hasOwn(spec.protocols, apiProtocol)
+        ? spec.protocols[apiProtocol]
+        : spec;
+    if (!route) return undefined;
+    const { template, prefix } = route;
+    // RFC 6570: reserved base/prefix expansion and a simple model variable.
+    // Only these display variables exist; never expose the instance config.
+    const start = prefix === undefined ? '{+base_url}' : '{+base_url}{+prefix}';
+    const path = template.slice(start.length);
+    const validPath = (text: string) =>
+      /^\/[a-zA-Z0-9._~:/-]*$/.test(text) &&
+      !text.includes('//') &&
+      !text.split('/').some((part) => part === '.' || part === '..');
+    if (
+      !template.startsWith(start) ||
+      !validPath(path.replaceAll('{model}', 'model')) ||
+      (prefix !== undefined && !validPath(prefix))
+    )
+      return undefined;
+    const base = new URL(url);
+    base.search = '';
+    base.pathname = base.pathname.replace(/\/+$/, '');
+    if (
+      spec.normalize_chat_path &&
+      base.pathname.toLowerCase().endsWith(path.toLowerCase())
+    ) {
+      base.pathname = base.pathname.slice(0, -path.length).replace(/\/+$/, '');
     }
-    url.pathname = base + path;
+    const variables: Record<string, string> = {
+      '+base_url': base.href.replace(/\/+$/, ''),
+      '+prefix': prefix && !base.pathname.endsWith(prefix) ? prefix : '',
+      model: encodeURIComponent('{model}')
+    };
+    const expanded = template.replace(
+      /\{([^{}]+)\}/g,
+      (_, key: string) => variables[key]
+    );
+    const example = new URL(expanded);
+    if (example.origin !== url.origin) return undefined;
+    example.search = url.search;
+    url = example;
   }
-  if (protocol === 'gemini' && !url.searchParams.has('alt'))
-    url.searchParams.append('alt', 'sse');
+  for (const [key, value] of Object.entries(spec?.query_defaults ?? {})) {
+    if (!url.searchParams.has(key)) url.searchParams.append(key, value);
+  }
+  const versionKey = spec?.version_query;
   if (
+    versionKey &&
     apiVersion?.trim() &&
     !Array.from(url.searchParams.keys()).some(
-      (key) => key.toLowerCase() === 'api-version'
+      (key) => key.toLowerCase() === versionKey.toLowerCase()
     )
   )
-    url.searchParams.append('api-version', apiVersion.trim());
-  return protocol === 'gemini' && !full
-    ? url.href.replace(
-        '%7Bmodel%7D:streamGenerateContent',
-        '{model}:streamGenerateContent'
-      )
-    : url.href;
+    url.searchParams.append(versionKey, apiVersion.trim());
+  return full ? url.href : url.href.replace('%7Bmodel%7D', '{model}');
 }
