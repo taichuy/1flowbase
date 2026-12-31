@@ -52,14 +52,17 @@ export function externalAuthErrorText(
   const message = authText(externalAuthErrorKey(code), {}, locale);
   return title ? `${title} · ${message}` : message;
 }
-function lookup(locale: AppLocale, key: string): string | undefined {
-  let value: unknown = resources[locale];
-  for (const part of key.split('.'))
-    value =
-      value && typeof value === 'object' && Object.hasOwn(value, part)
-        ? (value as Record<string, unknown>)[part]
-        : undefined;
-  return typeof value === 'string' ? value : undefined;
+function lookup(value: unknown, key: string): unknown {
+  for (const part of key.split('.')) {
+    if (!value || typeof value !== 'object' || !Object.hasOwn(value, part))
+      return undefined;
+    value = (value as Record<string, unknown>)[part];
+  }
+  return value;
+}
+function translation(locale: AppLocale, key: string) {
+  const text = lookup(resources[locale], key);
+  return typeof text === 'string' ? text : undefined;
 }
 export function authText(
   key: string,
@@ -67,18 +70,13 @@ export function authText(
   locale = getInitialAppLocale()
 ): string {
   const text =
-    lookup(locale, key) ?? lookup('en_US', key) ?? options.defaultValue ?? key;
+    translation(locale, key) ??
+    translation('en_US', key) ??
+    options.defaultValue ??
+    key;
   // appI18n uses escapeValue:false; React performs output escaping.
   return text.replace(/{{\s*([^{}]+?)\s*}}/g, (placeholder, name: string) => {
-    const value = name
-      .split('.')
-      .reduce<unknown>(
-        (current, part) =>
-          current && typeof current === 'object' && Object.hasOwn(current, part)
-            ? (current as Record<string, unknown>)[part]
-            : undefined,
-        options
-      );
+    const value = lookup(options, name);
     return value === undefined
       ? Object.hasOwn(options, name)
         ? ''

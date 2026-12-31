@@ -98,3 +98,12 @@ test('only an unambiguous discovered external entry labels a callback error', ()
     )
   ).toBe(en.external_auth.cancelled);
 });
+
+test('interpolates own nested values without resolving inherited properties', () => {
+  expect(
+    authText('missing', {
+      defaultValue: '{{user.name}} / {{user.constructor}} / {{user.count}}',
+      user: { name: '用户', count: 0 }
+    })
+  ).toBe('用户 / {{user.constructor}} / 0');
+});
