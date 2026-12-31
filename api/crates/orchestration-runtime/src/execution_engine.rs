@@ -103,6 +103,7 @@ use llm_callbacks::*;
 use llm_context::*;
 pub use llm_context::{
     inherited_chat_choice_allowed, validate_chat_callback_choice, CLIENT_TOOL_PROGRESS_NAMES_KEY,
+    VISIBLE_INTERNAL_NAMES_KEY,
 };
 use llm_error_payloads::*;
 pub use llm_final_content::billable_provider_output;

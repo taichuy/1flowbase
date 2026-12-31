@@ -6,6 +6,7 @@ use super::*;
 /// Host-authored public tool eligibility, sealed after the input pipeline and
 /// consumed by the host before dispatch. It is not a supplier capability.
 pub const CLIENT_TOOL_PROGRESS_NAMES_KEY: &str = "client_tool_progress_names";
+pub const VISIBLE_INTERNAL_NAMES_KEY: &str = "visible_internal_tool_names";
 
 pub(super) fn client_tool_progress_names(
     node: &CompiledNode,

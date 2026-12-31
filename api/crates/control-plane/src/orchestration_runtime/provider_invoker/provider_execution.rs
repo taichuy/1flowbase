@@ -487,6 +487,12 @@ where
             }
         }
 
+        let inline_tool_names = input
+            .run_context
+            .remove(orchestration_runtime::execution_engine::VISIBLE_INTERNAL_NAMES_KEY)
+            .map(serde_json::from_value::<std::collections::HashSet<String>>)
+            .transpose()?
+            .unwrap_or_default();
         let public_tool_progress_names = input
             .run_context
             .remove(orchestration_runtime::execution_engine::CLIENT_TOOL_PROGRESS_NAMES_KEY)
@@ -1210,7 +1216,8 @@ where
                         | plugin_framework::provider_contract::ProviderFinishReason::ToolCall
                         | plugin_framework::provider_contract::ProviderFinishReason::McpCall))
                 {
-                    if let Some(output_items) = completed_native_output_items(&items) {
+                    if let Some(mut output_items) = completed_native_output_items(&items) {
+                        project_native_history(&mut output_items, &inline_tool_names);
                         let history_wire_body = privacy_prepared
                             .as_ref()
                             .and_then(|prepared| prepared.persisted_native_wire_body.as_ref())

@@ -355,6 +355,19 @@ where
             .filter(|name| effective_names.contains(name))
             .collect::<Vec<_>>()),
     );
+    // Native history is proved against client-visible output, not every provider slot.
+    // Seal the same unqualified identities used by the inline callback owner.
+    input.run_context.remove(VISIBLE_INTERNAL_NAMES_KEY);
+    let inline = visible_internal_llm_provider_tools(node);
+    if !inline.is_empty() {
+        input.run_context.insert(
+            VISIBLE_INTERNAL_NAMES_KEY.to_owned(),
+            json!(inline
+                .iter()
+                .filter_map(provider_tool_name)
+                .collect::<Vec<_>>()),
+        );
+    }
     // Seal after the general input pipeline. Only summary_request may create the
     // internal summary marker; neither clients nor input transforms can mint it.
     input

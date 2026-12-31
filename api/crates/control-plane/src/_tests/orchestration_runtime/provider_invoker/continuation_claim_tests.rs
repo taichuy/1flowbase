@@ -731,3 +731,14 @@ async fn failed_configuration_maintenance_is_visible_and_does_not_seal_a_snapsho
     assert_eq!(calls.len(), 1);
     assert_eq!(calls[0].provider_config["api_key"], "repaired-secret");
 }
+
+#[test]
+fn mixed_native_history_preserves_public_namespace_and_order() {
+    let private = json!({"type":"function_call","name":"lookup","call_id":"local"});
+    let scoped =
+        json!({"type":"function_call","namespace":"client","name":"lookup","call_id":"remote"});
+    let text = json!({"type":"message","role":"assistant","content":[]});
+    let mut items = vec![text.clone(), private, scoped.clone()];
+    project_native_history(&mut items, &["lookup".to_owned()].into_iter().collect());
+    assert_eq!(items, [text, scoped]);
+}

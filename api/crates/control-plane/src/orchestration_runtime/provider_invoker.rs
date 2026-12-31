@@ -34,6 +34,19 @@ const RESPONSES_WEBSOCKET_PREWARM_MAX_MS: i64 = 30_000;
 
 const VISIBLE_INTERNAL_LLM_MEDIA_TOOLS_CONTEXT_KEY: &str = "visible_internal_llm_media_tools";
 
+fn project_native_history(items: &mut Vec<Value>, inline: &std::collections::HashSet<String>) {
+    // Keep the canonical slot completeness check independent of visibility.
+    if !inline.is_empty() {
+        items.retain(|item| {
+            item["type"] != "function_call"
+                || item.get("namespace").is_some()
+                || !item["name"]
+                    .as_str()
+                    .is_some_and(|name| inline.contains(name))
+        });
+    }
+}
+
 fn completed_native_output_items(
     items: &std::collections::BTreeMap<usize, Option<Value>>,
 ) -> Option<Vec<Value>> {
