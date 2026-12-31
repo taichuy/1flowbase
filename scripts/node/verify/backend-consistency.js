@@ -4,7 +4,7 @@ const { buildCargoCommandEnv, getRepoRoot, resolveOutputDir, runCommandSequence,
   runManagedCommandSequence } = require('../testing/warning-capture.js');
 const { loadVerifyRuntimeConfig } = require('../testing/verify-runtime.js');
 const { BACKEND_CONSISTENCY_GROUPS, BACKEND_CONSISTENCY_TARGETS } = require('./backend-targets.js');
-const { parseCargoSuites, parseCargoTestCounts } = require('./cargo-test-results.js');
+const { parseCargoSuites } = require('./cargo-test-results.js');
 const BACKEND_CONSISTENCY_TARGET_REPORT_FILE = 'backend-consistency-targets.json';
 
 function buildBackendConsistencyTargetResult({ label, packageName, filter, testTarget = '' }) {
@@ -34,35 +34,20 @@ function buildBackendConsistencyCommands({
   incremental = false,
   group = null,
 }) {
-  const batches = [];
-  for (const target of BACKEND_CONSISTENCY_TARGETS) {
-    if (group !== null && target.group !== group) continue;
-    const batch = batches.at(-1);
-    const previous = batch?.at(-1);
-    // Preserve inventory/fail-fast order. A package alone is not a libtest binary.
-    if (target.testTarget && previous?.testTarget && previous.group === target.group
-        && previous.packageName === target.packageName && (
-          (target.filter && previous.filter && previous.testTarget === target.testTarget) ||
-          (!target.filter && !previous.filter && !batch.some(t => t.testTarget === target.testTarget))
-        )) {
-      batch.push(target);
-    } else {
-      batches.push([target]);
-    }
-  }
-  return batches.map(targets => {
-    const [first] = targets;
-    const batched = targets.length > 1;
-    const wholeBinaries = batched && !first.filter;
-    const binaries = wholeBinaries ? targets : [first];
+  const selected = BACKEND_CONSISTENCY_TARGETS.filter(t => group === null || t.group === group);
+  return Array.from(Map.groupBy(selected, t => t.packageName), ([pkg, targets]) => {
+    const binaries = new Set(targets.map(t => t.testTarget));
+    const filters = new Set(targets.map(t => t.filter));
+    // All selected libtest binaries receive the same OR filters. A whole-binary
+    // selection therefore needs an unfiltered run, never a narrower sibling filter.
     return {
-      label: batched ? `consistency-${first.group}-${first.testTarget}-batch` : first.label,
+      label: `consistency-${pkg}`,
       targets,
       command: 'cargo',
-      args: ['test', '-p', first.packageName, '--jobs', String(cargoJobs),
-        ...(!batched ? [first.filter] : []), ...binaries.flatMap(t => t.testTarget ? ['--test', t.testTarget] : []),
-        '--', `--test-threads=${cargoTestThreads}`,
-        ...(batched ? ['--format=pretty', ...(wholeBinaries ? [] : targets.map(t => t.filter))] : []),
+      args: ['test', '-p', pkg, '--jobs', String(cargoJobs),
+        ...[...binaries].flatMap(bin => bin ? ['--test', bin] : ['--lib']),
+        '--', `--test-threads=${cargoTestThreads}`, '--format=pretty',
+        ...(filters.has('') ? [] : filters),
       ],
       cwd: 'api',
       env: buildCargoCommandEnv({ cargoParallelism: cargoJobs, incremental, testProfile: true }),
@@ -72,35 +57,27 @@ function buildBackendConsistencyCommands({
 
 function readBatchCounts(result, targets) {
   const suites = parseCargoSuites(result);
-  if (!targets[0].filter) {
-    const byBinary = new Map(suites.map(suite => [suite.binary, suite]));
-    // Cargo may reorder binaries and stops launching them after a failed suite.
-    const stopped = result.status !== 0 && suites.at(-1)?.verdict === 'FAILED';
-    if (byBinary.size !== suites.length || (!stopped && suites.length !== targets.length) ||
-        suites.some(s => !targets.some(t => t.testTarget === s.binary) ||
-          (s.verdict === 'ok') !== (s.failedCount === 0) ||
-          s.passed.length !== s.passedCount || s.failed.length !== s.failedCount)) {
-      throw new Error('missing binary or inconsistent whole-target Cargo test results');
+  const binary = t => t.testTarget || t.packageName.replaceAll('-', '_');
+  const expected = new Set(targets.map(binary));
+  const byBinary = new Map();
+  for (const suite of suites) {
+    const names = [...suite.passed, ...suite.failed];
+    if (!expected.delete(suite.binary) || (suite.verdict === 'ok') !== (suite.failedCount === 0) ||
+        suite.passed.length !== suite.passedCount || suite.failed.length !== suite.failedCount ||
+        new Set(names).size !== names.length || names.some(name => !targets.some(t => name.includes(t.filter)))) {
+      throw new Error('unexpected binary, test name or inconsistent Cargo test results');
     }
-    return targets.map(t => {
-      const suite = byBinary.get(t.testTarget);
-      return suite ? { passedCount: suite.passedCount, failedCount: suite.failedCount } : null;
-    });
+    byBinary.set(suite.binary, suite);
   }
-  const [suite] = suites;
-  if (suites.length !== 1 || suite.binary !== targets[0].testTarget ||
-      (suite.verdict === 'ok') !== (suite.failedCount === 0) ||
-      suite.passed.length !== suite.passedCount || suite.failed.length !== suite.failedCount) {
-    throw new Error('missing binary or inconsistent named Cargo test results');
+  if (expected.size && !(result.status !== 0 && suites.at(-1).verdict === 'FAILED')) {
+    throw new Error('missing Cargo test binary');
   }
-  const names = [...suite.passed, ...suite.failed];
-  if (new Set(names).size !== names.length || names.some(name => !targets.some(t => name.includes(t.filter)))) {
-    throw new Error('unexpected or duplicate Cargo test name');
-  }
-  return targets.map(({ filter }) => ({
-    passedCount: suite.passed.filter(name => name.includes(filter)).length,
-    failedCount: suite.failed.filter(name => name.includes(filter)).length,
-  }));
+  return targets.map(target => {
+    const suite = byBinary.get(binary(target));
+    if (!suite) return null;
+    const matches = name => name.includes(target.filter);
+    return { passedCount: suite.passed.filter(matches).length, failedCount: suite.failed.filter(matches).length };
+  });
 }
 
 function runBackendConsistencyCommandSequence(sequenceOptions) {
@@ -109,12 +86,10 @@ function runBackendConsistencyCommandSequence(sequenceOptions) {
   const writeError = sequenceOptions.writeStderr || process.stderr.write.bind(process.stderr);
   const status = runCommandSequence({
     ...sequenceOptions,
-    onCommandComplete({ command, result, startedAtMs, finishedAtMs }) {
-      const batch = command.targets.length > 1;
+    onCommandComplete({ command, result }) {
       let counts;
       try {
-        counts = batch ? readBatchCounts(result, command.targets)
-          : [parseCargoTestCounts(`${result.stdout || ''}\n${result.stderr || ''}`)];
+        counts = readBatchCounts(result, command.targets);
       } catch (error) {
         writeError(`${command.label}: ${error.message}\n`);
       }
@@ -124,13 +99,11 @@ function runBackendConsistencyCommandSequence(sequenceOptions) {
         if (counts?.[index] === null) continue; // not launched after Cargo failed fast
         if (counts) Object.assign(target, counts[index]);
         const executed = target.passedCount > 0 && target.failedCount === 0;
-        const otherBinaryFailed = batch && !command.targets[0].filter && executed &&
+        const otherBinaryFailed = executed &&
           counts.some(row => row?.failedCount > 0);
         target.exitCode = otherBinaryFailed ? 0 : (result.status ?? 1);
         if (!target.exitCode && !executed) target.exitCode = 1;
         target.status = target.exitCode === 0 ? 'passed' : 'failed';
-        // A shared process has no individually measured per-selector duration.
-        target.durationMs = batch ? null : Math.max(0, finishedAtMs - startedAtMs);
         if (result.status === 0 && !executed) {
           writeError(`${label}: no executed passing tests; refusing empty consistency gate\n`);
         }
