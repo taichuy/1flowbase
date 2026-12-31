@@ -316,3 +316,142 @@ fn choice_only_requires_one_inherited_unscoped_external_identity() {
         None
     ));
 }
+
+#[test]
+fn chat_forced_choice_checks_original_identity_before_qualification() {
+    let plan: CompiledPlan = serde_json::from_value(json!({
+        "flow_id":"00000000-0000-0000-0000-000000000000", "source_draft_id":"draft",
+        "schema_version":"1", "topological_order":[], "nodes":{}
+    }))
+    .unwrap();
+    let local = json!({"type":"function","function":{"name":"T","parameters":{"enum":["node"]}}});
+    let node = parameter_node(json!([local]));
+    let client = json!({"name":"T","input_schema":{"enum":["client"]}});
+    let force = json!({"type":"tool","name":"T"});
+    let waiting = json!({(NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY):{"tools":[{"name":"old"}]}});
+    let pool = waiting.as_object().unwrap();
+    let conflict = json!({"tools":[client],"tool_choice":force});
+    assert_eq!(
+        validate_chat_callback_choice(&plan, &node, pool, &conflict),
+        Err("ambiguous_tool_choice")
+    );
+    // Same checkpoint, corrected replacement. The old client tool must not count.
+    for policy in [
+        json!({"tools":[{"name":"other"}],"tool_choice":{"type":"tool","name":"other"}}),
+        json!({"tools":[client],"tool_choice":{"type":"none"}}),
+        json!({"tools":[]}),
+        json!({"tool_choice":force}),
+    ] {
+        assert_eq!(
+            validate_chat_callback_choice(&plan, &node, pool, &policy),
+            Ok(())
+        );
+    }
+    let mut scoped = local.clone();
+    scoped["namespace"] = json!("other");
+    let distinct = parameter_node(json!([scoped]));
+    assert_eq!(
+        validate_chat_callback_choice(&plan, &distinct, pool, &conflict),
+        Ok(())
+    );
+    for replace in [false, true] {
+        let mut policy = conflict.clone();
+        policy["chat_tool_policy"] = json!(true);
+        policy["replace_client_tools"] = json!(replace);
+        let pool = Map::from_iter([(NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY.to_owned(), policy)]);
+        let runtime = ExecutionRuntimeContext::from_plan_input(&plan, &pool).unwrap();
+        let mirror = json!({"tools":[client]});
+        let check = |node: &CompiledNode| {
+            validate_chat_dispatch_choice(
+                &plan,
+                node,
+                mirror.as_object().unwrap(),
+                &Map::new(),
+                &pool,
+                &runtime,
+            )
+        };
+        assert_eq!(check(&node), Err("ambiguous_tool_choice"));
+        assert_eq!(check(&distinct), Ok(()));
+        assert_eq!(check(&parameter_node(json!([]))), Ok(()));
+    }
+}
+
+#[test]
+fn chat_clear_keeps_only_active_frozen_internal_registration() {
+    struct Internal;
+    #[async_trait::async_trait]
+    impl RuntimeInternalToolInvoker for Internal {
+        fn registrations_for_node(&self, _: &CompiledNode) -> Vec<RuntimeInternalToolRegistration> {
+            vec![RuntimeInternalToolRegistration {
+                registration_id: "host".into(),
+                provider_name: "host".into(),
+                provider_tool: provider_tool_payload(&json!({"name":"host"})),
+                owner: Value::Null,
+            }]
+        }
+        async fn invoke_runtime_internal_tool(
+            &self,
+            _: &CompiledNode,
+            _: &RuntimeInternalToolRegistration,
+            _: Value,
+        ) -> Result<RuntimeInternalToolOutput> {
+            unreachable!()
+        }
+    }
+    let mut start = node();
+    start.node_id = "start".into();
+    start.node_type = "start".into();
+    let mut plan: CompiledPlan = serde_json::from_value(json!({
+        "flow_id":"00000000-0000-0000-0000-000000000000", "source_draft_id":"draft",
+        "schema_version":"1", "topological_order":["start"], "nodes":{}
+    }))
+    .unwrap();
+    plan.nodes.insert("start".into(), start);
+    let pool = json!({"start":{"tools":[],"tool_registrations":[{"registration_id":"host","provider_name":"frozen"}]},
+        (NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY):{"tools":[],"chat_tool_policy":true,"replace_client_tools":true}});
+    let pool = pool.as_object().unwrap();
+    let node = parameter_node(json!([]));
+    let runtime = ExecutionRuntimeContext::from_plan_input(&plan, pool).unwrap();
+    let tools = |runtime: &ExecutionRuntimeContext| {
+        provider_tools(&plan, &node, &Map::new(), &Map::new(), pool, runtime)
+    };
+    assert!(tools(&runtime).is_empty());
+    let active = runtime.with_runtime_internal_tool_invoker(std::sync::Arc::new(Internal));
+    assert_eq!(
+        tools(&active),
+        vec![provider_tool_payload(&json!({"name":"frozen"}))]
+    );
+
+    // A start alias containing just the frozen host entry is not the primary
+    // external catalog and cannot hide a node/client T collision.
+    let mut first = pool.clone();
+    first.get_mut("start").unwrap()["tools"] = json!([{"name":"frozen"}]);
+    first.insert(
+        NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY.into(),
+        json!({
+            "chat_tool_policy":true,"tools":[{"name":"T"}],"tool_choice":{"type":"tool","name":"T"}
+        }),
+    );
+    let mut local =
+        parameter_node(json!([{"type":"function","function":{"name":"T","strict":true}}]));
+    local.dependency_node_ids.push("start".into());
+    let runtime = ExecutionRuntimeContext::from_plan_input(&plan, &first).unwrap();
+    assert_eq!(
+        validate_chat_dispatch_choice(&plan, &local, &Map::new(), &Map::new(), &first, &runtime),
+        Err("ambiguous_tool_choice")
+    );
+
+    // A newly mounted host tool must qualify its own name instead of disappearing
+    // behind an independent parameter tool. No rename of a frozen registration.
+    let local = parameter_node(json!([{"type":"function","function":{"name":"host"}}]));
+    let mut fresh = pool.clone();
+    fresh.remove("start");
+    let runtime = ExecutionRuntimeContext::from_plan_input(&plan, &fresh)
+        .unwrap()
+        .with_runtime_internal_tool_invoker(std::sync::Arc::new(Internal));
+    let mounted = provider_tools(&plan, &local, &Map::new(), &Map::new(), &fresh, &runtime);
+    assert_eq!(mounted.len(), 2);
+    assert_eq!(mounted[0]["function"]["name"], "host");
+    assert_ne!(mounted[1]["function"]["name"], "host");
+}

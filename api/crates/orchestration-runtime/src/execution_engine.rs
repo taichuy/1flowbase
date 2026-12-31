@@ -101,7 +101,9 @@ pub use http_request::{
 pub use llm_callbacks::pending_llm_tool_callback_requires_ephemeral_provider_continuation;
 use llm_callbacks::*;
 use llm_context::*;
-pub use llm_context::{inherited_chat_choice_allowed, CLIENT_TOOL_PROGRESS_NAMES_KEY};
+pub use llm_context::{
+    inherited_chat_choice_allowed, validate_chat_callback_choice, CLIENT_TOOL_PROGRESS_NAMES_KEY,
+};
 use llm_error_payloads::*;
 pub use llm_final_content::billable_provider_output;
 use llm_final_content::*;

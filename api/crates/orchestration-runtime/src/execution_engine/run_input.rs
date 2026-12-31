@@ -19,6 +19,7 @@ pub struct ExecutionRuntimeContext {
     pub(super) communication: Option<Arc<super::communication::CommunicationExecution>>,
     operation: AiNativeOperation,
     pub(super) tools: Vec<Value>,
+    explicit_chat_tools: bool,
     frozen_runtime_internal_tools: BTreeMap<String, FrozenRuntimeInternalToolRegistration>,
     protocol_context: RuntimeProtocolContext,
     pub(super) native_model_prompt_context: NativeModelPromptContext,
@@ -60,6 +61,7 @@ impl ExecutionRuntimeContext {
             communication: None,
             operation: ai_native_operation_from_variable_pool(plan, variable_pool)?,
             tools,
+            explicit_chat_tools: explicit_chat_tool_policy(variable_pool).is_some(),
             frozen_runtime_internal_tools,
             protocol_context: RuntimeProtocolContext::Absent,
             native_model_prompt_context: native_model_prompt_context_from_variable_pool(
@@ -153,19 +155,30 @@ impl ExecutionRuntimeContext {
             .as_ref()
             .map(|invoker| invoker.registrations_for_node(node))
             .unwrap_or_default();
+        if registrations.is_empty() {
+            return registrations;
+        }
         let mut occupied = self
             .tools
             .iter()
             .filter_map(runtime_provider_tool_name)
             .collect::<BTreeSet<_>>();
-        occupied.extend(
-            node.config
-                .get("tools")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .filter_map(runtime_provider_tool_name),
-        );
+        if self.explicit_chat_tools {
+            occupied.extend(
+                configured_node_provider_tools(&node.config)
+                    .iter()
+                    .filter_map(runtime_provider_tool_name),
+            );
+        } else {
+            occupied.extend(
+                node.config
+                    .get("tools")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(runtime_provider_tool_name),
+            );
+        }
         for registration in &mut registrations {
             if let Some(frozen) = self
                 .frozen_runtime_internal_tools
@@ -192,6 +205,12 @@ impl ExecutionRuntimeContext {
         registrations
     }
 
+    pub(super) fn frozen_internal_names(&self) -> impl Iterator<Item = &str> {
+        self.frozen_runtime_internal_tools
+            .values()
+            .map(|tool| tool.provider_name.as_str())
+    }
+
     pub(super) fn is_frozen_runtime_internal_tool(&self, registration_id: &str) -> bool {
         self.frozen_runtime_internal_tools
             .contains_key(registration_id)
@@ -203,6 +222,7 @@ impl ExecutionRuntimeContext {
         variable_pool: &Map<String, Value>,
     ) {
         self.tools = run_level_provider_tools(plan, variable_pool);
+        self.explicit_chat_tools = explicit_chat_tool_policy(variable_pool).is_some();
         self.frozen_runtime_internal_tools =
             frozen_runtime_internal_tool_registrations(plan, variable_pool);
     }

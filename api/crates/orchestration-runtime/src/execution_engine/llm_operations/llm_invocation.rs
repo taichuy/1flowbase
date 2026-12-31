@@ -151,6 +151,20 @@ pub(super) async fn build_provider_invocation<I>(
 where
     I: ProviderInvoker + ?Sized,
 {
+    validate_chat_dispatch_choice(
+        plan,
+        node,
+        resolved_inputs,
+        rendered_templates,
+        variable_pool,
+        runtime_context,
+    )
+    .map_err(|code| {
+        json!({
+            "error_code": code,
+            "message": "tool_choice must select an available, unambiguous external tool",
+        })
+    })?;
     let (operation, profile) = provider_operation(runtime_context.operation());
     let previous_response_id =
         pending_llm_tool_callback_previous_response_id(node, runtime, variable_pool);

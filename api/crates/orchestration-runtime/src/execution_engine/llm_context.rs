@@ -48,10 +48,10 @@ pub(super) fn client_tool_progress_names(
 
 mod external_context;
 mod tool_catalog;
-#[cfg(test)]
-use tool_catalog::configured_node_provider_tools;
+pub(super) use tool_catalog::configured_node_provider_tools;
 use tool_catalog::external_provider_tools;
-pub use tool_catalog::inherited_chat_choice_allowed;
+pub(super) use tool_catalog::validate_chat_dispatch_choice;
+pub use tool_catalog::{inherited_chat_choice_allowed, validate_chat_callback_choice};
 
 pub(super) fn build_response_format(config: &Value) -> Option<Value> {
     let response_format = config.get("response_format")?;
@@ -943,8 +943,11 @@ pub(super) fn provider_tools(
         .iter()
         .filter_map(unscoped_tool_name)
         .collect::<HashSet<_>>();
+    // Chat replacement removes client entries, including the old start alias.
+    // Only a live registration may restore its frozen name, never the checkpoint alone.
+    let chat = explicit_chat_tool_policy(variable_pool).is_some();
     for registration in registrations {
-        if runtime_context.is_frozen_runtime_internal_tool(&registration.registration_id) {
+        if !chat && runtime_context.is_frozen_runtime_internal_tool(&registration.registration_id) {
             continue;
         }
         if occupied.insert(registration.provider_name) {

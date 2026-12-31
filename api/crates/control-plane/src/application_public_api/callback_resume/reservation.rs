@@ -96,22 +96,12 @@ where
         {
             let policy = &command.response_payload["chat_tool_policy"];
             let choice = &policy["tool_choice"];
-            if policy.get("tools").is_none()
-                && matches!(choice["type"].as_str(), Some("tool" | "required"))
-            {
-                let name = match choice["type"].as_str() {
-                    Some("tool") => Some(
-                        choice["name"]
-                            .as_str()
-                            .ok_or(ControlPlaneError::InvalidInput("tool_choice"))?,
-                    ),
-                    _ => None,
-                };
+            if matches!(choice["type"].as_str(), Some("tool" | "required")) {
                 self.consumer
-                    .verify_inherited_chat_choice(
+                    .verify_chat_tool_choice(
                         context.actor.application_id,
                         context.callback_task.id,
-                        name,
+                        policy,
                     )
                     .await?;
             }

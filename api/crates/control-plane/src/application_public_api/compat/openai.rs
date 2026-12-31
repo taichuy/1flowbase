@@ -164,27 +164,6 @@ pub fn chat_callback_tool_policy(request: &Value) -> Result<Option<Value>, OpenA
     let mut report = TranslationReportBuilder::new(TranslationProtocol::OpenAiChat);
     let policy =
         openai_inputs(object, OpenAiToolMapping::ChatCompletions, &mut report)?.into_value();
-    if let Some(tools) = policy["tools"].as_array() {
-        let choice = &policy["tool_choice"];
-        let invalid = match choice["type"].as_str() {
-            Some("required") => tools.is_empty(),
-            Some("tool") => {
-                tools
-                    .iter()
-                    .filter(|tool| tool["name"] == choice["name"])
-                    .count()
-                    != 1
-            }
-            _ => false,
-        };
-        if invalid {
-            return Err(OpenAiCompatError::invalid(
-                "tool_choice",
-                "tool_choice must select a declared tool",
-            )
-            .with_report(report));
-        }
-    }
     Ok(Some(policy))
 }
 

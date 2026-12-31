@@ -720,7 +720,9 @@ where
         actor: super::api_keys::ApplicationApiKeyActor,
         mut command: ResumePublishedCallbackCommand,
     ) -> Result<ResumePublishedCallbackResult> {
-        if command.responses_continuation.is_some() && command.reserved_attempt_id.is_none() {
+        if (command.responses_continuation.is_some() || command.has_chat_tool_policy())
+            && command.reserved_attempt_id.is_none()
+        {
             command.reserved_attempt_id = Some(
                 self.reserve_native_callback_for_actor(actor.clone(), &command)
                     .await?,
@@ -1343,12 +1345,12 @@ fn provider_failure_status(error: &Value) -> Option<u16> {
 
 #[async_trait]
 pub trait ApplicationPublishedCallbackConsumer: Send + Sync {
-    /// Only a consumer with access to the waiting checkpoint can prove inheritance.
-    async fn verify_inherited_chat_choice(
+    /// Only a consumer with access to the waiting checkpoint can verify the effective choice.
+    async fn verify_chat_tool_choice(
         &self,
         _application_id: Uuid,
         _task_id: Uuid,
-        _name: Option<&str>,
+        _policy: &Value,
     ) -> Result<()> {
         Err(ControlPlaneError::InvalidInput("tool_choice").into())
     }
@@ -1377,13 +1379,13 @@ where
         + 'static,
     H: ProviderRuntimePort + crate::capability_plugin_runtime::CapabilityPluginRuntimePort + Clone,
 {
-    async fn verify_inherited_chat_choice(
+    async fn verify_chat_tool_choice(
         &self,
         application_id: Uuid,
         task_id: Uuid,
-        name: Option<&str>,
+        policy: &Value,
     ) -> Result<()> {
-        self.check_waiting_chat_choice(application_id, task_id, name)
+        self.check_waiting_chat_choice(application_id, task_id, policy)
             .await
     }
 

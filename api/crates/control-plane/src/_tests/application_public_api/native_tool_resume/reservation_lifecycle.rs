@@ -393,3 +393,28 @@ async fn native_tool_read_plan_excludes_non_tools_other_sources_and_non_pending_
         assert!(repository.callback_resume_attempts().is_empty());
     }
 }
+
+#[tokio::test]
+async fn chat_forced_replacement_requires_proof_before_recording_the_receipt() {
+    let (repository, actor, _, mut command, service) = reservation_fixture().await;
+    command.source = PublishedCallbackResumeSource::OpenAiChat;
+    command.native_transport = None;
+    command.response_payload["chat_tool_policy"] = json!({
+        "tools":[{"name":"T","input_schema":{"enum":["client"]}}],
+        "tool_choice":{"type":"tool","name":"T"}
+    });
+    // This recording consumer cannot prove ownership from a checkpoint.
+    assert!(service
+        .reserve_native_callback_for_actor(actor.clone(), &command)
+        .await
+        .is_err());
+    assert!(repository.callback_resume_attempts().is_empty());
+    command.response_payload["chat_tool_policy"]["tool_choice"] = json!({"type":"none"});
+    assert!(matches!(
+        service
+            .reserve_native_callback_reservation_for_actor(actor, &command)
+            .await
+            .unwrap(),
+        PublishedCallbackReservation::Acquired(_)
+    ));
+}

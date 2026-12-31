@@ -393,7 +393,7 @@ where
         &self,
         application_id: Uuid,
         task_id: Uuid,
-        name: Option<&str>,
+        policy: &Value,
     ) -> Result<()> {
         let context = self
             .repository
@@ -423,11 +423,10 @@ where
         )
         .await?;
         let pool = live_debug_run::container::waiting_variable_pool(&snapshot, scope)?;
-        if !orchestration_runtime::execution_engine::inherited_chat_choice_allowed(
-            &plan, node, pool, name,
-        ) {
-            return Err(ControlPlaneError::InvalidInput("tool_choice").into());
-        }
+        orchestration_runtime::execution_engine::validate_chat_callback_choice(
+            &plan, node, pool, policy,
+        )
+        .map_err(ControlPlaneError::InvalidInput)?;
         Ok(())
     }
 
