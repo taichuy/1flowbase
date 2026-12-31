@@ -79,16 +79,19 @@ test('gateway batches select each owning binary once and require every original 
   const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/gateway-target-handoff.yml'), 'utf8');
   const checkBatches = (start, end, expected) => {
     const section = workflow.slice(workflow.indexOf(`- name: ${start}`), workflow.indexOf(`- name: ${end}`));
-    const logs = [...section.matchAll(/^ +log=(\S+\.log)$/gmu)].map(match => match[1]);
+    const batches = section.split(/^ +log=/mu).slice(1);
+    const logs = batches.map(batch => batch.split('\n', 1)[0]);
     assert.equal(new Set(logs).size, expected.length, `${start}: separate evidence per binary`);
-    const batches = section.split(/\n +log=\S+\.log\n/u).slice(1).map(batch => {
-      const selectors = batch.match(/selectors=\(([^)]+)\)/u)[1].trim().split(/\s+/u);
-      const target = batch.match(/cargo test --locked --manifest-path api\/Cargo.toml -p (.+) -- "\$\{selectors\[@\]\}" > "\$log" 2>&1/u)[1];
-      const extra = batch.match(/node scripts\/node\/verify\/cargo-test-results.js "\$log" -- "\$\{selectors\[@\]\}"(.*)$/mu)[1].trim();
-      return [target, selectors, extra];
-    });
+    assert.equal(batches.length, expected.length);
     assert.equal(section.match(/\bcargo test\b/gu)?.length, expected.length);
-    assert.deepEqual(batches, expected);
+    for (const [target, selectors, extra] of expected) {
+      const command = `cargo test --locked --manifest-path api/Cargo.toml -p ${target} -- "\${selectors[@]}" > "$log" 2>&1`;
+      const batch = batches.find(text => text.includes(command));
+      assert.ok(batch, `${start}: missing ${target}`);
+      assert.deepEqual(batch.match(/selectors=\(([^)]+)\)/u)?.[1].trim().split(/\s+/u), selectors, target);
+      const receipt = 'node scripts/node/verify/cargo-test-results.js "$log" -- "${selectors[@]}"';
+      assert.ok(batch.split('\n').some(line => line.trim() === `${receipt} ${extra}`.trim()), `${target}: missing required witness`);
+    }
   };
   checkBatches('Verify weak-network delivery', 'Build API artifact for local runtime', [
     ['api-host-kernel --lib', ['transport_session_lifecycle'], ''],
