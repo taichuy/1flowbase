@@ -755,6 +755,7 @@ where
                 .as_ref()
                 .filter(|prepared| prepared.should_restore_output())
                 .map(|prepared| prepared.restoration_stack.clone_without_shared_counters());
+            let live = resolved_route.live_stream_evidence();
             required_forward_handle = Some(tokio::spawn(async move {
                 let mut canonical_writer = RuntimeCanonicalStreamWriter::new(node_id.clone());
                 let mut client_progress = client_progress::ClientProgress::new(
@@ -790,6 +791,9 @@ where
                             &mut event,
                             &canonical_tool_registry_for_task,
                         );
+                        if let Some(stream) = &live {
+                            stream.observe(&event);
+                        }
                         native_observer.observe(&event);
                         record_first_token_timing(
                             &first_token_timing_for_task,

@@ -1,7 +1,7 @@
 use std::{
     collections::BTreeMap,
     sync::{
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
         Mutex, OnceLock,
     },
 };
@@ -184,6 +184,58 @@ pub struct AiNativeRecoveryReceipt {
 impl AiNativeRecoveryReceipt {
     pub(super) fn prepares_first_send(&self) -> bool {
         self.decision == OuterReplayDecision::Retry && self.total_attempts_charged == 0
+    }
+}
+
+/// One attempt, one live writer. The executor reads these monotone facts only
+/// after joining the writer, even when the terminal event vector is truncated
+/// or invocation returned Err. No event payload crosses this boundary.
+#[derive(Debug, Default)]
+pub struct LiveStreamEvidence {
+    semantic_committed: AtomicBool,
+    semantic_terminal: AtomicBool,
+    first_token: AtomicBool,
+}
+
+impl LiveStreamEvidence {
+    pub(super) fn first_token(&self) -> bool {
+        self.first_token.load(Ordering::Relaxed)
+    }
+
+    pub(super) fn blocks_replay(&self) -> bool {
+        self.semantic_committed.load(Ordering::Relaxed)
+            || self.semantic_terminal.load(Ordering::Relaxed)
+    }
+
+    pub fn observe(&self, event: &ProviderStreamEvent) {
+        match event {
+            ProviderStreamEvent::ProtocolObservation { .. }
+            | ProviderStreamEvent::NativeEvent { .. }
+            | ProviderStreamEvent::UsageDelta { .. }
+            | ProviderStreamEvent::UsageSnapshot { .. }
+            | ProviderStreamEvent::Error { .. } => {}
+            ProviderStreamEvent::Finish { reason } => {
+                if *reason != extension_contracts::ProviderFinishReason::Error {
+                    self.semantic_terminal.store(true, Ordering::Relaxed);
+                }
+            }
+            ProviderStreamEvent::OutputProtocolFailure { .. } => {
+                self.semantic_terminal.store(true, Ordering::Relaxed);
+            }
+            ProviderStreamEvent::TextDelta { .. } | ProviderStreamEvent::ReasoningDelta { .. } => {
+                self.first_token.store(true, Ordering::Relaxed);
+                self.semantic_committed.store(true, Ordering::Relaxed);
+            }
+            ProviderStreamEvent::ReasoningSignatureDelta { .. }
+            | ProviderStreamEvent::ToolCallDelta { .. }
+            | ProviderStreamEvent::ToolCallCommit { .. }
+            | ProviderStreamEvent::McpCallDelta { .. }
+            | ProviderStreamEvent::McpCallCommit { .. }
+            | ProviderStreamEvent::ResponsesOutputDelta { .. }
+            | ProviderStreamEvent::OutputItem { .. } => {
+                self.semantic_committed.store(true, Ordering::Relaxed);
+            }
+        }
     }
 }
 
@@ -370,30 +422,16 @@ impl AiNativeRecoveryLedger {
     }
 
     pub fn observe_events(&mut self, events: &[ProviderStreamEvent]) {
+        let evidence = LiveStreamEvidence::default();
         for event in events {
-            match event {
-                ProviderStreamEvent::ProtocolObservation { .. }
-                | ProviderStreamEvent::NativeEvent { .. }
-                | ProviderStreamEvent::UsageDelta { .. }
-                | ProviderStreamEvent::UsageSnapshot { .. }
-                | ProviderStreamEvent::Finish { .. }
-                | ProviderStreamEvent::Error { .. } => {}
-                ProviderStreamEvent::OutputProtocolFailure { .. } => {
-                    self.semantic_terminal = true;
-                }
-                ProviderStreamEvent::TextDelta { .. }
-                | ProviderStreamEvent::ReasoningDelta { .. }
-                | ProviderStreamEvent::ReasoningSignatureDelta { .. }
-                | ProviderStreamEvent::ToolCallDelta { .. }
-                | ProviderStreamEvent::ToolCallCommit { .. }
-                | ProviderStreamEvent::McpCallDelta { .. }
-                | ProviderStreamEvent::McpCallCommit { .. }
-                | ProviderStreamEvent::ResponsesOutputDelta { .. }
-                | ProviderStreamEvent::OutputItem { .. } => {
-                    self.semantic_committed = true;
-                }
-            }
+            evidence.observe(event);
         }
+        self.observe_live(&evidence);
+    }
+
+    pub(super) fn observe_live(&mut self, live: &LiveStreamEvidence) {
+        self.semantic_committed |= live.semantic_committed.load(Ordering::Relaxed);
+        self.semantic_terminal |= live.semantic_terminal.load(Ordering::Relaxed);
     }
 
     /// Only the cursor materializer may use this proof. An attempt number or

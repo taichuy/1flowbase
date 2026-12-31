@@ -18,6 +18,10 @@ struct SequencedTransportInvoker {
 /// `provider_details` exactly as the real provider worker emits it.
 enum ScriptedAttempt {
     UnknownOutcome,
+    ForwardedError {
+        details: Value,
+        event: ProviderStreamEvent,
+    },
     UpstreamRejection,
     Output(Box<ProviderInvocationOutput>),
     Error {
@@ -81,6 +85,20 @@ fn raw_receipt_details(receipt: Value) -> Value {
 
 #[async_trait]
 impl ProviderInvoker for SequencedTransportInvoker {
+    async fn invoke_resolved_llm(
+        &self,
+        runtime: &CompiledLlmRuntime,
+        route: crate::execution_engine::ResolvedProviderRoute,
+        input: ProviderInvocationInput,
+    ) -> Result<ProviderInvocationOutput> {
+        if let Some(ScriptedAttempt::ForwardedError { event, .. }) =
+            self.attempts.lock().unwrap().front()
+        {
+            route.live_stream_evidence().unwrap().observe(event);
+        }
+        self.invoke_llm(runtime, input).await
+    }
+
     async fn invoke_llm(
         &self,
         _runtime: &CompiledLlmRuntime,
@@ -106,6 +124,28 @@ impl ProviderInvoker for SequencedTransportInvoker {
             .pop_front()
             .ok_or_else(|| anyhow::anyhow!("unexpected provider attempt"))?;
         let mut output = match attempt {
+            ScriptedAttempt::ForwardedError { mut details, .. } => {
+                if details.is_null() {
+                    // The live delta was forwarded but only the error survived in the terminal vector.
+                    provider_error_output(ProviderRuntimeErrorKind::ProviderInvalidResponse, false)
+                } else {
+                    if details["1flowbase_provider_recovery"].is_object() {
+                        details["1flowbase_provider_recovery"]["transport_epoch"] =
+                            input.run_context["provider_recovery"]["transport_epoch"].clone();
+                    }
+                    return Err(anyhow::Error::new(
+                        ExtensionContractError::RuntimeContract {
+                            error: Box::new(
+                                ProviderRuntimeError::new(
+                                    ProviderRuntimeErrorKind::ProviderUpstreamError,
+                                    "stream rejected",
+                                )
+                                .with_provider_details(details),
+                            ),
+                        },
+                    ));
+                }
+            }
             ScriptedAttempt::UnknownOutcome => anyhow::bail!("unknown invocation outcome"),
             ScriptedAttempt::UpstreamRejection => return Err(failover_rejection()),
             ScriptedAttempt::Output(output) => *output,
@@ -801,4 +841,140 @@ async fn exhausted_error_preserves_first_last_and_final_decision_in_engine_outco
         "semantic_terminal"
     );
     assert!(!failure.error_payload.to_string().contains("SECRET_CANARY"));
+}
+
+#[tokio::test]
+async fn observed_http_rejection_is_not_a_failed_settlement() {
+    let observed = json!({"billing_status":"reconciliation_failed", "billing_error_code":"provider_usage_unavailable", "charge_skipped":true,"billing_session_id":null,"usage_ledger_id":"usage","cost_ledger_id":"cost"});
+    for (status, override_fields, terminal, expected) in [
+        (503, json!({}), false, 3),
+        (401, json!({}), false, 1),
+        (503, json!({}), true, 1),
+        (
+            503,
+            json!({"billing_error_code":"billing_finalize_failed"}),
+            false,
+            1,
+        ),
+        (503, json!({"cost_ledger_id":null}), false, 1),
+        (503, json!({"billing_session_id":"reserved"}), false, 1),
+        (503, json!({"charge_skipped":false}), false, 1),
+    ] {
+        let mut billing = observed.clone();
+        billing
+            .as_object_mut()
+            .unwrap()
+            .extend(override_fields.as_object().unwrap().clone());
+        let (invoker, ids) = scripted_invoker((0..3).map(|_| ScriptedAttempt::ErrorWithRawDetails {
+            kind:ProviderRuntimeErrorKind::ProviderUpstreamError,
+            details:json!({"status_code":status,"semantic_terminal":terminal,"_1flowbase_billing":billing}),
+        }));
+        let outcome = start_flow_debug_run(
+            &retry_plan(true, 2),
+            &json!({"node-start":{"query":"hello"}}),
+            &invoker,
+        )
+        .await
+        .unwrap();
+        assert_eq!(ids.lock().unwrap().len(), expected, "{status} {billing}");
+        assert_eq!(llm_attempts(&outcome).len(), expected);
+        assert!(matches!(
+            outcome.stop_reason,
+            ExecutionStopReason::Failed(_)
+        ));
+    }
+}
+
+#[tokio::test]
+async fn http_rejection_with_typed_receipt_obeys_commit_fence() {
+    for (commit, disposition, expected) in [
+        ("lifecycle_only", "logical_invocation_retry", 3),
+        ("terminal", "semantic_terminal", 1),
+        ("semantic_committed", "logical_invocation_retry", 1),
+    ] {
+        let mut details = raw_receipt_details(json!({"attempt":0,"transport":"provider_http",
+            "transport_epoch":"$current","commit_level":commit,"disposition":disposition,"reason":"budget_exhausted"}));
+        details["status_code"] = json!(503);
+        details["_1flowbase_billing"] = json!({"billing_status":"reconciliation_failed", "billing_error_code":"provider_usage_unavailable", "charge_skipped":true,"billing_session_id":null,"usage_ledger_id":"usage","cost_ledger_id":"cost"});
+        let (invoker, ids) = scripted_invoker([
+            ScriptedAttempt::ErrorWithRawDetails {
+                kind: ProviderRuntimeErrorKind::ProviderUpstreamError,
+                details: details.clone(),
+            },
+            ScriptedAttempt::ErrorWithRawDetails {
+                kind: ProviderRuntimeErrorKind::ProviderUpstreamError,
+                details,
+            },
+            ScriptedAttempt::Output(Box::new(final_provider_output("recovered".into()))),
+        ]);
+        // A logical retry spends a partition token; never drain another test's bucket.
+        let mut plan = retry_plan(true, 2);
+        plan.nodes
+            .get_mut("node-llm")
+            .unwrap()
+            .llm_runtime
+            .as_mut()
+            .unwrap()
+            .provider_instance_id = format!("observed-{commit}");
+        let outcome =
+            start_flow_debug_run(&plan, &json!({"node-start":{"query":"hello"}}), &invoker)
+                .await
+                .unwrap();
+        assert_eq!(
+            ids.lock().unwrap().len(),
+            expected,
+            "{commit} {disposition}"
+        );
+        assert_eq!(llm_attempts(&outcome).len(), expected);
+    }
+}
+
+#[tokio::test]
+async fn live_output_fences_returned_http_errors_even_with_a_logical_retry_receipt() {
+    for typed in [None, Some(false), Some(true)] {
+        for (event, token) in [
+            (
+                ProviderStreamEvent::TextDelta {
+                    delta: "visible".into(),
+                },
+                true,
+            ),
+            (
+                ProviderStreamEvent::ReasoningSignatureDelta {
+                    signature: "opaque".into(),
+                },
+                false,
+            ),
+        ] {
+            let mut details = if typed == Some(true) {
+                raw_receipt_details(json!({"attempt":0,"transport":"provider_http",
+                "transport_epoch":"$current","commit_level":"lifecycle_only","disposition":"logical_invocation_retry","reason":"budget_exhausted"}))
+            } else {
+                json!({})
+            };
+            if typed.is_some() {
+                details["status_code"] = json!(503);
+            } else {
+                details = Value::Null;
+            }
+            let (invoker, ids) =
+                scripted_invoker([ScriptedAttempt::ForwardedError { details, event }]);
+            let outcome = start_flow_debug_run(
+                &retry_plan(true, 2),
+                &json!({"node-start":{"query":"hello"}}),
+                &invoker,
+            )
+            .await
+            .unwrap();
+            assert_eq!(ids.lock().unwrap().len(), 1);
+            assert_eq!(
+                llm_attempts(&outcome)[0]["failed_after_first_token"],
+                json!(token)
+            );
+            assert!(matches!(
+                outcome.stop_reason,
+                ExecutionStopReason::Failed(_)
+            ));
+        }
+    }
 }

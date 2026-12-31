@@ -22,6 +22,25 @@ fn known_upstream_failure(error: &ProviderRuntimeError) -> bool {
             .is_some_and(|status| (500..=599).contains(&status))
 }
 
+// Missing usage is recorded as reconciliation_failed even for a successful
+// observe-only write. Only that case can clear the fee veto for an explicit
+// HTTP rejection. It never authorizes a transport replay or a new budget.
+fn observed_rejection(error: &ProviderRuntimeError) -> bool {
+    let Some(fee) = error
+        .provider_details
+        .as_ref()
+        .and_then(|d| d.get("_1flowbase_billing"))
+    else {
+        return false;
+    };
+    known_upstream_failure(error)
+        && fee["billing_error_code"] == "provider_usage_unavailable"
+        && fee["charge_skipped"] == true
+        && fee.get("billing_session_id") == Some(&Value::Null)
+        && fee["usage_ledger_id"].is_string()
+        && fee["cost_ledger_id"].is_string()
+}
+
 #[derive(Clone)]
 struct SelectedLlmInvocation {
     invocation: BuiltProviderInvocation,
@@ -759,14 +778,20 @@ where
             },
             selected: replay_selected_snapshot,
         };
-        let mut output = match invoker
+        // Attach only after cloning the replay snapshot: no cross-attempt state.
+        let live = std::sync::Arc::new(ai_native_recovery::LiveStreamEvidence::default());
+        let mut resolved_route = resolved_route;
+        resolved_route.live_stream = Some(live.clone());
+        let result = invoker
             .invoke_resolved_llm(attempt_runtime, resolved_route, invocation.input)
-            .await
-        {
+            .await;
+        recovery_ledger.observe_live(&live);
+        let mut output = match result {
             Ok(output) => output,
             Err(error) => {
                 let attempt_finished_at = OffsetDateTime::now_utc();
                 let provider_error = provider_runtime_error_from_anyhow(&error);
+                let failed_after_first_token = live.first_token();
                 let fee_details = provider_error.provider_details.as_ref();
                 let failure_usage = fee_details
                     .and_then(|details| details.get("usage"))
@@ -775,7 +800,7 @@ where
                     .unwrap_or_default();
                 let mut error_payload =
                     build_provider_error_payload(attempt_runtime, &provider_error);
-                error_payload["failed_after_first_token"] = Value::Bool(false);
+                error_payload["failed_after_first_token"] = Value::Bool(failed_after_first_token);
                 let recoverable_error_message = recoverable_provider_error_message(&provider_error);
                 let mut attempt = build_attempt_metric(AttemptMetricInput {
                     attempt_index,
@@ -784,7 +809,7 @@ where
                     plugin_id: runtime_plugin_id.as_deref(),
                     reasoning_effort: reasoning_effort.as_deref(),
                     status: "failed",
-                    failed_after_first_token: false,
+                    failed_after_first_token,
                     error_payload: Some(&error_payload),
                     generate_projection_receipt: generate_projection_receipt.as_ref(),
                     usage: &failure_usage,
@@ -842,15 +867,39 @@ where
                 }
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
-                let billing_allows_retry = fee_details
+                let billing_blocked = fee_details
                     .and_then(|details| details.pointer("/_1flowbase_billing/billing_status"))
                     .and_then(Value::as_str)
-                    != Some("reconciliation_failed");
+                    == Some("reconciliation_failed");
+
+                let billing_allows_retry = !billing_blocked
+                    || (!cursor_round
+                        && !native_responses_passthrough
+                        && observed_rejection(&provider_error)
+                        && provider_error_allows_retry(&provider_error)
+                        && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
+                            receipt.as_ref().is_none_or(|r| {
+                                // The automatic replay allowance may be spent before
+                                // the node budget. The configured branch still checks
+                                // remaining sends, reproducibility and deadline below.
+                                matches!(
+                                    recovery_receipt.decision,
+                                    OuterReplayDecision::Retry
+                                        | OuterReplayDecision::AttemptBudgetExhausted
+                                ) && r.transport
+                                    == extension_contracts::RecoveryTransport::ProviderHttp
+                                    && r.commit_level
+                                        == extension_contracts::CommitLevel::LifecycleOnly
+                            })
+                        }));
                 if billing_allows_retry && recovery_receipt.prepares_first_send() {
                     automatic_replay = Some(replay_attempt);
                     continue;
                 }
-                let retry_class = if !can_retry || !billing_allows_retry {
+                let retry_class = if !can_retry
+                    || !billing_allows_retry
+                    || recovery_ledger.semantic_replay_blocked()
+                {
                     None
                 } else if recovery_receipt.decision == OuterReplayDecision::Retry {
                     Some(LlmRetryClass::AutomaticTransport)
@@ -1023,7 +1072,11 @@ where
         }
         let failed_after_first_token = (provider_error.is_some()
             || output_protocol_failure.is_some())
-            && content_delta_seen_before_terminal_failure(&output.events, finish_reason.as_ref());
+            && (live.first_token()
+                || content_delta_seen_before_terminal_failure(
+                    &output.events,
+                    finish_reason.as_ref(),
+                ));
         let recoverable_error_message = output_protocol_failure
             .as_ref()
             .map(|failure| failure.message.clone())
@@ -1189,7 +1242,7 @@ where
                             .allows_configured_replay_at(unix_millis(attempt_finished_at))
                 })
                 && !typed_commit_blocks_replay;
-            let retry_class = if !can_retry {
+            let retry_class = if !can_retry || live.blocks_replay() {
                 None
             } else if ai_native_recovery
                 .as_ref()

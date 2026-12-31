@@ -151,6 +151,7 @@ pub struct ResolvedProviderRoute {
     runtime_plugin_id: Option<String>,
     retry_partition: Option<ai_native_recovery::ProviderRetryPartition>,
     invocation_pin: Arc<dyn Any + Send + Sync>,
+    live_stream: Option<Arc<ai_native_recovery::LiveStreamEvidence>>,
 }
 
 pub struct ResolvedMainLlmRouteCandidate {
@@ -174,6 +175,7 @@ impl ResolvedProviderRoute {
             runtime_plugin_id: None,
             retry_partition: None,
             invocation_pin: Arc::new(invocation_pin),
+            live_stream: None,
         }
     }
 
@@ -196,6 +198,10 @@ impl ResolvedProviderRoute {
 
     pub fn retry_partition(&self) -> Option<&ai_native_recovery::ProviderRetryPartition> {
         self.retry_partition.as_ref()
+    }
+
+    pub fn live_stream_evidence(&self) -> Option<Arc<ai_native_recovery::LiveStreamEvidence>> {
+        self.live_stream.clone()
     }
 
     pub fn invocation_pin<T>(&self) -> Option<&T>
