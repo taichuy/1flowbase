@@ -382,7 +382,7 @@
           "witnesses": ["031e1fa0b262d5cf9c6ee66e2f99c3bfa54a4e0cda22dcec5c385e99e13e5277","5a95d9c45a0c46b50e69fa1b0d93306c924f42557e7083c1534b6424c798be97"]
         }
       ],
-      "targets": ["7533a923d197365d2ed3c588bacae540b767496bb813f1953b18bb8f02e97a61"]
+      "targets": ["f564325cc23e39bd7f39904c54f7955777daf008e3cbd9239833f21851acf7e8"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
@@ -406,7 +406,7 @@
           "witnesses": ["50cfb5e6615d4a899c8dcab884b21fe24ea3d84d014a21a2d823f09888d73777"]
         }
       ],
-      "targets": ["7533a923d197365d2ed3c588bacae540b767496bb813f1953b18bb8f02e97a61"]
+      "targets": ["f564325cc23e39bd7f39904c54f7955777daf008e3cbd9239833f21851acf7e8"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstancesModal.tsx",
