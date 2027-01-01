@@ -357,7 +357,13 @@ fn node_budget_cannot_be_extended_by_recovery_grants() {
         (3, None, false, 3),
         (3, Some(0), false, 0),
         (1, Some(8), true, 0),
+        (2, Some(8), true, 0),
         (3, Some(8), true, 1),
+        // Cursor and cursorless rebuild failed. A single successor may
+        // spend both remaining sends, but never expand its grant.
+        (4, Some(2), true, 2),
+        (4, Some(1), true, 1),
+        (4, Some(8), true, 2),
         (3, Some(0), true, 0),
         (3, None, true, 0),
     ] {
@@ -900,6 +906,67 @@ async fn observed_http_rejection_is_not_a_failed_settlement() {
             outcome.stop_reason,
             ExecutionStopReason::Failed(_)
         ));
+    }
+}
+
+#[tokio::test]
+async fn responses_disconnect_replays_with_a_complete_unbilled_observation_only() {
+    for streamed in [false, true] {
+        for (change, expected) in [
+            (json!({}), 2),
+            (
+                json!({"charge_skipped":false,"billing_session_id":"paid"}),
+                1,
+            ),
+            (json!({"cost_ledger_id":null}), 1),
+            (json!({"billing_error_code":"billing_finalize_failed"}), 1),
+        ] {
+            let mut fee = json!({"billing_status":"reconciliation_failed",
+                "billing_error_code":"provider_usage_unavailable", "charge_skipped":true,
+                "billing_session_id":null,"usage_ledger_id":"usage","cost_ledger_id":"cost"});
+            fee.as_object_mut()
+                .unwrap()
+                .extend(change.as_object().unwrap().clone());
+            let kind = ProviderRuntimeErrorKind::ProviderTransportUnavailable;
+            let first = if streamed {
+                let mut output = provider_error_output(kind, false);
+                output.result.provider_metadata = json!({"_1flowbase_billing":fee,
+                    "_1flowbase_upstream_provider_metadata":{}});
+                ScriptedAttempt::Output(Box::new(output))
+            } else {
+                let mut details = raw_receipt_details(json!({"attempt":0,
+                    "transport":extension_contracts::RecoveryTransport::AiNativeWebSocket,
+                    "transport_epoch":"$current","socket_incarnation":1,"commit_level":"lifecycle_only",
+                    "disposition":"logical_invocation_retry","reason":"transport_disconnected"}));
+                details["_1flowbase_billing"] = fee;
+                ScriptedAttempt::ErrorWithRawDetails { kind, details }
+            };
+            let (invoker, _) = scripted_invoker([
+                first,
+                ScriptedAttempt::Output(Box::new(final_provider_output("recovered".into()))),
+            ]);
+            let mut plan = retry_plan(true, 1);
+            let runtime = plan
+                .nodes
+                .get_mut("node-llm")
+                .unwrap()
+                .llm_runtime
+                .as_mut()
+                .unwrap();
+            runtime.protocol = "openai_responses".into();
+            runtime.provider_instance_id = format!("observed-ws-{streamed}");
+            let outcome =
+                start_flow_debug_run(&plan, &json!({"node-start":{"query":"hello"}}), &invoker)
+                    .await
+                    .unwrap();
+            let attempts = llm_attempts(&outcome);
+            assert_eq!(attempts[0]["ai_native_recovery"]["decision"], "retry");
+            assert_eq!(attempts.len(), expected, "streamed={streamed} {change}");
+            assert_eq!(
+                matches!(outcome.stop_reason, ExecutionStopReason::Failed(_)),
+                expected == 1
+            );
+        }
     }
 }
 

@@ -44,7 +44,10 @@ async function publishCase(client, baseUrl, installation, origin, secrets) {
     base_url: origin + '/v1', api_key: 'fixture-openai-token',
     validate_model: false, transport_mode: 'responses_websocket',
   });
+  // The seed is a separate round. The callback needs a cursor send and a
+  // rebuild, then the same two-send allowance for its sole successor.
   const app = await createPublishedApplication(client, {
+    max_retries: 3,
     ...installation, model, provider_instance_id: instance.id, responses_transport_policy: 'inherit',
   }, model, 1, secrets);
   return { instance: instance.id, endpoint: baseUrl + '/v1/responses', authorization: 'Bearer ' + app.api_key };
@@ -232,4 +235,4 @@ if (require.main === module) main().catch((error) => {
   process.exitCode = 1;
 });
 
-module.exports = { verifySemanticRecovery };
+module.exports = { publishCase, verifySemanticRecovery };

@@ -91,6 +91,10 @@ function configureDraft(document, provider, publicModel) {
   llm.config.external_reasoning_policy = {
     follow_external_reasoning: true,
   };
+  if (provider.max_retries !== undefined) {
+    llm.config.retry_enabled = provider.max_retries > 0;
+    llm.config.max_retries = provider.max_retries;
+  }
   if (provider.responses_transport_policy) {
     llm.config.llm_parameters ??= {};
     llm.config.llm_parameters.items ??= {};

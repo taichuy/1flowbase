@@ -515,7 +515,8 @@ where
                 );
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
-                if can_retry && provider_error_allows_retry(&provider_error) {
+                if !semantic_successor && can_retry && provider_error_allows_retry(&provider_error)
+                {
                     configured_retries_used += 1;
                     recovery_ledger
                         .rotate_epoch_for_configured_retry()
@@ -658,6 +659,22 @@ where
         {
             recovery_ledger.authorize_native_exact_transport_replay();
         }
+        // A pre-output disconnect has no provider usage. Only an approved
+        // semantic WS replay may use the host's uncharged observation below.
+        let semantic_responses =
+            !native_responses_passthrough && invocation.input.protocol == "openai_responses";
+        let approved_disconnect = |receipt: &AiNativeRecoveryReceipt| {
+            semantic_responses
+                && receipt.decision == OuterReplayDecision::Retry
+                && receipt
+                    .provider_inner_receipt
+                    .as_ref()
+                    .is_some_and(|inner| {
+                        inner.transport == extension_contracts::RecoveryTransport::AiNativeWebSocket
+                            && inner.reason
+                                == extension_contracts::RecoveryReason::TransportDisconnected
+                    })
+        };
         let reasoning_effort = invocation
             .input
             .model_parameters
@@ -863,27 +880,28 @@ where
                 }
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
+                let observed_rejection = !cursor_round
+                    && !native_responses_passthrough
+                    && known_upstream_failure(&provider_error)
+                    && provider_error_allows_retry(&provider_error)
+                    && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
+                        receipt.as_ref().is_none_or(|r| {
+                            // The automatic replay allowance may be spent before
+                            // the node budget. The configured branch still checks
+                            // remaining sends, reproducibility and deadline below.
+                            matches!(
+                                recovery_receipt.decision,
+                                OuterReplayDecision::Retry
+                                    | OuterReplayDecision::AttemptBudgetExhausted
+                            ) && r.transport == extension_contracts::RecoveryTransport::ProviderHttp
+                                && r.commit_level == extension_contracts::CommitLevel::LifecycleOnly
+                        })
+                    });
                 let billing_allows_retry = billing_allows_replay(
                     fee_details.and_then(|details| details.get("_1flowbase_billing")),
-                    !cursor_round
-                        && !native_responses_passthrough
-                        && known_upstream_failure(&provider_error)
-                        && provider_error_allows_retry(&provider_error)
-                        && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
-                            receipt.as_ref().is_none_or(|r| {
-                                // The automatic replay allowance may be spent before
-                                // the node budget. The configured branch still checks
-                                // remaining sends, reproducibility and deadline below.
-                                matches!(
-                                    recovery_receipt.decision,
-                                    OuterReplayDecision::Retry
-                                        | OuterReplayDecision::AttemptBudgetExhausted
-                                ) && r.transport
-                                    == extension_contracts::RecoveryTransport::ProviderHttp
-                                    && r.commit_level
-                                        == extension_contracts::CommitLevel::LifecycleOnly
-                            })
-                        }),
+                    observed_rejection
+                        || (is_transport_failure(&provider_error)
+                            && approved_disconnect(&recovery_receipt)),
                 );
                 if billing_allows_retry && recovery_receipt.prepares_first_send() {
                     automatic_replay = Some(replay_attempt);
@@ -1211,8 +1229,12 @@ where
                     || retryable_invalid_finish_reason
                     || (attempt_status == "empty_response"
                         && matches!(finish_reason, Some(ProviderFinishReason::Stop))));
-            let billing_allows_retry =
-                billing_allows_replay(provider_observability.billing.as_ref(), correction);
+            let billing_allows_retry = billing_allows_replay(
+                provider_observability.billing.as_ref(),
+                correction
+                    || (provider_error.as_ref().is_some_and(is_transport_failure)
+                        && ai_native_recovery.as_ref().is_some_and(approved_disconnect)),
+            );
             if billing_allows_retry
                 && ai_native_recovery
                     .as_ref()

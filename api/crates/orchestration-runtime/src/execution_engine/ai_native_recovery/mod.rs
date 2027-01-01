@@ -287,10 +287,13 @@ impl AiNativeRecoveryLedger {
         remaining: Option<u32>,
         semantic_successor: bool,
     ) -> u32 {
+        let budget = Self::attempt_budget_for_invocations(configured);
         if semantic_successor {
-            return u32::from(configured > 1 && remaining.is_some_and(|n| n > 0));
+            // Admission proves the cursor send and its complete replay failed.
+            // One successor can use the residual grant, not a fresh node budget.
+            return budget.saturating_sub(2).min(remaining.unwrap_or(0));
         }
-        Self::attempt_budget_for_invocations(configured).min(remaining.unwrap_or(u32::MAX))
+        budget.min(remaining.unwrap_or(u32::MAX))
     }
 
     /// Epoch rotation and new provider allocations never replenish this budget.
