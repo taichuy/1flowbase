@@ -88,8 +88,8 @@
         },
         {
           "file": "web/app/src/features/agent-flow/lib/node-definitions/contracts.ts",
-          "sha256": "e1769fe22aeba9974bea56c29bd557b0398c2d018561f561d465dce952a4fcae",
-          "witnesses": ["0f0997a0218dae16b9f13c67e4924ef1e619b45c4c2d22dc3c519ea8979838b9","33fde0dae9c3a0aaefeb4521e667d5988f0af3bfb3a05ecdcb23a01d16aefbf8","442ad1bd7d03f227bd745510dfa50d1868fae5950d43e00405b1fbe9628a383c","7f160287debe50ec310d8656abf1629f91f4ebaab2976dc26629b4010355d499","7f2be62e35a96df9e945b9b81cc7a5100db77a16063fd05a274096a2b26e2cc7","7fef2b21fc41366951c70ff0e86c8884081e79a951291d53bc29f5750bef55b7"]
+          "sha256": "b7bd0f7c58128f28a939f940d060328cc4c921c109eaf0bdf88564abb619f891",
+          "witnesses": ["66a3523a5421a253bdce66349f4ec278f049375f9591d70c4ba9f814f8f89448","999f07e5715ab786e4036c9940051e50647366be1f172b2b976a8158e8f5cbaf","9dcff4692ef7934f32bf4d1accb5e7c59a77459fb251b10fecf5f1f4805b7be3","cad103a01ef0f06e4092bac9c6ce902558b5b7a8854eb11f195bea1f0125ba51","d3c346b2265360ba01475495892a633eff5c17cdfc8b85a09bd1f30b3f1b3252","e449857c165b07ad7c763f319ae8d2eea285ad506b1505f50d3fd7c3bba7d860"]
         },
         {
           "file": "web/app/src/features/flow-editor/authoring/node-definition-registry.ts",

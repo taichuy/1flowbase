@@ -29,8 +29,8 @@
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
-        "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591",
-        "witnesses": ["29f2e966fd19556caf69349a9df46bf7001743a0f49f1fecd6ea51b8fd53bce0","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
+        "sha256": "5e7a000d20236598fbcfcf4c0b596ce1900f5f47336544bdc8a59bd12b1f7fd4",
+        "witnesses": ["39176d525dbdd97ad531979dcbf6eab731eff78e3af08953330eec410f29095e","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
@@ -109,8 +109,8 @@
       },
       {
         "file": "web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx",
-        "sha256": "560c6576c3954be088435c17f4ebede0ed1fa743ea1af84670d80b751b8ece4e",
-        "witnesses": ["a8621097132085443a9f30790f5e45e9cb89c67d56c1f99c81dd8657cb7c026e"]
+        "sha256": "b6258badaf81f0f8941d3db3df4344cd955cb8a7719d54523ea49b9258a206fa",
+        "witnesses": ["214104af0264e33bdf35023ba5a1744fbec2a8a569aefad8656745687307ebbd"]
       },
       {
         "file": "web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts",
@@ -171,8 +171,8 @@
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
-        "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591",
-        "witnesses": ["29f2e966fd19556caf69349a9df46bf7001743a0f49f1fecd6ea51b8fd53bce0","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
+        "sha256": "5e7a000d20236598fbcfcf4c0b596ce1900f5f47336544bdc8a59bd12b1f7fd4",
+        "witnesses": ["39176d525dbdd97ad531979dcbf6eab731eff78e3af08953330eec410f29095e","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
@@ -288,8 +288,8 @@
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
-        "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591",
-        "witnesses": ["29f2e966fd19556caf69349a9df46bf7001743a0f49f1fecd6ea51b8fd53bce0","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
+        "sha256": "5e7a000d20236598fbcfcf4c0b596ce1900f5f47336544bdc8a59bd12b1f7fd4",
+        "witnesses": ["39176d525dbdd97ad531979dcbf6eab731eff78e3af08953330eec410f29095e","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
@@ -358,8 +358,8 @@
       },
       {
         "file": "web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx",
-        "sha256": "560c6576c3954be088435c17f4ebede0ed1fa743ea1af84670d80b751b8ece4e",
-        "witnesses": ["a8621097132085443a9f30790f5e45e9cb89c67d56c1f99c81dd8657cb7c026e"]
+        "sha256": "b6258badaf81f0f8941d3db3df4344cd955cb8a7719d54523ea49b9258a206fa",
+        "witnesses": ["214104af0264e33bdf35023ba5a1744fbec2a8a569aefad8656745687307ebbd"]
       },
       {
         "file": "web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts",
@@ -528,8 +528,8 @@
         },
         {
           "file": "web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx",
-          "sha256": "560c6576c3954be088435c17f4ebede0ed1fa743ea1af84670d80b751b8ece4e",
-          "witnesses": ["a8621097132085443a9f30790f5e45e9cb89c67d56c1f99c81dd8657cb7c026e"]
+          "sha256": "b6258badaf81f0f8941d3db3df4344cd955cb8a7719d54523ea49b9258a206fa",
+          "witnesses": ["214104af0264e33bdf35023ba5a1744fbec2a8a569aefad8656745687307ebbd"]
         }
       ],
       "targets": ["f336f98c03b30409589a84b2348b0be0c2b7b0032a41b4fa64c8aa3554e7d9f9"]
