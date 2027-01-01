@@ -105,3 +105,71 @@ async fn unrelated_history_does_not_increase_native_projection_locks() {
         retained
     );
 }
+
+#[tokio::test]
+#[ignore = "long-session acceptance: 764 sequential native turns on a dedicated PostgreSQL"]
+async fn native_long_session_lock_footprint() {
+    let db = isolated_database().await;
+    let store = strict_projection_store(&db).await;
+    let seeded = seed_runtime_base(&store).await;
+    let compiled = seed_compiled_plan(&store, &seeded).await;
+    let key = seed_application_api_key(&store, &seeded).await;
+    install_lock_probe(&store).await;
+    let started = std::time::Instant::now();
+    let mut turns = Vec::new();
+    let mut durations = Vec::new();
+    for index in 0..764 {
+        let start = std::time::Instant::now();
+        let run = native_member(
+            &store,
+            &seeded,
+            &compiled,
+            key,
+            index,
+            "native-lock-scale",
+            vec![],
+        )
+        .await;
+        let mut delivery = event(run.id, format!("output-{index}"), format!("answer-{index}"));
+        // Independent leaves, not a repeated value deduplicated into one hash.
+        delivery.payload["item"]["parts"] = json!((0..43)
+            .map(|part| format!("{index}-{part}-{}", "d".repeat(512)))
+            .collect::<Vec<_>>());
+        store.append_runtime_event(&delivery).await.unwrap();
+        store
+            .complete_flow_run(&control_plane_contracts::ports::CompleteFlowRunInput {
+                flow_run_id: run.id,
+                status: FlowRunStatus::Succeeded,
+                output_payload: json!({}),
+                error_payload: None,
+                finished_at: OffsetDateTime::now_utc(),
+            })
+            .await
+            .unwrap();
+        durations.push(start.elapsed().as_millis());
+        turns.push(run.id);
+    }
+    let (members,successful,projected,hashes):(i64,i64,i64,i64)=sqlx::query_as(r#"
+        with members as materialized (
+           select run_id from flow_runs f cross join lateral application_run_log_conversation_runs(
+               f.application_id,(f.log_context->>'log_conversation_id')::uuid) where f.id=$1
+        ) select (select count(*) from members),
+                 (select count(*) from flow_runs where id in (select run_id from members) and status='succeeded'),
+                 (select count(*) from application_run_conversation_message_items where flow_run_id in (select run_id from members) and source_item_key like 'output:%'),
+                 (select count(distinct content_hash) from runtime_canonical_contents where id in (
+                    select runtime_merkle_closure(array(select content_id from flow_run_canonical_content_refs where flow_run_id in (select run_id from members)))))
+    "#).bind(turns[0]).fetch_one(store.pool()).await.unwrap();
+    assert_eq!((members, successful, projected), (764, 764, 764));
+    assert!(hashes >= 32183);
+    let (min,max,n):(i64,i64,i64)=sqlx::query_as("select min(peak),max(peak),count(*) from (select max(n) peak from projection_locks group by owner) p").fetch_one(store.pool()).await.unwrap();
+    let first = durations[0];
+    let last = durations[turns.len() - 1];
+    durations.sort_unstable();
+    eprintln!("native turns={members} hashes={hashes} locks={min}..{max} first_ms={first} last_ms={last} median_ms={} p95_ms={} elapsed_ms={}",durations[durations.len()/2],durations[durations.len()*95/100],started.elapsed().as_millis());
+    assert_eq!(n, members);
+    assert!(min > 0);
+    assert_eq!(
+        min, max,
+        "equivalent writes must have the same lock footprint"
+    );
+}
