@@ -6,13 +6,13 @@ with sources as (
                  and (mi.raw_json_payloads->'native_message'->'v') is distinct from '1'::jsonb
                  and octet_length(mi.native_message::text)>=128) as owned
     from flow_runs f left join application_run_native_projection_progress p
-      on p.flow_run_id=f.id and p.projection_version=$3 and not p.invalidated
+      on p.flow_run_id=f.id and p.projection_version=$3 and not p.invalidated and not $7
     where f.id=any($1)
 ), cursors as (
     select s.*, valid and (id<>$2 or not $4)
            and jsonb_array_length(coalesce(log_context->'tool_results','[]'))>=result_count
            and exists (select 1 from application_run_conversation_message_items where flow_run_id=s.id) as event_tail
-    from sources s where id=$2 or not valid or not owned or source_revision<>message_projection_revision
+    from sources s
 ), plans as (
     -- An unchanged sidecar still needs lossless context planning, but it
     -- doesn't invalidate the independent completed-output watermark.

@@ -21,6 +21,58 @@ fn recovery_absolute_deadline(input: &ProviderInvocationInput, now: OffsetDateTi
         .unwrap_or_else(|| unix_millis(now + time::Duration::minutes(30)))
 }
 
+fn inference_round_budget(
+    configured: usize,
+    grant: Option<&Value>,
+    semantic_successor: bool,
+) -> Result<u32> {
+    let remaining = grant
+        .and_then(|value| value.get("remaining_attempts"))
+        .and_then(Value::as_u64)
+        .and_then(|remaining| u32::try_from(remaining).ok());
+    if semantic_successor {
+        let grant = grant
+            .filter(|value| value["semantic_rebuild"] == true)
+            .ok_or_else(|| anyhow!("semantic recovery grant missing"))?;
+        if grant["client_reissue"] == true {
+            // A new client create authorizes its own first send, not an extra
+            // automatic retry or a replenishment of the failed node's ledger.
+            if grant.get("remaining_attempts").is_some()
+                || grant.get("absolute_deadline_unix_ms").is_some()
+            {
+                return Err(anyhow!("client reissue cannot inherit retry limits"));
+            }
+            return Ok(u32::from(configured > 0));
+        }
+        // Persisted internal recovery grants keep their original limits.
+        if remaining.is_none() || grant["absolute_deadline_unix_ms"].as_i64().is_none() {
+            return Err(anyhow!("semantic recovery grant incomplete"));
+        }
+    }
+    Ok(AiNativeRecoveryLedger::round_budget(
+        configured,
+        remaining,
+        semantic_successor,
+    ))
+}
+
+fn record_recovery_failure(
+    payload: &mut Value,
+    receipt: &AiNativeRecoveryReceipt,
+    cursor_round: bool,
+    rebuilt: bool,
+) {
+    payload["ai_native_recovery"] = json!(receipt);
+    if rebuilt {
+        payload["semantic_cursor_rebuilt"] = json!(true);
+    }
+    // The ledger checks commit, billing and cursor materialization *before*
+    // the budget fence. A prepared rebuild is not evidence of a physical send.
+    if cursor_round && receipt.decision == OuterReplayDecision::AttemptBudgetExhausted {
+        payload["semantic_reissue_ready"] = json!(true);
+    }
+}
+
 fn fallback_retry_partition(runtime: &CompiledLlmRuntime) -> ProviderRetryPartition {
     ProviderRetryPartition::new(
         runtime.provider_instance_id.clone(),

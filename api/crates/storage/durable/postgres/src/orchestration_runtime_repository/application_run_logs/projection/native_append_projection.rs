@@ -260,6 +260,17 @@ fn native_canonical_output_fact(row: sqlx::postgres::PgRow) -> Result<NativeCano
         .as_object_mut()
         .and_then(|object| object.remove("item"))
         .ok_or_else(|| anyhow!("native log fact projection does not match its original"))?;
+    let key = native_output_key(&item, Some(event)).expect("event provides fallback id");
+    Ok(NativeCanonicalFact {
+        owner,
+        sequence,
+        key,
+        item,
+        conflicting: false,
+    })
+}
+
+fn native_output_key(item: &Value, event: Option<Uuid>) -> Option<String> {
     let kind = if item.get("call_id").and_then(Value::as_str).is_some() {
         "tool"
     } else {
@@ -272,14 +283,8 @@ fn native_canonical_output_fact(row: sqlx::postgres::PgRow) -> Result<NativeCano
         .or_else(|| item.get("id"))
         .and_then(Value::as_str)
         .map(str::to_owned)
-        .unwrap_or_else(|| event.to_string());
-    Ok(NativeCanonicalFact {
-        owner,
-        sequence,
-        key: format!("output:{kind}:{id}"),
-        item,
-        conflicting: false,
-    })
+        .or_else(|| event.map(|id| id.to_string()))?;
+    Some(format!("output:{kind}:{id}"))
 }
 
 fn apply_published_native_revision(message: &mut Value, revision: Option<String>) {

@@ -23,3 +23,10 @@ behavior. Integration tests compare the real incremental writer with full
 repair, check unchanged tuple identities and exercise failure/cancellation.
 The opt-in `native_projection_cost_benchmark` invokes `append_runtime_events`;
 its fixture counters and optional dedicated-cluster statistics are test-only.
+
+Preflight holds the same conversation lock as the writer. A normal write
+plans the current owner and any owners whose canonical keys overlap the delta.
+Only their native message descriptors can be re-encoded; unrelated run payloads,
+callbacks and event bodies keep their existing durable references. A whole
+projection repair still plans all authorized message owners. Privacy cleanup
+and deletion retain their independent exclusive content locks.

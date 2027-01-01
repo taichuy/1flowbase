@@ -24,7 +24,16 @@ cursor, then an ordered cursorless rebuild. The developer case must instead
 use complete history on both sends. A duplicate SSE delivery must reuse the
 successful answer, and an altered result must conflict without another send.
 The committed-output case releases the fault only on client observation of
-the first delta and requires failure without a third send.
+the first delta and requires failure without a third send, even on redelivery.
+
+`client_ws` and `client_sse` explicitly disable automatic retries (with a
+nonzero configured count); `client_full` enables retries with a count of zero.
+All three require a failed client terminal and exactly one upstream continuation
+before the next client create. Only that create may send the cursorless history
+with the accepted tool result. A duplicate must reuse its answer across WS/SSE.
+`client_parallel` flushes a concurrent duplicate during that send, while
+`client_committed` disconnects the reissue after a visible delta and requires
+that another client create retain the failure instead of sending again.
 
 Three additional cases cover a second tool using the recovered provider cursor,
 a full new user turn without the intervening answer, and a concurrent SSE
@@ -32,10 +41,14 @@ submission flushed while recovery is pending. The last case requires the
 same successful response ID and answer without another provider send. This
 barrier observes the client write and does not measure server admission time.
 
-The double-close case interrupts both the cursor and the first complete retry.
-A changed tool result must fail before any new upstream send. The same receipt
-can then recover once through SSE, and WS redelivery must return the same answer.
-The standalone run restarts its own API process before recovery. The shared
-workflow gate keeps its fixture running. The exhaustion case forces the same
-failure until the total attempt budget is spent and checks that a duplicate
-cannot open another successor. Physical counts include the initial tool seed.
+`client_twice` also disables automatic retries. A second client create fails
+before commit; only a third client create may send the same cursorless history
+again. `double_close` interrupts both the cursor and the automatic rebuild.
+An altered tool result must conflict; a new SSE create can recover and a WS
+duplicate reuses its answer. Standalone validation restarts its owned API
+before this step. The shared workflow gate keeps its fixture running.
+
+`exhausted` additionally fails the SSE reissue and verifies that only another
+client create can proceed. Both repeated-failure cases require one send per
+client create after the failure, with no extra send after success. All physical
+counts include the initial tool seed.

@@ -999,7 +999,7 @@ async fn settle_exact(state: &ApiState, run: &NativeRunResult, callback: Uuid) {
         .unwrap();
 }
 
-fn execution_dependencies(
+pub(super) fn execution_dependencies(
     state: &ApiState,
     stream: Arc<LocalRuntimeEventStream>,
 ) -> CompatibilityExecutionDependencies {

@@ -337,15 +337,15 @@ where
         let recovery = client_request.metadata.inference_recovery().cloned();
         if let Some(grant) = &recovery {
             if publication.id != grant.publication_version_id
-                || (OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000) as i64
-                    >= grant.absolute_deadline_unix_ms
+                || grant
+                    .expired((OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000) as i64)
             {
                 return Err(NativeRunValidationError::InvalidState.into());
             }
         }
         let idempotency_key = recovery
             .as_ref()
-            .map(|grant| format!("native-inference-recovery:{}", grant.callback_task_id))
+            .map(|grant| grant.idempotency_key())
             .or_else(|| {
                 client_request
                     .execution
