@@ -223,12 +223,10 @@ function isToolingFile(filePath) {
     || /^\.github\//u.test(filePath)
     || /^\.githooks\//u.test(filePath)
     || /^\.agents\//u.test(filePath)
-    || /^\.memory\/feedback-memory\//u.test(filePath)
+    || /^\.memory\/(?:feedback|project)-memory\//u.test(filePath)
     || /(?:^|\/)AGENTS\.md$/u.test(filePath)
     || /(?:^|\/)_tests\//u.test(filePath)
-    || /(?:^|\/)(?:i18n|locales)(?:\/|$)/u.test(filePath)
-    || /^web\/.*\/i18n\//u.test(filePath)
-    || /^web\/.*\/locales\//u.test(filePath);
+    || /(?:^|\/)(?:i18n|locales)(?:\/|$)/u.test(filePath);
 }
 
 function isFrontendFile(filePath) {
@@ -451,7 +449,7 @@ function buildPrVerifyPlan({ changedFiles = [], repoRoot = getRepoRoot() } = {})
   const files = changedFiles.filter((file) => !isIgnoredPath(file));
   const backendFiles = files.filter((file) => file.startsWith('api/'));
   const globalPath = files.length === 0 || files.some((file) =>
-    (!/^(?:api|web|docs)\//u.test(file) && !/^\.agents\/skills\/.+\.md$/u.test(file)) || /(?:[./-]lock(?:b|file)?(?:\.ya?ml|\.json)?|shrinkwrap\.(?:ya?ml|json))$/iu.test(file)
+    (!/^(?:api|web|docs)\//u.test(file) && !/^(?:\.agents\/skills|\.memory\/(?:feedback|project)-memory)\/.+\.md$/u.test(file)) || /(?:[./-]lock(?:b|file)?(?:\.ya?ml|\.json)?|shrinkwrap\.(?:ya?ml|json))$/iu.test(file)
     || /^api\/(?:Cargo\.toml|\.cargo\/|rust-toolchain)/u.test(file));
   const impacted = !globalPath && backendFiles.length ? getImpactedCheckScopes(repoRoot, backendFiles) : [];
   const global = globalPath || impacted === null;
