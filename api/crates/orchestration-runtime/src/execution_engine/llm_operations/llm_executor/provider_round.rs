@@ -40,7 +40,7 @@ fn billing_allows_replay(fee: Option<&Value>, allow_missing_usage: bool) -> bool
 // The host may have recorded an uncharged attempt without provider usage.
 // Only a validated, lifecycle-only WebSocket retry can use that observation;
 // a missing ledger, live reservation or failed settlement still vetoes replay.
-fn uncharged_ws_retry(receipt: &extension_contracts::ProviderRecoveryReceipt) -> bool {
+fn precommit_ws_retry(receipt: &extension_contracts::ProviderRecoveryReceipt) -> bool {
     use extension_contracts::{
         CommitLevel, RecoveryDisposition, RecoveryReason, RecoveryTransport,
     };
@@ -58,7 +58,7 @@ fn permits_missing_ws_usage(receipt: &AiNativeRecoveryReceipt) -> bool {
         && receipt
             .provider_inner_receipt
             .as_ref()
-            .is_some_and(uncharged_ws_retry)
+            .is_some_and(precommit_ws_retry)
 }
 
 #[derive(Clone)]
@@ -167,25 +167,17 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
                 .previous_response_id
                 .is_some()
             && !ledger.semantic_replay_blocked()
-            // Do not spend a partition token or report Retry for a billed cursor.
             && receipt.as_ref().is_some_and(|receipt| {
-                billing_allows_replay(billing, uncharged_ws_retry(receipt))
-                    && receipt.transport == extension_contracts::RecoveryTransport::AiNativeWebSocket
-                    && receipt.commit_level == extension_contracts::CommitLevel::LifecycleOnly
-                    && receipt.disposition
-                        == extension_contracts::RecoveryDisposition::LogicalInvocationRetry
-                    // BudgetExhausted ends the provider's inner allocation, not
-                    // necessarily the node's budget. Unlike a local owner miss,
-                    // this attempt is always debited by the outer ledger.
-                    && matches!(
-                        receipt.reason,
-                        extension_contracts::RecoveryReason::ContinuationOwnerUnavailable
-                            | extension_contracts::RecoveryReason::TransportDisconnected
-                            | extension_contracts::RecoveryReason::BudgetExhausted
-                    )
+                // A local owner miss can prepare the first send. A disconnect or
+                // inner exhaustion always consumes the node's existing budget.
+                (precommit_ws_retry(receipt)
+                    || (owner_loss
+                        && receipt.transport
+                            == extension_contracts::RecoveryTransport::AiNativeWebSocket))
                     && receipt
                         .validate_against(&ledger.provider_directive())
                         .is_ok()
+                    && billing_allows_replay(billing, !owner_loss)
             });
         let rebuilt_projection = if semantic {
             callback.and_then(|state| {
@@ -201,6 +193,18 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
         } else if owner_loss && !materializable {
             // A repeated owner failure cannot reopen generic opaque reconstruction.
             ledger.select_input_representation(replay.selected.input_mode, false);
+        }
+        // A failed rebuilt send can be resumed by an idempotent client request.
+        // Never let an uncertain charge mint a durable successor grant.
+        if *rebuild_attempted
+            && replay.selected.input_mode == RecoveryInputMode::SemanticMapped
+            && (!failed
+                || !billing_allows_replay(
+                    billing,
+                    receipt.as_ref().is_some_and(precommit_ws_retry),
+                ))
+        {
+            ledger.select_input_representation(RecoveryInputMode::SemanticMapped, false);
         }
         let preparation = receipt
             .as_ref()

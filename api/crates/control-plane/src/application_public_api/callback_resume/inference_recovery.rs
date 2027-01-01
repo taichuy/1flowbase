@@ -173,7 +173,9 @@ pub(super) fn qualify(
         ) || receipt.transport
             != extension_contracts::provider_contract::RecoveryTransport::AiNativeWebSocket
             || command.native_transport.is_some()
-            || receipt.reason != RecoveryReason::TransportDisconnected
+            // The provider may exhaust its single inner send before the node.
+            // Both allowed reasons were validated above; never grant an extra send.
+            || !matches!(error["error_code"].as_str(), Some("provider_transport_unavailable" | "endpoint_unreachable"))
         {
             return Err(reject("semantic_recovery_invalid_receipt"));
         }
