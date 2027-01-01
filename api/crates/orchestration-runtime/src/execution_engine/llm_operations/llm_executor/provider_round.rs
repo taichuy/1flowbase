@@ -196,7 +196,9 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
         }
         // A failed rebuilt send can be resumed by an idempotent client request.
         // Never let an uncertain charge mint a durable successor grant.
-        if *rebuild_attempted
+        if (*rebuild_attempted
+            || callback
+                .is_some_and(|state| state.get("semantic_rebuild") == Some(&Value::Bool(true))))
             && replay.selected.input_mode == RecoveryInputMode::SemanticMapped
             && (!failed
                 || !billing_allows_replay(
@@ -419,29 +421,9 @@ where
         .input
         .run_context
         .get("native_inference_recovery");
-    let remaining_attempts = grant
-        .and_then(|value| value.get("remaining_attempts"))
-        .and_then(Value::as_u64)
-        .and_then(|remaining| u32::try_from(remaining).ok());
-    if semantic_successor
-        && (remaining_attempts.is_none()
-            || !grant.is_some_and(|value| {
-                value.get("semantic_rebuild") == Some(&Value::Bool(true))
-                    && value
-                        .get("absolute_deadline_unix_ms")
-                        .and_then(Value::as_i64)
-                        .is_some()
-            }))
-    {
-        return Err(anyhow!("semantic recovery grant missing or incomplete"));
-    }
     let recovery_deadline =
         recovery_absolute_deadline(&routing_probe.input, OffsetDateTime::now_utc());
-    let budget = AiNativeRecoveryLedger::round_budget(
-        llm_request_count(node),
-        remaining_attempts,
-        semantic_successor,
-    );
+    let budget = inference_round_budget(llm_request_count(node), grant, semantic_successor)?;
     let request_count = budget as usize;
     let mut recovery_ledger = AiNativeRecoveryLedger::with_total_attempt_budget(
         recovery_deadline,
@@ -894,10 +876,12 @@ where
                         | OuterReplayDecision::StaleEpochNoop
                 );
                 attach_ai_native_recovery_receipt(&mut attempt, &recovery_receipt);
-                error_payload["ai_native_recovery"] = json!(recovery_receipt);
-                if semantic_cursor_rebuilt {
-                    error_payload["semantic_cursor_rebuilt"] = json!(true);
-                }
+                record_recovery_failure(
+                    &mut error_payload,
+                    &recovery_receipt,
+                    cursor_round,
+                    semantic_cursor_rebuilt,
+                );
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
                 let billing_allows_retry = billing_allows_replay(
@@ -1233,10 +1217,7 @@ where
         if let Some(receipt) = ai_native_recovery.as_ref() {
             attach_ai_native_recovery_receipt(&mut attempt, receipt);
             if let Some(payload) = error_payload.as_mut() {
-                payload["ai_native_recovery"] = json!(receipt);
-                if semantic_cursor_rebuilt {
-                    payload["semantic_cursor_rebuilt"] = json!(true);
-                }
+                record_recovery_failure(payload, receipt, cursor_round, semantic_cursor_rebuilt);
             }
         }
         attempt_metrics.push(attempt.clone());

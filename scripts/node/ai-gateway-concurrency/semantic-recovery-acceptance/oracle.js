@@ -4,6 +4,12 @@ const assert = require('node:assert/strict');
 
 const model = 'gpt-6.1-terra';
 const cases = [
+  { id: 'client_ws', reissue: true },
+  { id: 'client_committed', reissue: true, partial: true },
+  { id: 'client_parallel', reissue: true, parallel: true },
+  { id: 'client_twice', reissue: true, repeatFailure: true },
+  { id: 'client_sse', reissue: true, fallback: true },
+  { id: 'client_full', reissue: true, full: true, zeroRetries: true },
   { id: 'delta_ws', replay: true },
   { id: 'full_ws', full: true },
   { id: 'delta_sse', sse: true },
@@ -22,8 +28,8 @@ function assertInventory(rows) {
   assert.deepEqual(rows.map(({ id, verdict }) => [id, verdict]), cases.map(({ id }) => [id, 'PASS']));
 }
 
-function assertAttempts({ id, developer, committed, nextTool, newUser, double }, attempts) {
-  const count = committed ? 2 : (double || nextTool || newUser) ? 4 : 3;
+function assertAttempts({ id, developer, committed, nextTool, newUser, double, repeatFailure, exhausted }, attempts) {
+  const count = committed ? 2 : exhausted ? 5 : (double || repeatFailure || nextTool || newUser) ? 4 : 3;
   assert.equal(attempts.length, count, 'physical response.create count including tool seed');
   const [seed, delta, retry, followup] = attempts;
   const user = { role: 'user', content: 'fixture ' + id };
@@ -51,7 +57,7 @@ function assertAttempts({ id, developer, committed, nextTool, newUser, double },
   }
   if (developer) assert.deepEqual(delta.input, full);
   if (!committed) assert.deepEqual(retry.input, full);
-  if (double) for (const attempt of attempts.slice(3)) assert.deepEqual(attempt.input, full);
+  if (double || repeatFailure) for (const attempt of attempts.slice(3)) assert.deepEqual(attempt.input, full);
   if (newUser) assert.deepEqual(followup.input, [...full, { role: 'user', content: 'please continue' }]);
 }
 

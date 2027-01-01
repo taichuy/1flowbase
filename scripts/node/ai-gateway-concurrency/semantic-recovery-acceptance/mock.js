@@ -20,7 +20,8 @@ function sendResponse(socket, run, nth) {
     run.faults++;
     sendClose(socket, 1011, 'upstream websocket proxy failed');
   };
-  if ((nth === 2 && !run.committed) || (run.double && nth === 3) || (run.exhausted && nth > 3)) return fault();
+  if ((nth === 2 && !run.committed) || ((run.double || run.repeatFailure) && nth === 3)
+    || (run.exhausted && nth === 4)) return fault();
 
   const tool = nth === 1 || (run.nextTool && nth === 3);
   const toolId = nth === 1 ? run.id : 'next';
@@ -36,7 +37,7 @@ function sendResponse(socket, run, nth) {
   if (tool) {
     emit('response.function_call_arguments.delta', { ...index, delta: '{}' });
     emit('response.function_call_arguments.done', { ...index, arguments: '{}' });
-  } else if (nth === 2) {
+  } else if (nth === 2 || (run.partial && nth === 3)) {
     // The downstream client releases this barrier only after it sees the committed delta.
     run.afterDelta = fault;
     emit('response.output_text.delta', { ...index, content_index: 0, delta: 'VISIBLE' });

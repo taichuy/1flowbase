@@ -724,7 +724,12 @@ async fn semantic_callback(
         );
     }
     if expected == domain::FlowRunStatus::Failed {
-        let audit = &completed.flow_run.error_payload.as_ref().unwrap()["ai_native_recovery"];
+        let error = completed.flow_run.error_payload.as_ref().unwrap();
+        // Only the verified, uncharged disconnects stopped by the disabled node
+        // are eligible here. The other failures exercise commit and billing vetoes.
+        assert_eq!(error["semantic_reissue_ready"] == true, !retry_enabled);
+        assert!(error.get("semantic_cursor_rebuilt").is_none());
+        let audit = &error["ai_native_recovery"];
         assert_eq!(
             audit["total_attempt_budget"],
             if retry_enabled { 2 } else { 1 }

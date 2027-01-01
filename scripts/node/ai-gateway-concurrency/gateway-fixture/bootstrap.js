@@ -80,7 +80,7 @@ function configureDraft(document, provider, publicModel) {
     },
   }];
   if (provider.max_retries !== undefined) {
-    llm.config.retry_enabled = true;
+    llm.config.retry_enabled = provider.retry_enabled ?? true;
     llm.config.max_retries = provider.max_retries;
     llm.config.retry_interval_ms = 0;
   }

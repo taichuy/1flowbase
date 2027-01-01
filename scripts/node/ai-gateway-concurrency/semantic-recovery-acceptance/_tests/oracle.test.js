@@ -66,17 +66,18 @@ test('a subsequent tool uses only the recovered cursor, while a new user turn us
   assert.throws(() => assertAttempts(newUser, [...attempts, { ...fresh, input: [fresh.input.at(-1)] }]));
 });
 
-test('a successor spends only the remaining attempts on the same ordered input', () => {
+test('each new client create after a proven failure gets one cursorless send', () => {
   const double = { ...row, double: true };
   const success = [...attempts, attempts[2]];
   assertAttempts(double, success);
   const exhausted = { ...double, exhausted: true };
-  // The tool seed is a separate invocation. The resumed node has exactly
-  // three sends, including its single durable successor, even on failure.
+  // Seed, cursor failure, failed automatic rebuild, failed client reissue,
+  // then one successful reissue. A second automatic send would be a sixth call.
   const all = [...success, attempts[2]];
-  assertAttempts(exhausted, success);
-  assert.throws(() => assertAttempts(exhausted, attempts));
-  assert.throws(() => assertAttempts(exhausted, all));
+  assertAttempts(exhausted, all);
+  assertAttempts({ ...row, repeatFailure: true }, success);
+  assert.throws(() => assertAttempts(exhausted, success));
+  assert.throws(() => assertAttempts(exhausted, [...success, attempts[1]]));
   assert.throws(() => assertAttempts(double, all));
   assert.throws(() => assertAttempts(exhausted, [...all, attempts[2]]));
   assert.throws(() => assertAttempts(double, [...attempts, attempts[1]]));
@@ -94,5 +95,6 @@ test('recovery node retries are explicit and scoped to their fixture', () => {
   const configured = config({ max_retries: 2 });
   assert.equal(configured.retry_enabled, true);
   assert.equal(configured.max_retries, 2);
+  assert.equal(config({ max_retries: 2, retry_enabled: false }).retry_enabled, false);
   assert.equal(config({}).retry_enabled, undefined);
 });
