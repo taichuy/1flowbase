@@ -35,20 +35,26 @@ function apiFormatInputs(repoRoot) {
 
 function runRustFormat({ repoRoot, env = process.env, spawnSyncImpl = spawnSync }) {
   const { edition, files } = apiFormatInputs(repoRoot);
-  const commands = [
-    ['cargo', ['fmt', '--all', '--', '--check']],
-    // Every file is enumerated, including include! roots and macro-mounted leaves.
-    // Avoid recursively resolving optional/generated trees of standalone test hosts.
-    ['rustfmt', ['--check', '--config', 'skip_children=true', '--edition', edition, ...files]],
-  ];
-  for (const [command, args] of commands) {
-    const result = spawnSyncImpl(command, args, {
-      cwd: path.join(repoRoot, 'api'), env, stdio: 'inherit',
-    });
-    if (result.error) throw result.error;
-    if (result.status !== 0) return result.status ?? 1;
+  const options = { cwd: path.join(repoRoot, 'api'), env, stdio: 'inherit' };
+  const workspace = spawnSyncImpl('cargo', ['fmt', '--all', '--', '--check', '--verbose'], {
+    ...options, stdio: ['inherit', 'pipe', 'inherit'], encoding: 'utf8', maxBuffer: Infinity,
+  });
+  if (workspace.error) throw workspace.error;
+  if (workspace.status !== 0) {
+    if (workspace.stdout) process.stdout.write(workspace.stdout);
+    return workspace.status ?? 1;
   }
-  return 0;
+
+  // Subtract only exact hits. Unknown verbose output leaves the full explicit
+  // pass intact, including include! roots and macro-mounted test hosts.
+  const checked = new Set((workspace.stdout || '').split(/\r?\n/u));
+  const remaining = files.filter(file => !checked.has(`Formatting ${file}`));
+  if (!remaining.length) return 0;
+  const result = spawnSyncImpl('rustfmt', [
+    '--check', '--config', 'skip_children=true', '--edition', edition, ...remaining,
+  ], options);
+  if (result.error) throw result.error;
+  return result.status ?? 1;
 }
 
 if (require.main === module) {
