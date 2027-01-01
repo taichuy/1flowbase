@@ -59,7 +59,7 @@ fn inference_round_budget(
 fn record_recovery_failure(
     payload: &mut Value,
     receipt: &AiNativeRecoveryReceipt,
-    cursor_round: bool,
+    semantic_reproducible: bool,
     rebuilt: bool,
 ) {
     payload["ai_native_recovery"] = json!(receipt);
@@ -68,7 +68,7 @@ fn record_recovery_failure(
     }
     // The ledger checks commit, billing and cursor materialization *before*
     // the budget fence. A prepared rebuild is not evidence of a physical send.
-    if cursor_round && receipt.decision == OuterReplayDecision::AttemptBudgetExhausted {
+    if semantic_reproducible && receipt.decision == OuterReplayDecision::AttemptBudgetExhausted {
         payload["semantic_reissue_ready"] = json!(true);
     }
 }

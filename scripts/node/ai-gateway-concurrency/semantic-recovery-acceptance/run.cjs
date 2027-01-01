@@ -133,7 +133,7 @@ async function exercise(target, run) {
     assertAttempts(run, run.attempts);
     // A duplicate on the other transport must attach, not consume the tool again.
     assert.equal(assertCompletion(await send(payload, !run.fallback)).id, answer.id);
-    await send({ ...payload, input: [...payload.input.slice(0, -1), { ...result, output: 'changed' }] },
+    await send({ ...payload, input: payload.input.map((item) => item === result ? { ...result, output: 'changed' } : item) },
       true, { conflict: true });
   } else if (run.double) {
     terminal(events, 'response.failed');
@@ -210,7 +210,8 @@ async function verifySemanticRecovery(bootstrap) {
       }
       if (run.reissue) evidence.client_reissue = run.fallback ? 'sse' : 'ws';
       if (run.restarted) evidence.restarted = true;
-      evidence.close_1011 = run.stale ? 0 : run.faults;
+      evidence.close_1011 = run.stale || run.idle ? 0 : run.faults;
+      if (run.idle) evidence.close_1000 = run.faults;
       if (run.stale) evidence.close_1008 = run.faults;
       evidence.http_attempts = run.http;
       evidence.attempts = run.attempts.map((request) => ({

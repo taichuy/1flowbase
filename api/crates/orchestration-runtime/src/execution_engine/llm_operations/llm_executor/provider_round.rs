@@ -123,7 +123,7 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
         now: i64,
         outer_attempt: u16,
         failed: bool,
-    ) -> ai_native_recovery::AiNativeRecoveryReceipt {
+    ) -> (ai_native_recovery::AiNativeRecoveryReceipt, bool) {
         let Self {
             ledger,
             callback,
@@ -133,7 +133,7 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
             rebuild_attempted,
         } = self;
         let Ok(receipt) = receipt else {
-            return ledger.reject_invalid_receipt(outer_attempt);
+            return (ledger.reject_invalid_receipt(outer_attempt), false);
         };
         let owner_loss = receipt.as_ref().is_some_and(|receipt| {
             receipt.reason == extension_contracts::RecoveryReason::ContinuationOwnerUnavailable
@@ -157,15 +157,15 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
                 });
         // Authorize precisely one transformation. Even a rejected replay must
         // leave configured retries unable to rebuild a new request from the cursor.
+        let has_cursor = replay
+            .selected
+            .invocation
+            .input
+            .previous_response_id
+            .is_some();
         let semantic = failed
             && !*rebuild_attempted
             && replay.selected.input_mode == RecoveryInputMode::SemanticMapped
-            && replay
-                .selected
-                .invocation
-                .input
-                .previous_response_id
-                .is_some()
             && !ledger.semantic_replay_blocked()
             && receipt.as_ref().is_some_and(|receipt| {
                 // A local owner miss can prepare the first send. A disconnect or
@@ -179,7 +179,7 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
                         .is_ok()
                     && billing_allows_replay(billing, !owner_loss)
             });
-        let rebuilt_projection = if semantic {
+        let rebuilt_projection = if semantic && has_cursor {
             callback.and_then(|state| {
                 replay
                     .selected
@@ -274,7 +274,22 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
                 }
             }
         }
-        decision
+        // A mixed callback was already sent in full. Prove the same sealed
+        // history before granting a later client request, without spending
+        // another automatic retry or changing the selected representation.
+        let full_reissue = semantic
+            && !has_cursor
+            && !owner_loss
+            && decision.decision == OuterReplayDecision::AttemptBudgetExhausted
+            && callback.is_some_and(|state| {
+                semantic_replay::materialize(
+                    &replay.selected.invocation.input,
+                    replay.selected.invocation.debug_context.pipeline(),
+                    state,
+                )
+                .is_some()
+            });
+        (decision, full_reissue)
     }
 }
 
@@ -853,7 +868,7 @@ where
                 // receipt stays distinguishable from an absent one so a
                 // corrupted receipt can never authorize a replay.
                 let provider_recovery_receipt = parse_provider_recovery_receipt(&provider_error);
-                let recovery_receipt = NativeReplayRecovery {
+                let (recovery_receipt, full_reissue) = NativeReplayRecovery {
                     ledger: &mut recovery_ledger,
                     callback,
                     billing,
@@ -880,7 +895,7 @@ where
                 record_recovery_failure(
                     &mut error_payload,
                     &recovery_receipt,
-                    cursor_round,
+                    cursor_round || full_reissue,
                     semantic_cursor_rebuilt,
                 );
                 attempt_metrics.push(attempt.clone());
@@ -1194,7 +1209,7 @@ where
         {
             recovery_ledger.observe_failed_result(&output.result, &output.events);
         }
-        let ai_native_recovery = Some({
+        let (receipt, full_reissue) = {
             let outer_attempt = u16::try_from(attempt_index).unwrap_or(u16::MAX);
             NativeReplayRecovery {
                 ledger: &mut recovery_ledger,
@@ -1213,11 +1228,17 @@ where
                     && provider_error.as_ref().is_some_and(is_transport_failure),
             )
             .await
-        });
+        };
+        let ai_native_recovery = Some(receipt);
         if let Some(receipt) = ai_native_recovery.as_ref() {
             attach_ai_native_recovery_receipt(&mut attempt, receipt);
             if let Some(payload) = error_payload.as_mut() {
-                record_recovery_failure(payload, receipt, cursor_round, semantic_cursor_rebuilt);
+                record_recovery_failure(
+                    payload,
+                    receipt,
+                    cursor_round || full_reissue,
+                    semantic_cursor_rebuilt,
+                );
             }
         }
         attempt_metrics.push(attempt.clone());

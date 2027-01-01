@@ -87,6 +87,45 @@ fn sealed_round_projects_original_order_and_only_the_accepted_tool_results() {
     duplicate.get_mut("delta_messages").unwrap()[1] = state["delta_messages"][0].clone();
     different_delta.messages[0] = input.messages[0].clone();
     assert!(materialize(&different_delta, None, &duplicate).is_none());
+    // An ordered developer message changes the first send to a full request.
+    // A client reissue must prove the whole request, including its order.
+    let mut mixed = state.clone();
+    let instruction =
+        json!({"role":"system","content":"additional context","__ordered_instruction":true});
+    mixed
+        .get_mut("delta_messages")
+        .unwrap()
+        .as_array_mut()
+        .unwrap()
+        .insert(1, instruction.clone());
+    mixed
+        .get_mut("history")
+        .unwrap()
+        .as_array_mut()
+        .unwrap()
+        .insert(4, instruction);
+    let mut sent = full.clone();
+    sent.messages =
+        provider_context_from_prompt_messages(mixed["history"].as_array().unwrap().clone())
+            .unwrap()
+            .messages;
+    let verified = materialize(&sent, None, &mixed).unwrap();
+    assert_eq!(verified.messages, sent.messages);
+    assert!(verified.previous_response_id.is_none());
+    let mut cursor = input.clone();
+    cursor.messages = sent.messages[3..].to_vec();
+    assert!(materialize(&cursor, None, &mixed).is_none());
+    for (a, b) in [(0, 1), (3, 4), (4, 5)] {
+        let mut reordered = sent.clone();
+        reordered.messages.swap(a, b);
+        assert!(materialize(&reordered, None, &mixed).is_none());
+    }
+    let mut missing = mixed.clone();
+    for key in ["history", "delta_messages"] {
+        missing.get_mut(key).unwrap().as_array_mut().unwrap().pop();
+    }
+    sent.messages.pop();
+    assert!(materialize(&sent, None, &missing).is_none());
     input.tools.push(json!({"name":"unexpected"}));
     assert!(materialize(&input, None, state).is_none());
 }

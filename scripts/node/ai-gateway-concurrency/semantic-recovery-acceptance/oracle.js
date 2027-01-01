@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 
 const model = 'gpt-6.1-terra';
 const cases = [
+  { id: 'idle_developer', developer: true, idle: true, reissue: true },
+  { id: 'idle_developer_sse', developer: true, idle: true, reissue: true, fallback: true },
   { id: 'stale_ws', stale: true, reissue: true },
   { id: 'stale_sse', stale: true, reissue: true, fallback: true },
   { id: 'stale_auto', stale: true },
