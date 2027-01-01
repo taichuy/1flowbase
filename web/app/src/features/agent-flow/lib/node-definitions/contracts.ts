@@ -169,7 +169,7 @@ function createLlmContract(): NodeRuntimeUiContract {
         }),
         panelField({
           key: 'config.context_policy',
-          title: '上下文',
+          title: i18nText('agentFlow', 'auto.context_alt'),
           renderer: 'llm_context_policy',
           valueType: 'json'
         }),
@@ -181,7 +181,7 @@ function createLlmContract(): NodeRuntimeUiContract {
         }),
         panelField({
           key: 'config.protocol_context',
-          title: '协议上下文',
+          title: i18nText('agentFlow', 'auto.protocol_context'),
           renderer: 'selector',
           valueType: 'json'
         }),

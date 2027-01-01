@@ -63,6 +63,12 @@ describe('NodeInspector protocol context', () => {
       'inspector-field-config.protocol_context'
     );
     expect(
+      within(field).getByRole('combobox', { name: 'Protocol context variable' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('combobox', { name: 'Context variable' })
+    ).toBeInTheDocument();
+    expect(
       within(field).getByLabelText(
         'Passes the selected protocol context through to the model service called by this LLM node.'
       )

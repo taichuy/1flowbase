@@ -360,7 +360,7 @@ function renderLlmProtocolContextField({
       <Cascader
         changeOnSelect
         allowClear={false}
-        aria-label={`${block.label}变量`}
+        aria-label={i18nText('agentFlow', 'auto.protocol_context_variable')}
         className="agent-flow-node-detail__context-select"
         disabled={reference === null}
         options={toCascaderSelectorOptions(options)}
@@ -595,11 +595,11 @@ function renderLlmContextPolicyField({
   return (
     <div className="agent-flow-node-detail__context-policy">
       <Select
-        aria-label="上下文变量"
+        aria-label={i18nText('agentFlow', 'auto.context_variable')}
         className="agent-flow-node-detail__context-select"
         disabled={contextPolicy.integration_context === 'disabled'}
         options={selectOptions}
-        placeholder="选择上下文变量"
+        placeholder={i18nText('agentFlow', 'auto.select_context_variable')}
         value={selectedValue}
         onChange={(nextValue) =>
           adapter.setValue(block.path, {
