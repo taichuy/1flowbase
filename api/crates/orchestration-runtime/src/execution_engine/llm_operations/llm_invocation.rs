@@ -1,6 +1,11 @@
 use super::*;
 use extension_contracts::provider_contract::ProtocolContextEnvelope;
 
+pub(super) fn explicit_chat_tool_policy(pool: &Map<String, Value>) -> Option<&Value> {
+    pool.get(extension_contracts::provider_contract::NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY)
+        .filter(|policy| policy["chat_tool_policy"] == true)
+}
+
 #[derive(Clone)]
 pub(super) struct BuiltProviderInvocation {
     pub(super) input: ProviderInvocationInput,
@@ -146,6 +151,20 @@ pub(super) async fn build_provider_invocation<I>(
 where
     I: ProviderInvoker + ?Sized,
 {
+    validate_chat_dispatch_choice(
+        plan,
+        node,
+        resolved_inputs,
+        rendered_templates,
+        variable_pool,
+        runtime_context,
+    )
+    .map_err(|code| {
+        json!({
+            "error_code": code,
+            "message": "tool_choice must select an available, unambiguous external tool",
+        })
+    })?;
     let (operation, profile) = provider_operation(runtime_context.operation());
     let previous_response_id =
         pending_llm_tool_callback_previous_response_id(node, runtime, variable_pool);
@@ -312,13 +331,18 @@ where
     // Derive eligibility from the external-tool owner, never from transformed
     // run_context or supplier output. A transform may remove tools, not grant
     // progress visibility to a host/visible internal tool.
-    let progress_names = client_tool_progress_names(
-        node,
-        resolved_inputs,
-        rendered_templates,
-        variable_pool,
-        runtime_context,
-    );
+    // No argument fragment can prove compliance with the complete schema.
+    let progress_names = if explicit_chat_tool_policy(variable_pool).is_some() {
+        Vec::new()
+    } else {
+        client_tool_progress_names(
+            node,
+            resolved_inputs,
+            rendered_templates,
+            variable_pool,
+            runtime_context,
+        )
+    };
     let effective_names = input
         .tools
         .iter()
@@ -331,6 +355,19 @@ where
             .filter(|name| effective_names.contains(name))
             .collect::<Vec<_>>()),
     );
+    // Native history is proved against client-visible output, not every provider slot.
+    // Seal the same unqualified identities used by the inline callback owner.
+    input.run_context.remove(VISIBLE_INTERNAL_NAMES_KEY);
+    let inline = visible_internal_llm_provider_tools(node);
+    if !inline.is_empty() {
+        input.run_context.insert(
+            VISIBLE_INTERNAL_NAMES_KEY.to_owned(),
+            json!(inline
+                .iter()
+                .filter_map(provider_tool_name)
+                .collect::<Vec<_>>()),
+        );
+    }
     // Seal after the general input pipeline. Only summary_request may create the
     // internal summary marker; neither clients nor input transforms can mint it.
     input

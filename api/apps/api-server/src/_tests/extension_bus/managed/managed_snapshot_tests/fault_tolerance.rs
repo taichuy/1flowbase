@@ -469,40 +469,78 @@ async fn broken_source_with_no_snapshot_switches_despite_broken_peer_then_peer_d
 }
 
 #[tokio::test]
-async fn only_exact_host_version_acknowledgement_survives_reconstruction() {
+async fn hard_host_minimum_blocks_uploaded_and_previously_installed_packages() {
+    let f = Boot::new().await;
+    let mut m = manifest("a");
+    m["minimum_host_version"] = "99.0.0".into();
+    let error = f
+        .management()
+        .install_uploaded_plugin(InstallUploadedPluginCommand {
+            actor_user_id: f.actor.user_id,
+            file_name: "a.1flowbasepkg".into(),
+            package_bytes: package(&m),
+        })
+        .await
+        .expect_err("incompatible uploads must not be installed");
+    assert!(error.to_string().contains("99.0.0"), "{error:#}");
+
+    // Simulate an artifact present on an older node with stale installation metadata.
+    let id = install_event_candidate(&f.runtime, &f.management(), &f.actor, "a", "1.0.0").await;
+    let path = PathBuf::from(f.local(id).await.artifact.local_path.unwrap());
+    replace_author_manifest(&path, &m).await;
+    let error = f
+        .management()
+        .enable_plugin(EnablePluginCommand {
+            actor_user_id: f.actor.user_id,
+            installation_id: id,
+        })
+        .await
+        .expect_err("enable must check the actual manifest");
+    assert!(error.to_string().contains("99.0.0"), "{error:#}");
+    assert_eq!(
+        f.local(id).await.installation.desired_state,
+        Desired::Disabled
+    );
+    f.runtime.host.stop().await.unwrap();
+}
+
+#[tokio::test]
+async fn hard_host_minimum_rejects_exact_acknowledgement_on_reconstruction() {
     let mut f = Boot::new().await;
+    let good = f.candidate("e", |_| {}).await;
     let current = current_plugin_host_version();
-    // Use 0.6.12 -> 0.6.13 on that host; retain a genuine one-patch skew on newer builds.
-    let (series, patch) = current.rsplit_once('.').unwrap();
-    let minimum = format!("{series}.{}", patch.parse::<u64>().unwrap() + 1);
-    let mut ids = Vec::new();
-    for name in ["b", "c", "d"] {
-        let id = f
-            .candidate(name, |m| m["minimum_host_version"] = minimum.clone().into())
-            .await;
-        ids.push(id);
-        if name != "b" {
-            let acknowledgement = json!({"reason":"below_minimum_host_version","acknowledged_current_host_version":if name=="c" {&current} else {&minimum},"acknowledged_minimum_host_version":minimum});
-            sqlx::query("update extension_installations set metadata_json=jsonb_set(metadata_json,'{compatibility_override}',$2) where id=$1").bind(id).bind(acknowledgement).execute(f.state.store.pool()).await.unwrap();
+    let minimum = "99.0.0";
+    let mut rejected = Vec::new();
+    for (name, acknowledged) in [
+        ("b", None),
+        ("c", Some(current.as_str())),
+        ("d", Some(minimum)),
+    ] {
+        // Simulate a downgrade. The current installer must not admit an incompatible archive.
+        let id = f.candidate(name, |_| {}).await;
+        let path = PathBuf::from(f.local(id).await.artifact.local_path.unwrap());
+        let mut m: Value =
+            serde_yaml::from_slice(&tokio::fs::read(path.join("manifest.yaml")).await.unwrap())
+                .unwrap();
+        m["minimum_host_version"] = minimum.into();
+        replace_author_manifest(&path, &m).await;
+        if let Some(host) = acknowledged {
+            let acknowledgement = json!({
+                "reason":"below_minimum_host_version",
+                "acknowledged_current_host_version":host,
+                "acknowledged_minimum_host_version":minimum,
+            });
+            sqlx::query("update extension_installations set metadata_json=jsonb_set(metadata_json,'{compatibility_override}',$2) where id=$1")
+                .bind(id).bind(acknowledgement).execute(f.state.store.pool()).await.unwrap();
         }
+        rejected.push((
+            id,
+            Artifact::Ready,
+            "plugin_fault:node:host_version_incompatible",
+        ));
     }
     f.restart().await;
-    f.partition(
-        &[ids[1]],
-        &[
-            (
-                ids[0],
-                Artifact::Ready,
-                "plugin_fault:node:host_version_incompatible",
-            ),
-            (
-                ids[2],
-                Artifact::Ready,
-                "plugin_fault:node:host_version_incompatible",
-            ),
-        ],
-    )
-    .await;
+    f.partition(&[good], &rejected).await;
     f.runtime.host.stop().await.unwrap();
 }
 

@@ -214,7 +214,8 @@ pub fn translate_chat_completion_request(
         }
     };
     let conversation = openai_conversation(object, &mut report)?;
-    let metadata = openai_metadata(object, &mut report)?;
+    let mut metadata = openai_metadata(object, &mut report)?;
+    metadata.chat_tool_policy = object.contains_key("tools") || object.contains_key("tool_choice");
     let execution = native_execution(
         chat_max_output_tokens(object, &mut report)?,
         openai_reasoning(object, true, &mut report)?,
@@ -332,7 +333,7 @@ pub fn translate_recovery_envelope(
         context,
         previous_response,
         recovery
-            .filter(|grant| grant.semantic_rebuild)
+            .filter(|grant| grant.semantic_rebuild())
             .map(|grant| &grant.history),
         report,
     )
@@ -490,6 +491,7 @@ fn translate_indexed_response_request(
     } else {
         responses_previous_history(previous_response.as_ref())
     };
+    let history_offset = history.len();
     history.extend(input_mapping.history);
     let instructions = match object.get("instructions") {
         Some(Value::String(value)) if !value.trim().is_empty() => {
@@ -574,10 +576,17 @@ fn translate_indexed_response_request(
         }
     }
     let mut metadata = openai_metadata(object, &mut report)?;
+    metadata.responses_query_from_media = input_mapping.query_from_media;
+    metadata.responses_query_text_bytes = input_mapping.query_text_bytes;
+    metadata.responses_history_text_bytes = input_mapping
+        .history_text_bytes
+        .into_iter()
+        .map(|(index, lengths)| (history_offset + index, lengths))
+        .collect();
     metadata.set_responses_transport_requirement(transport_requirement);
     if !uses_native_transport {
         metadata.set_responses_configuration_digest(
-            ProviderTransportPayload::openai_responses_configuration_digest(request)
+            super::semantic_configuration_digest(request)
                 .map_err(|_| OpenAiCompatError::translation_invariant(report.clone()))?,
         );
         if let Some(history) = semantic_history {

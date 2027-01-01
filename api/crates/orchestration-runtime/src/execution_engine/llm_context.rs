@@ -6,6 +6,7 @@ use super::*;
 /// Host-authored public tool eligibility, sealed after the input pipeline and
 /// consumed by the host before dispatch. It is not a supplier capability.
 pub const CLIENT_TOOL_PROGRESS_NAMES_KEY: &str = "client_tool_progress_names";
+pub const VISIBLE_INTERNAL_NAMES_KEY: &str = "visible_internal_tool_names";
 
 pub(super) fn client_tool_progress_names(
     node: &CompiledNode,
@@ -46,7 +47,15 @@ pub(super) fn client_tool_progress_names(
     .collect()
 }
 
+mod direct_query;
 mod external_context;
+mod tool_catalog;
+#[cfg(test)]
+use direct_query::restore_text_blocks;
+pub(super) use tool_catalog::configured_node_provider_tools;
+use tool_catalog::external_provider_tools;
+pub(super) use tool_catalog::validate_chat_dispatch_choice;
+pub use tool_catalog::{inherited_chat_choice_allowed, validate_chat_callback_choice};
 
 pub(super) fn build_response_format(config: &Value) -> Option<Value> {
     let response_format = config.get("response_format")?;
@@ -223,6 +232,8 @@ fn assemble_prompt_messages_with_context_sources(
     }
 
     let mut messages = Vec::new();
+    let mut derived_query = None;
+    let mut direct_query_text = None;
     if integration_context_enabled(context_policy) {
         messages.extend(run_level_system_prompt_messages(
             plan,
@@ -238,6 +249,7 @@ fn assemble_prompt_messages_with_context_sources(
                 context_policy,
             )?);
             if !context_policy_has_selector(context_policy) {
+                direct_query_text = runtime_context.direct_query_text.as_ref();
                 if runtime_context
                     .native_model_prompt_context
                     .messages
@@ -250,8 +262,10 @@ fn assemble_prompt_messages_with_context_sources(
                         variable_pool,
                     ));
                 } else {
+                    let mut history = runtime_context.native_model_prompt_context.messages.clone();
+                    derived_query = direct_query::restore_history(&mut history)?;
                     messages.extend(annotate_prompt_messages(
-                        runtime_context.native_model_prompt_context.messages.clone(),
+                        history,
                         "history",
                         "native_model_prompt_context.messages".to_string(),
                     ));
@@ -270,14 +284,14 @@ fn assemble_prompt_messages_with_context_sources(
             format!("{}.{}", node.node_id, LLM_TOOL_CALLBACK_STATE_KEY),
         ));
     }
+    let mut prompts = prompt_messages_from_bindings(Some(rendered_templates), resolved_inputs);
+    if is_verified_callback {
+        prompts.retain(|message| message["role"] == "system");
+    } else {
+        direct_query::apply(node, &mut prompts, derived_query, direct_query_text);
+    }
     messages.extend(annotate_prompt_messages(
-        prompt_messages_from_bindings(Some(rendered_templates), resolved_inputs)
-            .into_iter()
-            .filter(|message| {
-                !is_verified_callback
-                    || message.get("role").and_then(Value::as_str) == Some("system")
-            })
-            .collect(),
+        prompts,
         "node_prompt",
         "bindings.prompt_messages".to_string(),
     ));
@@ -909,8 +923,11 @@ pub(super) fn provider_tools(
         .iter()
         .filter_map(unscoped_tool_name)
         .collect::<HashSet<_>>();
+    // Chat replacement removes client entries, including the old start alias.
+    // Only a live registration may restore its frozen name, never the checkpoint alone.
+    let chat = explicit_chat_tool_policy(variable_pool).is_some();
     for registration in registrations {
-        if runtime_context.is_frozen_runtime_internal_tool(&registration.registration_id) {
+        if !chat && runtime_context.is_frozen_runtime_internal_tool(&registration.registration_id) {
             continue;
         }
         if occupied.insert(registration.provider_name) {
@@ -986,63 +1003,6 @@ fn payload_has_claude_code_control(payload: &Map<String, Value>) -> bool {
         .is_some_and(|value| matches!(value, "compact_summary" | "session_title"))
 }
 
-fn external_provider_tools(
-    node: &CompiledNode,
-    resolved_inputs: &Map<String, Value>,
-    rendered_templates: &Map<String, Value>,
-    variable_pool: &Map<String, Value>,
-    runtime_context: &ExecutionRuntimeContext,
-) -> Vec<Value> {
-    if visible_internal_llm_tool_blocks_external_tools(variable_pool) {
-        return Vec::new();
-    }
-
-    for candidate in [
-        rendered_templates.get("tools"),
-        resolved_inputs.get("tools"),
-        resolved_inputs
-            .get("compatibility")
-            .and_then(|value| value.get("tools")),
-        node.config.get("tools"),
-        node.config
-            .get("compatibility")
-            .and_then(|value| value.get("tools")),
-    ]
-    .into_iter()
-    .flatten()
-    {
-        if let Some(tools) = candidate.as_array() {
-            if !tools.is_empty() {
-                return merge_external_provider_tools(
-                    provider_tool_payloads(tools),
-                    &runtime_context.tools,
-                );
-            }
-        }
-    }
-
-    node.dependency_node_ids
-        .iter()
-        .filter_map(|node_id| variable_pool.get(node_id))
-        .find_map(|payload| {
-            payload
-                .get("compatibility")
-                .and_then(|compatibility| compatibility.get("tools"))
-                .and_then(Value::as_array)
-                .map(|tools| provider_tool_payloads(tools))
-                .filter(|tools| !tools.is_empty())
-                .or_else(|| {
-                    payload
-                        .get("tools")
-                        .and_then(Value::as_array)
-                        .map(|tools| provider_tool_payloads(tools))
-                        .filter(|tools| !tools.is_empty())
-                })
-        })
-        .map(|tools| merge_external_provider_tools(tools, &runtime_context.tools))
-        .unwrap_or_else(|| runtime_context.tools.clone())
-}
-
 pub(super) fn provider_tool_identities(tool: &Value) -> Vec<(Option<String>, String)> {
     if tool["type"] == "namespace" {
         let Some(ns) = tool["name"].as_str() else {
@@ -1073,8 +1033,13 @@ fn merge_external_provider_tools(mut configured: Vec<Value>, mounted: &[Value]) 
     if configured == mounted {
         return configured;
     }
-    let mut names = HashSet::new();
-    for (index, tool) in configured.iter_mut().enumerate() {
+    // Reserve all original identities before allocating any transport alias.
+    // A later declaration such as T_run_0 must keep its name and schema.
+    let split = configured.len();
+    configured.extend_from_slice(mounted);
+    let mut names = HashSet::with_capacity(configured.len());
+    let mut duplicates = Vec::new();
+    for (index, tool) in configured.iter().enumerate() {
         let Some(name) = provider_tool_name(tool) else {
             continue;
         };
@@ -1082,31 +1047,28 @@ fn merge_external_provider_tools(mut configured: Vec<Value>, mounted: &[Value]) 
             .get("namespace")
             .and_then(Value::as_str)
             .map(str::to_owned);
-        if names.insert((scope.clone(), name.clone())) {
-            continue;
+        if !names.insert((scope.clone(), name.clone())) {
+            duplicates.push((index, scope, name));
         }
-        let suffix = format!("_configured_{index}");
-        let keep = 64usize.saturating_sub(suffix.len());
-        let qualified = format!("{}{suffix}", &name[..name.len().min(keep)]);
-        set_provider_tool_name(tool, &qualified);
-        names.insert((scope, qualified));
     }
-    for (index, tool) in mounted.iter().enumerate() {
-        let mut tool = tool.clone();
-        if let Some(name) = provider_tool_name(&tool) {
-            let scope = tool
-                .get("namespace")
-                .and_then(Value::as_str)
-                .map(str::to_owned);
-            if !names.insert((scope.clone(), name.clone())) {
-                let suffix = format!("_run_{index}");
-                let keep = 64usize.saturating_sub(suffix.len());
-                let qualified = format!("{}{suffix}", &name[..name.len().min(keep)]);
-                set_provider_tool_name(&mut tool, &qualified);
-                names.insert((scope, qualified));
+    for (index, scope, name) in duplicates {
+        let suffix = if index < split {
+            format!("_configured_{index}")
+        } else {
+            format!("_run_{}", index - split)
+        };
+        let mut candidate = suffix.clone();
+        let mut attempt = 0usize;
+        loop {
+            let keep = name.floor_char_boundary(64usize.saturating_sub(candidate.len()));
+            let alias = format!("{}{candidate}", &name[..keep]);
+            if names.insert((scope.clone(), alias.clone())) {
+                set_provider_tool_name(&mut configured[index], &alias);
+                break;
             }
+            attempt += 1;
+            candidate = format!("{suffix}_{attempt}");
         }
-        configured.push(tool);
     }
     configured
 }

@@ -517,6 +517,140 @@ async fn native_run_route_accepts_any_string_model_and_preserves_metadata_withou
 }
 
 #[tokio::test]
+async fn native_blocking_retry_does_not_enter_execution_after_admission() {
+    use control_plane::application_public_api::native::{
+        ApplicationNativeRunService, CreateNativeRunCommand,
+    };
+
+    let (app, state) = test_app_with_state().await;
+    let token = setup_published_native_app(&app, &state, "Native Retry App").await;
+    let service = ApplicationNativeRunService::new(state.store.clone());
+    for (key, status) in [
+        ("before-cas", domain::FlowRunStatus::Queued),
+        ("after-cas", domain::FlowRunStatus::Running),
+    ] {
+        let mut body = native_run_body(json!("provider/model:any-public-string"));
+        body["execution"]["idempotency_key"] = json!(key);
+        // Freeze A on either side of the execution CAS, before its first start event.
+        let run = service
+            .create_native_run(CreateNativeRunCommand {
+                bearer_token: token.clone(),
+                protocol: TranslationProtocol::Native,
+                request: parse_native_run_request(Bytes::from(body.to_string()))
+                    .unwrap()
+                    .request,
+            })
+            .await
+            .unwrap();
+        if status == domain::FlowRunStatus::Running {
+            state
+                .store
+                .update_flow_run_if_status(
+                    &UpdateFlowRunInput {
+                        flow_run_id: run.id,
+                        status,
+                        output_payload: json!({}),
+                        error_payload: None,
+                        finished_at: None,
+                    },
+                    domain::FlowRunStatus::Queued,
+                )
+                .await
+                .unwrap()
+                .expect("A must own the execution CAS");
+        }
+
+        let retry = post_native_run(&app, &token, body).await;
+        assert_eq!(retry.status(), StatusCode::CREATED);
+        assert_eq!(response_json(retry).await["data"]["id"], json!(run.id));
+        let detail = state
+            .store
+            .get_application_run_detail(run.application_id, run.id)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            detail
+                .events
+                .iter()
+                .filter(|event| event.event_type == "public_run_execution_started")
+                .count(),
+            0,
+            "retry entered execution at {key}"
+        );
+        assert!(detail.node_runs.is_empty());
+        assert_eq!(detail.flow_run.status, status);
+    }
+
+    // Positive control: a fresh key enters execution, and its terminal replay stays read-only.
+    let mut body = native_run_body(json!("provider/model:any-public-string"));
+    body["execution"]["idempotency_key"] = json!("fresh");
+    let created = post_native_run(&app, &token, body.clone()).await;
+    assert_eq!(created.status(), StatusCode::CREATED);
+    let data = response_json(created).await["data"].clone();
+    let replay = post_native_run(&app, &token, body).await;
+    assert_eq!(replay.status(), StatusCode::CREATED);
+    assert_eq!(response_json(replay).await["data"]["id"], data["id"]);
+    let detail = state
+        .store
+        .get_application_run_detail(
+            serde_json::from_value(data["application_id"].clone()).unwrap(),
+            serde_json::from_value(data["id"].clone()).unwrap(),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        detail
+            .events
+            .iter()
+            .filter(|event| event.event_type == "public_run_execution_started")
+            .count(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn native_streaming_retry_replays_original_started_event_and_terminal() {
+    let (app, state) = test_app_with_state().await;
+    let token = setup_published_native_app(&app, &state, "Native Stream Retry App").await;
+    let body = json!({
+        "query": "Hello from public streaming",
+        "response_mode": "streaming",
+        "execution": {"idempotency_key": "stream-retry"}
+    });
+    let mut original = None;
+    for _ in 0..2 {
+        let response = post_native_run(&app, &token, body.clone()).await;
+        assert_eq!(response.status(), StatusCode::OK);
+        let bytes = tokio::time::timeout(
+            std::time::Duration::from_secs(5),
+            to_bytes(response.into_body(), usize::MAX),
+        )
+        .await
+        .expect("the original and replay must both reach a terminal")
+        .unwrap();
+        let events = std::str::from_utf8(&bytes).unwrap();
+        assert!(events.contains("event: run.started"));
+        assert!(
+            events.contains("event: run.completed")
+                || events.contains("event: run.failed")
+                || events.contains("event: run.cancelled")
+        );
+        let first_event_id = events
+            .lines()
+            .find_map(|line| line.strip_prefix("id: "))
+            .unwrap();
+        assert_eq!(
+            original
+                .get_or_insert_with(|| first_event_id.to_owned())
+                .as_str(),
+            first_event_id
+        );
+    }
+}
+
+#[tokio::test]
 async fn native_get_run_exposes_pending_llm_required_action() {
     let (app, state) = test_app_with_state().await;
     let token =

@@ -9,7 +9,7 @@ const specializedProfiles = new Map([
 ]);
 
 function isSpecializedProfile(profile) {
-  return specializedProfiles.has(profile);
+  return profile === 'cascading_owner_table' || specializedProfiles.has(profile);
 }
 
 const EXPANSION_SCOPE_COLUMN = 'scope_id';
@@ -74,7 +74,20 @@ function hasFlowRunOwnerIndex(table) {
     || table.indexes.some((index) => index.columns[0] === 'flow_run_id');
 }
 
-function profileFindingsForTable(table, profile) {
+function profileFindingsForTable(table, profile, contract) {
+  if (profile === 'cascading_owner_table') {
+    // Require a complete declaration here; ownedTableFindings checks the DDL.
+    const route = contract?.routingColumns;
+    if (contract?.primaryKey?.length && route?.length && contract.foreignKeys?.some(key =>
+      key.onDelete === 'cascade' && key.columns.length && key.columns.every(column => route.includes(column)))) {
+      return [];
+    }
+    return [{
+      rule: 'owned-table-contract',
+      message: 'cascading_owner_table requires a primary key and a cascading owner on the declared route',
+    }];
+  }
+
   if (profile === 'workspace_settings_table') {
     const findings = ownedTableFindings(table, {
       primaryKey: ['workspace_id'],

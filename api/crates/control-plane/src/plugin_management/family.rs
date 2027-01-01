@@ -234,6 +234,7 @@ where
             .await?
             .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
         self.ensure_model_provider_target(&consumer)?;
+        self.ensure_installation_host_minimum(&consumer)?;
         let expected = consumer.metadata_json.clone();
         super::dependencies::select_sources(&mut consumer, actor.is_root, &sources)?;
         let inventory = self
@@ -272,6 +273,18 @@ where
             .await
     }
 
+    // Refuse known-incompatible selections before assignment, schema or authority changes.
+    // The activation owner also checks the actual local manifest on each node.
+    fn ensure_installation_host_minimum(
+        &self,
+        installation: &domain::PluginInstallationRecord,
+    ) -> Result<()> {
+        if let Some(minimum) = installation.metadata_json["minimum_host_version"].as_str() {
+            ensure_plugin_host_minimum(minimum, &self.host_version)?;
+        }
+        Ok(())
+    }
+
     pub(super) async fn request_plugin_enable_with_lock_mode(
         &self,
         command: EnablePluginCommand,
@@ -288,6 +301,7 @@ where
             .await?
             .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
         self.ensure_model_provider_target(&installation)?;
+        self.ensure_installation_host_minimum(&installation)?;
         let requires_restart = is_host_extension_installation(&installation);
         let workspace_managed = !requires_restart
             && supports_workspace_assignment(&installation)
@@ -1088,6 +1102,7 @@ where
         {
             return Err(ControlPlaneError::InvalidInput("plugin_family_target_mismatch").into());
         }
+        self.ensure_installation_host_minimum(target)?;
         if is_host_extension_installation(current) {
             return self
                 .request_plugin_enable(

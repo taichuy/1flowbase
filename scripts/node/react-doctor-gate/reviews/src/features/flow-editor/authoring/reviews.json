@@ -68,8 +68,8 @@
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx",
-          "sha256": "d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3",
-          "witnesses": ["20eab6c3d0119ef7dcb507c16a50634371d362151cb55a21b30e016f5543b10c","9effdeed39054496c4189df6457e68bd65687c09774c7d56ed90d3e979b9c273","d992a3a54e0afc3aeba6973b172cfcdaaa0643244336e147f8a85ec721581714"]
+          "sha256": "81e6c905aed61ff5ab60e2937aba5381ea978df51be1ccc59bc796ee455d50fb",
+          "witnesses": ["520dec6b001285389ce0dccf47c9bf99681879fc7ceb359d95470456f63438db","5838e996e2c9b1a88f7052d4d895a35cb98e28142740c88154d9a5c71153dd05","80c725816b3314f62fac5cb52e55fd0c9b3d481305ec3d623e9b76912482276f"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/sql-node-contract.test.ts",

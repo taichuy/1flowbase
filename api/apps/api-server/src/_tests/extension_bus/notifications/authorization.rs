@@ -403,6 +403,9 @@ async fn notification_authorization_http_encrypts_fences_late_polls_and_preserve
     assert_eq!(status, StatusCode::OK, "{begin}");
     assert_eq!(begin["data"]["status"], "pending");
     assert_eq!(begin["data"]["user_action"]["kind"], "qr_code");
+    let action = &begin["data"]["user_action"];
+    assert_eq!(action["uri"], "https://example.com/fixture-qr");
+    assert_eq!(action["qr_code_url"], action["uri"]);
     assert!(begin["data"].get("managed_secret_patch").is_none());
     assert!(!begin.to_string().contains("fixture-qr-credential"));
     let cipher: Value = sqlx::query_scalar(

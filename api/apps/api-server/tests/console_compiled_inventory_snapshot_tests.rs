@@ -74,3 +74,96 @@ fn every_application_service_operation_matches_the_compiled_endpoint_and_policy_
     assert_eq!(checked.len(), ApplicationOperation::ALL.len());
     assert_eq!(registered, checked);
 }
+
+#[test]
+fn added_console_routes_share_independent_static_metadata_with_openapi() {
+    use std::collections::BTreeSet;
+    use utoipa::OpenApi;
+
+    let routes: [(&str, &str); 29] = [
+        ("POST", "/access/evaluate"),
+        ("POST", "/applications/:id/deletion/resume"),
+        ("POST", "/applications/:id/deletion/stop"),
+        (
+            "GET",
+            "/applications/:id/logs/records/:record_id/instructions",
+        ),
+        ("POST", "/applications/:id/logs/reprice"),
+        ("PUT", "/applications/:id/sharing"),
+        ("POST", "/files/upload-links"),
+        ("GET", "/frontend-blocks/type-declarations"),
+        ("GET", "/frontstage/bootstrap"),
+        ("GET", "/mcp/instances/page"),
+        ("GET", "/mcp/interface-capabilities/:interface_id"),
+        ("GET", "/mcp/interface-capabilities/page"),
+        ("GET", "/mcp/tools/page"),
+        ("GET", "/settings/billing/pricing-targets"),
+        ("GET", "/settings/mobile-navigation"),
+        ("PUT", "/settings/mobile-navigation"),
+        ("GET", "/settings/roles/:id/application-scope"),
+        ("PUT", "/settings/roles/:id/application-scope"),
+        ("GET", "/settings/roles/:id/application-scope/applications"),
+        ("GET", "/settings/themes"),
+        ("POST", "/settings/themes"),
+        ("DELETE", "/settings/themes/:theme_id"),
+        ("PUT", "/settings/themes/:theme_id"),
+        ("POST", "/settings/themes/:theme_id/activate"),
+        ("GET", "/shell-surfaces"),
+        ("GET", "/shell-surfaces/document"),
+        ("GET", "/shell-surfaces/module-asset"),
+        ("GET", "/shell-surfaces/template-target"),
+        ("POST", "/workspaces/invitations/redeem"),
+    ];
+    let snapshot = compile_core_console_operation_inventory_snapshot().unwrap();
+    let doc = serde_json::to_value(api_server::openapi::ApiDoc::openapi()).unwrap();
+    let mut summaries = BTreeSet::new();
+    let mut descriptions = BTreeSet::new();
+    for (method, suffix) in routes {
+        let path = format!("/api/console{suffix}");
+        let interface = snapshot
+            .compiled_inventory
+            .interfaces
+            .iter()
+            .find(|entry| entry.route.method == method && entry.route.path == path)
+            .unwrap_or_else(|| panic!("missing {method} {path}"));
+        let template = path
+            .split('/')
+            .map(|part| match part.strip_prefix(':') {
+                Some(name) => format!("{{{name}}}"),
+                None => part.to_owned(),
+            })
+            .collect::<Vec<_>>()
+            .join("/");
+        let operation = &doc["paths"][template][method.to_ascii_lowercase()];
+        for (field, text) in [
+            ("summary", interface.summary.as_str()),
+            ("description", interface.description.as_str()),
+        ] {
+            assert!(
+                domain::CatalogMessageIdentity::new(text).is_ok()
+                    && text.split_whitespace().count() > 1,
+                "{method} {path}: {field}"
+            );
+            assert_eq!(operation[field], text, "{method} {path}: {field}");
+        }
+        assert_ne!(interface.summary, interface.description, "{method} {path}");
+        assert!(summaries.insert(&interface.summary), "{method} {path}");
+        assert!(
+            descriptions.insert(&interface.description),
+            "{method} {path}"
+        );
+        if suffix == "/files/upload-links" {
+            let origin = operation["parameters"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|param| param["name"] == "origin" && param["in"] == "query")
+                .expect("direct HTTP upload links require the origin query parameter");
+            assert_eq!(origin["required"], true);
+            assert_eq!(origin["schema"]["type"], "string");
+            for term in ["?origin=", "MCP", "300", "upload_origin_required"] {
+                assert!(interface.description.contains(term), "missing {term}");
+            }
+        }
+    }
+}

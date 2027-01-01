@@ -490,6 +490,7 @@ async fn tool_callback_inbox_replays_same_result_conflicts_on_difference_and_wai
             .await;
     let callback = waiting.callback_task.unwrap();
     let input = |results| CommitToolCallbackResultsInput {
+        chat_tool_policy: None,
         anthropic_continuation: None,
         responses_continuation: None,
         scope_id: seeded.workspace_id,
@@ -558,6 +559,60 @@ async fn tool_callback_inbox_replays_same_result_conflicts_on_difference_and_wai
 }
 
 #[tokio::test]
+async fn chat_tool_policy_is_atomic_with_complete_receipts_and_cannot_be_overwritten() {
+    let pool = isolated_database().await.connect().await.unwrap();
+    run_migrations(&pool).await.unwrap();
+    let store = PgControlPlaneStore::new(pool);
+    let seeded = seed_runtime_base(&store).await;
+    let compiled = seed_compiled_plan(&store, &seeded).await;
+    let time = datetime!(2026-09-17 11:00:00 UTC);
+    let run = seed_flow_run(&store, &seeded, &compiled, time).await;
+    let node = seed_node_run(&store, &run, time).await;
+    let waiting =
+        persist_callback_wait_with_tool_count(&store, &seeded, &run, &node, 1, None, None, 2).await;
+    let policy = json!({"tools":[],"tool_choice":{"type":"none"}});
+    let mut input = CommitToolCallbackResultsInput {
+        chat_tool_policy: Some(policy.clone()),
+        anthropic_continuation: None,
+        responses_continuation: None,
+        scope_id: seeded.workspace_id,
+        application_id: seeded.application_id,
+        flow_run_id: run.id,
+        checkpoint_id: waiting.checkpoint.id,
+        callback_task_id: waiting.callback_task.unwrap().id,
+        results: vec![tool_result("call-1-1", json!("never committed"))],
+    };
+    assert!(store.commit_tool_callback_results(&input).await.is_err());
+    input.results = vec![
+        tool_result("call-1-1", json!("B")),
+        tool_result("call-1-0", json!("A")),
+    ];
+    let accepted = store.commit_tool_callback_results(&input).await.unwrap();
+    assert_eq!(accepted.disposition, ToolCallbackRoundDisposition::Acquired);
+    let receipt = accepted.callback_task.response_payload.unwrap();
+    assert_eq!(receipt["chat_tool_policy"], policy);
+    assert_eq!(receipt["tool_results"][0]["content"], "A");
+    assert_eq!(accepted.claim.unwrap().request_payload, receipt);
+    assert_ne!(
+        store
+            .commit_tool_callback_results(&input)
+            .await
+            .unwrap()
+            .disposition,
+        ToolCallbackRoundDisposition::Acquired
+    );
+    input.chat_tool_policy = Some(json!({"tools":[{"name":"late"}]}));
+    let error = store
+        .commit_tool_callback_results(&input)
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        error.downcast_ref::<ControlPlaneError>(),
+        Some(ControlPlaneError::Conflict("chat_tool_policy_conflict"))
+    ));
+}
+
+#[tokio::test]
 async fn concurrent_identical_tool_results_have_one_round_advancement_owner() {
     let pool = isolated_database().await.connect().await.unwrap();
     run_migrations(&pool).await.unwrap();
@@ -570,6 +625,7 @@ async fn concurrent_identical_tool_results_have_one_round_advancement_owner() {
     let waiting = persist_callback_wait(&store, &seeded, &run, &node_run, 1, None, None).await;
     let callback = waiting.callback_task.unwrap();
     let input = CommitToolCallbackResultsInput {
+        chat_tool_policy: None,
         anthropic_continuation: None,
         responses_continuation: None,
         scope_id: seeded.workspace_id,
@@ -1021,6 +1077,7 @@ async fn semantic_receipt_conflict_and_crash_retry_preserve_context_and_one_clai
         .unwrap()
         .id;
     let input = CommitToolCallbackResultsInput {
+        chat_tool_policy: None,
         anthropic_continuation: None,
         responses_continuation: Some(
             serde_json::from_value(grant.payload()["responses_continuation"].clone()).unwrap(),

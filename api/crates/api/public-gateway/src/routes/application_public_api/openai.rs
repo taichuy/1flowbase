@@ -245,6 +245,13 @@ async fn dispatch_chat_completion(
             resume.tool_results,
             response_mode.clone(),
         );
+        if let Some(policy) =
+            control_plane::application_public_api::compat::openai::chat_callback_tool_policy(
+                &value,
+            )?
+        {
+            command.response_payload["chat_tool_policy"] = policy;
+        }
         command.observation_context =
             Some(control_plane_contracts::ports::WorkflowObservationContext {
                 client_request_id: recorder.capture_id(),
@@ -262,6 +269,9 @@ async fn dispatch_chat_completion(
                     "chat_usage_boundary_failed",
                 )
                 .await?;
+                // Admission matched this actor's exact stored receipt and policy. A
+                // waiting/running run is never a settled answer, even if it ends later.
+                let settled_replay = plan.initial_run.status == NativeRunStatus::Succeeded;
                 let completion_id = compat_sse::openai_chat_completion_id_from_callback_task(
                     plan.initial_run.id,
                     callback_task_id,
@@ -284,6 +294,7 @@ async fn dispatch_chat_completion(
                         model,
                         completion_id,
                         usage_baseline,
+                        settled_replay,
                     ),
                 )
                 .await

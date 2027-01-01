@@ -4,14 +4,17 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { AppProviders } from '../../../app/AppProviders';
 import { appI18n } from '../../../shared/i18n/app-i18n';
+import { createTestMemoryRouter } from '../../../test/renderers/create-test-memory-router';
 import { WorkflowOverlay } from '../components/WorkflowOverlay';
 
 async function renderWithProviders(ui: ReactNode) {
-  return await renderSettled(<AppProviders>{ui}</AppProviders>);
+  return await renderSettled(<AppProviders>{await createTestMemoryRouter(ui)}</AppProviders>);
 }
 
 function baseProps() {
   return {
+    applicationId: 'app-1',
+    publicationTarget: null,
     applicationName: 'Ticket Workflow',
     autosaveLabel: '每 30 秒自动保存',
     autosaveStatus: 'idle' as const,
@@ -19,7 +22,6 @@ function baseProps() {
     saveDisabled: false,
     saveLoading: false,
     testRunAction: null,
-    published: false,
     publishDisabled: false,
     publishLoading: false,
     revertLoading: false,
@@ -74,7 +76,7 @@ describe('WorkflowOverlay publish entry (AC-005)', () => {
 
   test('revert to draft is unavailable until the workflow is published', async () => {
     const props = baseProps();
-    await renderWithProviders(<WorkflowOverlay {...props} published={false} />);
+    await renderWithProviders(<WorkflowOverlay {...props} />);
 
     await domEvents.click(screen.getByRole('button', { name: '更多发布操作' }));
 
@@ -84,7 +86,7 @@ describe('WorkflowOverlay publish entry (AC-005)', () => {
 
   test('published workflow can revert to draft from the publish menu', async () => {
     const props = baseProps();
-    await renderWithProviders(<WorkflowOverlay {...props} published />);
+    await renderWithProviders(<WorkflowOverlay {...props} publicationTarget="api" />);
 
     await domEvents.click(screen.getByRole('button', { name: '更多发布操作' }));
     await domEvents.click(screen.getByRole('menuitem', { name: '退回草稿' }));

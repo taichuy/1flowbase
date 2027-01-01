@@ -402,6 +402,14 @@ impl InMemoryOrchestrationRuntimeRepository {
             .ok_or(crate::errors::ControlPlaneError::Conflict(
                 "tool_callback_round_invalid",
             ))?;
+        if input.chat_tool_policy.is_some()
+            && rows.iter().any(|(id, _)| !submitted.contains(id.as_str()))
+        {
+            return Err(crate::errors::ControlPlaneError::Conflict(
+                "chat_callback_call_set_mismatch",
+            )
+            .into());
+        }
         for result in &input.results {
             let row = rows
                 .iter_mut()
@@ -438,6 +446,9 @@ impl InMemoryOrchestrationRuntimeRepository {
                 .filter_map(|(_, result)| result.as_ref().map(|(_, payload)| payload.clone()))
                 .collect::<Vec<_>>()
         });
+        if let Some(policy) = &input.chat_tool_policy {
+            response_payload["chat_tool_policy"] = policy.clone();
+        }
         if let Some(continuation) = &input.anthropic_continuation {
             response_payload["anthropic_continuation"] = serde_json::to_value(continuation)?;
         }
@@ -445,6 +456,17 @@ impl InMemoryOrchestrationRuntimeRepository {
             response_payload["responses_continuation"] = serde_json::to_value(continuation)?;
         }
         if callback.status == domain::CallbackTaskStatus::Completed {
+            if callback
+                .response_payload
+                .as_ref()
+                .and_then(|payload| payload.get("chat_tool_policy"))
+                != input.chat_tool_policy.as_ref()
+            {
+                return Err(crate::errors::ControlPlaneError::Conflict(
+                    "chat_tool_policy_conflict",
+                )
+                .into());
+            }
             if !domain::orchestration::callback_resume_payloads_match(
                 &json!({"anthropic_continuation":callback.response_payload.as_ref().and_then(|payload| payload.get("anthropic_continuation"))}),
                 &json!({"anthropic_continuation":response_payload.get("anthropic_continuation")}),

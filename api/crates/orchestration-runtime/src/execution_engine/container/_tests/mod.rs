@@ -551,3 +551,96 @@ mod evidence;
 mod optional_deadline;
 
 mod workflow_credentials;
+
+#[tokio::test]
+async fn missing_optional_field_routes_once_by_explicit_node_policy() {
+    use crate::compiled_plan::CompiledEdge;
+
+    for (config, target) in [
+        (json!({}), None),
+        (json!({"error_policy":"default_value"}), None),
+        (
+            json!({"error_policy":"default_value","error_default_output":{"text":"fallback"}}),
+            Some("normal"),
+        ),
+        (json!({"error_policy":"error_branch"}), Some("exception")),
+        (json!({"error_policy":"error_branch"}), None),
+    ] {
+        let mut source = node("source", "workflow_start", None);
+        source.config = json!({"input_fields":[{"key":"note","label":"Note","inputType":"text","valueType":"string","required":false}]});
+        source.outputs.push(output("note", "string"));
+        let mut render = node("render", "template_transform", None);
+        render.config = config;
+        render.outputs.push(output("text", "string"));
+        render.bindings.insert(
+            "template".into(),
+            CompiledBinding {
+                kind: "templated_text".into(),
+                raw_value: json!("{{source.note}}"),
+                ..selector(&["source", "note"])
+            },
+        );
+        let mut normal = node("normal", "workflow_end", None);
+        normal.outputs.push(output("text", "string"));
+        normal
+            .bindings
+            .insert("text".into(), selector(&["render", "text"]));
+        let mut nodes = vec![source, render, normal];
+        let mut edges = vec![("source", "render", None), ("render", "normal", None)];
+        if target == Some("exception") {
+            nodes.push(node("exception", "workflow_end", None));
+            edges.push(("render", "exception", Some("error")));
+        }
+        let mut graph = plan(nodes);
+        for (from, to, handle) in edges {
+            graph
+                .nodes
+                .get_mut(from)
+                .unwrap()
+                .downstream_node_ids
+                .push(to.into());
+            graph
+                .nodes
+                .get_mut(to)
+                .unwrap()
+                .dependency_node_ids
+                .push(from.into());
+            graph.edges.push(CompiledEdge {
+                edge_id: format!("{from}-{to}"),
+                source: from.into(),
+                target: to.into(),
+                source_handle: handle.map(str::to_owned),
+                target_handle: None,
+            });
+        }
+        let result = run(
+            &graph,
+            json!({"source":{}}),
+            &Probe::default(),
+            &Ledger::default(),
+        )
+        .await
+        .unwrap();
+        let ids: Vec<_> = result
+            .node_traces
+            .iter()
+            .map(|trace| trace.node_id.as_str())
+            .collect();
+        assert_eq!(
+            result.node_traces[1].error_payload.as_ref().unwrap()["error_code"],
+            "prompt_template_unresolved"
+        );
+        if let Some(target) = target {
+            assert!(matches!(result.stop_reason, ExecutionStopReason::Completed));
+            assert_eq!(ids, ["source", "render", target]);
+            if target == "normal" {
+                assert_eq!(result.variable_pool["normal"]["text"], "fallback");
+            }
+        } else {
+            assert!(
+                matches!(result.stop_reason, ExecutionStopReason::Failed(f) if f.node_id == "render")
+            );
+            assert_eq!(ids, ["source", "render"]);
+        }
+    }
+}

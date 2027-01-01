@@ -14,7 +14,7 @@ keywords:
   - websocket fallback
   - retry policy
 created_at: 2026-05-21 17
-updated_at: 2026-08-04 18
+updated_at: 2026-12-30 13
 last_verified_at: 2026-08-04 18
 decision_policy: direct_reference
 scope:
@@ -59,3 +59,9 @@ AI Native `reasoning` 映射到供应商 wire 时，provider 插件应保留可�
 - 修复工具结果续调后上游报 `Instructions are required`：先检查 Native `ProviderInvocationInput.system` 是否在 `previous_response_id + delta messages` 路径中被保留，再由对应插件转换成供应商字段。
 - 新增非 OpenAI provider 协议适配时，优先在 provider 插件源码处理，不改 `plugin-runner` 通用 host、运行时 checkpoint、Native public API 或 api-server 通用 runtime port。
 - 处理 provider `4xx/5xx`、空响应或首次 token 后失败的重试行为时，进入大语言模型节点专门模块，不在 provider 插件协议修复中混改重试策略。
+
+## 2026-12-30 13 同协议供应商的横向回归
+
+- 规则：发现 DeepSeek 等供应商链路的协议问题，先按协议检查 OpenAI Chat、OpenAI-Compatible 等同族路径，同步处理真正共有的缺陷；不能把提供商名称等同于协议，也不能把一个插件的能力强加给其他端点。
+- 原因：同一 Chat 恢复分支可影响多个供应商，插件自己的出站编码与媒体能力仍可能不同。
+- 适用场景：工具清单/选择、工具回调、媒体和模型请求出站兼容审计、修复及回归。实际模型与临时凭据须按当次授权取得。

@@ -1539,6 +1539,40 @@
         ]
       ]
     },
+    "plugin_workflow_bindings": {
+      "primaryKey": ["workspace_id", "publisher", "plugin_code", "contribution_code"],
+      "routingColumns": ["workspace_id", "publisher", "plugin_code", "contribution_code"],
+      "foreignKeys": [
+        { "columns": ["workspace_id"], "table": "workspaces", "references": ["id"], "onDelete": "cascade" },
+        { "columns": ["application_id"], "table": "applications", "references": ["id"], "onDelete": "set null" }
+      ],
+      "nullableOwnerColumns": ["application_id"],
+      "uniqueIndexes": [["application_id"]],
+      "requiredNonNullColumns": ["allowed_paths"]
+    },
+    "protocol_tap_subscriptions": {
+      "primaryKey": ["installation_id"],
+      "routingColumns": ["installation_id", "workspace_id"],
+      "foreignKeys": [{
+        "columns": ["installation_id", "workspace_id"],
+        "table": "plugin_contribution_authorization_revisions",
+        "references": ["installation_id", "workspace_id"],
+        "onDelete": "cascade"
+      }],
+      "requiredNonNullColumns": ["authority_revision", "policy_epoch", "subscription"],
+      "triggers": [
+        {
+          "table": "plugin_contribution_authorization_revisions", "name": "protocol_tap_revision",
+          "timing": "after", "events": [{ "event": "update", "columns": ["revision"] }],
+          "when": "old.revision <> new.revision", "function": "invalidate_protocol_tap"
+        },
+        {
+          "table": "protocol_tap_subscriptions", "name": "protocol_tap_changed",
+          "timing": "after", "events": [{ "event": "insert" }, { "event": "update" }, { "event": "delete" }],
+          "function": "invalidate_protocol_tap"
+        }
+      ]
+    },
     "plugin_contribution_authorization_revisions": {
       "primaryKey": [
         "installation_id",

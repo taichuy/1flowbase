@@ -15,6 +15,15 @@ use super::support::{
 
 #[tokio::test]
 async fn plugin_routes_install_enable_assign_and_query_tasks() {
+    install_enable_assign_and_query_tasks(Body::empty()).await;
+}
+
+#[tokio::test]
+async fn plugin_routes_legacy_empty_object_enables_without_rebinding_resources() {
+    install_enable_assign_and_query_tasks(Body::from("{}")).await;
+}
+
+async fn install_enable_assign_and_query_tasks(enable_body: Body) {
     let app = test_app().await;
     let (cookie, csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
     let package_root = std::env::temp_dir().join(format!("plugin-route-{}", uuid::Uuid::now_v7()));
@@ -124,6 +133,8 @@ async fn plugin_routes_install_enable_assign_and_query_tasks() {
         Some("fixture_provider")
     );
 
+    // Both released HTTP shapes must take the ordinary enable path. Exercise
+    // each on a fresh installation, not on one that has already been enabled.
     let enable = app
         .clone()
         .oneshot(
@@ -132,7 +143,7 @@ async fn plugin_routes_install_enable_assign_and_query_tasks() {
                 .uri(format!("/api/console/plugins/{installation_id}/enable"))
                 .header("cookie", &cookie)
                 .header("x-csrf-token", &csrf)
-                .body(Body::empty())
+                .body(enable_body)
                 .unwrap(),
         )
         .await

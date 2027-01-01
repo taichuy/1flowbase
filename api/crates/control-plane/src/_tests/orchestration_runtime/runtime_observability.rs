@@ -764,6 +764,12 @@ async fn llm_turn_records_first_output_token_from_reasoning_delta() {
 
 #[tokio::test]
 async fn failover_queue_records_each_attempt_and_links_usage_to_winner() {
+    for (enabled, retries) in [(false, 1), (true, 0), (true, 1)] {
+        check_failover_usage(enabled, retries).await;
+    }
+}
+
+async fn check_failover_usage(enabled: bool, retries: u32) {
     let service =
         OrchestrationRuntimeService::for_tests_with_fail_before_token_models(vec!["gpt-5.4-mini"]);
     let seeded = service.seed_application_with_flow("Support Agent").await;
@@ -776,6 +782,12 @@ async fn failover_queue_records_each_attempt_and_links_usage_to_winner() {
         vec!["backup-model"],
     );
 
+    let mut document =
+        failover_queue_document(seeded.flow_id, primary_instance_id, backup_instance_id);
+    let config = &mut document["graph"]["nodes"][1]["config"];
+    config["retry_enabled"] = serde_json::json!(enabled);
+    config["max_retries"] = serde_json::json!(retries);
+    config["retry_interval_ms"] = serde_json::json!(0);
     let started = service
         .start_flow_debug_run(StartFlowDebugRunCommand {
             actor_user_id: seeded.actor_user_id,
@@ -783,11 +795,7 @@ async fn failover_queue_records_each_attempt_and_links_usage_to_winner() {
             input_payload: serde_json::json!({
                 "node-start": { "query": "请总结退款政策" }
             }),
-            document_snapshot: Some(failover_queue_document(
-                seeded.flow_id,
-                primary_instance_id,
-                backup_instance_id,
-            )),
+            document_snapshot: Some(document),
             debug_session_id: None,
         })
         .await
@@ -806,6 +814,19 @@ async fn failover_queue_records_each_attempt_and_links_usage_to_winner() {
         .await;
     let usage = service.list_usage_ledger(detail.flow_run.id).await;
 
+    if !enabled || retries == 0 {
+        assert_eq!(detail.flow_run.status, domain::FlowRunStatus::Failed);
+        assert_eq!(attempts.len(), 1);
+        assert_eq!(attempts[0].provider_instance_id, Some(primary_instance_id));
+        assert_eq!(attempts[0].status, "failed");
+        assert_eq!(usage.len(), 1);
+        assert_eq!(usage[0].failover_attempt_id, Some(attempts[0].id));
+        assert_eq!(
+            usage[0].usage_status,
+            domain::UsageLedgerStatus::UnavailableError
+        );
+        return;
+    }
     assert_eq!(attempts.len(), 2);
     assert_eq!(attempts[0].attempt_index, 0);
     assert_eq!(attempts[0].status, "failed");

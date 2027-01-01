@@ -78,6 +78,21 @@ async fn ac_001_ac_005_ac_010_interface_catalog_covers_compiled_routes_and_media
     let upload = &catalog_by_route[&route_identity("POST", "/api/console/files/upload-links")];
     assert_eq!(upload["interface_id"], "files.upload_links.create");
     assert_eq!(upload["bindable"], true, "{upload}");
+    // Direct HTTP requires origin, but MCP can inherit it from the endpoint.
+    let schema = &upload["parameter_schema"];
+    assert_eq!(
+        schema.pointer("/properties/query/properties/origin/type"),
+        Some(&json!("string"))
+    );
+    assert!(!schema["required"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("query")));
+    assert!(upload["parameter_descriptors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|d| d["name"] == "origin" && d["required"] == false));
     let credential = catalog_by_route
         .get(&route_identity(
             "DELETE",

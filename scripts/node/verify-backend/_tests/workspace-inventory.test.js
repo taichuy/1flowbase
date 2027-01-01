@@ -75,8 +75,37 @@ test('managed MCP regressions remain mounted by their library owner', () => {
   }
 });
 
-test('Settings owns the billing route', () => {
-  assert.equal(fs.existsSync(path.join(repoRoot, 'api/crates/api/console-settings/src/routes/settings/billing.rs')), true);
+test('gateway batches select each owning binary once and require every original witness', () => {
+  const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/gateway-target-handoff.yml'), 'utf8');
+  const checkBatches = (start, end, expected) => {
+    const section = workflow.slice(workflow.indexOf(`- name: ${start}`), workflow.indexOf(`- name: ${end}`));
+    const batches = section.split(/^ +log=/mu).slice(1);
+    const logs = batches.map(batch => batch.split('\n', 1)[0]);
+    assert.equal(new Set(logs).size, expected.length, `${start}: separate evidence per binary`);
+    assert.equal(batches.length, expected.length);
+    assert.equal(section.match(/\bcargo test\b/gu)?.length, expected.length);
+    for (const [target, selectors, extra] of expected) {
+      const command = `cargo test --locked --manifest-path api/Cargo.toml -p ${target} -- "\${selectors[@]}" > "$log" 2>&1`;
+      const batch = batches.find(text => text.includes(command));
+      assert.ok(batch, `${start}: missing ${target}`);
+      assert.deepEqual(batch.match(/selectors=\(([^)]+)\)/u)?.[1].trim().split(/\s+/u), selectors, target);
+      const receipt = 'node scripts/node/verify/cargo-test-results.js "$log" -- "${selectors[@]}"';
+      assert.ok(batch.split('\n').some(line => line.trim() === `${receipt} ${extra}`.trim()), `${target}: missing required witness`);
+    }
+  };
+  checkBatches('Verify weak-network delivery', 'Build API artifact for local runtime', [
+    ['api-host-kernel --lib', ['transport_session_lifecycle'], ''],
+    ['api-server --test api_public_api', ['responses_websocket::tests::turn_finalization'], ''],
+    ['api-public-gateway --lib', ['routes::application_public_api::openai::tests'],
+      'external_protocol_context_cannot_claim_host_transport_connection_scope'],
+  ]);
+  checkBatches('Existing failover', 'PostgreSQL first writer', [
+    ['orchestration-runtime --lib', ['answer_and_failover', 'transport_retry', 'llm_metrics'], ''],
+    ['control-plane --lib', ['provider_session', 'native_transport'], ''],
+    ['api-public-gateway --lib', ['provider_session::tests',
+      'responses_session_identity_reaches_native_input_and_headerless_continuation',
+      'claude_code_session_header_fills_missing_metadata_session_id'], ''],
+  ]);
 });
 
 

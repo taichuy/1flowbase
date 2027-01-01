@@ -10,18 +10,17 @@ impl PgControlPlaneStore {
         progress: &sqlx::postgres::PgRow,
     ) -> Result<bool> {
         use futures_util::TryStreamExt;
+        let previous_results: i64 = progress.try_get("result_count")?;
         let row = sqlx::query(r#"select message_projection_revision,
-            raw_json_payloads ? 'log_context' as has_original,
-            log_context->'prompt' as prompt,log_context->'log_task_run_id' as log_task_run_id,
-            log_context->'conflicting_output_keys' as conflicting_output_keys,
-            log_context->'conflicting_result_call_ids' as conflicting_result_call_ids,
+            case when raw_json_payloads ? 'log_context'
+                 then runtime_original_json(log_context,raw_json_payloads,'log_context')
+                 else (log_context - 'tool_results')::json end as context,
+            case when not (raw_json_payloads ? 'log_context')
+                 then jsonb_path_query_array(log_context,'$.tool_results[$start to last]',
+                        jsonb_build_object('start',$2::bigint)) end as results,
             jsonb_array_length(coalesce(log_context->'tool_results','[]'::jsonb))::bigint as result_count
-            from flow_runs where id=$1"#).bind(run.id).fetch_one(&mut **tx).await?;
-        if row.try_get::<bool, _>("has_original")? {
-            // The sidecar is one original JSON document, not independently
-            // addressable result elements. Never slice its searchable surrogate.
-            return Ok(false);
-        }
+            from flow_runs where id=$1"#)
+            .bind(run.id).bind(previous_results).fetch_one(&mut **tx).await?;
         let source_revision: i64 = row.try_get("message_projection_revision")?;
         let previous_revision: i64 = progress.try_get("source_revision")?;
         let existing: bool = sqlx::query_scalar("select exists(select 1 from application_run_conversation_message_items where flow_run_id=$1)")
@@ -32,30 +31,21 @@ impl PgControlPlaneStore {
         if source_revision == previous_revision {
             return Ok(true);
         }
-        let previous_results: i64 = progress.try_get("result_count")?;
         if row.try_get::<i64, _>("result_count")? < previous_results
             || application_conversation_answer_text(&run.output_payload).is_some()
         {
             return Ok(false);
         }
-        let mut context = serde_json::Map::new();
-        for field in [
-            "prompt",
-            "log_task_run_id",
-            "conflicting_output_keys",
-            "conflicting_result_call_ids",
-        ] {
-            if let Some(value) = row.try_get::<Option<Value>, _>(field)? {
-                context.insert(field.to_owned(), value);
-            }
-        }
+        // revise_flow_message_projection invalidates progress when the original
+        // sidecar changes. With valid progress its results were already consumed;
+        // the searchable array can be an empty stub, never a result cursor.
+        let Some(Value::Object(mut context)) = row.try_get::<Option<Value>, _>("context")? else {
+            return Ok(false);
+        };
+        context.remove("tool_results");
         let context = Value::Object(context);
         let mut facts = std::collections::BTreeMap::new();
-        // JSONPath addresses only the new suffix; the complete tool_results
-        // array is never returned to Rust on this path.
-        let results: Value = sqlx::query_scalar("select jsonb_path_query_array(log_context,'$.tool_results[$start to last]',jsonb_build_object('start',$2::bigint)) from flow_runs where id=$1")
-            .bind(run.id).bind(previous_results).fetch_one(&mut **tx).await?;
-        if let Value::Array(results) = results {
+        if let Some(Value::Array(results)) = row.try_get::<Option<Value>, _>("results")? {
             for (offset, item) in results.into_iter().enumerate() {
                 let fact = native_canonical_result_fact(
                     run.id,
@@ -180,11 +170,12 @@ impl PgControlPlaneStore {
         if !facts.is_empty() {
             let tail: i64 = sqlx::query_scalar("select display_sequence from application_run_conversation_message_items where flow_run_id=$1 and context_source is null order by display_sequence desc limit 1")
                 .bind(run.id).fetch_one(&mut **tx).await?;
-            let scope: Uuid =
-                sqlx::query_scalar("select workspace_id from applications where lifecycle_state = 'active' and id=$1")
-                    .bind(run.application_id)
-                    .fetch_one(&mut **tx)
-                    .await?;
+            let scope: Uuid = sqlx::query_scalar(
+                "select workspace_id from applications where lifecycle_state = 'active' and id=$1",
+            )
+            .bind(run.application_id)
+            .fetch_one(&mut **tx)
+            .await?;
             let items = Self::application_run_native_message_items(
                 run,
                 revision.clone(),
@@ -269,6 +260,17 @@ fn native_canonical_output_fact(row: sqlx::postgres::PgRow) -> Result<NativeCano
         .as_object_mut()
         .and_then(|object| object.remove("item"))
         .ok_or_else(|| anyhow!("native log fact projection does not match its original"))?;
+    let key = native_output_key(&item, Some(event)).expect("event provides fallback id");
+    Ok(NativeCanonicalFact {
+        owner,
+        sequence,
+        key,
+        item,
+        conflicting: false,
+    })
+}
+
+fn native_output_key(item: &Value, event: Option<Uuid>) -> Option<String> {
     let kind = if item.get("call_id").and_then(Value::as_str).is_some() {
         "tool"
     } else {
@@ -281,14 +283,8 @@ fn native_canonical_output_fact(row: sqlx::postgres::PgRow) -> Result<NativeCano
         .or_else(|| item.get("id"))
         .and_then(Value::as_str)
         .map(str::to_owned)
-        .unwrap_or_else(|| event.to_string());
-    Ok(NativeCanonicalFact {
-        owner,
-        sequence,
-        key: format!("output:{kind}:{id}"),
-        item,
-        conflicting: false,
-    })
+        .or_else(|| event.map(|id| id.to_string()))?;
+    Some(format!("output:{kind}:{id}"))
 }
 
 fn apply_published_native_revision(message: &mut Value, revision: Option<String>) {

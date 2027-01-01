@@ -487,6 +487,12 @@ where
             }
         }
 
+        let inline_tool_names = input
+            .run_context
+            .remove(orchestration_runtime::execution_engine::VISIBLE_INTERNAL_NAMES_KEY)
+            .map(serde_json::from_value::<std::collections::HashSet<String>>)
+            .transpose()?
+            .unwrap_or_default();
         let public_tool_progress_names = input
             .run_context
             .remove(orchestration_runtime::execution_engine::CLIENT_TOOL_PROGRESS_NAMES_KEY)
@@ -749,6 +755,7 @@ where
                 .as_ref()
                 .filter(|prepared| prepared.should_restore_output())
                 .map(|prepared| prepared.restoration_stack.clone_without_shared_counters());
+            let live = resolved_route.live_stream_evidence();
             required_forward_handle = Some(tokio::spawn(async move {
                 let mut canonical_writer = RuntimeCanonicalStreamWriter::new(node_id.clone());
                 let mut client_progress = client_progress::ClientProgress::new(
@@ -784,6 +791,9 @@ where
                             &mut event,
                             &canonical_tool_registry_for_task,
                         );
+                        if let Some(stream) = &live {
+                            stream.observe(&event);
+                        }
                         native_observer.observe(&event);
                         record_first_token_timing(
                             &first_token_timing_for_task,
@@ -1210,7 +1220,8 @@ where
                         | plugin_framework::provider_contract::ProviderFinishReason::ToolCall
                         | plugin_framework::provider_contract::ProviderFinishReason::McpCall))
                 {
-                    if let Some(output_items) = completed_native_output_items(&items) {
+                    if let Some(mut output_items) = completed_native_output_items(&items) {
+                        project_native_history(&mut output_items, &inline_tool_names);
                         let history_wire_body = privacy_prepared
                             .as_ref()
                             .and_then(|prepared| prepared.persisted_native_wire_body.as_ref())
@@ -1295,6 +1306,7 @@ where
                     output.result.response_id.as_deref(),
                     history,
                     sealed_session_identity.as_deref(),
+                    recovery_receipt.as_ref().ok().cloned().flatten(),
                 )
                 .await
             {

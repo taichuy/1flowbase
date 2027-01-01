@@ -487,3 +487,18 @@ fn responses_unary_usage_is_round_local_and_unknown_baseline_is_null() {
         }
     }
 }
+
+#[test]
+fn forced_chat_choice_errors_are_client_errors() {
+    for code in ["ambiguous_tool_choice", "tool_choice"] {
+        let mut run = blocking_run(NativeRunStatus::Failed);
+        run.error = Some(control_plane::application_public_api::native::NativeError {
+            code: code.into(),
+            message: "invalid tool selection".into(),
+            details: json!({}),
+        });
+        let error = native::blocking_run_projection_error(&run);
+        assert_eq!(error.status, StatusCode::BAD_REQUEST);
+        assert_eq!(error.code, code);
+    }
+}

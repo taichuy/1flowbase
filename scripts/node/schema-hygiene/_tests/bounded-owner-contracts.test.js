@@ -139,3 +139,78 @@ test('communication tables keep physical scope and mutable audit times without a
   assert.deepEqual(config.exemptions.communication_bindings.skip.toSorted(), ['managed-table-id', 'managed-table-scope-time-index']);
   for (const name of names.slice(1)) assert.equal(config.exemptions[name], undefined);
 });
+
+const bindings = 'plugin_workflow_bindings';
+const taps = 'protocol_tap_subscriptions';
+const revisions = 'plugin_contribution_authorization_revisions';
+
+test('plugin bindings and taps use explicit cascading owners, never managed-table exemptions', () => {
+  const config = loadConfig(repoRoot);
+  const inventory = collectSchemaInventory({ repoRoot });
+  const report = evaluateSchemaHygiene({ inventory, config });
+  for (const [name, route] of [
+    [bindings, 'workspace_id+publisher+plugin_code+contribution_code'],
+    [taps, 'installation_id+workspace_id'],
+  ]) {
+    const table = report.tables.find(candidate => candidate.name === name);
+    assert.deepEqual(table.findings.map(item => item.rule), [], name);
+    assert.equal(table.exemption, null);
+    assert.equal(table.profile, 'cascading_owner_table');
+    assert.equal(table.platformReadiness.severity, 'ok');
+    assert.equal(table.platformReadiness.routingKeyStatus, route);
+    assert.equal(table.platformReadiness.requiredScopeId, false);
+
+    const contract = config.ownedTableContracts[name];
+    for (const incomplete of [undefined, { ...contract, routingColumns: [] }, { ...contract, foreignKeys: [] }]) {
+      const policy = { ...config, ownedTableContracts: { ...config.ownedTableContracts, [name]: incomplete } };
+      const result = evaluateSchemaHygiene({ inventory, config: policy });
+      assert.ok(result.findings.some(item => item.table === name && item.rule === 'owned-table-contract'
+        && item.severity === 'error'), name);
+    }
+  }
+});
+
+test('workflow tombstones and tap revision ownership reject single-point migration mutations', () => {
+  const config = loadConfig(repoRoot);
+  const { tables } = collectSchemaInventory({ repoRoot });
+  const sources = tables.filter(table => [bindings, taps, revisions].includes(table.name));
+  const inspect = (name, change) => {
+    const inventory = { tables: structuredClone(sources), parseErrors: [] };
+    const get = key => inventory.tables.find(table => table.name === key);
+    change(get(name), get(revisions));
+    return evaluateSchemaHygiene({ inventory, config }).tables.find(table => table.name === name);
+  };
+  const fk = (table, parent) => table.foreignKeys.find(key => key.references.table === parent);
+  const nullable = column => table => { table.columns.find(c => c.name === column).nullable = true; };
+  for (const [name, rule, change] of [
+    [bindings, 'primary-key', t => { t.primaryKey.columns.pop(); }],
+    [bindings, 'foreign-key', t => { fk(t, 'workspaces').onDelete = 'no action'; }],
+    [bindings, 'foreign-key', t => { fk(t, 'applications').onDelete = 'cascade'; }],
+    [bindings, 'owner-column', t => { t.columns.find(c => c.name === 'application_id').nullable = false; }],
+    [bindings, 'lookup-index', t => { t.uniqueConstraints = []; }],
+    [bindings, 'required-column', nullable('allowed_paths')],
+    [taps, 'primary-key', t => { t.primaryKey.columns.push('workspace_id'); }],
+    [taps, 'foreign-key', t => { fk(t, revisions).onDelete = 'restrict'; }],
+    [taps, 'foreign-key', t => { fk(t, revisions).columns.reverse(); }],
+    [taps, 'foreign-key', t => { fk(t, revisions).references.table = 'extension_installations'; }],
+    [taps, 'foreign-key', t => { fk(t, revisions).references.columns = ['workspace_id', 'installation_id']; }],
+    [taps, 'foreign-key', (_, parent) => { parent.primaryKey.columns.reverse(); }],
+    [taps, 'foreign-key', (_, parent) => { parent.primaryKey = null; }],
+    [taps, 'owner-column', nullable('workspace_id')],
+    [taps, 'required-column', nullable('authority_revision')],
+    [taps, 'required-column', nullable('policy_epoch')],
+    [taps, 'required-column', nullable('subscription')],
+    [taps, 'validation-trigger', (_, parent) => {
+      parent.triggers.find(trigger => trigger.name === 'protocol_tap_revision').when = 'old.revision = new.revision';
+    }],
+    [taps, 'validation-trigger', t => { t.triggers = []; }],
+  ]) {
+    const result = inspect(name, change);
+    assert.ok(result.findings.some(item => item.rule === `owned-table-${rule}` && item.severity === 'error'),
+      `${name}: ${rule} / ${change}`);
+    assert.equal(result.platformReadiness.severity, 'error');
+  }
+  // REFERENCES parent without a column list and its explicit PK are equivalent.
+  const explicit = inspect(taps, t => { fk(t, revisions).references.columns = ['installation_id', 'workspace_id']; });
+  assert.deepEqual(explicit.findings, []);
+});

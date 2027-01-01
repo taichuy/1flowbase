@@ -1080,6 +1080,8 @@
     "extension_upload_failed": "Upload or installation failed",
     "extension_upload_installed_only": "Enable or apply the extension from the installed extensions list as needed.",
     "extension_upload_refresh_failed": "The package is installed, but the list could not refresh. Refresh the page to view it.",
+    "extension_host_upgrade_required": "Host upgrade required",
+    "extension_host_upgrade_detail": "Current version: {{current}}. Upgrade 1flowbase to {{minimum}} or later before installing this plugin.",
     "extension_upload_compatibility": "Current host version: {{current}}; minimum required version: {{minimum}}.",
     "extension_upload_blocked": "This warning cannot be overridden. Installation has not continued.",
     "extension_upload_back": "Return to extensions",

@@ -180,6 +180,8 @@ pub(crate) fn blocking_run_projection_error(run: &NativeRunResult) -> NativeApiE
                     .map(|error| error.code.as_str())
                     .unwrap_or("runtime_error")
                 {
+                    "ambiguous_tool_choice" => "ambiguous_tool_choice",
+                    "tool_choice" => "tool_choice",
                     "auth_failed" => "auth_failed",
                     "endpoint_unreachable" => "endpoint_unreachable",
                     "model_not_found" => "model_not_found",
@@ -200,6 +202,7 @@ pub(crate) fn blocking_run_projection_error(run: &NativeRunResult) -> NativeApiE
                 .and_then(|status| StatusCode::from_u16(status).ok())
                 .filter(|status| status.is_client_error() || status.is_server_error())
                 .unwrap_or(match code {
+                    "ambiguous_tool_choice" | "tool_choice" => StatusCode::BAD_REQUEST,
                     "rate_limited" => StatusCode::TOO_MANY_REQUESTS,
                     "provider_affinity_mismatch" => StatusCode::CONFLICT,
                     "provider_transport_unavailable" => StatusCode::SERVICE_UNAVAILABLE,

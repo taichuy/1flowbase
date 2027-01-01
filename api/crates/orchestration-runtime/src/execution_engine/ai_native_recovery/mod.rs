@@ -1,7 +1,7 @@
 use std::{
     collections::BTreeMap,
     sync::{
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
         Mutex, OnceLock,
     },
 };
@@ -16,7 +16,6 @@ const DEFAULT_BUCKET_CAPACITY: u16 = 4;
 const DEFAULT_BUCKET_REFILL_TOKENS: u16 = 1;
 const DEFAULT_BUCKET_REFILL_INTERVAL_MS: u64 = 30_000;
 const DEFAULT_RETRY_COST: u16 = 1;
-const DEFAULT_PROVIDER_INNER_ATTEMPTS: u16 = 2;
 
 static NEXT_TRANSPORT_EPOCH: AtomicU64 = AtomicU64::new(1);
 static DEFAULT_RETRY_BUCKET: OnceLock<Mutex<PartitionedRetryTokenBucket>> = OnceLock::new();
@@ -182,6 +181,64 @@ pub struct AiNativeRecoveryReceipt {
     pub provider_attempts_consumed: Option<u16>,
 }
 
+impl AiNativeRecoveryReceipt {
+    pub(super) fn prepares_first_send(&self) -> bool {
+        self.decision == OuterReplayDecision::Retry && self.total_attempts_charged == 0
+    }
+}
+
+/// One attempt, one live writer. The executor reads these monotone facts only
+/// after joining the writer, even when the terminal event vector is truncated
+/// or invocation returned Err. No event payload crosses this boundary.
+#[derive(Debug, Default)]
+pub struct LiveStreamEvidence {
+    semantic_committed: AtomicBool,
+    semantic_terminal: AtomicBool,
+    first_token: AtomicBool,
+}
+
+impl LiveStreamEvidence {
+    pub(super) fn first_token(&self) -> bool {
+        self.first_token.load(Ordering::Relaxed)
+    }
+
+    pub(super) fn blocks_replay(&self, correction: bool) -> bool {
+        self.semantic_committed.load(Ordering::Relaxed)
+            || (!correction && self.semantic_terminal.load(Ordering::Relaxed))
+    }
+
+    pub fn observe(&self, event: &ProviderStreamEvent) {
+        match event {
+            ProviderStreamEvent::ProtocolObservation { .. }
+            | ProviderStreamEvent::NativeEvent { .. }
+            | ProviderStreamEvent::UsageDelta { .. }
+            | ProviderStreamEvent::UsageSnapshot { .. }
+            | ProviderStreamEvent::Error { .. } => {}
+            ProviderStreamEvent::Finish { reason } => {
+                if *reason != extension_contracts::ProviderFinishReason::Error {
+                    self.semantic_terminal.store(true, Ordering::Relaxed);
+                }
+            }
+            ProviderStreamEvent::OutputProtocolFailure { .. } => {
+                self.semantic_terminal.store(true, Ordering::Relaxed);
+            }
+            ProviderStreamEvent::TextDelta { .. } | ProviderStreamEvent::ReasoningDelta { .. } => {
+                self.first_token.store(true, Ordering::Relaxed);
+                self.semantic_committed.store(true, Ordering::Relaxed);
+            }
+            ProviderStreamEvent::ReasoningSignatureDelta { .. }
+            | ProviderStreamEvent::ToolCallDelta { .. }
+            | ProviderStreamEvent::ToolCallCommit { .. }
+            | ProviderStreamEvent::McpCallDelta { .. }
+            | ProviderStreamEvent::McpCallCommit { .. }
+            | ProviderStreamEvent::ResponsesOutputDelta { .. }
+            | ProviderStreamEvent::OutputItem { .. } => {
+                self.semantic_committed.store(true, Ordering::Relaxed);
+            }
+        }
+    }
+}
+
 /// Invocation-local semantic barrier and attempt ledger. The absolute deadline is
 /// captured once and is never recomputed when a new outer attempt starts.
 pub struct AiNativeRecoveryLedger {
@@ -215,17 +272,30 @@ impl AiNativeRecoveryLedger {
             outer_retry_budget,
             reproducible,
             input_mode,
-            (u32::from(outer_retry_budget) + 1) * u32::from(DEFAULT_PROVIDER_INNER_ATTEMPTS),
+            u32::from(outer_retry_budget) + 1,
         )
     }
 
     pub fn attempt_budget_for_invocations(invocations: usize) -> u32 {
-        u32::try_from(invocations)
-            .unwrap_or(u32::MAX / u32::from(DEFAULT_PROVIDER_INNER_ATTEMPTS))
-            .saturating_mul(u32::from(DEFAULT_PROVIDER_INNER_ATTEMPTS))
+        u32::try_from(invocations).unwrap_or(u32::MAX)
     }
 
-    /// Freeze the existing configured + automatic invocation allowance once.
+    /// A recovery grant can only narrow the node's allowance. A semantic
+    /// successor replaces a failed send, not a new tool-result round.
+    pub(crate) fn round_budget(
+        configured: usize,
+        remaining: Option<u32>,
+        semantic_successor: bool,
+    ) -> u32 {
+        let budget = Self::attempt_budget_for_invocations(configured);
+        if semantic_successor {
+            // Admission proves the cursor send and its complete replay failed.
+            // One successor can use the residual grant, not a fresh node budget.
+            return budget.saturating_sub(2).min(remaining.unwrap_or(0));
+        }
+        budget.min(remaining.unwrap_or(u32::MAX))
+    }
+
     /// Epoch rotation and new provider allocations never replenish this budget.
     pub fn with_total_attempt_budget(
         absolute_deadline_unix_ms: i64,
@@ -310,11 +380,8 @@ impl AiNativeRecoveryLedger {
 
     pub fn provider_directive(&self) -> ProviderRecoveryDirective {
         let budget = RecoveryBudget {
-            max_inner_attempts: self
-                .total_attempt_budget
-                .saturating_sub(self.total_attempts_charged)
-                .min(u32::from(DEFAULT_PROVIDER_INNER_ATTEMPTS))
-                as u16,
+            // The node owns every resend, including a change of transport.
+            max_inner_attempts: u16::from(self.total_attempts_charged < self.total_attempt_budget),
             absolute_deadline_unix_ms: self.absolute_deadline_unix_ms,
         };
         let policy = match self.input_mode {
@@ -358,30 +425,50 @@ impl AiNativeRecoveryLedger {
     }
 
     pub fn observe_events(&mut self, events: &[ProviderStreamEvent]) {
+        let evidence = LiveStreamEvidence::default();
         for event in events {
-            match event {
-                ProviderStreamEvent::ProtocolObservation { .. }
-                | ProviderStreamEvent::NativeEvent { .. }
-                | ProviderStreamEvent::UsageDelta { .. }
-                | ProviderStreamEvent::UsageSnapshot { .. }
-                | ProviderStreamEvent::Finish { .. }
-                | ProviderStreamEvent::Error { .. } => {}
-                ProviderStreamEvent::OutputProtocolFailure { .. } => {
-                    self.semantic_terminal = true;
-                }
-                ProviderStreamEvent::TextDelta { .. }
-                | ProviderStreamEvent::ReasoningDelta { .. }
-                | ProviderStreamEvent::ReasoningSignatureDelta { .. }
-                | ProviderStreamEvent::ToolCallDelta { .. }
-                | ProviderStreamEvent::ToolCallCommit { .. }
-                | ProviderStreamEvent::McpCallDelta { .. }
-                | ProviderStreamEvent::McpCallCommit { .. }
-                | ProviderStreamEvent::ResponsesOutputDelta { .. }
-                | ProviderStreamEvent::OutputItem { .. } => {
-                    self.semantic_committed = true;
-                }
-            }
+            evidence.observe(event);
         }
+        self.observe_live(&evidence);
+    }
+
+    pub(super) fn observe_live(&mut self, live: &LiveStreamEvidence) {
+        self.semantic_committed |= live.semantic_committed.load(Ordering::Relaxed);
+        self.semantic_terminal |= live.semantic_terminal.load(Ordering::Relaxed);
+    }
+
+    /// Only the cursor materializer may use this proof. An attempt number or
+    /// a missing socket alone says nothing about whether inference was sent.
+    pub(super) fn prepare_local_owner(
+        &mut self,
+        receipt: &ProviderRecoveryReceipt,
+        now: i64,
+        outer_attempt: u16,
+    ) -> Option<AiNativeRecoveryReceipt> {
+        let directive = self.provider_directive();
+        if self.total_attempts_charged != 0
+            || self.semantic_replay_blocked()
+            || now >= self.absolute_deadline_unix_ms
+            || receipt.reason != extension_contracts::RecoveryReason::ContinuationOwnerUnavailable
+            || receipt.transport != extension_contracts::RecoveryTransport::AiNativeWebSocket
+            || receipt.attempt != 0
+            || receipt.socket_incarnation.is_some()
+            || receipt.validate_against(&directive).is_err()
+        {
+            return None;
+        }
+        // One provider invocation, zero inference sends. Fence the old owner
+        // without taking a retry token or replenishing any allowance.
+        let next_epoch = allocate_transport_epoch().ok()?;
+        let result = self.observation(
+            outer_attempt,
+            directive,
+            Some(receipt),
+            receipt.consumed_attempts().ok(),
+            OuterReplayDecision::Retry,
+        );
+        self.current_epoch = next_epoch;
+        Some(result)
     }
 
     pub fn decide_outer_replay(
@@ -417,7 +504,31 @@ impl AiNativeRecoveryLedger {
         {
             decision = OuterReplayDecision::AttemptBudgetExhausted;
         }
-        let result = AiNativeRecoveryReceipt {
+        let result = self.observation(
+            outer_attempt,
+            provider_directive,
+            receipt,
+            provider_attempts_consumed,
+            decision,
+        );
+        if decision == OuterReplayDecision::Retry {
+            self.outer_retries_used = self.outer_retries_used.saturating_add(1);
+            if let Ok(epoch) = allocate_transport_epoch() {
+                self.current_epoch = epoch;
+            }
+        }
+        result
+    }
+
+    fn observation(
+        &self,
+        outer_attempt: u16,
+        provider_directive: ProviderRecoveryDirective,
+        receipt: Option<&ProviderRecoveryReceipt>,
+        provider_attempts_consumed: Option<u16>,
+        decision: OuterReplayDecision,
+    ) -> AiNativeRecoveryReceipt {
+        AiNativeRecoveryReceipt {
             outer_attempt,
             transport_epoch: self.current_epoch,
             provider_directive,
@@ -430,14 +541,7 @@ impl AiNativeRecoveryLedger {
             total_attempt_budget: self.total_attempt_budget,
             total_attempts_charged: self.total_attempts_charged,
             provider_attempts_consumed,
-        };
-        if decision == OuterReplayDecision::Retry {
-            self.outer_retries_used = self.outer_retries_used.saturating_add(1);
-            if let Ok(epoch) = allocate_transport_epoch() {
-                self.current_epoch = epoch;
-            }
         }
-        result
     }
 
     /// Terminal decision for a recovery receipt that was present but could not
@@ -587,7 +691,7 @@ mod tests {
 
     fn logical_retry(epoch: TransportEpoch) -> ProviderRecoveryReceipt {
         ProviderRecoveryReceipt {
-            attempt: 1,
+            attempt: 0,
             transport: RecoveryTransport::AiNativeWebSocket,
             transport_epoch: epoch,
             socket_incarnation: Some(SocketIncarnation::new(7).unwrap()),
@@ -718,7 +822,7 @@ mod tests {
         let result = ledger.decide_outer_replay(Some(&receipt), partition("a"), 1, &mut bucket, 0);
         assert_eq!(result.decision, OuterReplayDecision::AttemptBudgetExhausted);
         assert!(result.original_terminal_preserved);
-        assert_eq!(result.provider_inner_attempt, Some(1));
+        assert_eq!(result.provider_inner_attempt, Some(0));
     }
 
     #[test]
@@ -853,8 +957,8 @@ mod tests {
         let mut ledger =
             AiNativeRecoveryLedger::new(10_000, 1, true, RecoveryInputMode::SemanticMapped)
                 .unwrap();
-        let mut provider_finished_inner_budget = logical_retry(ledger.current_epoch());
-        provider_finished_inner_budget.attempt = 1;
+        let provider_finished_inner_budget = logical_retry(ledger.current_epoch());
+        assert_eq!(ledger.total_attempt_budget, 2);
         let mut bucket = PartitionedRetryTokenBucket::default();
 
         let first = ledger.decide_outer_replay(
@@ -864,12 +968,11 @@ mod tests {
             &mut bucket,
             0,
         );
-        assert_eq!(first.provider_inner_attempt, Some(1));
+        assert_eq!(first.provider_inner_attempt, Some(0));
         assert_eq!(first.outer_attempt, 0);
         assert_eq!(first.decision, OuterReplayDecision::Retry);
 
-        let mut second_inner_budget = logical_retry(ledger.current_epoch());
-        second_inner_budget.attempt = 1;
+        let second_inner_budget = logical_retry(ledger.current_epoch());
         let second = ledger.decide_outer_replay(
             Some(&second_inner_budget),
             partition("provider-a"),
@@ -877,7 +980,7 @@ mod tests {
             &mut bucket,
             1,
         );
-        assert_eq!(second.provider_inner_attempt, Some(1));
+        assert_eq!(second.provider_inner_attempt, Some(0));
         assert_eq!(second.outer_attempt, 1);
         assert_eq!(second.decision, OuterReplayDecision::AttemptBudgetExhausted);
         assert!(second.original_terminal_preserved);

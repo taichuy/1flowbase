@@ -119,6 +119,7 @@ pub(super) fn warning_message(code: &str) -> String {
 pub(super) fn catalog_entry_warnings(
     entry: &OfficialExtensionCatalogEntry,
     trusted_key_ids: &[String],
+    compatibility: Option<&ExtensionCompatibilityWarningResponse>,
 ) -> Vec<ExtensionRiskWarningResponse> {
     let mut warnings = Vec::new();
     if entry.signature.is_none() {
@@ -132,24 +133,26 @@ pub(super) fn catalog_entry_warnings(
     if entry.checksum.is_none() {
         warnings.push("checksum_missing");
     }
-    if catalog_entry_compatibility(entry).is_some() {
-        warnings.push("below_minimum_host_version");
+    let mut warnings: Vec<_> = warnings
+        .into_iter()
+        .map(|code| risk_warning(code, &warning_message(code)))
+        .collect();
+    if let Some(compatibility) = compatibility {
+        let rejection = control_plane::plugin_management::ensure_plugin_host_minimum(
+            &compatibility.minimum_host_version,
+            &compatibility.current_host_version,
+        )
+        .err();
+        warnings.push(ExtensionRiskWarningResponse {
+            code: compatibility.reason.clone(),
+            overridable: rejection.is_none(),
+            message: rejection.map_or_else(
+                || warning_message(&compatibility.reason),
+                |error| error.to_string(),
+            ),
+        });
     }
     warnings
-        .into_iter()
-        .map(|code| ExtensionRiskWarningResponse {
-            code: code.to_string(),
-            message: warning_message(code),
-            overridable: true,
-        })
-        .collect()
-}
-
-pub(super) fn current_host_version() -> &'static str {
-    option_env!("FLOWBASE_API_SERVER_VERSION")
-        .map(str::trim)
-        .filter(|version| !version.is_empty())
-        .unwrap_or(env!("CARGO_PKG_VERSION"))
 }
 
 pub(super) fn catalog_entry_compatibility(
@@ -161,43 +164,15 @@ pub(super) fn catalog_entry_compatibility(
 pub(super) fn compatibility_for_requirement(
     host_version_requirement: &str,
 ) -> Option<ExtensionCompatibilityWarningResponse> {
-    if host_version_requirement_is_satisfied(current_host_version(), host_version_requirement) {
-        return None;
-    }
-    let minimum_host_version = host_version_requirement
-        .trim()
-        .strip_prefix(">=")?
-        .trim()
-        .to_string();
+    let compatibility = control_plane::plugin_management::official_plugin_host_compatibility(
+        host_version_requirement,
+        &control_plane::plugin_management::current_plugin_host_version(),
+    );
     Some(ExtensionCompatibilityWarningResponse {
-        reason: "below_minimum_host_version".to_string(),
-        current_host_version: current_host_version().to_string(),
-        minimum_host_version,
+        reason: compatibility.warning_reason?,
+        current_host_version: compatibility.current_host_version,
+        minimum_host_version: compatibility.minimum_host_version,
     })
-}
-
-pub(super) fn host_version_requirement_is_satisfied(current: &str, requirement: &str) -> bool {
-    let requirement = requirement.trim();
-    if requirement == "*" || requirement.is_empty() {
-        return true;
-    }
-    let Some(minimum) = requirement.strip_prefix(">=").map(str::trim) else {
-        // Unknown requirement syntax remains visible in the original catalog field. It must not
-        // be mislabeled as a below-minimum result without a comparable minimum version.
-        return true;
-    };
-    let parse = |value: &str| {
-        let mut parts = value.trim().trim_start_matches('v').split('.');
-        Some((
-            parts.next()?.parse::<u64>().ok()?,
-            parts.next()?.parse::<u64>().ok()?,
-            parts.next()?.split('-').next()?.parse::<u64>().ok()?,
-        ))
-    };
-    match (parse(current), parse(minimum)) {
-        (Some(current), Some(minimum)) => current >= minimum,
-        _ => true,
-    }
 }
 
 test_support_item! { pub(super), []
@@ -220,8 +195,8 @@ fn project_catalog_entry(
     };
     let source =
         serde_json::to_value(&entry.source).expect("typed extension catalog source must serialize");
-    let warnings = catalog_entry_warnings(&entry, trusted_key_ids);
     let compatibility = catalog_entry_compatibility(&entry);
+    let warnings = catalog_entry_warnings(&entry, trusted_key_ids, compatibility.as_ref());
     let slot_group = crate::official_extension_catalog::catalog_slot_group(
         &entry.category, &entry.slot_codes, &entry.source, &entry.keywords,
     ).map(str::to_owned);

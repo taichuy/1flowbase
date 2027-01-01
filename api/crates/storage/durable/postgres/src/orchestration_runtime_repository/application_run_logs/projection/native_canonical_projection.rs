@@ -46,6 +46,30 @@ async fn lock_application_run_native_projection(
 }
 
 impl PgControlPlaneStore {
+    // Preflight and the writer must agree when a correction can replace every owner.
+    async fn native_projection_needs_rebuild(
+        tx: &mut sqlx::Transaction<'_, Postgres>,
+        members: &[Uuid],
+        run: Uuid,
+    ) -> Result<bool> {
+        Ok(sqlx::query_scalar(
+            r#"
+            select exists (
+                select 1 from unnest($1::uuid[]) m(id)
+                left join application_run_native_projection_progress p on p.flow_run_id=m.id
+                where p.invalidated or (p.projection_version is distinct from $2 and m.id<>$3)
+            ) or exists (
+                select 1 from application_run_conversation_message_items
+                where flow_run_id=$3 and projection_version<>$2
+            )"#,
+        )
+        .bind(members)
+        .bind(APPLICATION_RUN_CONVERSATION_MESSAGE_ITEM_PROJECTION_VERSION)
+        .bind(run)
+        .fetch_one(&mut **tx)
+        .await?)
+    }
+
     async fn refresh_native_canonical_projection(
         tx: &mut sqlx::Transaction<'_, Postgres>,
         run: &domain::FlowRunRecord,
@@ -59,8 +83,7 @@ impl PgControlPlaneStore {
         let conversation = lock_application_run_native_projection(tx, run.id).await?;
         let members: Vec<Uuid> = sqlx::query_scalar("select id from flow_runs where id=$1 union select run_id from application_run_log_conversation_runs($2,$3)")
             .bind(run.id).bind(run.application_id).bind(conversation).fetch_all(&mut **tx).await?;
-        let rebuild: bool = sqlx::query_scalar("select exists(select 1 from unnest($1::uuid[]) m(id) left join application_run_native_projection_progress p on p.flow_run_id=m.id where p.invalidated or p.projection_version is distinct from $2 and m.id<>$3) or exists(select 1 from application_run_conversation_message_items where flow_run_id=$3 and projection_version<>$2)")
-            .bind(&members).bind(APPLICATION_RUN_CONVERSATION_MESSAGE_ITEM_PROJECTION_VERSION).bind(run.id).fetch_one(&mut **tx).await?;
+        let rebuild = Self::native_projection_needs_rebuild(tx, &members, run.id).await?;
         let progress = sqlx::query("select output_sequence,result_count,source_revision,conflicting_source_keys from application_run_native_projection_progress where flow_run_id=$1 and projection_version=$2 and not invalidated")
             .bind(run.id).bind(APPLICATION_RUN_CONVERSATION_MESSAGE_ITEM_PROJECTION_VERSION).fetch_optional(&mut **tx).await?;
         let output_sequence: i64 = progress

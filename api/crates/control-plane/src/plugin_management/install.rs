@@ -183,6 +183,11 @@ pub(super) fn load_plugin_manifest(path: impl AsRef<Path>) -> Result<PluginManif
         )
     })?;
     let manifest = parse_plugin_manifest(&raw).map_err(map_framework_error)?;
+    // Check the actual package, even if a catalog advertised a lower minimum.
+    ensure_plugin_host_minimum(
+        &manifest.minimum_host_version,
+        &current_plugin_host_version(),
+    )?;
     plugin_framework::validate_binaryless_entries(package_root, &manifest)
         .map_err(map_framework_error)?;
     plugin_framework::validate_frontend_module_assets(package_root, &manifest)

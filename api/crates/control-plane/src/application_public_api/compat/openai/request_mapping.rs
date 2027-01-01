@@ -200,6 +200,34 @@ pub(super) fn openai_inputs(
                 );
             }
         };
+        // Both fresh Chat and receipts must select within an explicit client list.
+        // A choice alone is resolved later against the waiting/current node.
+        if tool_mapping == OpenAiToolMapping::ChatCompletions {
+            if let Some(tools) = inputs.get("tools").and_then(Value::as_array) {
+                let invalid = match normalized["type"].as_str() {
+                    Some("required") => tools.is_empty(),
+                    Some("tool") => {
+                        tools
+                            .iter()
+                            .filter(|tool| {
+                                tool["name"] == normalized["name"]
+                                    && tool.get("namespace").is_none()
+                            })
+                            .take(2)
+                            .count()
+                            != 1
+                    }
+                    _ => false,
+                };
+                if invalid {
+                    return Err(OpenAiCompatError::invalid(
+                        "tool_choice",
+                        "tool_choice must select a declared tool",
+                    )
+                    .with_report(report.clone()));
+                }
+            }
+        }
         report.record(
             "$.tool_choice",
             Some("$.inputs.tool_choice"),

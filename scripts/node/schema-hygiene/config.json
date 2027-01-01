@@ -1,6 +1,8 @@
 {
   "version": 1,
   "tableProfiles": {
+    "plugin_workflow_bindings": "cascading_owner_table",
+    "protocol_tap_subscriptions": "cascading_owner_table",
     "workspace_mobile_navigation": "workspace_settings_table",
     "flow_run_canonical_content_refs": "flow_run_owned_table",
     "application_run_native_projection_progress": "flow_run_owned_table",
@@ -826,6 +828,16 @@
       "category": "system_native_extension_lifecycle",
       "scopeGenerationSource": "native host extension installation owns verified template defaults outside workspace routing",
       "writePathSource": "settings template repository replaces defaults only for native host installations"
+    },
+    "plugin_workflow_bindings": {
+      "category": "workspace_plugin_workflow_binding",
+      "scopeGenerationSource": "workspace_id references workspaces; the publisher, plugin and contribution identify a provisioning decision across versions",
+      "writePathSource": "application_public_api_repository/companion.rs inserts once per family and workspace; deleting the application preserves the decision as a tombstone"
+    },
+    "protocol_tap_subscriptions": {
+      "category": "installation_protocol_tap_subscription",
+      "scopeGenerationSource": "installation_id and workspace_id inherit the authorization revision owner; request_observation uses the system workspace",
+      "writePathSource": "request_observation/service.rs upserts by installation_id with authority_revision and policy_epoch; changed grants invalidate the subscription"
     },
     "plugin_contribution_authorization_revisions": {
       "category": "mixed_scope_contribution_authority_revision",

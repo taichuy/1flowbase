@@ -53,7 +53,9 @@ for line in sys.stdin:
             claim["intent_ticket"] = ticket
         if code.startswith("pause_after_response:"):
             path = pathlib.Path(code.split(":", 1)[1])
-            assert path.parent == pathlib.Path(tempfile.gettempdir()) and re.fullmatch(r"external-auth-response-[a-f0-9-]{36}", path.name)
+            # WorkerTemp lives one level below the host fixture's temporary root.
+            worker_temp = pathlib.Path(tempfile.gettempdir())
+            assert path.parent == worker_temp.parent and re.fullmatch(r"external-auth-response-[a-f0-9-]{36}", path.name)
             path.with_suffix(".started").write_text("response-computed")
             deadline = time.monotonic() + 20
             while not path.with_suffix(".release").exists():

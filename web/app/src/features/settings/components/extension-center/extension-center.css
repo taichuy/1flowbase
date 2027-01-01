@@ -483,6 +483,12 @@
   font-weight: 500;
 }
 
+.ext-card__upgrade-required[aria-disabled="true"] {
+  cursor: not-allowed;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+}
+
 .ext-card__action-slot {
   flex-shrink: 0;
   display: inline-flex;

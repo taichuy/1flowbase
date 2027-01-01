@@ -4,6 +4,12 @@ function sameColumns(left = [], right = []) {
   return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
+function referenceColumns(reference, tables) {
+  // PostgreSQL REFERENCES parent without a column list targets its ordered PK.
+  if (reference.columns.length) return reference.columns;
+  return tables.find(table => table.name === reference.table)?.primaryKey?.columns;
+}
+
 function ownedTableFindings(table, contract, tables = [table]) {
   if (!contract) return [];
   const findings = [];
@@ -13,13 +19,15 @@ function ownedTableFindings(table, contract, tables = [table]) {
   }
   for (const owner of contract.foreignKeys || []) {
     const present = table.foreignKeys.some((key) => sameColumns(key.columns, owner.columns)
-      && key.references.table === owner.table && sameColumns(key.references.columns, owner.references)
+      && key.references.table === owner.table && sameColumns(referenceColumns(key.references, tables), owner.references)
       && (!owner.onDelete || (key.onDelete || 'no action') === owner.onDelete));
     if (!present) report('owned-table-foreign-key', `required owner reference to ${owner.table} is missing`);
     for (const name of owner.columns) {
       const column = table.columns.find((item) => item.name === name);
       if (!column || (column.nullable && !(contract.nullableOwnerColumns || []).includes(name))) {
         report('owned-table-owner-column', 'owner routing columns must exist and be non-null', name);
+      } else if (owner.onDelete === 'set null' && !column.nullable) {
+        report('owned-table-owner-column', 'ON DELETE SET NULL requires a nullable reference', name);
       }
     }
   }
@@ -34,6 +42,11 @@ function ownedTableFindings(table, contract, tables = [table]) {
   for (const name of contract.requiredColumns || []) {
     if (!table.columns.some((item) => item.name === name)) {
       report('owned-table-required-column', 'specialized lifecycle column must remain present', name);
+    }
+  }
+  for (const name of contract.requiredNonNullColumns || []) {
+    if (!table.columns.some(column => column.name === name && !column.nullable)) {
+      report('owned-table-required-column', 'specialized lifecycle column must exist and be non-null', name);
     }
   }
   const indexes = [table.primaryKey, ...table.indexes, ...table.uniqueConstraints].filter(Boolean);
@@ -79,7 +92,7 @@ function ownedTableFindings(table, contract, tables = [table]) {
     const target = tables.find((candidate) => candidate.name === required.table);
     const present = (target?.triggers || []).some((trigger) => trigger.name === required.name
       && trigger.timing === required.timing && trigger.forEach === 'row'
-      && !trigger.when && !trigger.constraint && !(trigger.transitionTables || []).length
+      && (trigger.when ?? null) === (required.when ?? null) && !trigger.constraint && !(trigger.transitionTables || []).length
       && Array.isArray(trigger.arguments) && !trigger.arguments.length
       && Array.isArray(trigger.events)
       && trigger.function === required.function

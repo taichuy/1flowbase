@@ -210,6 +210,20 @@ function renderUI(ui: ReactNode) {
     </App>
   );
 }
+
+async function openInboxChannel(name = /系统站内通知.*最新消息摘要/) {
+  const view = renderUI(<NotificationBell />);
+  await click(screen.getByRole('menuitem', { name: '通知消息' }));
+  // The first bell click loads the real drawer behind a null Suspense fallback.
+  // Settle that import before waiting for the HTTP-backed channel list.
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
+  const drawer = await screen.findByRole('dialog');
+  await click(await within(drawer).findByRole('button', { name }));
+  return view;
+}
+
 beforeEach(() => {
   instance = { ...initialInstance };
   catalog = [type];
@@ -719,15 +733,7 @@ describe('notification management and inbox AC-001/003/004/006', () => {
     expect(instance.status).toBe('enabled');
   });
   test('marks messages read through HTTP and refetches on manual refresh', async () => {
-    const view = renderUI(<NotificationBell />);
-    await click(screen.getByRole('menuitem', { name: '通知消息' }));
-    await click(
-      await screen.findByRole(
-        'button',
-        { name: /系统站内通知.*最新消息摘要/ },
-        { timeout: 5_000 }
-      )
-    );
+    const view = await openInboxChannel();
     await screen.findByText('发布完成');
     await click(screen.getByRole('button', { name: '标为已读' }));
     await screen.findByText('已读', {
@@ -756,15 +762,7 @@ describe('notification management and inbox AC-001/003/004/006', () => {
   });
   test('surfaces backend refusal without pretending the recipient read state changed', async () => {
     rejectRead = true;
-    renderUI(<NotificationBell />);
-    await click(screen.getByRole('menuitem', { name: '通知消息' }));
-    await click(
-      await screen.findByRole(
-        'button',
-        { name: /系统站内通知.*最新消息摘要/ },
-        { timeout: 5_000 }
-      )
-    );
+    await openInboxChannel();
     await click(await screen.findByRole('button', { name: '标为已读' }));
     await screen.findByText('消息操作失败，请刷新后重试。');
     expect(
@@ -779,11 +777,7 @@ describe('notification management and inbox AC-001/003/004/006', () => {
     );
   });
   test('marks all read and clears the selected channel when the actor changes', async () => {
-    renderUI(<NotificationBell />);
-    await click(screen.getByRole('menuitem', { name: '通知消息' }));
-    await click(
-      await screen.findByRole('button', { name: /系统站内通知.*最新消息摘要/ })
-    );
+    await openInboxChannel();
     await screen.findByText('发布完成');
     await click(screen.getByRole('button', { name: '全部已读' }));
     await screen.findByText('已读', {
@@ -800,11 +794,7 @@ describe('notification management and inbox AC-001/003/004/006', () => {
 });
 
 test('selects channels without writes, confines all-read to the selected channel and permits marking unread', async () => {
-  renderUI(<NotificationBell />);
-  await click(screen.getByRole('menuitem', { name: '通知消息' }));
-  await click(
-    await screen.findByRole('button', { name: /另一渠道.*另一消息摘要/ })
-  );
+  await openInboxChannel(/另一渠道.*另一消息摘要/);
   await screen.findByText('另一渠道消息');
   expect(
     screen.getByRole('button', { name: '另一渠道消息' })
@@ -836,11 +826,7 @@ test('selects channels without writes, confines all-read to the selected channel
 });
 test('filters both backend lists and resets both cursor pages', async () => {
   serverPagination = true;
-  renderUI(<NotificationBell />);
-  await click(screen.getByRole('menuitem', { name: '通知消息' }));
-  await click(
-    await screen.findByRole('button', { name: /系统站内通知.*最新消息摘要/ })
-  );
+  await openInboxChannel();
   await screen.findByRole('button', { name: '发布完成' });
   // The retained snapshot may be visible while refetching still disables paging.
   await waitFor(() =>
@@ -875,11 +861,7 @@ test('filters both backend lists and resets both cursor pages', async () => {
   ).toBeInTheDocument();
 });
 test('clears the previous workspace selection before requesting scoped snapshots', async () => {
-  renderUI(<NotificationBell />);
-  await click(screen.getByRole('menuitem', { name: '通知消息' }));
-  await click(
-    await screen.findByRole('button', { name: /系统站内通知.*最新消息摘要/ })
-  );
+  await openInboxChannel();
   await screen.findByRole('button', { name: '发布完成' });
   await waitForRequests();
   const count = calls.length;
@@ -905,11 +887,7 @@ test('clears the previous workspace selection before requesting scoped snapshots
 
 test('preserves the HTTP snapshot after a failed page fetch and does not falsify failed channel or unread writes', async () => {
   serverPagination = true;
-  renderUI(<NotificationBell />);
-  await click(screen.getByRole('menuitem', { name: '通知消息' }));
-  await click(
-    await screen.findByRole('button', { name: /系统站内通知.*最新消息摘要/ })
-  );
+  await openInboxChannel();
   await screen.findByRole('button', { name: '发布完成' });
   rejectRead = true;
   await click(screen.getByRole('button', { name: '全部已读' }));
@@ -971,11 +949,7 @@ test.each(unrelatedInboxGrants)(
   async ({ permissions }) => {
     setInboxAccess(permissions);
     serverPagination = true;
-    renderUI(<NotificationBell />);
-    await click(screen.getByRole('menuitem', { name: '通知消息' }));
-    await click(
-      await screen.findByRole('button', { name: /系统站内通知.*最新消息摘要/ })
-    );
+    await openInboxChannel();
     await click(await screen.findByRole('button', { name: '发布完成' }));
     expect(screen.getByText('流程运行成功')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '全部已读' })).toBeDisabled();
@@ -1017,11 +991,7 @@ test.each(unrelatedInboxGrants)(
   async ({ permissions }) => {
     setInboxAccess(permissions);
     read_at = '2026-10-13T01:00:00Z';
-    renderUI(<NotificationBell />);
-    await click(screen.getByRole('menuitem', { name: '通知消息' }));
-    await click(
-      await screen.findByRole('button', { name: /系统站内通知.*最新消息摘要/ })
-    );
+    await openInboxChannel();
     await click(await screen.findByRole('button', { name: '发布完成' }));
     const unread = screen.getByRole('button', { name: '标为未读' });
     expect(unread).toBeDisabled();
@@ -1050,11 +1020,7 @@ test.each([
   async ({ grant, action, endpoint, initiallyRead }) => {
     setInboxAccess([grant]);
     read_at = initiallyRead ? '2026-10-13T01:00:00Z' : null;
-    renderUI(<NotificationBell />);
-    await click(screen.getByRole('menuitem', { name: '通知消息' }));
-    await click(
-      await screen.findByRole('button', { name: /系统站内通知.*最新消息摘要/ })
-    );
+    await openInboxChannel();
     const stateAction = await screen.findByRole('button', { name: action });
     await waitFor(() => expect(stateAction).toBeEnabled());
     if (grant !== 'notifications.channels.read_all')

@@ -100,8 +100,11 @@ pub use http_request::{
 };
 pub use llm_callbacks::pending_llm_tool_callback_requires_ephemeral_provider_continuation;
 use llm_callbacks::*;
-pub use llm_context::CLIENT_TOOL_PROGRESS_NAMES_KEY;
 use llm_context::*;
+pub use llm_context::{
+    inherited_chat_choice_allowed, validate_chat_callback_choice, CLIENT_TOOL_PROGRESS_NAMES_KEY,
+    VISIBLE_INTERNAL_NAMES_KEY,
+};
 use llm_error_payloads::*;
 pub use llm_final_content::billable_provider_output;
 use llm_final_content::*;
@@ -148,6 +151,7 @@ pub struct ResolvedProviderRoute {
     runtime_plugin_id: Option<String>,
     retry_partition: Option<ai_native_recovery::ProviderRetryPartition>,
     invocation_pin: Arc<dyn Any + Send + Sync>,
+    live_stream: Option<Arc<ai_native_recovery::LiveStreamEvidence>>,
 }
 
 pub struct ResolvedMainLlmRouteCandidate {
@@ -171,6 +175,7 @@ impl ResolvedProviderRoute {
             runtime_plugin_id: None,
             retry_partition: None,
             invocation_pin: Arc::new(invocation_pin),
+            live_stream: None,
         }
     }
 
@@ -193,6 +198,10 @@ impl ResolvedProviderRoute {
 
     pub fn retry_partition(&self) -> Option<&ai_native_recovery::ProviderRetryPartition> {
         self.retry_partition.as_ref()
+    }
+
+    pub fn live_stream_evidence(&self) -> Option<Arc<ai_native_recovery::LiveStreamEvidence>> {
+        self.live_stream.clone()
     }
 
     pub fn invocation_pin<T>(&self) -> Option<&T>

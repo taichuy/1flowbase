@@ -40,6 +40,23 @@ fn declared_capabilities_classify_without_artifact_names_or_synthetic_slots() {
     let legacy = ["privacy".into(), "masking".into()];
     assert_eq!(
         catalog_slot_group(category, &[], &source, &legacy),
+        Some("gateway_network")
+    );
+    assert_eq!(
+        catalog_slot_group(category, &[], &source, &legacy[..1]),
+        Some("managed_service")
+    );
+    for key in ["runtime_capabilities", "required_permissions"] {
+        source.metadata.insert(key.into(), serde_json::json!([]));
+        assert_eq!(
+            catalog_slot_group(category, &[], &source, &legacy),
+            Some("managed_service"),
+            "explicit {key} must win over legacy tags"
+        );
+        source.metadata.clear();
+    }
+    assert_eq!(
+        catalog_slot_group(category, &["managed_service".into()], &source, &legacy),
         Some("managed_service")
     );
     assert_eq!(

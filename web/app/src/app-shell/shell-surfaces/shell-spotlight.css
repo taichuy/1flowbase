@@ -15,8 +15,8 @@
 .shell-surface-spotlight--backdrop {
   outline: none;
   box-shadow:
-    0 0 0 2px #00ab73,
-    0 0 0 6px rgba(0, 171, 115, 0.24);
+    0 0 0 2px var(--color-primary),
+    0 0 0 6px rgba(var(--color-primary-rgb), 0.24);
 }
 
 .shell-surface-spotlight-backdrop {

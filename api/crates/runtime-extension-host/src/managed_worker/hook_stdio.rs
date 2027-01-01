@@ -4,7 +4,6 @@ use extension_contracts::{
     ManagedHookHostFrame, ManagedHookOutcome, ManagedHookWorkerFrame, MANAGED_HOOK_MAX_FRAME_BYTES,
 };
 use extension_package_runtime::FrameworkResult;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 use super::{invalid, LoadedManagedBinding};
 
@@ -15,49 +14,20 @@ pub(super) async fn exchange(
     payload: Vec<u8>,
     lease: std::sync::Arc<crate::plugin_scope::PluginScopeLease>,
 ) -> FrameworkResult<ManagedHookOutcome> {
-    let child = crate::worker_supervisor::spawn_worker(crate::worker_supervisor::WorkerSpawnSpec {
-        executable: &binding.runtime_executable,
-        protocol: binding.protocol.as_str(),
-        memory_bytes: binding.limits.memory_bytes,
-        stderr: Stdio::null(),
-        args: &[],
-    })
-    .map_err(|_| invalid("managed hook worker could not start"))?;
-    let mut owner = super::process::ManagedChild::new(child, lease);
-    let child = owner.child();
-    let mut stdin = child
-        .stdin
-        .take()
-        .ok_or_else(|| invalid("managed hook stdin unavailable"))?;
-    let stdout = child
-        .stdout
-        .take()
-        .ok_or_else(|| invalid("managed hook stdout unavailable"))?;
-    let write = async move {
-        stdin.write_all(&payload).await?;
-        stdin.shutdown().await
-    };
-    let reply_limit = frame.reply_limit();
-    let read = async move {
-        let mut bytes = Vec::new();
-        stdout
-            .take((reply_limit + 1) as u64)
-            .read_to_end(&mut bytes)
-            .await?;
-        if bytes.len() > reply_limit {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                "managed hook response exceeds frame limit",
-            ));
-        }
-        Ok::<_, std::io::Error>(bytes)
-    };
-    let (_, bytes, status) = tokio::try_join!(write, read, child.wait())
+    let output = super::process::spawn(binding, Stdio::null(), "hook")?
+        .exchange(&payload, Some(frame.reply_limit() as u64), Some(lease))
+        .await
         .map_err(|_| invalid("managed hook worker exchange failed"))?;
-    if !status.success() {
-        return Err(invalid("managed hook worker exited unsuccessfully"));
+    let outcome = frame.decode_response(&output.stdout)?;
+    if !matches!(
+        outcome,
+        ManagedHookOutcome::Failed { .. } | ManagedHookOutcome::Deny { .. }
+    ) {
+        output
+            .completion
+            .map_err(|_| invalid("managed hook worker exited unsuccessfully"))?;
     }
-    frame.decode_response(&bytes)
+    Ok(outcome)
 }
 
 pub(super) enum HookFrame {

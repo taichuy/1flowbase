@@ -102,7 +102,31 @@ pub fn mcp_interface_entry_from_capability(
         }
     };
     let permission_code = operation_permission_code(&entry.interface.method, &entry.interface.path);
-    let interface = entry.interface;
+    let mut interface = entry.interface;
+    // The MCP endpoint may supply the origin. Leave its presence and validity
+    // to the upload handler so missing origins return upload_origin_required.
+    if interface.operation_id == "files.upload_links.create" {
+        for field in &mut interface.parameter_descriptors {
+            if field.location == OpenApiParameterLocation::Query && field.name == "origin" {
+                field.required = false;
+            }
+        }
+        let schema = &mut interface.request_schema;
+        if let Some(required) = schema
+            .pointer_mut("/properties/query/required")
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            required.retain(|name| name != "origin");
+            if required.is_empty() {
+                if let Some(fields) = schema
+                    .get_mut("required")
+                    .and_then(serde_json::Value::as_array_mut)
+                {
+                    fields.retain(|name| name != "query");
+                }
+            }
+        }
+    }
     domain::McpInterfaceCatalogEntry {
         interface_id: interface.operation_id,
         source,

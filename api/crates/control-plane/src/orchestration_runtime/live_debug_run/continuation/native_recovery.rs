@@ -22,14 +22,20 @@ pub(super) async fn load_snapshot<R: OrchestrationRuntimeRepository>(
     };
     let callback_id = parse_id("callback_task_id")?;
     let failed_id = parse_id("failed_flow_run_id")?;
+    let after = grant
+        .get("reissue_after")
+        .map(|_| parse_id("reissue_after"))
+        .transpose()?;
+    let key = crate::application_public_api::callback_resume::recovery_key(callback_id, after);
     let node_run_id = parse_id("node_run_id")?;
     let node_id = grant["node_id"]
         .as_str()
         .ok_or_else(|| anyhow!("native_recovery_grant_invalid"))?;
     ensure!(
         successor.run_mode == domain::FlowRunMode::PublishedApiRun
-            && successor.idempotency_key.as_deref()
-                == Some(format!("native-inference-recovery:{callback_id}").as_str()),
+            && successor.idempotency_key.as_deref() == Some(key.as_str())
+            && (after.is_none()
+                || (grant["semantic_rebuild"] == true && grant["client_reissue"] == true)),
         "native_recovery_grant_invalid"
     );
     let context = repository

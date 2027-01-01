@@ -6,7 +6,6 @@ use crate::execution_engine::ai_native_recovery::{
 };
 use extension_contracts::provider_contract::PROVIDER_RECOVERY_DIRECTIVE_CONTEXT_KEY;
 
-const AUTOMATIC_TRANSPORT_RETRY_LIMIT: usize = 1;
 const AUTOMATIC_TRANSPORT_RETRY_BASE_MS: u64 = 200;
 const AUTOMATIC_TRANSPORT_RETRY_CAP_MS: u64 = 1_000;
 
@@ -20,6 +19,58 @@ fn recovery_absolute_deadline(input: &ProviderInvocationInput, now: OffsetDateTi
         .get("task_deadline_unix_ms")
         .and_then(Value::as_i64)
         .unwrap_or_else(|| unix_millis(now + time::Duration::minutes(30)))
+}
+
+fn inference_round_budget(
+    configured: usize,
+    grant: Option<&Value>,
+    semantic_successor: bool,
+) -> Result<u32> {
+    let remaining = grant
+        .and_then(|value| value.get("remaining_attempts"))
+        .and_then(Value::as_u64)
+        .and_then(|remaining| u32::try_from(remaining).ok());
+    if semantic_successor {
+        let grant = grant
+            .filter(|value| value["semantic_rebuild"] == true)
+            .ok_or_else(|| anyhow!("semantic recovery grant missing"))?;
+        if grant["client_reissue"] == true {
+            // A new client create authorizes its own first send, not an extra
+            // automatic retry or a replenishment of the failed node's ledger.
+            if grant.get("remaining_attempts").is_some()
+                || grant.get("absolute_deadline_unix_ms").is_some()
+            {
+                return Err(anyhow!("client reissue cannot inherit retry limits"));
+            }
+            return Ok(u32::from(configured > 0));
+        }
+        // Persisted internal recovery grants keep their original limits.
+        if remaining.is_none() || grant["absolute_deadline_unix_ms"].as_i64().is_none() {
+            return Err(anyhow!("semantic recovery grant incomplete"));
+        }
+    }
+    Ok(AiNativeRecoveryLedger::round_budget(
+        configured,
+        remaining,
+        semantic_successor,
+    ))
+}
+
+fn record_recovery_failure(
+    payload: &mut Value,
+    receipt: &AiNativeRecoveryReceipt,
+    cursor_round: bool,
+    rebuilt: bool,
+) {
+    payload["ai_native_recovery"] = json!(receipt);
+    if rebuilt {
+        payload["semantic_cursor_rebuilt"] = json!(true);
+    }
+    // The ledger checks commit, billing and cursor materialization *before*
+    // the budget fence. A prepared rebuild is not evidence of a physical send.
+    if cursor_round && receipt.decision == OuterReplayDecision::AttemptBudgetExhausted {
+        payload["semantic_reissue_ready"] = json!(true);
+    }
 }
 
 fn fallback_retry_partition(runtime: &CompiledLlmRuntime) -> ProviderRetryPartition {
@@ -76,14 +127,10 @@ fn automatic_transport_retry_delay_ms(_retry_ordinal: usize) -> u64 {
     0
 }
 
-async fn wait_before_llm_retry(
-    retry_class: LlmRetryClass,
-    automatic_transport_retry_ordinal: usize,
-    configured_retry_interval_ms: u64,
-) {
+async fn wait_before_llm_retry(retry_class: LlmRetryClass, configured_retry_interval_ms: u64) {
     let delay_ms = match retry_class {
         LlmRetryClass::AutomaticTransport => {
-            automatic_transport_retry_delay_ms(automatic_transport_retry_ordinal)
+            configured_retry_interval_ms.max(automatic_transport_retry_delay_ms(0))
         }
         LlmRetryClass::Configured => configured_retry_interval_ms,
     };
@@ -207,6 +254,41 @@ where
     }
 }
 
+#[cfg(test)]
+#[path = "llm_executor/_tests/registration_index.rs"]
+mod registration_index_tests;
+
+fn registration_index(
+    registrations: &[RuntimeInternalToolRegistration],
+) -> std::collections::HashMap<&str, &RuntimeInternalToolRegistration> {
+    let mut index = std::collections::HashMap::with_capacity(registrations.len());
+    for registration in registrations {
+        index
+            .entry(registration.provider_name.as_str())
+            .or_insert(registration);
+    }
+    index
+}
+
+fn match_internal_calls<'a>(
+    calls: &'a [Value],
+    index: &std::collections::HashMap<&str, &'a RuntimeInternalToolRegistration>,
+) -> Vec<(&'a Value, &'a RuntimeInternalToolRegistration)> {
+    calls
+        .iter()
+        .filter_map(|call| {
+            if call.get("namespace").is_some() {
+                return None;
+            }
+            let name = call
+                .get("name")
+                .or_else(|| call.pointer("/function/name"))?
+                .as_str()?;
+            index.get(name).map(|&registration| (call, registration))
+        })
+        .collect()
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn execute_llm_node_tools<I>(
     plan: &CompiledPlan,
@@ -234,6 +316,7 @@ where
         )
         .await;
     }
+    let index = std::sync::LazyLock::new(|| registration_index(&registrations));
     let internal_invoker = runtime_context
         .runtime_internal_tool_invoker
         .as_ref()
@@ -264,25 +347,7 @@ where
             attach_runtime_internal_tool_events(&mut execution, &internal_events);
             return Ok(execution);
         };
-        let internal_calls = tool_calls
-            .iter()
-            .filter_map(|call| {
-                if call.get("namespace").is_some() {
-                    return None;
-                }
-                let name = call
-                    .get("name")
-                    .or_else(|| {
-                        call.get("function")
-                            .and_then(|function| function.get("name"))
-                    })
-                    .and_then(Value::as_str)?;
-                registrations
-                    .iter()
-                    .find(|registration| registration.provider_name == name)
-                    .map(|registration| (call.clone(), registration.clone()))
-            })
-            .collect::<Vec<_>>();
+        let internal_calls = match_internal_calls(&tool_calls, &index);
         if internal_calls.is_empty() {
             round_metrics.apply(&mut execution);
             attach_runtime_internal_tool_events(&mut execution, &internal_events);
@@ -311,7 +376,7 @@ where
             .cloned()
             .collect::<Vec<_>>();
         let mut results = Vec::with_capacity(internal_calls.len());
-        for (call, registration) in &internal_calls {
+        for (call, registration) in internal_calls {
             if let Some(communication) = &runtime_context.communication {
                 communication.check_active().await?;
             }
@@ -534,6 +599,8 @@ mod recovery_deadline_tests;
 #[path = "llm_executor/semantic_replay.rs"]
 mod semantic_replay;
 
+#[path = "llm_executor/chat_tool_policy.rs"]
+mod chat_tool_policy;
 #[path = "llm_executor/provider_round.rs"]
 mod provider_round;
 

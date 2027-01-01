@@ -362,6 +362,7 @@
     "file": "文件",
     "delete_variable": "删除变量 {{value1}}",
     "message_role": " 消息角色",
+    "run_acceptance_unconfirmed": "连接中断，无法确认请求是否已受理。请先查看运行记录，避免重复提交。",
     "debug_stream_connection_interrupted": "调试流式连接中断",
     "matching_variable_found": "未找到匹配变量",
     "cancel": "取消",

@@ -1186,7 +1186,7 @@ fn to_update_tool_command(
 #[cfg(test)]
 mod tests;
 
-#[utoipa::path(get, path = "/api/console/mcp/interface-capabilities/page", summary = "List MCP interface capability summaries", description = "Returns a filtered page of MCP interface capabilities without their schemas.", params(McpInterfaceCapabilitiesPageQuery), responses((status = 200, body = McpInterfaceCapabilityPageResponse)))]
+#[utoipa::path(get, path = "/api/console/mcp/interface-capabilities/page", summary = "List MCP interface capabilities page", description = "Returns a filtered page of MCP interface capabilities without their schemas.", params(McpInterfaceCapabilitiesPageQuery), responses((status = 200, body = McpInterfaceCapabilityPageResponse)))]
 pub async fn list_mcp_interface_capabilities_page(
     State(state): State<Arc<ApiState>>,
     Query(query): Query<McpInterfaceCapabilitiesPageQuery>,
@@ -1205,7 +1205,7 @@ pub async fn list_mcp_interface_capabilities_page(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(get, path = "/api/console/mcp/interface-capabilities/{interface_id}", summary = "Get MCP interface capability details", description = "Returns the full contract for a single visible MCP interface capability.", params(("interface_id" = String, Path, description = "Interface capability ID"), ("interface_id" = Option<String>, Query, description = "Only on interface-capabilities/by-id: use page to read the interface whose ID is page.")), responses((status = 200, body = McpInterfaceCatalogEntryResponse), (status = 404, description = "Interface capability not found")))]
+#[utoipa::path(get, path = "/api/console/mcp/interface-capabilities/{interface_id}", summary = "Get MCP interface capability", description = "Returns the full contract for a single visible MCP interface capability.", params(("interface_id" = String, Path, description = "Interface capability ID"), ("interface_id" = Option<String>, Query, description = "Only on interface-capabilities/by-id: use page to read the interface whose ID is page.")), responses((status = 200, body = McpInterfaceCatalogEntryResponse), (status = 404, description = "Interface capability not found")))]
 pub async fn get_mcp_interface_capability(
     State(state): State<Arc<ApiState>>,
     Path(interface_id): Path<String>,
@@ -1226,7 +1226,7 @@ pub async fn get_mcp_interface_capability(
     Ok(Json(ApiSuccess::new(*value)))
 }
 
-#[utoipa::path(get, path = "/api/console/mcp/instances/page", summary = "List MCP instance summaries", description = "Returns a filtered page of MCP instances with group and tool binding counts.", params(McpInstancePageHttpQuery), responses((status = 200, body = McpInstancePageResponse)))]
+#[utoipa::path(get, path = "/api/console/mcp/instances/page", summary = "List MCP instances page", description = "Returns a filtered page of MCP instances with group and tool binding counts.", params(McpInstancePageHttpQuery), responses((status = 200, body = McpInstancePageResponse)))]
 pub async fn list_mcp_instances_page(
     State(state): State<Arc<ApiState>>,
     Query(query): Query<McpInstancePageHttpQuery>,
@@ -1246,7 +1246,7 @@ pub async fn list_mcp_instances_page(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(get, path = "/api/console/mcp/tools/page", summary = "List MCP tool summaries", description = "Returns a filtered page of MCP tools without schemas, mappings, or full descriptions.", params(McpToolPageHttpQuery), responses((status = 200, body = McpToolSummaryPageResponse)))]
+#[utoipa::path(get, path = "/api/console/mcp/tools/page", summary = "List MCP tools page", description = "Returns a filtered page of MCP tools without schemas, mappings, or full descriptions.", params(McpToolPageHttpQuery), responses((status = 200, body = McpToolSummaryPageResponse)))]
 pub async fn list_mcp_tools_page(
     State(state): State<Arc<ApiState>>,
     Query(query): Query<McpToolPageHttpQuery>,

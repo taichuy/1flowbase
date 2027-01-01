@@ -1,5 +1,66 @@
 use super::*;
 
+// A transport failure needs an affirmative ledger decision. Lack of a first
+// token is not proof that the provider never accepted the request.
+fn is_transport_failure(error: &ProviderRuntimeError) -> bool {
+    matches!(
+        error.kind,
+        ProviderRuntimeErrorKind::ProviderTransportUnavailable
+            | ProviderRuntimeErrorKind::EndpointUnreachable
+    )
+}
+
+// A bare invocation error (including a timeout) has no evidence of rejection.
+// A returned upstream HTTP failure is distinct from a lost transport receipt.
+fn known_upstream_failure(error: &ProviderRuntimeError) -> bool {
+    error.kind == ProviderRuntimeErrorKind::ProviderUpstreamError
+        && error
+            .provider_details
+            .as_ref()
+            .and_then(|details| details.get("status_code").or_else(|| details.get("status")))
+            .and_then(Value::as_u64)
+            .is_some_and(|status| (500..=599).contains(&status))
+}
+
+// No envelope: no host billing, or the reservation was released before
+// returning the error. With an envelope, require a completed observation
+// without any settlement. This veto also applies to typed replay grants.
+fn billing_allows_replay(fee: Option<&Value>, allow_missing_usage: bool) -> bool {
+    let Some(fee) = fee else { return true };
+    fee["charge_skipped"] == true
+        && fee.get("billing_session_id") == Some(&Value::Null)
+        && fee["usage_ledger_id"].is_string()
+        && fee["cost_ledger_id"].is_string()
+        && (fee["billing_status"] == "settled"
+            || (allow_missing_usage
+                && fee["billing_status"] == "reconciliation_failed"
+                && fee["billing_error_code"] == "provider_usage_unavailable"))
+}
+
+// The host may have recorded an uncharged attempt without provider usage.
+// Only a validated, lifecycle-only WebSocket retry can use that observation;
+// a missing ledger, live reservation or failed settlement still vetoes replay.
+fn precommit_ws_retry(receipt: &extension_contracts::ProviderRecoveryReceipt) -> bool {
+    use extension_contracts::{
+        CommitLevel, RecoveryDisposition, RecoveryReason, RecoveryTransport,
+    };
+    receipt.transport == RecoveryTransport::AiNativeWebSocket
+        && receipt.commit_level == CommitLevel::LifecycleOnly
+        && receipt.disposition == RecoveryDisposition::LogicalInvocationRetry
+        && matches!(
+            receipt.reason,
+            RecoveryReason::BudgetExhausted | RecoveryReason::TransportDisconnected
+        )
+}
+
+fn permits_missing_ws_usage(receipt: &AiNativeRecoveryReceipt) -> bool {
+    receipt.decision == OuterReplayDecision::Retry
+        && receipt
+            .provider_inner_receipt
+            .as_ref()
+            .is_some_and(precommit_ws_retry)
+}
+
 #[derive(Clone)]
 struct SelectedLlmInvocation {
     invocation: BuiltProviderInvocation,
@@ -47,6 +108,7 @@ impl SelectedLlmInvocation {
 struct NativeReplayRecovery<'a, I: ProviderInvoker + ?Sized> {
     ledger: &'a mut AiNativeRecoveryLedger,
     callback: Option<&'a Map<String, Value>>,
+    billing: Option<&'a Value>,
     invoker: &'a I,
     replay: &'a mut AutomaticTransportReplay,
     rebuild_attempted: &'a mut bool,
@@ -65,6 +127,7 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
         let Self {
             ledger,
             callback,
+            billing,
             invoker,
             replay,
             rebuild_attempted,
@@ -105,16 +168,16 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
                 .is_some()
             && !ledger.semantic_replay_blocked()
             && receipt.as_ref().is_some_and(|receipt| {
-                receipt.transport == extension_contracts::RecoveryTransport::AiNativeWebSocket
-                    && receipt.commit_level == extension_contracts::CommitLevel::LifecycleOnly
-                    && receipt.disposition
-                        == extension_contracts::RecoveryDisposition::LogicalInvocationRetry
-                    && (owner_loss
-                        || receipt.reason
-                            == extension_contracts::RecoveryReason::TransportDisconnected)
+                // A local owner miss can prepare the first send. A disconnect or
+                // inner exhaustion always consumes the node's existing budget.
+                (precommit_ws_retry(receipt)
+                    || (owner_loss
+                        && receipt.transport
+                            == extension_contracts::RecoveryTransport::AiNativeWebSocket))
                     && receipt
                         .validate_against(&ledger.provider_directive())
                         .is_ok()
+                    && billing_allows_replay(billing, !owner_loss)
             });
         let rebuilt_projection = if semantic {
             callback.and_then(|state| {
@@ -131,7 +194,27 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
             // A repeated owner failure cannot reopen generic opaque reconstruction.
             ledger.select_input_representation(replay.selected.input_mode, false);
         }
-        let mut decision = if materializable {
+        // A failed rebuilt send can be resumed by an idempotent client request.
+        // Never let an uncertain charge mint a durable successor grant.
+        if (*rebuild_attempted
+            || callback
+                .is_some_and(|state| state.get("semantic_rebuild") == Some(&Value::Bool(true))))
+            && replay.selected.input_mode == RecoveryInputMode::SemanticMapped
+            && (!failed
+                || !billing_allows_replay(
+                    billing,
+                    receipt.as_ref().is_some_and(precommit_ws_retry),
+                ))
+        {
+            ledger.select_input_representation(RecoveryInputMode::SemanticMapped, false);
+        }
+        let preparation = receipt
+            .as_ref()
+            .filter(|_| materializable || rebuilt_projection.is_some())
+            .and_then(|receipt| ledger.prepare_local_owner(receipt, now, outer_attempt));
+        let mut decision = if let Some(preparation) = preparation {
+            preparation
+        } else if materializable {
             ai_native_recovery::decide_native_owner_replay_with_default_bucket(
                 ledger,
                 receipt.as_ref().expect("typed owner loss"),
@@ -153,7 +236,6 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
             if decision.decision == OuterReplayDecision::Retry {
                 *rebuild_attempted = true;
                 replay.resolved.generate_projection_receipt = Some(projection);
-                wait_before_llm_retry(LlmRetryClass::AutomaticTransport, 0, 0).await;
                 if unix_millis(OffsetDateTime::now_utc()) >= ledger.absolute_deadline_unix_ms() {
                     decision.decision = OuterReplayDecision::DeadlineExceeded;
                     decision.original_terminal_preserved = true;
@@ -339,42 +421,19 @@ where
         .input
         .run_context
         .get("native_inference_recovery");
-    let remaining_attempts = grant
-        .and_then(|value| value.get("remaining_attempts"))
-        .and_then(Value::as_u64)
-        .and_then(|remaining| u32::try_from(remaining).ok());
-    if semantic_successor
-        && (remaining_attempts.is_none()
-            || !grant.is_some_and(|value| {
-                value.get("semantic_rebuild") == Some(&Value::Bool(true))
-                    && value
-                        .get("absolute_deadline_unix_ms")
-                        .and_then(Value::as_i64)
-                        .is_some()
-            }))
-    {
-        return Err(anyhow!("semantic recovery grant missing or incomplete"));
-    }
     let recovery_deadline =
         recovery_absolute_deadline(&routing_probe.input, OffsetDateTime::now_utc());
-    let configured_request_count = llm_request_count(node);
-    let request_count = configured_request_count + AUTOMATIC_TRANSPORT_RETRY_LIMIT;
+    let budget = inference_round_budget(llm_request_count(node), grant, semantic_successor)?;
+    let request_count = budget as usize;
     let mut recovery_ledger = AiNativeRecoveryLedger::with_total_attempt_budget(
         recovery_deadline,
-        u16::try_from(AUTOMATIC_TRANSPORT_RETRY_LIMIT).unwrap_or(u16::MAX),
+        // Keep the stricter one-replay fence *inside* the node budget.
+        u16::from(budget > 1),
         false,
         RecoveryInputMode::NativeOpaque,
-        remaining_attempts.unwrap_or_else(|| {
-            AiNativeRecoveryLedger::attempt_budget_for_invocations(request_count)
-        }),
+        budget,
     )
     .map_err(anyhow::Error::msg)?;
-    let retry_enabled = !semantic_successor
-        && node
-            .config
-            .get("retry_enabled")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
     let retry_interval_ms = node
         .config
         .get("retry_interval_ms")
@@ -385,13 +444,17 @@ where
     let mut retry_reason: Option<String> = None;
     let mut retry_feedback: Option<String> = None;
     let mut configured_retries_used = 0_usize;
-    let mut automatic_transport_retries_used = 0_usize;
     // An automatic replay belongs to the selected logical invocation. In particular, rerunning
     // distribution/route resolution could choose another account even at the same queue index.
     let mut automatic_replay: Option<AutomaticTransportReplay> = None;
     let mut rebuild_attempted = false;
 
-    for attempt_index in 0..request_count {
+    // Keep invocation IDs/metrics distinct even when a local owner lookup
+    // prepares the same send. Only one cursor transformation is admissible.
+    let mut send_index = 0;
+    while send_index < request_count {
+        let attempt_index = attempt_metrics.len();
+        let can_retry = send_index + 1 < request_count;
         let (resolved_attempt, replay_selected) = if let Some(replay) = automatic_replay.take() {
             (replay.resolved, Some(replay.selected))
         } else {
@@ -472,9 +535,7 @@ where
                 );
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
-                if retry_enabled
-                    && provider_error_allows_retry(&provider_error)
-                    && configured_retries_used + 1 < configured_request_count
+                if !semantic_successor && can_retry && provider_error_allows_retry(&provider_error)
                 {
                     configured_retries_used += 1;
                     recovery_ledger
@@ -484,12 +545,8 @@ where
                         .get("error_code")
                         .and_then(Value::as_str)
                         .map(str::to_string);
-                    wait_before_llm_retry(
-                        LlmRetryClass::Configured,
-                        automatic_transport_retries_used,
-                        retry_interval_ms,
-                    )
-                    .await;
+                    send_index += 1;
+                    wait_before_llm_retry(LlmRetryClass::Configured, retry_interval_ms).await;
                     continue;
                 }
                 return build_failed_llm_execution(
@@ -604,7 +661,6 @@ where
                 || rebuild_attempted
                 || selected.invocation.input.previous_response_id.is_some());
         // Only an actual cursorless resend has proved this transformation.
-        // A normal full request may exhaust its automatic retry slot as well.
         let semantic_cursor_rebuilt = cursor_round && rebuild_attempted;
         let replay_selected_snapshot = selected.clone();
         let SelectedLlmInvocation {
@@ -725,7 +781,9 @@ where
         if let Some(communication) = &runtime_context.communication {
             communication.check_active().await?;
         }
-        if cursor_round && unix_millis(OffsetDateTime::now_utc()) >= recovery_deadline {
+        if (cursor_round || attempt_index > 0)
+            && unix_millis(OffsetDateTime::now_utc()) >= recovery_deadline
+        {
             return Err(anyhow!("semantic recovery deadline exceeded"));
         }
         let mut replay_attempt = AutomaticTransportReplay {
@@ -737,14 +795,20 @@ where
             },
             selected: replay_selected_snapshot,
         };
-        let mut output = match invoker
+        // Attach only after cloning the replay snapshot: no cross-attempt state.
+        let live = std::sync::Arc::new(ai_native_recovery::LiveStreamEvidence::default());
+        let mut resolved_route = resolved_route;
+        resolved_route.live_stream = Some(live.clone());
+        let result = invoker
             .invoke_resolved_llm(attempt_runtime, resolved_route, invocation.input)
-            .await
-        {
+            .await;
+        recovery_ledger.observe_live(&live);
+        let mut output = match result {
             Ok(output) => output,
             Err(error) => {
                 let attempt_finished_at = OffsetDateTime::now_utc();
                 let provider_error = provider_runtime_error_from_anyhow(&error);
+                let failed_after_first_token = live.first_token();
                 let fee_details = provider_error.provider_details.as_ref();
                 let failure_usage = fee_details
                     .and_then(|details| details.get("usage"))
@@ -753,7 +817,7 @@ where
                     .unwrap_or_default();
                 let mut error_payload =
                     build_provider_error_payload(attempt_runtime, &provider_error);
-                error_payload["failed_after_first_token"] = Value::Bool(false);
+                error_payload["failed_after_first_token"] = Value::Bool(failed_after_first_token);
                 let recoverable_error_message = recoverable_provider_error_message(&provider_error);
                 let mut attempt = build_attempt_metric(AttemptMetricInput {
                     attempt_index,
@@ -762,7 +826,7 @@ where
                     plugin_id: runtime_plugin_id.as_deref(),
                     reasoning_effort: reasoning_effort.as_deref(),
                     status: "failed",
-                    failed_after_first_token: false,
+                    failed_after_first_token,
                     error_payload: Some(&error_payload),
                     generate_projection_receipt: generate_projection_receipt.as_ref(),
                     usage: &failure_usage,
@@ -776,10 +840,8 @@ where
                     &mut attempt,
                     distribution_selection_receipt.as_ref(),
                 );
-                attach_provider_billing(
-                    &mut attempt,
-                    fee_details.and_then(|details| details.get("_1flowbase_billing")),
-                );
+                let billing = fee_details.and_then(|details| details.get("_1flowbase_billing"));
+                attach_provider_billing(&mut attempt, billing);
                 if let Some(account) = fee_details
                     .and_then(|details| details.get("_1flowbase_user_account"))
                     .and_then(Value::as_str)
@@ -794,6 +856,7 @@ where
                 let recovery_receipt = NativeReplayRecovery {
                     ledger: &mut recovery_ledger,
                     callback,
+                    billing,
                     invoker,
                     replay: &mut replay_attempt,
                     rebuild_attempted: &mut rebuild_attempted,
@@ -803,11 +866,7 @@ where
                     retry_partition,
                     unix_millis(attempt_finished_at),
                     u16::try_from(attempt_index).unwrap_or(u16::MAX),
-                    matches!(
-                        provider_error.kind,
-                        ProviderRuntimeErrorKind::ProviderTransportUnavailable
-                            | ProviderRuntimeErrorKind::EndpointUnreachable
-                    ),
+                    is_transport_failure(&provider_error),
                 )
                 .await;
                 let typed_commit_blocks_replay = matches!(
@@ -818,29 +877,61 @@ where
                         | OuterReplayDecision::StaleEpochNoop
                 );
                 attach_ai_native_recovery_receipt(&mut attempt, &recovery_receipt);
-                error_payload["ai_native_recovery"] = json!(recovery_receipt);
-                if semantic_cursor_rebuilt {
-                    error_payload["semantic_cursor_rebuilt"] = json!(true);
-                }
+                record_recovery_failure(
+                    &mut error_payload,
+                    &recovery_receipt,
+                    cursor_round,
+                    semantic_cursor_rebuilt,
+                );
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
-                let billing_allows_retry = fee_details
-                    .and_then(|details| details.pointer("/_1flowbase_billing/billing_status"))
-                    .and_then(Value::as_str)
-                    != Some("reconciliation_failed");
-                let retry_class = if recovery_receipt.decision == OuterReplayDecision::Retry {
+                let observed_rejection = !cursor_round
+                    && !native_responses_passthrough
+                    && known_upstream_failure(&provider_error)
+                    && provider_error_allows_retry(&provider_error)
+                    && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
+                        receipt.as_ref().is_none_or(|r| {
+                            // The automatic replay allowance may be spent before
+                            // the node budget. The configured branch still checks
+                            // remaining sends, reproducibility and deadline below.
+                            matches!(
+                                recovery_receipt.decision,
+                                OuterReplayDecision::Retry
+                                    | OuterReplayDecision::AttemptBudgetExhausted
+                            ) && r.transport == extension_contracts::RecoveryTransport::ProviderHttp
+                                && r.commit_level == extension_contracts::CommitLevel::LifecycleOnly
+                        })
+                    });
+                let billing_allows_retry = billing_allows_replay(
+                    billing,
+                    observed_rejection
+                        || (!native_responses_passthrough
+                            && is_transport_failure(&provider_error)
+                            && permits_missing_ws_usage(&recovery_receipt)),
+                );
+                if billing_allows_retry && recovery_receipt.prepares_first_send() {
+                    automatic_replay = Some(replay_attempt);
+                    continue;
+                }
+                let retry_class = if !can_retry
+                    || !billing_allows_retry
+                    || recovery_ledger.semantic_replay_blocked()
+                {
+                    None
+                } else if recovery_receipt.decision == OuterReplayDecision::Retry {
                     Some(LlmRetryClass::AutomaticTransport)
                 } else if !cursor_round
-                    && billing_allows_retry
+                    && !is_transport_failure(&provider_error)
                     && !native_responses_passthrough
-                    && retry_enabled
                     && provider_error_allows_retry(&provider_error)
-                    && configured_retries_used + 1 < configured_request_count
                     && !typed_commit_blocks_replay
                     && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
-                        receipt.is_none()
-                            || recovery_ledger
+                        if receipt.is_none() {
+                            known_upstream_failure(&provider_error)
+                        } else {
+                            recovery_ledger
                                 .allows_configured_replay_at(unix_millis(attempt_finished_at))
+                        }
                     })
                 {
                     Some(LlmRetryClass::Configured)
@@ -848,10 +939,8 @@ where
                     None
                 };
                 if let Some(retry_class) = retry_class {
-                    let automatic_retry_ordinal = automatic_transport_retries_used;
                     match retry_class {
                         LlmRetryClass::AutomaticTransport => {
-                            automatic_transport_retries_used += 1;
                             automatic_replay = Some(replay_attempt);
                         }
                         LlmRetryClass::Configured => {
@@ -876,14 +965,8 @@ where
                         .get("error_code")
                         .and_then(Value::as_str)
                         .map(str::to_string);
-                    if !cursor_round || !rebuild_attempted {
-                        wait_before_llm_retry(
-                            retry_class,
-                            automatic_retry_ordinal,
-                            retry_interval_ms,
-                        )
-                        .await;
-                    }
+                    send_index += 1;
+                    wait_before_llm_retry(retry_class, retry_interval_ms).await;
                     continue;
                 }
 
@@ -916,6 +999,18 @@ where
         let mut provider_recovery_receipt = output.result.recovery_receipt();
         let provider_observability = take_provider_observability_metadata(&mut output.result);
 
+        let chat_call_rejected = explicit_chat_tool_policy(variable_pool)
+            .filter(|_| !native_responses_passthrough)
+            .is_some_and(|policy| {
+                chat_tool_policy::suppress_chat_tool_progress(&mut output.events);
+                chat_tool_policy::rejects_batch(
+                    node,
+                    runtime_context,
+                    &replay_attempt.selected.invocation.input,
+                    policy,
+                    &output.result.tool_calls,
+                )
+            });
         let usage = collect_usage(&output.events, &output.result.usage);
         let finish_reason = resolved_provider_finish_reason(&output.result, &output.events);
         let final_content = resolve_final_llm_content(
@@ -982,6 +1077,7 @@ where
         } else {
             LlmFailureProjection::NoNodeOutput
         };
+        let has_stream_error = stream_provider_error.is_some();
         let provider_error = stream_provider_error
             .or(invalid_tool_call_error)
             .or(invalid_finish_reason_error)
@@ -994,7 +1090,11 @@ where
         }
         let failed_after_first_token = (provider_error.is_some()
             || output_protocol_failure.is_some())
-            && content_delta_seen_before_terminal_failure(&output.events, finish_reason.as_ref());
+            && (live.first_token()
+                || content_delta_seen_before_terminal_failure(
+                    &output.events,
+                    finish_reason.as_ref(),
+                ));
         let recoverable_error_message = output_protocol_failure
             .as_ref()
             .map(|failure| failure.message.clone())
@@ -1010,6 +1110,12 @@ where
                 provider_error
                     .as_ref()
                     .map(|error| build_provider_error_payload(attempt_runtime, error))
+            })
+            .or_else(|| {
+                chat_call_rejected.then(|| json!({
+                    "error_code": "chat_tool_policy_violation",
+                    "message": "Provider tool call is ambiguous or violates the effective Chat tool policy"
+                }))
             })
             .or_else(|| {
                 (!has_valid_provider_output(
@@ -1083,7 +1189,9 @@ where
             &mut attempt,
             Some(&output.result.provider_metadata),
         );
-        if cursor_round && error_payload.is_some() {
+        if (cursor_round || provider_error.as_ref().is_some_and(is_transport_failure))
+            && error_payload.is_some()
+        {
             recovery_ledger.observe_failed_result(&output.result, &output.events);
         }
         let ai_native_recovery = Some({
@@ -1091,6 +1199,7 @@ where
             NativeReplayRecovery {
                 ledger: &mut recovery_ledger,
                 callback,
+                billing: provider_observability.billing.as_ref(),
                 invoker,
                 replay: &mut replay_attempt,
                 rebuild_attempted: &mut rebuild_attempted,
@@ -1101,29 +1210,46 @@ where
                 unix_millis(attempt_finished_at),
                 outer_attempt,
                 error_payload.is_some()
-                    && provider_error.as_ref().is_some_and(|error| {
-                        matches!(
-                            error.kind,
-                            ProviderRuntimeErrorKind::ProviderTransportUnavailable
-                                | ProviderRuntimeErrorKind::EndpointUnreachable
-                        )
-                    }),
+                    && provider_error.as_ref().is_some_and(is_transport_failure),
             )
             .await
         });
         if let Some(receipt) = ai_native_recovery.as_ref() {
             attach_ai_native_recovery_receipt(&mut attempt, receipt);
             if let Some(payload) = error_payload.as_mut() {
-                payload["ai_native_recovery"] = json!(receipt);
-                if semantic_cursor_rebuilt {
-                    payload["semantic_cursor_rebuilt"] = json!(true);
-                }
+                record_recovery_failure(payload, receipt, cursor_round, semantic_cursor_rebuilt);
             }
         }
         attempt_metrics.push(attempt.clone());
 
         if let Some(error_payload) = &error_payload {
             failed_attempts.push(attempt);
+            // A completed but unusable answer may need node-level correction,
+            // not transport replay. Never override live content or tool commits.
+            let correction = !has_stream_error
+                && !cursor_round
+                && !native_responses_passthrough
+                && (output_protocol_failure.is_some()
+                    || retryable_invalid_finish_reason
+                    || (attempt_status == "empty_response"
+                        && matches!(finish_reason, Some(ProviderFinishReason::Stop))));
+            let billing_allows_retry = billing_allows_replay(
+                provider_observability.billing.as_ref(),
+                correction
+                    || (!native_responses_passthrough
+                        && provider_error.as_ref().is_some_and(is_transport_failure)
+                        && ai_native_recovery
+                            .as_ref()
+                            .is_some_and(permits_missing_ws_usage)),
+            );
+            if billing_allows_retry
+                && ai_native_recovery
+                    .as_ref()
+                    .is_some_and(AiNativeRecoveryReceipt::prepares_first_send)
+            {
+                automatic_replay = Some(replay_attempt);
+                continue;
+            }
             let typed_commit_blocks_replay = ai_native_recovery.as_ref().is_some_and(|receipt| {
                 matches!(
                     receipt.decision,
@@ -1134,37 +1260,39 @@ where
                 )
             });
             let configured_retry_allowed = !cursor_round
-                && retry_enabled
+                && !provider_error.as_ref().is_some_and(is_transport_failure)
                 && !native_responses_passthrough
                 && (output_protocol_failure.is_some()
                     || retryable_invalid_finish_reason
                     || retryable_reasoning_only_output
                     || !failed_after_first_token)
-                && provider_error
-                    .as_ref()
-                    .is_none_or(provider_error_allows_retry)
-                && configured_retries_used + 1 < configured_request_count
+                && provider_error.as_ref().is_none_or(|error| {
+                    provider_error_allows_retry(error)
+                        && (error.kind != ProviderRuntimeErrorKind::ProviderUpstreamError
+                            || known_upstream_failure(error))
+                })
                 && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
                     receipt.is_none()
                         || recovery_ledger
                             .allows_configured_replay_at(unix_millis(attempt_finished_at))
                 })
                 && !typed_commit_blocks_replay;
-            let retry_class = if ai_native_recovery
-                .as_ref()
-                .is_some_and(|receipt| receipt.decision == OuterReplayDecision::Retry)
-            {
-                Some(LlmRetryClass::AutomaticTransport)
-            } else if configured_retry_allowed {
-                Some(LlmRetryClass::Configured)
-            } else {
-                None
-            };
+            let retry_class =
+                if !can_retry || !billing_allows_retry || live.blocks_replay(correction) {
+                    None
+                } else if ai_native_recovery
+                    .as_ref()
+                    .is_some_and(|receipt| receipt.decision == OuterReplayDecision::Retry)
+                {
+                    Some(LlmRetryClass::AutomaticTransport)
+                } else if configured_retry_allowed {
+                    Some(LlmRetryClass::Configured)
+                } else {
+                    None
+                };
             if let Some(retry_class) = retry_class {
-                let automatic_retry_ordinal = automatic_transport_retries_used;
                 match retry_class {
                     LlmRetryClass::AutomaticTransport => {
-                        automatic_transport_retries_used += 1;
                         automatic_replay = Some(replay_attempt);
                     }
                     LlmRetryClass::Configured => {
@@ -1190,10 +1318,8 @@ where
                 if let Some(failure) = output_protocol_failure.as_ref() {
                     retry_feedback = Some(failure.retry_feedback.clone());
                 }
-                if !cursor_round || !rebuild_attempted {
-                    wait_before_llm_retry(retry_class, automatic_retry_ordinal, retry_interval_ms)
-                        .await;
-                }
+                send_index += 1;
+                wait_before_llm_retry(retry_class, retry_interval_ms).await;
                 continue;
             }
             return build_failed_llm_execution(

@@ -767,14 +767,35 @@ pub async fn delete_family(
 }
 
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
-#[serde(deny_unknown_fields)]
-pub struct EnablePluginBody {
-    /// Root only, on disabled consumers. Keyed by optional resource code. Each value is
-    /// {"source_mode":"local"} or {"source_mode":"external","provider_installation_id":"<uuid>"}.
-    #[schema(value_type = Object)]
-    pub resource_bindings:
-        std::collections::BTreeMap<String, extension_contracts::PluginResourceSource>,
+#[serde(untagged, deny_unknown_fields)]
+pub enum EnablePluginBody {
+    WithSources {
+        /// Root-only selection on a disabled consumer, keyed by optional resource code.
+        #[schema(value_type = Object)]
+        resource_bindings:
+            std::collections::BTreeMap<String, extension_contracts::PluginResourceSource>,
+    },
+    /// Old clients sent either an empty request or an empty JSON object.
+    Unchanged {},
 }
+
+impl EnablePluginBody {
+    fn parse(bytes: &[u8]) -> Result<Self, control_plane::errors::ControlPlaneError> {
+        use control_plane::errors::ControlPlaneError::InvalidInput;
+        if bytes.is_empty() {
+            return Ok(Self::Unchanged {});
+        }
+        // Serde struct variants also accept positional arrays, not part of this API.
+        if !bytes.trim_ascii_start().starts_with(b"{") {
+            return Err(InvalidInput("resource_bindings"));
+        }
+        serde_json::from_slice(bytes).map_err(|_| InvalidInput("resource_bindings"))
+    }
+}
+
+#[cfg(test)]
+#[path = "plugins/_tests/enable.rs"]
+mod enable_tests;
 
 #[utoipa::path(
     post,
@@ -790,15 +811,7 @@ pub async fn enable_plugin(
     headers: HeaderMap,
     bytes: axum::body::Bytes,
 ) -> Result<Json<ApiSuccess<PluginTaskResponse>>, ApiError> {
-    let body = if bytes.is_empty() {
-        None
-    } else {
-        Some(
-            serde_json::from_slice::<EnablePluginBody>(&bytes).map_err(|_| {
-                control_plane::errors::ControlPlaneError::InvalidInput("resource_bindings")
-            })?,
-        )
-    };
+    let body = EnablePluginBody::parse(&bytes)?;
     let output = invoke_plugin_interface(
         state,
         headers,

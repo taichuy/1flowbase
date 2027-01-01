@@ -288,7 +288,7 @@ describe('SectionPageLayout', () => {
     expect(viewportSidebarBlock).toContain('overflow: hidden;');
   });
 
-  test('lets full section layouts return to natural height on mobile', () => {
+  test('reserves mobile full layout space for the canvas below natural-height navigation', () => {
     const sectionLayoutCss = fs.readFileSync(
       path.resolve(import.meta.dirname, '../section-page-layout.css'),
       'utf8'
@@ -297,9 +297,15 @@ describe('SectionPageLayout', () => {
       sectionLayoutCss.indexOf('@media (max-width: 991px)')
     );
 
-    expect(mobileBlock).toContain('.section-page-layout--full');
-    expect(mobileBlock).toContain('height: auto;');
-    expect(mobileBlock).toContain('overflow: visible;');
+    const content = mobileBlock.match(
+      /\.section-page-layout--full \.section-page-layout__content\s*\{([^}]*)\}/
+    )?.[1];
+    const navigation = mobileBlock.match(
+      /\.section-page-layout--full \.section-page-layout__content > :not\(:last-child\)\s*\{([^}]*)\}/
+    )?.[1];
+
+    expect(content).toMatch(/min-height:[^;]*100dvh - var\(--section-page-header-height\)/);
+    expect(navigation).toContain('flex: none;');
   });
 
   test('lets explicit viewport section layouts return to natural height on mobile', () => {

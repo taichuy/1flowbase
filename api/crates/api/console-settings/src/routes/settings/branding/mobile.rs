@@ -91,9 +91,12 @@ pub fn compile_registry(
     )
 }
 
-/// Read mobile navigation for the current workspace.
-/// Returns only shortcuts and a home page visible to the signed-in actor.
-#[utoipa::path(get, path="/api/console/settings/mobile-navigation", responses((status=200,body=serde_json::Value)))]
+#[utoipa::path(
+    get, path = "/api/console/settings/mobile-navigation",
+    summary = "Read visible mobile navigation",
+    description = "Read visible mobile shortcuts and the default home page for this workspace.",
+    responses((status = 200, body = serde_json::Value))
+)]
 pub async fn get_mobile_navigation(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -107,9 +110,13 @@ pub async fn get_mobile_navigation(
     .await?;
     Ok(Json(ApiSuccess::new(output.0)))
 }
-/// Save workspace mobile navigation.
-/// Replace the home page, its icon and the ordered shortcuts with visible page references.
-#[utoipa::path(put, path="/api/console/settings/mobile-navigation", request_body=serde_json::Value, responses((status=200,body=serde_json::Value)))]
+#[utoipa::path(
+    put, path = "/api/console/settings/mobile-navigation",
+    summary = "Save workspace mobile navigation",
+    description = "Replace the mobile home page, home icon and ordered shortcut references in the current workspace.",
+    request_body = serde_json::Value,
+    responses((status = 200, body = serde_json::Value))
+)]
 pub async fn save_mobile_navigation(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

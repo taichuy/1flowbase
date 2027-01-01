@@ -2,6 +2,7 @@ mod anthropic_successor;
 mod inference_recovery;
 mod prepared;
 mod reservation;
+pub(crate) use inference_recovery::recovery_key;
 pub use inference_recovery::NativeInferenceRecoveryGrant;
 pub use prepared::{
     PendingNativeWaitingReceipt, PreparedPublishedCallback, PreparedPublishedCallbackExecution,
@@ -84,6 +85,24 @@ pub struct ResumePublishedCallbackCommand {
     pub response_mode: Option<String>,
 }
 
+impl ResumePublishedCallbackCommand {
+    pub fn has_chat_tool_policy(&self) -> bool {
+        // Semantic Responses carries the same next-turn policy as Chat, but
+        // only through a verified grant. Both must prove forced tool ownership
+        // against the waiting checkpoint before reserving an attempt.
+        self.response_payload.get("chat_tool_policy").is_some()
+            && (self.source == PublishedCallbackResumeSource::OpenAiChat
+                || (self.source == PublishedCallbackResumeSource::OpenAiResponses
+                    && self.responses_continuation.is_some()))
+    }
+
+    pub fn has_explicit_continuation(&self) -> bool {
+        self.responses_continuation.is_some()
+            || self.anthropic_continuation.is_some()
+            || self.has_chat_tool_policy()
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct CompletePublishedCallbackInput {
     pub anthropic_continuation: Option<
@@ -121,6 +140,87 @@ pub enum PreparedPublishedCallbackResume {
     RecoverInference {
         grant: Box<NativeInferenceRecoveryGrant>,
     },
+}
+
+/// The root and the selected waiting execution share this continuation. Other
+/// container rounds are independent and must keep their admitted inputs.
+pub(super) fn refresh_owned_pools(
+    snapshot: &mut orchestration_runtime::execution_state::CheckpointSnapshot,
+    execution_id: Option<Uuid>,
+    scope_error: &'static str,
+    refresh_pool: impl Fn(&mut serde_json::Map<String, Value>),
+) -> Result<()> {
+    refresh_pool(&mut snapshot.variable_pool);
+    if let Some(state) = &mut snapshot.container_state {
+        refresh_pool(&mut state.root_variable_pool);
+        if let Some(execution_id) = execution_id {
+            if !state
+                .root_nodes
+                .values()
+                .any(|node| node.identity.execution_id == execution_id)
+            {
+                let round = state
+                    .frames
+                    .values_mut()
+                    .flat_map(|frame| frame.rounds.values_mut())
+                    .find(|round| {
+                        round
+                            .nodes
+                            .values()
+                            .any(|node| node.identity.execution_id == execution_id)
+                    })
+                    .ok_or(ControlPlaneError::Conflict(scope_error))?;
+                refresh_pool(&mut round.variable_pool);
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn refresh_chat_tool_context(
+    snapshot: &mut orchestration_runtime::execution_state::CheckpointSnapshot,
+    start_node_ids: &[String],
+    execution_id: Option<Uuid>,
+    policy: &Value,
+) -> Result<()> {
+    use plugin_framework::provider_contract::NATIVE_MODEL_TOOL_CONTEXT_PAYLOAD_KEY as KEY;
+    refresh_owned_pools(
+        snapshot,
+        execution_id,
+        "chat_continuation_scope_missing",
+        |pool| {
+            // Replacing the list drops an old forced choice; a choice alone
+            // (including a verified Responses cursor) leaves tools intact.
+            let mut context = pool
+                .remove(KEY)
+                .and_then(|v| match v {
+                    Value::Object(m) => Some(m),
+                    _ => None,
+                })
+                .unwrap_or_default();
+            context.insert("chat_tool_policy".into(), Value::Bool(true));
+            if let Some(tools) = policy.get("tools") {
+                context.insert("replace_client_tools".into(), Value::Bool(true));
+                context.insert("tools".into(), tools.clone());
+                context.remove("tool_choice");
+            }
+            if let Some(choice) = policy.get("tool_choice") {
+                context.insert("tool_choice".into(), choice.clone());
+            }
+            for id in start_node_ids {
+                if let Some(start) = pool.get_mut(id).and_then(Value::as_object_mut) {
+                    if let Some(tools) = policy.get("tools") {
+                        start.insert("tools".into(), tools.clone());
+                        start.remove("tool_choice");
+                    }
+                    if let Some(choice) = policy.get("tool_choice") {
+                        start.insert("tool_choice".into(), choice.clone());
+                    }
+                }
+            }
+            pool.insert(KEY.into(), Value::Object(context));
+        },
+    )
 }
 
 struct PublishedCallbackResumeContext {
@@ -197,6 +297,7 @@ where
         actor: super::api_keys::ApplicationApiKeyActor,
         command: &ResumePublishedCallbackCommand,
     ) -> Result<PreparedPublishedCallbackResume> {
+        let started = OffsetDateTime::now_utc();
         let mut context = self
             .resolve_resume_context_for_actor(actor.clone(), command)
             .await?;
@@ -299,8 +400,7 @@ where
                     initial_run: Box::new(initial_run),
                 });
             }
-            if (command.anthropic_continuation.is_some()
-                || command.responses_continuation.is_some())
+            if command.has_explicit_continuation()
                 && matches!(
                     existing.status,
                     domain::FlowRunCallbackResumeAttemptStatus::Processing
@@ -335,16 +435,31 @@ where
                 && context.flow_run.status == domain::FlowRunStatus::Failed
                 && existing.status == domain::FlowRunCallbackResumeAttemptStatus::Succeeded
             {
-                // One durable successor per consumed tool receipt across all client transports.
-                if let Some(successor) = self
+                let mut grant = inference_recovery::qualify(
+                    &context.flow_run,
+                    &context.callback_task,
+                    command,
+                    (started.unix_timestamp_nanos() / 1_000_000) as i64,
+                )
+                .ok();
+                // One successor per failed inference across transports. Walking
+                // prior failures is read-only: a create can start at most one run.
+                let mut key = recovery_key(context.callback_task.id, None);
+                while let Some(successor) = self
                     .repository
                     .find_published_flow_run_by_idempotency_key(
                         context.actor.application_id,
                         Some(context.actor.api_key_id),
-                        &inference_recovery::recovery_key(context.callback_task.id),
+                        &key,
                     )
                     .await?
                 {
+                    if let Some(grant) = grant.as_mut() {
+                        if grant.advance_after_failure(&successor, started) {
+                            key = grant.idempotency_key();
+                            continue;
+                        }
+                    }
                     let mut replay = self.native_result_for_flow_run(&successor).await?;
                     replay.metadata["native_inference_recovery_replay"] = json!(true);
                     replay.metadata["response_round_id"] = json!(successor.id);
@@ -353,12 +468,7 @@ where
                         initial_run: Box::new(replay),
                     });
                 }
-                if let Ok(grant) = inference_recovery::qualify(
-                    &context.flow_run,
-                    &context.callback_task,
-                    command,
-                    (OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000) as i64,
-                ) {
+                if let Some(grant) = grant {
                     return Ok(PreparedPublishedCallbackResume::RecoverInference {
                         grant: Box::new(grant),
                     });
@@ -405,7 +515,7 @@ where
                     .find_published_flow_run_by_idempotency_key(
                         context.actor.application_id,
                         Some(context.actor.api_key_id),
-                        &inference_recovery::recovery_key(context.callback_task.id),
+                        &recovery_key(context.callback_task.id, None),
                     )
                     .await?
                 {
@@ -453,6 +563,7 @@ where
                 }
             }
             if command.source != PublishedCallbackResumeSource::OpenAiResponses
+                && command.source != PublishedCallbackResumeSource::OpenAiChat
                 && callback_failure_allows_new_turn(&context.flow_run)
             {
                 return Ok(PreparedPublishedCallbackResume::StartNewTurnFromHistory);
@@ -626,7 +737,9 @@ where
         actor: super::api_keys::ApplicationApiKeyActor,
         mut command: ResumePublishedCallbackCommand,
     ) -> Result<ResumePublishedCallbackResult> {
-        if command.responses_continuation.is_some() && command.reserved_attempt_id.is_none() {
+        if (command.responses_continuation.is_some() || command.has_chat_tool_policy())
+            && command.reserved_attempt_id.is_none()
+        {
             command.reserved_attempt_id = Some(
                 self.reserve_native_callback_for_actor(actor.clone(), &command)
                     .await?,
@@ -980,7 +1093,7 @@ where
                 .find_published_flow_run_by_idempotency_key(
                     actor.application_id,
                     Some(actor.api_key_id),
-                    &inference_recovery::recovery_key(callback_task.id),
+                    &recovery_key(callback_task.id, None),
                 )
                 .await?
         } else {
@@ -1037,6 +1150,21 @@ where
             return Err(
                 ControlPlaneError::PermissionDenied("application_public_callback_resume").into(),
             );
+        }
+        // Responses must bind the policy to the exact grant payload and owner below.
+        if command.response_payload.get("chat_tool_policy").is_some() {
+            if !command.has_chat_tool_policy() || command.native_transport.is_some() {
+                return Err(ControlPlaneError::PermissionDenied(
+                    "chat_tool_policy_requires_chat_ingress",
+                )
+                .into());
+            }
+            super::callback_tool_ids::verify_external_tool_round(
+                &callback_task,
+                &command.response_payload["tool_results"],
+                "chat_callback_round_invalid",
+                "chat_callback_call_set_mismatch",
+            )?;
         }
         if let Some(grant) = &command.anthropic_continuation {
             if command.source != PublishedCallbackResumeSource::AnthropicMessages
@@ -1160,7 +1288,7 @@ fn ensure_existing_callback_resume_matches(
     if attempt.source != command.source.as_str() {
         return Err(ControlPlaneError::Conflict("callback_resume_source_conflict").into());
     }
-    if (command.responses_continuation.is_some() || command.anthropic_continuation.is_some())
+    if command.has_explicit_continuation()
         && matches!(
             attempt.status,
             domain::FlowRunCallbackResumeAttemptStatus::Processing
@@ -1234,6 +1362,16 @@ fn provider_failure_status(error: &Value) -> Option<u16> {
 
 #[async_trait]
 pub trait ApplicationPublishedCallbackConsumer: Send + Sync {
+    /// Only a consumer with access to the waiting checkpoint can verify the effective choice.
+    async fn verify_chat_tool_choice(
+        &self,
+        _application_id: Uuid,
+        _task_id: Uuid,
+        _policy: &Value,
+    ) -> Result<()> {
+        Err(ControlPlaneError::InvalidInput("tool_choice").into())
+    }
+
     async fn complete_published_callback(
         &self,
         input: CompletePublishedCallbackInput,
@@ -1258,6 +1396,16 @@ where
         + 'static,
     H: ProviderRuntimePort + crate::capability_plugin_runtime::CapabilityPluginRuntimePort + Clone,
 {
+    async fn verify_chat_tool_choice(
+        &self,
+        application_id: Uuid,
+        task_id: Uuid,
+        policy: &Value,
+    ) -> Result<()> {
+        self.check_waiting_chat_choice(application_id, task_id, policy)
+            .await
+    }
+
     async fn complete_published_callback(
         &self,
         input: CompletePublishedCallbackInput,

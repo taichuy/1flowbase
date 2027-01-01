@@ -595,8 +595,7 @@ pub(super) fn responses_input_to_native_run_input(
     if let Some(text) = input.as_str() {
         return Ok(ResponsesInputMapping {
             query: text.to_string(),
-            history: Vec::new(),
-            system_parts: Vec::new(),
+            ..Default::default()
         });
     }
 
@@ -628,11 +627,7 @@ pub(super) fn responses_input_to_native_run_input(
         && !items.iter().any(super::is_standalone_function_output)
     {
         if is_v2_compaction {
-            return Ok(ResponsesInputMapping {
-                query: String::new(),
-                history: Vec::new(),
-                system_parts: Vec::new(),
-            });
+            return Ok(ResponsesInputMapping::default());
         }
         return Err(OpenAiCompatError::invalid(
             "input",
@@ -641,6 +636,9 @@ pub(super) fn responses_input_to_native_run_input(
     }
 
     let mut query = String::new();
+    let mut query_text_bytes = Vec::new();
+    let mut history_text_bytes = Vec::new();
+    let mut query_from_media = false;
     let mut history: Vec<Value> = Vec::new();
     let mut system_parts = Vec::new();
     let mut reasoning = Vec::new();
@@ -693,16 +691,7 @@ pub(super) fn responses_input_to_native_run_input(
                 continue;
             }
             Some("function_call_output") => {
-                let content = match item.get("output") {
-                    Some(Value::String(output)) => output.clone(),
-                    Some(output) => output.to_string(),
-                    None => String::new(),
-                };
-                history.push(json!({
-                    "role": "tool",
-                    "content": content,
-                    "tool_call_id": item.get("call_id").and_then(Value::as_str).unwrap_or_default()
-                }));
+                history.push(function_output_message(item)?);
                 continue;
             }
             Some("reasoning") => {
@@ -716,11 +705,29 @@ pub(super) fn responses_input_to_native_run_input(
             _ => {}
         }
         let message = responses_input_message(item)?;
+        // Capture source boundaries before the legacy projection loses them. Tool
+        // outputs and instruction messages have their own independent semantics.
+        let text_bytes = item["content"]
+            .as_array()
+            .filter(|parts| {
+                parts.len() > 1
+                    && message.content_blocks.is_none()
+                    && matches!(message.role.as_str(), "user" | "assistant")
+            })
+            .and_then(|parts| {
+                parts
+                    .iter()
+                    .map(|part| part["text"].as_str().map(str::len))
+                    .collect::<Option<Vec<_>>>()
+            });
         if Some(index) == last_user_index && index + 1 == items.len() {
-            query = message.content.clone();
             if message.content_blocks.is_none() {
+                query_text_bytes = text_bytes.unwrap_or_default();
+                query = message.content;
                 continue;
             }
+            query = message.content.clone();
+            query_from_media = true;
         }
 
         if index < prefix_len {
@@ -730,6 +737,9 @@ pub(super) fn responses_input_to_native_run_input(
             continue;
         }
 
+        if let Some(lengths) = text_bytes {
+            history_text_bytes.push((history.len(), lengths));
+        }
         let mut history_entry = message.into_history();
         if !reasoning.is_empty() {
             if let Some(Value::Array(blocks)) = history_entry.get_mut("content_blocks") {
@@ -746,6 +756,9 @@ pub(super) fn responses_input_to_native_run_input(
         history.push(json!({"role":"assistant", "content":"", "content_blocks":reasoning}));
     }
     Ok(ResponsesInputMapping {
+        query_text_bytes,
+        history_text_bytes,
+        query_from_media,
         query,
         history,
         system_parts,
@@ -759,8 +772,7 @@ pub(super) fn responses_native_input_to_run_input(
     if let Some(text) = input.as_str() {
         return ResponsesInputMapping {
             query: text.to_string(),
-            history: Vec::new(),
-            system_parts: Vec::new(),
+            ..Default::default()
         };
     }
     let items = input.as_array().map(Vec::as_slice).unwrap_or_default();
@@ -791,15 +803,12 @@ pub(super) fn responses_native_input_to_run_input(
         query,
         history,
         system_parts,
+        ..Default::default()
     }
 }
 
 pub(super) fn responses_opaque_input_to_run_input() -> ResponsesInputMapping {
-    ResponsesInputMapping {
-        query: String::new(),
-        history: Vec::new(),
-        system_parts: Vec::new(),
-    }
+    ResponsesInputMapping::default()
 }
 
 pub(super) fn responses_compaction_v2_input_to_run_input() -> ResponsesInputMapping {
@@ -895,3 +904,7 @@ use content_mapping::*;
 
 pub(super) use media_validation::validate_openai_supported_content_part;
 pub(super) use media_validation::validate_responses_content_parts;
+
+#[cfg(test)]
+#[path = "response_input/_tests/tool_output.rs"]
+mod tool_output_tests;

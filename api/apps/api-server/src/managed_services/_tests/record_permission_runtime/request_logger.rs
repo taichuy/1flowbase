@@ -342,7 +342,9 @@ async fn ac005_request_logger_protocol_tap_pressure() {
         };
         let current = publisher.current_generation().unwrap();
         let request = ProtocolTapRequest::SetSubscription {
-            subscription: Some(ProtocolTapSubscription { source_types:Default::default(),source_ids:Default::default(),
+            subscription: Some(ProtocolTapSubscription {
+                source_types: Default::default(),
+                source_ids: Default::default(),
                 protocols: [TapProtocol::Http].into(),
                 mode: TapMode::Allowlist,
                 route_keys: ["GET /health".to_owned()].into(),

@@ -23,7 +23,9 @@ use control_plane::{
             TranslatedNativeRunRequest, TranslationDecisionKind, TranslationProtocol,
             TranslationReportBuilder, TranslationSafeRepresentation,
         },
-        run_service::native_result_from_run_detail,
+        run_service::{
+            native_result_from_run_detail, ApplicationPublishedRunService, NativeRunAdmission,
+        },
     },
     orchestration_runtime::{OrchestrationRuntimeService, StartPublishedFlowRunCommand},
     ports::{
@@ -62,8 +64,8 @@ use crate::{
             },
             sse,
             stream_terminal_fallback::{
-                recover_missing_stream_terminal_winner_with_dependencies,
-                NativeRunTerminalDependencies,
+                load_durable_native_run_for_terminal_projection_with_dependencies,
+                recover_failed_stream_start, NativeRunTerminalDependencies,
             },
         },
         files::UploadedFileResponse,
@@ -111,20 +113,27 @@ pub struct ApplicationNativeRunDependencies {
 
 pub struct ApplicationNativeRunAdapter(ApplicationNativeRunDependencies);
 
+impl ApplicationNativeRunAdapter {
+    fn published_runs(
+        &self,
+    ) -> ApplicationPublishedRunService<storage_durable_postgres::MainDurableStore> {
+        ApplicationPublishedRunService::new(self.0.store.clone())
+            .with_last_used_cache(self.0.cache_store.clone())
+            .with_published_plan_cache(self.0.published_plan_cache.clone())
+            .with_published_publication_cache(self.0.published_publication_cache.clone())
+    }
+}
+
 impl ApplicationNativeRunPort for ApplicationNativeRunAdapter {
     fn create<'a>(
         &'a self,
         principal: &'a interface_runtime::ApplicationPrincipal,
         input: ApplicationNativeRunInput,
     ) -> ApplicationNativeRunFuture<'a> {
-        let dependencies = self.0.clone();
         let actor = application_actor_from_principal(principal);
         Box::pin(async move {
-            ApplicationNativeRunService::new(dependencies.store.clone())
-                .with_last_used_cache(dependencies.cache_store.clone())
-                .with_published_plan_cache(dependencies.published_plan_cache.clone())
-                .with_published_publication_cache(dependencies.published_publication_cache.clone())
-                .create_native_run_for_actor(actor, input.request, input.protocol)
+            self.published_runs()
+                .start_native_run_for_actor(actor, input.request, input.protocol)
                 .await
                 .map(ApplicationNativeRunOutput)
                 .map_err(native_error)
@@ -140,14 +149,26 @@ impl ApplicationNativeRunPort for ApplicationNativeRunAdapter {
         let dependencies = self.0.clone();
         let actor = application_actor_from_principal(principal);
         Box::pin(async move {
-            let run = ApplicationNativeRunService::new(dependencies.store.clone())
-                .with_last_used_cache(dependencies.cache_store.clone())
-                .with_published_plan_cache(dependencies.published_plan_cache.clone())
-                .with_published_publication_cache(dependencies.published_publication_cache.clone())
-                .create_native_run_for_actor(actor.clone(), input.request, input.protocol)
+            let admission = self
+                .published_runs()
+                .admit_native_run_for_actor(actor.clone(), input.request, input.protocol)
                 .await
                 .map_err(native_error)
                 .map_err(ApplicationNativeRunTargetError)?;
+            let run = match admission {
+                NativeRunAdmission::Created(run) => run,
+                NativeRunAdmission::Replayed(run) => {
+                    // Preserve callback and usage projections without re-entering the runtime.
+                    return load_durable_native_run_for_terminal_projection_with_dependencies(
+                        &native_run_terminal_dependencies(&dependencies),
+                        &run,
+                    )
+                    .await
+                    .map(ApplicationNativeRunOutput)
+                    .map_err(service_error)
+                    .map_err(ApplicationNativeRunTargetError);
+                }
+            };
             execute_blocking_native_run_for_actor_with_dependencies(
                 dependencies,
                 actor,
@@ -172,22 +193,38 @@ impl ApplicationNativeRunPort for ApplicationNativeRunAdapter {
         Box::pin(async move {
             let include_workflow_events =
                 include_workflow_events(&input.request).map_err(ApplicationNativeRunTargetError)?;
-            let run = ApplicationNativeRunService::new(dependencies.store.clone())
-                .with_last_used_cache(dependencies.cache_store.clone())
-                .with_published_plan_cache(dependencies.published_plan_cache.clone())
-                .with_published_publication_cache(dependencies.published_publication_cache.clone())
-                .create_native_run_for_actor(actor.clone(), input.request, input.protocol)
+            let admission = self
+                .published_runs()
+                .admit_native_run_for_actor(actor.clone(), input.request, input.protocol)
                 .await
                 .map_err(native_error)
                 .map_err(ApplicationNativeRunTargetError)?;
-            let receiver = start_native_run_event_channel_for_actor_with_dependencies(
-                dependencies,
-                actor,
-                run.clone(),
-                include_workflow_events,
-            )
-            .await
-            .map_err(ApplicationNativeRunTargetError)?;
+            let (run, receiver) = match admission {
+                NativeRunAdmission::Created(run) => {
+                    let receiver = start_native_run_event_channel_for_actor_with_dependencies(
+                        dependencies,
+                        actor,
+                        run.clone(),
+                        include_workflow_events,
+                    )
+                    .await
+                    .map_err(ApplicationNativeRunTargetError)?;
+                    (run, receiver)
+                }
+                NativeRunAdmission::Replayed(run) => {
+                    // Subscribe only: opening a closed stream would replace its generation.
+                    let (sender, receiver) = mpsc::channel(32);
+                    tokio::spawn(sse::send_native_runtime_event_stream_with_dependencies(
+                        native_run_sse_dependencies(&dependencies),
+                        run.clone(),
+                        include_workflow_events,
+                        None,
+                        None,
+                        sender,
+                    ));
+                    (run, receiver)
+                }
+            };
             let (publisher, stream) = interface_runtime::interface_stream_channel(32);
             tokio::spawn(async move {
                 let mut receiver = receiver;
@@ -1140,7 +1177,9 @@ use native_streams::*;
 #[doc(hidden)]
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support {
-    pub use super::native_streams::application_runtime_target;
+    pub use super::native_streams::{
+        application_runtime_target, start_native_run_event_channel_with_dependencies,
+    };
     pub use super::response_projection::native_error;
     pub use super::runtime_invoker::compiled_plan_has_mcp_bindings;
 }

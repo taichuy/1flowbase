@@ -647,6 +647,7 @@ async fn aged_same_admission_version_can_atomically_acquire_actual_execution() {
         .store
         .commit_tool_callback_results_with_admission(
             &CommitToolCallbackResultsInput {
+                chat_tool_policy: None,
                 anthropic_continuation: None,
                 responses_continuation: Some(
                     serde_json::from_value(

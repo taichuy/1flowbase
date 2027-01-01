@@ -440,7 +440,7 @@ pub enum ManagedInterfaceCall {
     Authorization,
     Admission,
     Before,
-    After(Option<crate::ManagedInterfaceProjection>),
+    After(Option<Box<crate::ManagedInterfaceProjection>>),
     Failure,
     Completion(InterfaceInvocationTerminal),
 }
@@ -544,9 +544,9 @@ impl<O: InterfaceContract> InterfaceAfterHook<O> for ManagedLifecycleBridge {
         Box::pin(async move {
             if Self::run(
                 context.clone(),
-                ManagedInterfaceCall::After(crate::ManagedInterfaceProjection::from_contract(
-                    output,
-                )),
+                ManagedInterfaceCall::After(
+                    crate::ManagedInterfaceProjection::from_contract(output).map(Box::new),
+                ),
             )
             .await
             .is_err()

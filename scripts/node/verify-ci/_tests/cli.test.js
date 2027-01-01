@@ -6,23 +6,16 @@ const path = require('node:path');
 
 const { buildCommands, main } = require('../../verify-ci.js');
 
-test('buildCommands composes repo full gate and coverage without repeating protected workspace tests', () => {
+test('only combined CI delegates covered workspace suites and retains the uninstrumented benchmark', () => {
   const repoRoot = '/repo-root';
-
-  assert.deepEqual(buildCommands({ repoRoot }), [
-    {
-      label: 'ci-verify-repo',
-      command: process.execPath,
-      args: [path.join(repoRoot, 'scripts', 'node', 'verify.js'), 'repo'],
-      cwd: repoRoot,
-    },
-    {
-      label: 'ci-coverage-all',
-      command: process.execPath,
-      args: [path.join(repoRoot, 'scripts', 'node', 'verify.js'), 'coverage', 'all'],
-      cwd: repoRoot,
-    },
-  ]);
+  const { buildCommands: frontend } = require('../../test-frontend.js');
+  const [repo, coverage] = buildCommands({ repoRoot });
+  assert.deepEqual(coverage.args.slice(1), ['coverage', 'all']);
+  const args = (env, layer, label) => frontend({ repoRoot, env, layer }).find(c => c.label === label).args;
+  assert.deepEqual(args({}, 'full', 'frontend-test'), ['--dir', 'web', 'test']);
+  const filters = args(repo.env, 'full', 'frontend-test').filter(arg => arg.startsWith('--filter='));
+  assert.deepEqual(filters, ['--filter=!@1flowbase/web', '--filter=!@1flowbase/page-runtime']);
+  assert.ok(args(repo.env, 'page-regression', 'frontend-page-regression').some(arg => arg.endsWith('frontstage-block-interaction.bench.test.ts')));
 });
 
 test('main runs repo and coverage gates in order and captures advisory output', async () => {

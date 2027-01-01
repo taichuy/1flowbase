@@ -34,6 +34,19 @@ const RESPONSES_WEBSOCKET_PREWARM_MAX_MS: i64 = 30_000;
 
 const VISIBLE_INTERNAL_LLM_MEDIA_TOOLS_CONTEXT_KEY: &str = "visible_internal_llm_media_tools";
 
+fn project_native_history(items: &mut Vec<Value>, inline: &std::collections::HashSet<String>) {
+    // Keep the canonical slot completeness check independent of visibility.
+    if !inline.is_empty() {
+        items.retain(|item| {
+            item["type"] != "function_call"
+                || item.get("namespace").is_some()
+                || !item["name"]
+                    .as_str()
+                    .is_some_and(|name| inline.contains(name))
+        });
+    }
+}
+
 fn completed_native_output_items(
     items: &std::collections::BTreeMap<usize, Option<Value>>,
 ) -> Option<Vec<Value>> {
@@ -930,7 +943,7 @@ where
         runtime: &orchestration_runtime::compiled_plan::CompiledLlmRuntime,
         response_id: Option<&str>,
     ) -> Result<()> {
-        self.stage_provider_continuation_with_history(runtime, response_id, None, None)
+        self.stage_provider_continuation_with_history(runtime, response_id, None, None, None)
             .await
     }
 
@@ -940,6 +953,7 @@ where
         response_id: Option<&str>,
         history: Option<Value>,
         session_identity: Option<&str>,
+        receipt: Option<extension_contracts::provider_contract::ProviderRecoveryReceipt>,
     ) -> Result<()> {
         let Some(response_id) = response_id.filter(|value| !value.trim().is_empty()) else {
             return Ok(());
@@ -963,6 +977,7 @@ where
             ),
         )?
         .with_native_history(history)
+        .with_recovery_receipt(receipt)?
         .with_session_identity(session_identity)?;
         store
             .put_continuation(

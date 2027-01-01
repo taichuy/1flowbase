@@ -3,6 +3,7 @@
 ## Profiles
 
 - `managed_table` is the default for every unmarked physical table.
+- `cascading_owner_table` requires an explicit primary key, non-null routing columns and a cascading owner FK on that route in `ownedTableContracts`. The profile alone cannot pass.
 - `dynamic_model_table` is for generated workspace-scoped user data tables.
 - `registered_system_table` is a fixed physical table registered into metadata.
 - `workspace_settings_table` is opt-in for one settings object per workspace. `workspace_mobile_navigation` uses the sole `workspace_id` primary key for lookup and replacement, a cascading foreign key to `workspaces(id)`, and non-null JSONB object settings. Missing rows use application defaults.
@@ -16,6 +17,8 @@ It is not a schema hygiene exemption. The scanner still checks required physical
 Metadata systems may manage display configuration, actions, views, and relation metadata for these tables, but must not add, delete, rename, or physically change registered system table columns.
 
 ## Owner-keyed operational tables
+
+`20261229010000_managed_workflow_bindings.sql` 与 `20261229020000_protocol_tap.sql` 使用 `cascading_owner_table`，不使用豁免。`plugin_workflow_bindings` 按 workspace、publisher、plugin 和 contribution 保留一次配置决定；删除 workspace 级联删除，删除应用则将唯一的 `application_id` 置空，防止重新创建。`protocol_tap_subscriptions` 按 installation 单行替换，复合外键引用授权修订表的 `(installation_id, workspace_id)` 并级联删除。省略目标列时按目标表主键顺序核对，不能用空列清单匹配。订阅还检查修订、epoch 和配置非空，以及修订失效与订阅变更触发器的挂载条件。
 
 `model_provider_session_bindings` 按 `(workspace_id, scope_digest)` 保存不可替换的会话发起实例，不保存正文，也不使用普通时间分页。窄 owner contract 保留 workspace 外键、非空摘要和实例身份、组合主键及查询索引；实例删除不级联清除绑定，避免默认路由静默换号。通用 owner 正反例同时验证该表，不豁免创建时间或 owner 约束。
 

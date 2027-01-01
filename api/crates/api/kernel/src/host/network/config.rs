@@ -223,15 +223,23 @@ impl ApiConfig {
             .get("API_OFFICIAL_PLUGIN_REPOSITORY")
             .cloned()
             .unwrap_or_else(|| "taichuy/1flowbase-official-plugins".to_string());
-        let custom_index = map.get("API_OFFICIAL_MODEL_PRICING_CATALOG_INDEX_URL");
-        let native_flag = "API_OFFICIAL_MODEL_PRICING_CATALOG_NATIVE_ONLY";
-        let official_model_pricing_catalog = crate::model_pricing_catalog::PricingCatalogSource {
-            native_only: parse_bool_flag(native_flag, map.get(native_flag), custom_index.is_none_or(|url|url=="https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/index.json"))?,
-            index_url: custom_index.cloned().unwrap_or_else(|| {
+        let index_url = map
+            .get("API_OFFICIAL_MODEL_PRICING_CATALOG_INDEX_URL")
+            .cloned()
+            .unwrap_or_else(|| {
                 format!(
                     "https://raw.githubusercontent.com/{official_plugin_repository}/main/model-pricing/catalog/v1/index.json"
                 )
-            }),
+            });
+        let native_flag = "API_OFFICIAL_MODEL_PRICING_CATALOG_NATIVE_ONLY";
+        const COMMUNITY_INDEX: &str = "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/index.json";
+        let official_model_pricing_catalog = crate::model_pricing_catalog::PricingCatalogSource {
+            native_only: parse_bool_flag(
+                native_flag,
+                map.get(native_flag),
+                index_url == COMMUNITY_INDEX,
+            )?,
+            index_url,
         };
         let model_pricing_bootstrap_root = map
             .get("API_MODEL_PRICING_BOOTSTRAP_ROOT")
@@ -803,3 +811,6 @@ mod database_pool_tests;
 #[cfg(test)]
 #[path = "config/_tests/plugin_resources.rs"]
 mod plugin_resource_tests;
+#[cfg(test)]
+#[path = "config/_tests/pricing_catalog.rs"]
+mod pricing_catalog_tests;

@@ -223,6 +223,7 @@ impl PgProviderProtocolCapsuleStore {
             .and_then(Value::as_str)
             .ok_or_else(|| anyhow::anyhow!("provider_protocol_capsule_invalid"))?;
         ProviderContinuation::new(response_id, affinity)?
+            .with_recovery_receipt(serde_json::from_value(value["recovery_receipt"].clone())?)?
             .with_session_identity(value.get("session_identity").and_then(Value::as_str))
             .map(|continuation| {
                 continuation.with_native_history(
@@ -285,6 +286,7 @@ impl ProviderProtocolCapsuleStore for PgProviderProtocolCapsuleStore {
         let value = json!({
             "response_id": continuation.response_id(),
             "native_history": continuation.native_history(),
+            "recovery_receipt": continuation.recovery_receipt(),
             "session_identity": continuation.session_identity(),
             "affinity": {
                 "provider_instance_id": affinity.provider_instance_id(),

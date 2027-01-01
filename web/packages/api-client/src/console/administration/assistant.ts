@@ -329,6 +329,7 @@ export async function startConsoleAssistantRunStream(
 }
 
 interface ConsoleAssistantWebSocketOptions {
+  onCreateSent?: () => void;
   baseUrl?: string;
   handshakeTimeoutMs?: number;
   onControl?: (control: ConsoleAssistantWebSocketControl) => void;
@@ -702,6 +703,7 @@ async function runConsoleAssistantWebSocket(
         ]);
         socket = current;
         current.onopen = () => {
+          if (settled || socket !== current) return;
           clearHandshakeDeadline();
           if (attach && activeRunId) {
             current.send(
@@ -720,14 +722,20 @@ async function runConsoleAssistantWebSocket(
             finish(new Error('Assistant run attach is missing a run ID'));
             return;
           }
-          current.send(
-            JSON.stringify({
-              type: 'run.create',
-              request_id: `create-${requestSequence++}`,
-              client_tool_ids: options?.clientTools?.toolIds ?? [],
-              request: command.body
-            })
-          );
+          try {
+            current.send(
+              JSON.stringify({
+                type: 'run.create',
+                request_id: `create-${requestSequence++}`,
+                client_tool_ids: options?.clientTools?.toolIds ?? [],
+                request: command.body
+              })
+            );
+          } catch (error) {
+            finish(error);
+            return;
+          }
+          options?.onCreateSent?.();
         };
         current.onmessage = (message) => {
           let raw: unknown;

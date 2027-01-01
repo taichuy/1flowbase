@@ -1015,6 +1015,7 @@ fn current_provider_wire_input(
         &mut wire_value,
         &loaded.package.provider.provider_code,
         &loaded.package.manifest.runtime.capabilities,
+        loaded.package.provider.parameter_form.as_ref(),
     );
     Ok(PreparedProviderGenerateWire {
         wire_value,
@@ -1024,7 +1025,12 @@ fn current_provider_wire_input(
 
 // provider/v2 predates both intents. Negotiate independently at the outbound
 // boundary; never mutate the neutral invocation, fallback candidate or replay.
-fn project_installed_intent(wire: &mut Value, provider: &str, capabilities: &[String]) {
+fn project_installed_intent(
+    wire: &mut Value,
+    provider: &str,
+    capabilities: &[String],
+    form: Option<&extension_contracts::provider_contract::PluginFormSchema>,
+) {
     let Some(p) = wire
         .get_mut("model_parameters")
         .and_then(Value::as_object_mut)
@@ -1048,7 +1054,7 @@ fn project_installed_intent(wire: &mut Value, provider: &str, capabilities: &[St
     if supports("reasoning_intent") || supports("reasoning") {
         return;
     }
-    let Some(r) = p.get("reasoning").and_then(Value::as_object) else {
+    let Some(r) = p.get_mut("reasoning").and_then(Value::as_object_mut) else {
         return;
     };
     let enabled = r.get("mode").and_then(Value::as_str) != Some("disabled");
@@ -1056,10 +1062,7 @@ fn project_installed_intent(wire: &mut Value, provider: &str, capabilities: &[St
     match provider {
         // Earlier Responses accepts the nested owner OR the scalar, never both.
         "openai" => {
-            p.get_mut("reasoning")
-                .and_then(Value::as_object_mut)
-                .unwrap()
-                .remove("budget_tokens");
+            r.remove("budget_tokens");
         }
         "gemini" => {
             if let Some(budget) = if enabled {
@@ -1086,8 +1089,27 @@ fn project_installed_intent(wire: &mut Value, provider: &str, capabilities: &[St
                 p.entry("reasoning_effort").or_insert(e);
             }
         }
-        // Anthropic and Chat v2 already consumed the nested reasoning object.
-        _ => {}
+        // A legacy form is evidence for a scalar field, not a general license to
+        // send two owners or discard a budget / adaptive mode on richer intents.
+        _ => {
+            let Some(form) = form.filter(|form| !form.fields.iter().any(|f| f.key == "reasoning"))
+            else {
+                return;
+            };
+            let Some(field) = form.fields.iter().find(|f| f.key == "reasoning_effort") else {
+                return;
+            };
+            let scalar =
+                if r.len() == 1 && !enabled && field.options.iter().any(|o| o.value == "none") {
+                    Some(Value::String("none".into()))
+                } else {
+                    effort.filter(|_| r.len() == 1)
+                };
+            if let Some(scalar) = scalar {
+                p.remove("reasoning");
+                p.entry("reasoning_effort").or_insert(scalar);
+            }
+        }
     }
 }
 

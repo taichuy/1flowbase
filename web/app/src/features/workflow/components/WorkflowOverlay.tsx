@@ -3,13 +3,16 @@ import DownOutlined from '@ant-design/icons/es/icons/DownOutlined';
 import HistoryOutlined from '@ant-design/icons/es/icons/HistoryOutlined';
 import IssuesCloseOutlined from '@ant-design/icons/es/icons/IssuesCloseOutlined';
 import SaveOutlined from '@ant-design/icons/es/icons/SaveOutlined';
+import { Link } from '@tanstack/react-router';
 import { Badge, Button, Dropdown, Space, Tag, Tooltip, Typography } from 'antd';
 import type { ReactNode } from 'react';
 
 import { i18nText } from '../../../shared/i18n/text';
 
 interface WorkflowOverlayProps {
+  applicationId: string;
   applicationName: string;
+  publicationTarget: 'api' | 'logs' | null;
   interactionLocked?: boolean;
   autosaveLabel: string;
   autosaveStatus: 'idle' | 'saving' | 'saved' | 'error';
@@ -17,7 +20,6 @@ interface WorkflowOverlayProps {
   saveDisabled: boolean;
   saveLoading: boolean;
   testRunAction: ReactNode;
-  published: boolean;
   publishDisabled: boolean;
   publishLoading: boolean;
   revertDisabled?: boolean;
@@ -31,7 +33,9 @@ interface WorkflowOverlayProps {
 }
 
 export function WorkflowOverlay({
+  applicationId,
   applicationName,
+  publicationTarget,
   interactionLocked = false,
   autosaveLabel,
   autosaveStatus,
@@ -39,7 +43,6 @@ export function WorkflowOverlay({
   saveDisabled,
   saveLoading,
   testRunAction,
-  published,
   publishDisabled,
   publishLoading,
   revertDisabled = false,
@@ -51,6 +54,7 @@ export function WorkflowOverlay({
   onPublish,
   onRevertToDraft
 }: WorkflowOverlayProps) {
+  const publishMenuLabel = i18nText('workflow', 'auto.more_publish_actions');
   const issuesLabel = i18nText('agentFlow', 'auto.issues');
   const statusTag = {
     idle: { color: 'default', label: i18nText('agentFlow', 'auto.free') },
@@ -111,17 +115,40 @@ export function WorkflowOverlay({
             trigger={['click']}
             menu={{
               items: [
+                publicationTarget && !interactionLocked && !revertLoading
+                  ? {
+                      key: 'view_publication',
+                      label:
+                        publicationTarget === 'api' ? (
+                          <Link
+                            to="/applications/$applicationId/api"
+                            params={{ applicationId }}
+                          >
+                            {i18nText('workflow', 'auto.view_published_api')}
+                          </Link>
+                        ) : (
+                          <Link
+                            to="/applications/$applicationId/logs"
+                            params={{ applicationId }}
+                            search={{ run_id: undefined, view: undefined }}
+                          >
+                            {i18nText('workflow', 'auto.view_run_logs')}
+                          </Link>
+                        )
+                    }
+                  : null,
                 {
                   key: 'revert_to_draft',
                   label: i18nText('applications', 'auto.revert_to_draft'),
-                  disabled: revertDisabled || !published,
+                  disabled: revertDisabled || !publicationTarget,
                   onClick: onRevertToDraft
                 }
               ]
             }}
           >
             <Button
-              aria-label={i18nText('workflow', 'auto.more_publish_actions')}
+              aria-label={publishMenuLabel}
+              title={publishMenuLabel}
               autoInsertSpace={false}
               type="primary"
               icon={<DownOutlined />}

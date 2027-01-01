@@ -386,28 +386,35 @@ async fn assert_corrupted_manifest(warning: &str, error: &str) {
 async fn scanned_nonmanaged_manifest_owns_host_minimum_even_without_metadata_minimum() {
     let f = Fixture::new().await;
     let id = f.install("fixture_provider", "1.0.0").await;
-    let local = local(&f, id).await;
-    let mut installation = local.installation;
-    let root = PathBuf::from(local.artifact.local_path.unwrap());
+    let initial = local(&f, id).await;
+    let mut installation = initial.installation;
+    let root = PathBuf::from(initial.artifact.local_path.unwrap());
     let path = root.join("manifest.yaml");
     let current = control_plane::plugin_management::current_plugin_host_version();
-    let next_major = current.split('.').next().unwrap().parse::<u64>().unwrap() + 1;
-    let minimum = format!("{next_major}.0.0");
-    let raw = std::fs::read_to_string(&path).unwrap().replace(
-        "minimum_host_version: 0.1.0",
-        &format!("minimum_host_version: {minimum}"),
-    );
-    std::fs::write(path, &raw).unwrap();
+    let original = std::fs::read_to_string(&path).unwrap();
     let marker = root.join(".1flowbase-artifact.json");
     let mut fields: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&marker).unwrap()).unwrap();
-    fields["manifest_fingerprint"] =
-        plugin_framework::canonical_manifest_fingerprint(raw.as_bytes()).into();
-    std::fs::write(marker, serde_json::to_vec(&fields).unwrap()).unwrap();
-    for acknowledged in [false, true] {
-        installation.metadata_json = if acknowledged {
+    // Scan real artifacts on the same node. The legacy receipt survives a host
+    // upgrade, but an exact receipt cannot excuse a new hard floor.
+    for (minimum, acknowledged_host, rejected) in [
+        ("0.6.13", Some("0.6.12"), false),
+        ("99.0.0", Some(current.as_str()), true),
+        ("99.0.0", None, true),
+    ] {
+        let raw = original.replace(
+            "minimum_host_version: 0.1.0",
+            &format!("minimum_host_version: {minimum}"),
+        );
+        assert_ne!(raw, original);
+        std::fs::write(&path, &raw).unwrap();
+        fields["manifest_fingerprint"] =
+            plugin_framework::canonical_manifest_fingerprint(raw.as_bytes()).into();
+        std::fs::write(&marker, serde_json::to_vec(&fields).unwrap()).unwrap();
+        installation.metadata_json = if let Some(host) = acknowledged_host {
             serde_json::json!({"compatibility_override": {
-                "reason":control_plane::plugin_management::PLUGIN_HOST_COMPATIBILITY_BELOW_MINIMUM, "acknowledged_current_host_version": current,
+                "reason": control_plane::plugin_management::PLUGIN_HOST_COMPATIBILITY_BELOW_MINIMUM,
+                "acknowledged_current_host_version": host,
                 "acknowledged_minimum_host_version": minimum
             }})
         } else {
@@ -422,13 +429,22 @@ async fn scanned_nonmanaged_manifest_owns_host_minimum_even_without_metadata_min
         .await
         .unwrap();
         assert!(row.artifact_status.is_ready());
-        if acknowledged {
+        let persisted = local(&f, id).await;
+        assert_eq!(persisted.artifact.last_error, row.last_error);
+        if !rejected {
             assert_eq!(row.last_error, None);
-        } else {
-            assert!(row
-                .last_error
-                .unwrap()
-                .starts_with("plugin_fault:node:host_version_incompatible:"));
+            continue;
         }
+        let fault = row
+            .last_error
+            .expect("the verified manifest owns the hard minimum");
+        assert!(
+            fault.starts_with("plugin_fault:node:host_version_incompatible:"),
+            "acknowledged_host={acknowledged_host:?}: {fault}"
+        );
+        assert!(
+            fault.contains(&current) && fault.contains(minimum),
+            "{fault}"
+        );
     }
 }

@@ -364,7 +364,7 @@
         {
           "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
           "sha256": "37f6c6037b87df520b0d3b286e4a0653cc49b4373b2a8c807555886474584e3f",
-          "witnesses": ["6782055bb3f93fcd09ebcb8207e167adb985a54c69fb767ed395afc88803bb22"]
+          "witnesses": ["e7a1cc14869ac4201adf7645e6383a7d7eb5c81b308ee928f87d3908863282d4"]
         },
         {
           "file": "web/app/src/features/settings/components/model-providers/ModelProviderAccountOperationsCard.tsx",
@@ -393,7 +393,7 @@
         {
           "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
           "sha256": "37f6c6037b87df520b0d3b286e4a0653cc49b4373b2a8c807555886474584e3f",
-          "witnesses": ["6782055bb3f93fcd09ebcb8207e167adb985a54c69fb767ed395afc88803bb22"]
+          "witnesses": ["e7a1cc14869ac4201adf7645e6383a7d7eb5c81b308ee928f87d3908863282d4"]
         },
         {
           "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",

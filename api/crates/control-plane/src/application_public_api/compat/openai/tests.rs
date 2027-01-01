@@ -988,3 +988,35 @@ fn responses_namespace_pairs_survive_choice_and_history() {
     request["tool_choice"]["namespace"] = json!("undeclared");
     assert!(translate_response_request(request).is_err());
 }
+
+#[test]
+fn chat_callback_keeps_explicit_tool_policy_identical_to_fresh_turn() {
+    let declare = |name: &str| json!({"type":"function","function":{"name":name,"strict":true,"parameters":{"type":"object","properties":{"id":{"enum":[1]}}}}});
+    for fields in [
+        json!({"tools":[]}),
+        json!({"tool_choice":"none"}),
+        json!({"tools":[declare("a"),declare("c")],"tool_choice":"none"}),
+        json!({"tools":[declare("c")],"tool_choice":{"type":"function","function":{"name":"c"}}}),
+    ] {
+        let mut request = fields;
+        request["model"] = json!("m");
+        request["messages"] = json!([{"role":"user","content":"hello"}]);
+        let policy = chat_callback_tool_policy(&request).unwrap().unwrap();
+        assert_eq!(
+            policy,
+            translate_chat_completion_request(request)
+                .unwrap()
+                .request
+                .inputs
+                .into_value()
+        );
+    }
+    assert!(chat_callback_tool_policy(&json!({})).unwrap().is_none());
+    for invalid in [
+        json!({"tools":null}),
+        json!({"tools":[],"tool_choice":"required"}),
+        json!({"tools":[declare("c")],"tool_choice":{"type":"function","function":{"name":"revoked"}}}),
+    ] {
+        assert!(chat_callback_tool_policy(&invalid).is_err());
+    }
+}

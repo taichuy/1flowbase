@@ -38,15 +38,19 @@
 }
 
 /* Replaces the public error Alert only; custom/MCP keep their themed Ant UI. */
-.auth-sign-in-error {
-  position: relative;
-  overflow-wrap: break-word;
+.auth-sign-in-error,
+.auth-sign-in-invite-banner {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border: 1px solid #ffd4d1;
   border-radius: 12px;
+}
+
+.auth-sign-in-error {
+  position: relative;
+  overflow-wrap: break-word;
+  border: 1px solid #ffd4d1;
   background: #fff2f0;
   color: #16211d;
   font:
@@ -83,12 +87,7 @@
 }
 
 .auth-sign-in-invite-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
   border: 1px solid rgba(var(--color-primary-rgb), calc(61 / 255));
-  border-radius: 12px;
   background: rgb(from var(--color-primary-soft, #e6f7f2) r g b / calc(199 / 255));
   color: var(--color-primary-text, #008f5f);
   font-size: 13px;

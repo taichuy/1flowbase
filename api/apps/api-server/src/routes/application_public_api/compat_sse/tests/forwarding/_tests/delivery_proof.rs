@@ -59,6 +59,7 @@ pub(in super::super) async fn resume_waiting_callback(
         let resumed = state
             .store
             .commit_tool_callback_results(&control_plane::ports::CommitToolCallbackResultsInput {
+                chat_tool_policy: None,
                 anthropic_continuation: None,
                 responses_continuation: None,
                 scope_id,
@@ -998,7 +999,7 @@ async fn settle_exact(state: &ApiState, run: &NativeRunResult, callback: Uuid) {
         .unwrap();
 }
 
-fn execution_dependencies(
+pub(super) fn execution_dependencies(
     state: &ApiState,
     stream: Arc<LocalRuntimeEventStream>,
 ) -> CompatibilityExecutionDependencies {

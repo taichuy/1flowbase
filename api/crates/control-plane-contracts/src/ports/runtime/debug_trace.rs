@@ -603,6 +603,8 @@ fn canonical_json(value: &serde_json::Value) -> String {
 
 #[derive(Debug, Clone)]
 pub struct CommitToolCallbackResultsInput {
+    /// Canonical client declarations admitted with this entire Chat callback round.
+    pub chat_tool_policy: Option<serde_json::Value>,
     pub anthropic_continuation: Option<domain::orchestration::AnthropicContinuation>,
     pub responses_continuation: Option<domain::orchestration::ResponsesContinuation>,
     pub scope_id: Uuid,

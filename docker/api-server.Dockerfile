@@ -18,6 +18,7 @@ COPY api/Cargo.toml api/Cargo.lock ./
 COPY api/apps ./apps
 COPY api/crates ./crates
 COPY api/vendor ./vendor
+COPY api/plugins/capability-plugins/1flowbase/i18n ./plugins/capability-plugins/1flowbase/i18n
 
 RUN --mount=type=cache,id=1flowbase-cargo-registry,sharing=locked,target=/usr/local/cargo/registry \
     --mount=type=cache,id=1flowbase-cargo-git,sharing=locked,target=/usr/local/cargo/git \

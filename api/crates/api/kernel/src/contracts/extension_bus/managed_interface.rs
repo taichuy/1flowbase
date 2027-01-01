@@ -9,7 +9,8 @@ use extension_contracts::{
 };
 use interface_runtime::*;
 use plugin_framework::extension_bus::{
-    ContributionId, ContributionResolutionStatus, EffectiveExtensionGraph, MANAGED_INTERFACE_PHASES,
+    managed_interface_is_observer, managed_interface_points, ContributionId,
+    ContributionResolutionStatus, EffectiveExtensionGraph, MANAGED_INTERFACE_PHASES,
 };
 use runtime_core::runtime_backend::{RuntimeExecutionPrincipal, RuntimeManagedHookInput};
 use std::{
@@ -65,6 +66,19 @@ impl FrozenManagedProjection {
             .map_err(|_| "managed-projection-invalid")
     }
 }
+
+// compile_managed_interface_module sorts declarations by point_id; compile_points
+// walks its BTreeMap in the same order, omitting inactive owners without reordering.
+fn point_by_id<'a, T>(points: &'a [T], id: &str, key: impl Fn(&T) -> &str) -> Option<&'a T> {
+    points
+        .binary_search_by(|point| key(point).cmp(id))
+        .ok()
+        .map(|index| &points[index])
+}
+
+#[cfg(test)]
+#[path = "_tests/managed_lookup.rs"]
+mod managed_lookup_tests;
 
 pub struct ManagedInterfaceFactory {
     state: Weak<ApiState>,
@@ -173,7 +187,7 @@ struct WorkspaceInvocation {
     composition: Arc<dyn ManagedCompositionPort>,
     snapshot: Arc<ManagedWorkspaceSnapshot>,
     _reference: Box<dyn Send + Sync>,
-    stages: BTreeMap<HookPhase, Vec<ContributionId>>,
+    stages: BTreeMap<HookPhase, Vec<(ContributionId, bool)>>,
 }
 struct FrozenInvocation {
     invocation: InvocationId,
@@ -247,24 +261,14 @@ impl ManagedInterfaceInvocationFactory for ManagedInterfaceFactory {
                 .ok_or("managed-point-catalog-missing")?;
             let mut stages = BTreeMap::new();
             for phase in MANAGED_INTERFACE_PHASES {
-                let id = extension_contracts::managed_interface_hook_point_id(
-                    &frozen.interface_id,
-                    phase,
-                );
-                let legacy = (frozen.interface_id == "model_definitions.create")
-                    .then(|| plugin_framework::extension_bus::legacy_create_point(phase));
                 let mut ids = Vec::new();
-                for id in std::iter::once(id).chain(legacy) {
-                    let declared = module
-                        .extension_points
-                        .iter()
-                        .find(|point| point.point_id.as_str() == id)
-                        .ok_or("managed-point-not-declared")?;
-                    let point = snapshot
-                        .graph
-                        .points()
-                        .iter()
-                        .find(|point| point.descriptor().point_id.as_str() == id);
+                for (id, legacy) in managed_interface_points(&frozen.interface_id, phase) {
+                    let declared =
+                        point_by_id(&module.extension_points, &id, |p| p.point_id.as_str())
+                            .ok_or("managed-point-not-declared")?;
+                    let point = point_by_id(snapshot.graph.points(), &id, |p| {
+                        p.descriptor().point_id.as_str()
+                    });
                     let Some(point) = point else {
                         // An older workspace cannot have an active hook for a newly registered
                         // service endpoint it has never declared. Its other hooks keep their
@@ -309,7 +313,7 @@ impl ManagedInterfaceInvocationFactory for ManagedInterfaceFactory {
                         {
                             return Err("managed-frozen-binding-mismatch");
                         }
-                        ids.push(id.clone());
+                        ids.push((id.clone(), legacy));
                     }
                 }
                 stages.insert(phase, ids);
@@ -474,7 +478,7 @@ impl ManagedInterfaceInvocation for FrozenInvocation {
                     input: self.view(self.input.as_ref())?,
                 },
                 ManagedInterfaceCall::After(output) => ManagedInterfaceInput::After {
-                    output: self.view(output.as_ref())?,
+                    output: self.view(output.as_deref())?,
                 },
                 ManagedInterfaceCall::Failure => ManagedInterfaceInput::Failure {
                     classification: "host-target-failed".into(),
@@ -488,11 +492,8 @@ impl ManagedInterfaceInvocation for FrozenInvocation {
                     },
                 },
             };
-            let observer = matches!(
-                phase,
-                HookPhase::After | HookPhase::Failure | HookPhase::Completion
-            );
-            for id in ids {
+            let observer = managed_interface_is_observer(phase);
+            for (id, legacy) in ids {
                 let mut principal = principal.clone();
                 if observer {
                     principal.deadline_unix_ms =
@@ -504,13 +505,8 @@ impl ManagedInterfaceInvocation for FrozenInvocation {
                     .bindings
                     .get(id)
                     .ok_or("managed-executable-missing")?;
-                let legacy = binding
-                    .descriptor
-                    .point_id
-                    .as_str()
-                    .starts_with("1flowbase.model-definitions.create.");
                 let selected_input = match binding.interface_protocol {
-                    None if legacy => {
+                    None if *legacy => {
                         use extension_contracts::ManagedCreateHookInput as Old;
                         let create = || {
                             serde_json::from_value(
@@ -584,7 +580,7 @@ impl ManagedInterfaceInvocation for FrozenInvocation {
                 match outcome {
                     Ok(ManagedHookOutcome::Continue | ManagedHookOutcome::Observed) => {}
                     Ok(ManagedHookOutcome::Deny { .. }) if !observer => {
-                        return Err(if legacy {
+                        return Err(if *legacy {
                             "managed-create-rejected"
                         } else {
                             "managed-interface-rejected"

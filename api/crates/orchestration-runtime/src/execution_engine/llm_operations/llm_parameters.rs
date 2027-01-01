@@ -43,7 +43,14 @@ pub(super) fn resolve_model_parameters(
             );
         }
     }
-    if !parameters.contains_key("tool_choice") {
+    if let Some(policy) = explicit_chat_tool_policy(variable_pool) {
+        if let Some(choice) = policy.get("tool_choice") {
+            parameters.insert("tool_choice".into(), choice.clone());
+        } else if policy.get("tools").is_some() {
+            parameters.remove("tool_choice");
+        }
+        parameters.remove("tools");
+    } else if !parameters.contains_key("tool_choice") {
         let external_tool_choice = resolved_inputs
             .get("tool_choice")
             .cloned()
@@ -96,6 +103,35 @@ fn legacy_max_tokens_field(config: &Value) -> Option<&'static str> {
         })
 }
 
+fn enabled_parameter(item: &Value) -> Option<&Value> {
+    (item.get("enabled") == Some(&Value::Bool(true))).then(|| &item["value"])
+}
+
+// Only lift Chat function declarations. Native provider parameters (e.g. a
+// Responses built-in) must keep their protocol-specific representation.
+pub(super) fn configured_chat_parameter_tools(config: &Value) -> Option<Vec<Value>> {
+    let value = enabled_parameter(config.pointer("/llm_parameters/items/tools")?)?;
+    chat_parameter_tools(value).map(std::borrow::Cow::into_owned)
+}
+
+fn chat_parameter_tools(value: &Value) -> Option<std::borrow::Cow<'_, [Value]>> {
+    use std::borrow::Cow;
+    let tools: Cow<'_, [Value]> = match value {
+        Value::Array(tools) => Cow::Borrowed(tools),
+        Value::String(text) => Cow::Owned(serde_json::from_str(text).ok()?),
+        _ => return None,
+    };
+    tools
+        .iter()
+        .all(|tool| {
+            tool["type"] == "function"
+                && tool["function"]["name"]
+                    .as_str()
+                    .is_some_and(|name| !name.trim().is_empty())
+        })
+        .then_some(tools)
+}
+
 pub(super) fn build_configured_model_parameters(config: &Value) -> BTreeMap<String, Value> {
     if let Some(items) = config
         .get("llm_parameters")
@@ -106,12 +142,13 @@ pub(super) fn build_configured_model_parameters(config: &Value) -> BTreeMap<Stri
         return items
             .iter()
             .filter_map(|(key, item)| {
-                let enabled = item
-                    .get("enabled")
-                    .and_then(Value::as_bool)
-                    .unwrap_or(false);
-                let value = item.get("value").cloned().unwrap_or(Value::Null);
-                enabled.then_some((key.clone(), value))
+                let value = enabled_parameter(item)?;
+                // The primary catalog now owns these declarations, including
+                // when filtering or a later pipeline stage empties that list.
+                if key == "tools" && chat_parameter_tools(value).is_some() {
+                    return None;
+                }
+                Some((key.clone(), value.clone()))
             })
             .collect();
     }

@@ -132,14 +132,44 @@ pub(crate) fn correlate_openai_responses_callback(
                     "callback function_call_output call_id is required",
                 )
             })?;
-            let output = match item.get("output") {
-                Some(Value::String(output)) => output.clone(),
-                Some(output) => output.to_string(),
-                None => String::new(),
-            };
-            Ok((external_id, output))
+            Ok((external_id, responses_tool_output(item.get("output"))?))
         });
     correlate_openai_results(results, "input", paired_ids.as_ref())
+}
+
+fn responses_tool_output(output: Option<&Value>) -> Result<Value, CallbackCorrelationError> {
+    match output {
+        Some(Value::Array(parts)) if parts.iter().any(|part| part["type"] == "input_image") => {
+            // Reject malformed parts before admitting a receipt. Leave image mapping to the runtime.
+            if !parts.iter().all(valid_responses_tool_part) {
+                return Err(CallbackCorrelationError::new(
+                    "input",
+                    "invalid tool output part",
+                ));
+            }
+            Ok(Value::Array(parts.clone()))
+        }
+        Some(text @ Value::String(_)) => Ok(text.clone()),
+        Some(other) => Ok(Value::String(other.to_string())),
+        None => Ok(Value::String(String::new())),
+    }
+}
+
+fn valid_responses_tool_part(part: &Value) -> bool {
+    match part["type"].as_str() {
+        Some("input_text" | "text" | "output_text") => part["text"].is_string(),
+        Some("input_image" | "image_url") => {
+            let image = &part["image_url"];
+            image
+                .as_str()
+                .or_else(|| image["url"].as_str())
+                .is_some_and(|url| !url.trim().is_empty())
+                && [part, image]
+                    .iter()
+                    .all(|value| value.get("detail").is_none_or(Value::is_string))
+        }
+        _ => false,
+    }
 }
 
 /// Restores Provider-owned call IDs before an encoded Responses callback is
@@ -281,8 +311,8 @@ pub(crate) fn correlate_anthropic_callback(
     )
 }
 
-fn correlate_openai_results<'a>(
-    results: impl Iterator<Item = Result<(&'a str, String), CallbackCorrelationError>>,
+fn correlate_openai_results<'a, T: Into<Value>>(
+    results: impl Iterator<Item = Result<(&'a str, T), CallbackCorrelationError>>,
     param: &'static str,
     paired_ids: Option<&BTreeSet<String>>,
 ) -> Result<Option<CorrelatedToolCallback>, CallbackCorrelationError> {
@@ -299,11 +329,9 @@ fn correlate_openai_results<'a>(
                 "callback tool result does not match the preceding assistant tool calls",
             ));
         }
-        decoded.push((
-            task_id,
-            external_id.to_string(),
-            json!({ "tool_call_id": original_id, "content": content }),
-        ));
+        let mut result = json!({ "tool_call_id": original_id });
+        result["content"] = content.into();
+        decoded.push((task_id, external_id.to_string(), result));
     }
     if let Some(paired_ids) = paired_ids {
         let result_ids = decoded

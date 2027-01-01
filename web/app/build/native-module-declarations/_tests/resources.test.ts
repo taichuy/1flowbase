@@ -257,3 +257,19 @@ describe('public-entry partitions and residual package graph', () => {
     );
   });
 });
+
+test('equivalent entry sets reuse one immutable closure per graph', () => {
+  const graph = partitionFixture();
+  const a = graph.roots.alpha![0]!;
+  const b = graph.roots.peer![0]!;
+  graph.roots.both = [a, b];
+  graph.roots.reverse = [b, a, b];
+  graph.roots.empty = [];
+  const index = createDeclarationResources(graph, ['alpha', 'peer']);
+  for (const root of ['both', 'reverse', 'empty']) {
+    expect(selectedFiles(index, root)).toEqual(exactFiles(graph, root));
+  }
+  expect(index.roots.both).toBe(index.roots.reverse);
+  expect(index.roots['alpha/deep-a']).toBe(index.roots['alpha/deep-b']);
+  expect(Object.isFrozen(index.roots.both)).toBe(true);
+});

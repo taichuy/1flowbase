@@ -1,3 +1,4 @@
+import { extensionHostUpgradeMessage } from '../../lib/extension-risk-warning';
 import { ExtensionProgress } from './ExtensionProgress';
 import { useFamilyActivity } from '../../hooks/useExtensionActivity';
 import { useState, type ReactNode } from 'react';
@@ -146,12 +147,29 @@ function ExtensionCardPrimaryControl({
     );
   }
 
+  const upgradeMessage = extensionHostUpgradeMessage(row, t);
+  if (upgradeMessage) {
+    return (
+      <Tooltip title={upgradeMessage}>
+        <Button
+          size="small"
+          data-update-state={dataState}
+          aria-disabled="true"
+          aria-description={upgradeMessage}
+          className="ext-card__upgrade-required"
+        >
+          {t('auto.extension_host_upgrade_required')}
+        </Button>
+      </Tooltip>
+    );
+  }
+
   const dotColor = !isCatalogInstalled
     ? 'transparent'
     : updateState === 'update_available'
-      ? '#ffba00'
+      ? 'var(--status-waiting)'
       : updateState === 'unknown_error'
-        ? '#fb565b'
+        ? 'var(--status-failed)'
         : 'transparent';
 
   return (

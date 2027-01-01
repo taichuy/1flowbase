@@ -280,6 +280,10 @@ fn normalize_model_descriptor(value: &Value) -> Option<AgentModelDescriptor> {
         .filter(|name| !name.is_empty())
         .map(ToOwned::to_owned);
 
+    // This snapshot contains Start declarations, not the selected provider or plugin.
+    // Preserve omission until legacy effort metadata has been considered.
+    let declared = |key: &str| object.get("capabilities")?.get(key)?.as_bool();
+    let reasoning = declared("reasoning");
     Some(AgentModelDescriptor {
         id: id.to_string(),
         name,
@@ -287,32 +291,18 @@ fn normalize_model_descriptor(value: &Value) -> Option<AgentModelDescriptor> {
         max_context_window: model_token_u64(object, "max_context_window"),
         max_output_tokens: model_token_u64(object, "max_output_tokens"),
         auto_compact_token_limit: model_token_u64(object, "auto_compact_token_limit"),
-        capabilities: normalize_capabilities(object),
-        reasoning: normalize_reasoning(object.get("reasoning")),
+        capabilities: AgentModelCapabilities {
+            reasoning: reasoning.unwrap_or(false),
+            tool_call: declared("tool_call").unwrap_or(false),
+            multimodal: declared("multimodal").unwrap_or(false),
+            structured_output: declared("structured_output").unwrap_or(false),
+        },
+        reasoning: if reasoning == Some(false) {
+            None
+        } else {
+            normalize_reasoning(object.get("reasoning"))
+        },
     })
-}
-
-fn normalize_capabilities(object: &Map<String, Value>) -> AgentModelCapabilities {
-    let capabilities = object.get("capabilities").and_then(Value::as_object);
-
-    AgentModelCapabilities {
-        reasoning: capabilities
-            .and_then(|value| value.get("reasoning"))
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-        tool_call: capabilities
-            .and_then(|value| value.get("tool_call"))
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-        multimodal: capabilities
-            .and_then(|value| value.get("multimodal"))
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-        structured_output: capabilities
-            .and_then(|value| value.get("structured_output"))
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-    }
 }
 
 fn normalize_reasoning(value: Option<&Value>) -> Option<AgentModelReasoning> {
@@ -347,7 +337,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::application_public_api::native::NativeRunRequest;
+    use crate::application_public_api::native::{NativeRunRequest, NativeRunValidationError};
 
     fn selected_model(
         max_context_window: Option<u64>,
@@ -381,6 +371,47 @@ mod tests {
             "execution": {"model_parameters": model_parameters}
         }))
         .expect("model-parameter fixture should be valid Native input")
+    }
+
+    #[test]
+    fn ac_008_explicit_start_denial_overrides_stale_efforts_but_omission_preserves_legacy() {
+        let request = request_with_model_parameters(json!({
+            "reasoning": {"mode":"adaptive", "effort":"medium"}
+        }));
+        for (capabilities, denied) in [
+            (
+                json!({"reasoning":false,"multimodal":false,"tool_call":false}),
+                true,
+            ),
+            (json!({}), false),
+            (json!({"reasoning":true}), false),
+        ] {
+            let document = json!({"graph":{"nodes":[{"type":"start","config":{"model_list":[{
+                "id":"public", "capabilities":capabilities,
+                "reasoning":{"default_effort":"medium","supported_efforts":["medium"]}
+            }]}}]}});
+            let model = &extract_agent_model_catalog_from_start_node(&document)[0];
+            assert!(!model.capabilities.multimodal && !model.capabilities.tool_call);
+            assert_eq!(model.reasoning.is_none(), denied);
+            let admission = admit_published_model_parameters(&document, Some("public"), None)
+                .expect("plain requests remain valid");
+            assert_eq!(admission.parameters.is_none(), denied);
+            let explicit = admit_published_model_parameters(
+                &document,
+                Some("public"),
+                request.execution.model_parameters(),
+            );
+            if denied {
+                assert!(matches!(
+                    explicit,
+                    Err(NativeRunValidationError::UnsupportedModelParameters(
+                        SelectedLlmModelParameterError::ReasoningUnsupported
+                    ))
+                ));
+            } else {
+                assert!(explicit.is_ok());
+            }
+        }
     }
 
     #[test]

@@ -117,8 +117,6 @@ async fn forward_subscribed_typed_events(
     stream: SubscribedCompatibleTypedEventStream,
     settler: &RuntimeEventDeliverySettler,
 ) {
-    // The only synthesized typed facts are canonical answer deltas recovered
-    // from a durable terminal snapshot when the live lane did not deliver them.
     let SubscribedCompatibleTypedEventStream {
         terminal_dependencies,
         initial_run,
@@ -195,6 +193,53 @@ async fn forward_subscribed_typed_events(
             release_delivery_claims(settler, delivery_claims);
             return;
         }
+    }
+}
+
+async fn fail_terminal_projection(
+    forwarding: &TypedForwarding<'_>,
+    event: Option<&RuntimeEventEnvelope>,
+) {
+    let input = terminal_projection_failure(
+        forwarding.initial_run,
+        forwarding.last_forwarded_sequence,
+        event,
+    );
+    let _ = forwarding.sender.send(input).await;
+}
+
+// Projection only: never publish, persist, or acknowledge a synthetic failure.
+pub(super) fn terminal_projection_failure(
+    initial_run: &NativeRunResult,
+    last_sequence: i64,
+    event: Option<&RuntimeEventEnvelope>,
+) -> CompatibleProjectionInput {
+    // Live failures carry provider_details; durable replay can carry NativeError.
+    // Only the original upstream object is public, not the host diagnostics.
+    let upstream = event
+        .filter(|event| event.event_type == "flow_failed")
+        .and_then(|event| event.payload.get("error_payload"))
+        .and_then(|error| {
+            error
+                .pointer("/provider_details/upstream_error")
+                .or_else(|| error.pointer("/details/upstream_error"))
+        })
+        .filter(|error| error.is_object());
+    let mut snapshot = initial_run.clone();
+    snapshot.status = NativeRunStatus::Failed;
+    let mut error = unverified_stream_error();
+    if let Some(upstream) = upstream {
+        error.details = json!({"upstream_error": upstream});
+    }
+    let mut failure = debug_stream_events::flow_failed(snapshot.id, json!(error));
+    failure.persist_required = false;
+    failure.durability = control_plane::ports::RuntimeEventDurability::Ephemeral;
+    snapshot.error = Some(error);
+    let envelope = RuntimeEventEnvelope::new(snapshot.id, last_sequence.saturating_add(1), failure);
+    CompatibleProjectionInput {
+        run_snapshot: Arc::new(snapshot),
+        envelope,
+        delivery: None,
     }
 }
 
@@ -506,6 +551,10 @@ async fn forward_ordered_typed_events(
                         error = %error,
                         "typed public terminal blocked because durable run reload failed"
                     );
+                    if forwarding.delivery_policy == CompatibleDeliveryPolicy::ScopedResponses {
+                        fail_terminal_projection(forwarding, Some(&event)).await;
+                        return true;
+                    }
                     continue;
                 }
             };
@@ -516,6 +565,10 @@ async fn forward_ordered_typed_events(
                     event_type = %event.event_type,
                     "typed public terminal blocked because durable status does not match"
                 );
+                if forwarding.delivery_policy == CompatibleDeliveryPolicy::ScopedResponses {
+                    fail_terminal_projection(forwarding, Some(&event)).await;
+                    return true;
+                }
                 continue;
             }
             // Reload terminal state once, then share the immutable durable snapshot.
@@ -1254,3 +1307,7 @@ use terminal_fallback::*;
 #[cfg(test)]
 #[path = "tests/forwarding/_tests/committed_event_index.rs"]
 mod committed_event_index_tests;
+
+#[cfg(test)]
+#[path = "tests/forwarding/_tests/terminal_projection.rs"]
+mod terminal_projection_tests;

@@ -298,12 +298,13 @@ function evaluateSchemaHygiene({ inventory, config = {} }) {
   const findings = [...migrationErrors, ...inventory.parseErrors];
   const tables = inventory.tables.map((table) => {
     const profile = profileForTable(table, normalizedConfig);
+    const contract = normalizedConfig.ownedTableContracts[table.name];
     const exemption = normalizedConfig.exemptions[table.name];
     const tableFindings = [];
     const needsOwnerReviewReason = normalizedConfig.needsOwnerReviewTables[table.name];
 
     tableFindings.push(...collectExemptionPolicyFindings(table, exemption, normalizedConfig));
-    tableFindings.push(...ownedTableFindings(table, normalizedConfig.ownedTableContracts[table.name], inventory.tables)
+    tableFindings.push(...ownedTableFindings(table, contract, inventory.tables)
       .map((item) => finding({ ...item, table })));
 
     if (needsOwnerReviewReason) {
@@ -316,7 +317,7 @@ function evaluateSchemaHygiene({ inventory, config = {} }) {
     } else if (profile === 'dynamic_model_table') {
       tableFindings.push(...evaluateDynamicModelTable(table, exemption));
     } else if (isSpecializedProfile(profile)) {
-      tableFindings.push(...profileFindingsForTable(table, profile).map((item) => finding({
+      tableFindings.push(...profileFindingsForTable(table, profile, contract).map((item) => finding({
         ...item,
         table,
       })));

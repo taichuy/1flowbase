@@ -127,6 +127,15 @@ where
     where
         R: crate::ports::BillingRepository + crate::ports::FileManagementRepository,
     {
+        // Only the host's reserved Chat ingress can attach a policy. The reservation
+        // checked source, actor, task and the complete payload before reaching us.
+        let chat_tool_policy = command.response_payload.get("chat_tool_policy");
+        if chat_tool_policy.is_some() && admission.is_none() {
+            return Err(ControlPlaneError::PermissionDenied(
+                "chat_tool_policy_requires_chat_ingress",
+            )
+            .into());
+        }
         if let Some(grant) = &command.anthropic_continuation {
             grant.validate(
                 command.application_id,
@@ -233,6 +242,7 @@ where
                 return Err(ControlPlaneError::InvalidInput("tool_results").into());
             }
             let input = CommitToolCallbackResultsInput {
+                chat_tool_policy: chat_tool_policy.cloned(),
                 anthropic_continuation: command
                     .anthropic_continuation
                     .as_ref()
@@ -260,7 +270,8 @@ where
                 None => self.repository.commit_tool_callback_results(&input).await?,
             };
             let committed = if committed.disposition == ToolCallbackRoundDisposition::Completed
-                && (command.responses_continuation.is_some()
+                && (chat_tool_policy.is_some()
+                    || command.responses_continuation.is_some()
                     || command.anthropic_continuation.is_some()
                     || command.native_transport.is_some())
             {
@@ -378,6 +389,47 @@ where
         )))
     }
 
+    pub(crate) async fn check_waiting_chat_choice(
+        &self,
+        application_id: Uuid,
+        task_id: Uuid,
+        policy: &Value,
+    ) -> Result<()> {
+        let context = self
+            .repository
+            .get_callback_resume_context(application_id, task_id)
+            .await?
+            .ok_or(ControlPlaneError::NotFound("callback_task"))?;
+        let plan = self
+            .prepare_callback_compiled_plan(&context.flow_run, &context.waiting_node)
+            .await?;
+        let node_id = checkpoint_node_id(&context.checkpoint)?;
+        let node = plan
+            .nodes
+            .get(&node_id)
+            .ok_or(ControlPlaneError::Conflict("chat_callback_round_invalid"))?;
+        let snapshot = checkpoint_snapshot_from_record_with_context(
+            &self.repository,
+            &context.checkpoint,
+            context.flow_run.id,
+        )
+        .await?;
+        let scope = live_debug_run::container::waiting_execution_id(
+            &self.repository,
+            context.flow_run.id,
+            &snapshot,
+            &node_id,
+            Some(context.callback_task.node_run_id),
+        )
+        .await?;
+        let pool = live_debug_run::container::waiting_variable_pool(&snapshot, scope)?;
+        orchestration_runtime::execution_engine::validate_chat_callback_choice(
+            &plan, node, pool, policy,
+        )
+        .map_err(ControlPlaneError::InvalidInput)?;
+        Ok(())
+    }
+
     async fn prepare_callback_compiled_plan(
         &self,
         flow_run: &domain::FlowRunRecord,
@@ -476,6 +528,17 @@ where
                             snapshot: &snapshot,
                             waiting_node_id: &waiting_node_id,
                             waiting_node_run_id: Some(callback_task.node_run_id),
+                            // Read the committed Chat policy, never arbitrary human or node payloads.
+                            tool_context: if let Some(grant) = &command.anthropic_continuation {
+                                Some(AdmittedToolContext::Anthropic(grant.continuation()))
+                            } else if callback_task.callback_kind == "llm_tool_calls" {
+                                command
+                                    .response_payload
+                                    .get("chat_tool_policy")
+                                    .map(AdmittedToolContext::Chat)
+                            } else {
+                                None
+                            },
                             resume_payload: &command.response_payload,
                         }),
                     )
@@ -692,6 +755,7 @@ where
                 snapshot: &snapshot,
                 waiting_node_id: &waiting_node_id,
                 waiting_node_run_id: Some(callback_task.node_run_id),
+                tool_context: None,
                 resume_payload: &execution.output_payload,
             })
             .await?;

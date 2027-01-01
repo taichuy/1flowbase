@@ -1,12 +1,14 @@
 //! Worker process boundary. Protocol owners retain their cancellation and drain semantics.
+use crate::plugin_scope::PluginScopeLease;
 use std::{
     env, fs, io,
     ops::{Deref, DerefMut},
     path::{Path, PathBuf},
-    process::{Output, Stdio},
+    process::Stdio,
+    sync::Arc,
 };
 use tokio::{
-    io::AsyncReadExt,
+    io::{AsyncRead, AsyncReadExt, AsyncWriteExt},
     process::{Child, Command},
 };
 
@@ -59,23 +61,96 @@ impl DerefMut for Worker {
         &mut self.child
     }
 }
+
+pub(crate) struct Exchange {
+    pub stdout: Vec<u8>,
+    pub stderr: Vec<u8>,
+    // Decode a protocol rejection first, but never accept success without this receipt.
+    pub completion: io::Result<()>,
+}
+
+struct ReapGuard(Option<(Worker, Option<Arc<PluginScopeLease>>)>);
+impl Drop for ReapGuard {
+    fn drop(&mut self) {
+        let Some((mut child, lease)) = self.0.take() else {
+            return;
+        };
+        if let Err(error) = child.start_kill() {
+            tracing::warn!(%error, "worker kill request failed; awaiting reap");
+        }
+        tokio::spawn(async move {
+            if let Err(error) = child.wait().await {
+                tracing::error!(%error, "worker reap failed; shutdown remains unfinished");
+                // Never certify a managed scope as drained without exit evidence.
+                std::mem::forget(lease);
+            }
+        });
+    }
+}
+
+async fn drain(mut pipe: impl AsyncRead + Unpin, limit: Option<u64>) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    if let Some(limit) = limit {
+        pipe.take(limit.saturating_add(1))
+            .read_to_end(&mut bytes)
+            .await?;
+        if bytes.len() as u64 > limit {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "worker output exceeds frame limit",
+            ));
+        }
+    } else {
+        pipe.read_to_end(&mut bytes).await?;
+    }
+    Ok(bytes)
+}
+
 impl Worker {
-    // Keep the owner (and cancellation guard) alive while draining both pipes.
-    pub(crate) async fn wait_with_output(mut self) -> io::Result<Output> {
-        drop(self.stdin.take());
-        let mut stdout = self.stdout.take().expect("piped worker stdout");
-        let mut stderr = self.stderr.take().expect("piped worker stderr");
-        let mut out = Vec::new();
-        let mut err = Vec::new();
-        let (status, _, _) = tokio::try_join!(
-            self.wait(),
-            stdout.read_to_end(&mut out),
-            stderr.read_to_end(&mut err)
-        )?;
-        Ok(Output {
-            status,
-            stdout: out,
-            stderr: err,
+    /// The caller's deadline encloses this entire future, including a blocked write.
+    pub(crate) async fn exchange(
+        self,
+        payload: &[u8],
+        limit: Option<u64>,
+        lease: Option<Arc<PluginScopeLease>>,
+    ) -> io::Result<Exchange> {
+        let mut owner = ReapGuard(Some((self, lease)));
+        let (child, _) = owner.0.as_mut().expect("armed one-shot worker");
+        let mut stdin = child.stdin.take().expect("piped worker stdin");
+        let stdout = child.stdout.take().expect("piped worker stdout");
+        let stderr = child.stderr.take();
+        // A worker may reject a request before consuming all of stdin. Drain its reply
+        // even on EPIPE. Drop stdin at write completion to deliver EOF immediately.
+        let write = async move {
+            let result = stdin.write_all(payload).await;
+            drop(stdin);
+            Ok::<_, io::Error>(result)
+        };
+        let (written, stdout, stderr) =
+            tokio::try_join!(write, drain(stdout, limit), async move {
+                match stderr {
+                    Some(pipe) => drain(pipe, limit).await,
+                    None => Ok(Vec::new()),
+                }
+            })?;
+        // Retain the unreaped group leader while descendants can still hold pipes.
+        let exit = child.wait().await;
+        if exit.is_ok() {
+            owner.0.take();
+        }
+        let completion = written.and(exit).and_then(|status| {
+            if status.success() {
+                Ok(())
+            } else {
+                Err(io::Error::other(format!(
+                    "worker exited unsuccessfully: {status}"
+                )))
+            }
+        });
+        Ok(Exchange {
+            stdout,
+            stderr,
+            completion,
         })
     }
     #[cfg(unix)]

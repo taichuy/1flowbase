@@ -37,6 +37,8 @@ use crate::routes::application_public_api::delivery_receipt::RuntimeEventDeliver
 use tracing::warn;
 
 #[cfg(any(test, feature = "test-support"))]
+use super::stream_terminal_fallback::recover_missing_stream_terminal_winner_with_dependencies;
+#[cfg(any(test, feature = "test-support"))]
 use tracing::{debug, info};
 
 use crate::routes::application_public_api::tool_callback_ids::{
@@ -48,12 +50,12 @@ use crate::{
         compatibility_interface::CompatibilityExecutionDependencies,
         native::{self, service_error, NativeApiError},
         stream_terminal_fallback::{
-            cold_runtime_event_subscription,
+            close_failed_stream_generation, cold_runtime_event_subscription,
             durable_canonical_partial_runtime_events_from_native_run,
             durable_native_run_matches_terminal,
             load_durable_native_run_for_terminal_projection_with_dependencies,
-            recover_missing_stream_terminal_winner_with_dependencies,
-            terminal_runtime_event_from_native_run, NativeRunTerminalDependencies,
+            recover_failed_stream_start, terminal_runtime_event_from_native_run,
+            unverified_stream_error, NativeRunTerminalDependencies,
         },
     },
 };
@@ -218,6 +220,10 @@ struct CompatibleTypedTurnStream {
 }
 
 impl CompatibleProjectionInput {
+    pub(super) fn unverified_eof(run: &NativeRunResult, sequence: i64) -> Self {
+        event_forwarding::terminal_projection_failure(run, sequence, None)
+    }
+
     /// Ephemeral protocol failure only: never persist this synthetic snapshot or
     /// confuse it with the durable business outcome or a delivery ACK.
     fn protocol_failure(run: &NativeRunResult, code: &'static str, sequence: i64) -> Self {
@@ -503,9 +509,12 @@ pub(crate) fn openai_chat_resume_interface_projection(
     model: String,
     completion_id: String,
     usage_baseline: super::openai::usage::ResponseUsageBaseline,
+    settled_replay: bool,
 ) -> CompatibleProtocolProjection {
     CompatibleProtocolProjection::OpenAiChat(
-        OpenAiChatStreamMapper::new(model, completion_id).with_usage_baseline(usage_baseline),
+        OpenAiChatStreamMapper::new(model, completion_id)
+            .with_usage_baseline(usage_baseline)
+            .with_settled_replay(settled_replay),
     )
 }
 
@@ -610,8 +619,7 @@ async fn prepare_compatible_resume_for_actor(
                 let mut reservation = None;
                 if native_tool_resume
                     || command.native_transport.is_some()
-                    || command.responses_continuation.is_some()
-                    || command.anthropic_continuation.is_some()
+                    || command.has_explicit_continuation()
                 {
                     match service
                         .reserve_native_callback_reservation_for_actor(actor.clone(), &command)
@@ -634,7 +642,7 @@ async fn prepare_compatible_resume_for_actor(
                                 && ((command.source
                                     == PublishedCallbackResumeSource::OpenAiResponses
                                     && (command.native_transport.is_some() || command.responses_continuation.is_some()))
-                                    || command.anthropic_continuation.is_some())
+                                    || command.anthropic_continuation.is_some() || command.has_chat_tool_policy())
                                 && error
                                     .downcast_ref::<control_plane::errors::ControlPlaneError>()
                                     .is_some_and(|error| {

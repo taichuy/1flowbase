@@ -126,6 +126,8 @@ struct InMemoryDataSourceRepository {
     actor: ActorContext,
     request_actor: Option<ActorContext>,
     console_policies: Arc<RwLock<Vec<domain::RoleConsolePolicy>>>,
+    installation_reads: Arc<RwLock<Vec<Uuid>>>,
+    fail_installation_read: bool,
     installations: Arc<RwLock<HashMap<Uuid, PluginInstallationRecord>>>,
     artifact_instances: Arc<RwLock<HashMap<(String, Uuid), PluginArtifactInstanceRecord>>>,
     assignments: Arc<RwLock<Vec<PluginAssignmentRecord>>>,
@@ -157,6 +159,8 @@ impl Default for InMemoryDataSourceRepository {
             actor,
             request_actor: None,
             console_policies: Arc::new(RwLock::new(Vec::new())),
+            installation_reads: Default::default(),
+            fail_installation_read: false,
             installations: Arc::new(RwLock::new(HashMap::from([(
                 installation.id,
                 installation,
@@ -364,6 +368,10 @@ impl crate::ports::PluginRepository for InMemoryDataSourceRepository {
         &self,
         installation_id: Uuid,
     ) -> Result<Option<PluginInstallationRecord>> {
+        self.installation_reads.write().await.push(installation_id);
+        if self.fail_installation_read {
+            anyhow::bail!("installation storage unavailable");
+        }
         Ok(self
             .installations
             .read()
@@ -1196,6 +1204,7 @@ mod console_policy;
 mod crud_runtime;
 mod defaults_and_mapping;
 mod instance_validation;
+mod native_sql_options;
 #[path = "runtime_port.rs"]
 mod runtime_port;
 mod runtime_redaction;
