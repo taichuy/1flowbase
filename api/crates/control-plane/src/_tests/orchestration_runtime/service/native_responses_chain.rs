@@ -557,6 +557,43 @@ async fn semantic_cursor_uses_only_remaining_node_sends_after_websocket_inner_ex
 }
 
 #[tokio::test]
+async fn semantic_cursor_requires_completed_no_charge_observation_for_missing_usage() {
+    for (patch, expected) in [
+        (json!({}), domain::FlowRunStatus::Succeeded),
+        (
+            json!({"billing_session_id":"reserved"}),
+            domain::FlowRunStatus::Failed,
+        ),
+        (
+            json!({"cost_ledger_id":null}),
+            domain::FlowRunStatus::Failed,
+        ),
+        (
+            json!({"billing_error_code":"billing_finalize_failed"}),
+            domain::FlowRunStatus::Failed,
+        ),
+        (
+            json!({"charge_skipped":false}),
+            domain::FlowRunStatus::Failed,
+        ),
+    ] {
+        let mut failure = unavailable_owner_output("budget_exhausted");
+        let metadata = &mut failure.result.provider_metadata;
+        metadata["__fixture_recovery_failure"]["socket_incarnation"] = json!(5);
+        metadata["__fixture_recovery_streamed"] = json!(true);
+        let mut billing = json!({"billing_status":"reconciliation_failed", "billing_error_code":"provider_usage_unavailable",
+            "charge_skipped":true, "billing_session_id":null, "usage_ledger_id":"usage", "cost_ledger_id":"cost"});
+        billing
+            .as_object_mut()
+            .unwrap()
+            .extend(patch.as_object().unwrap().clone());
+        metadata["_1flowbase_billing"] = billing;
+        metadata["_1flowbase_upstream_provider_metadata"] = json!({});
+        semantic_callback(Some(failure), true, expected).await;
+    }
+}
+
+#[tokio::test]
 async fn semantic_cursor_keeps_commit_billing_and_non_transport_vetoes_with_spare_budget() {
     let streamed = || {
         let mut failure = unavailable_owner_output("budget_exhausted");

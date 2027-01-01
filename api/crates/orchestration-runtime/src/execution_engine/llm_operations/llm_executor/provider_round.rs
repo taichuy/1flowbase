@@ -37,6 +37,30 @@ fn billing_allows_replay(fee: Option<&Value>, allow_missing_usage: bool) -> bool
                 && fee["billing_error_code"] == "provider_usage_unavailable"))
 }
 
+// The host may have recorded an uncharged attempt without provider usage.
+// Only a validated, lifecycle-only WebSocket retry can use that observation;
+// a missing ledger, live reservation or failed settlement still vetoes replay.
+fn uncharged_ws_retry(receipt: &extension_contracts::ProviderRecoveryReceipt) -> bool {
+    use extension_contracts::{
+        CommitLevel, RecoveryDisposition, RecoveryReason, RecoveryTransport,
+    };
+    receipt.transport == RecoveryTransport::AiNativeWebSocket
+        && receipt.commit_level == CommitLevel::LifecycleOnly
+        && receipt.disposition == RecoveryDisposition::LogicalInvocationRetry
+        && matches!(
+            receipt.reason,
+            RecoveryReason::BudgetExhausted | RecoveryReason::TransportDisconnected
+        )
+}
+
+fn permits_missing_ws_usage(receipt: &AiNativeRecoveryReceipt) -> bool {
+    receipt.decision == OuterReplayDecision::Retry
+        && receipt
+            .provider_inner_receipt
+            .as_ref()
+            .is_some_and(uncharged_ws_retry)
+}
+
 #[derive(Clone)]
 struct SelectedLlmInvocation {
     invocation: BuiltProviderInvocation,
@@ -144,9 +168,9 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
                 .is_some()
             && !ledger.semantic_replay_blocked()
             // Do not spend a partition token or report Retry for a billed cursor.
-            && billing_allows_replay(billing, false)
             && receipt.as_ref().is_some_and(|receipt| {
-                receipt.transport == extension_contracts::RecoveryTransport::AiNativeWebSocket
+                billing_allows_replay(billing, uncharged_ws_retry(receipt))
+                    && receipt.transport == extension_contracts::RecoveryTransport::AiNativeWebSocket
                     && receipt.commit_level == extension_contracts::CommitLevel::LifecycleOnly
                     && receipt.disposition
                         == extension_contracts::RecoveryDisposition::LogicalInvocationRetry
@@ -874,25 +898,28 @@ where
                 failed_attempts.push(attempt);
                 let billing_allows_retry = billing_allows_replay(
                     billing,
-                    !cursor_round
+                    (is_transport_failure(&provider_error)
                         && !native_responses_passthrough
-                        && known_upstream_failure(&provider_error)
-                        && provider_error_allows_retry(&provider_error)
-                        && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
-                            receipt.as_ref().is_none_or(|r| {
-                                // The automatic replay allowance may be spent before
-                                // the node budget. The configured branch still checks
-                                // remaining sends, reproducibility and deadline below.
-                                matches!(
-                                    recovery_receipt.decision,
-                                    OuterReplayDecision::Retry
-                                        | OuterReplayDecision::AttemptBudgetExhausted
-                                ) && r.transport
-                                    == extension_contracts::RecoveryTransport::ProviderHttp
-                                    && r.commit_level
-                                        == extension_contracts::CommitLevel::LifecycleOnly
-                            })
-                        }),
+                        && permits_missing_ws_usage(&recovery_receipt))
+                        || !cursor_round
+                            && !native_responses_passthrough
+                            && known_upstream_failure(&provider_error)
+                            && provider_error_allows_retry(&provider_error)
+                            && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
+                                receipt.as_ref().is_none_or(|r| {
+                                    // The automatic replay allowance may be spent before
+                                    // the node budget. The configured branch still checks
+                                    // remaining sends, reproducibility and deadline below.
+                                    matches!(
+                                        recovery_receipt.decision,
+                                        OuterReplayDecision::Retry
+                                            | OuterReplayDecision::AttemptBudgetExhausted
+                                    ) && r.transport
+                                        == extension_contracts::RecoveryTransport::ProviderHttp
+                                        && r.commit_level
+                                            == extension_contracts::CommitLevel::LifecycleOnly
+                                })
+                            }),
                 );
                 if billing_allows_retry && recovery_receipt.prepares_first_send() {
                     automatic_replay = Some(replay_attempt);
@@ -1221,8 +1248,15 @@ where
                     || retryable_invalid_finish_reason
                     || (attempt_status == "empty_response"
                         && matches!(finish_reason, Some(ProviderFinishReason::Stop))));
-            let billing_allows_retry =
-                billing_allows_replay(provider_observability.billing.as_ref(), correction);
+            let billing_allows_retry = billing_allows_replay(
+                provider_observability.billing.as_ref(),
+                correction
+                    || (!native_responses_passthrough
+                        && provider_error.as_ref().is_some_and(is_transport_failure)
+                        && ai_native_recovery
+                            .as_ref()
+                            .is_some_and(permits_missing_ws_usage)),
+            );
             if billing_allows_retry
                 && ai_native_recovery
                     .as_ref()
