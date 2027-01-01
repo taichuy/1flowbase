@@ -202,6 +202,41 @@ where
     }
 }
 
+#[cfg(test)]
+#[path = "llm_executor/_tests/registration_index.rs"]
+mod registration_index_tests;
+
+fn registration_index(
+    registrations: &[RuntimeInternalToolRegistration],
+) -> std::collections::HashMap<&str, &RuntimeInternalToolRegistration> {
+    let mut index = std::collections::HashMap::with_capacity(registrations.len());
+    for registration in registrations {
+        index
+            .entry(registration.provider_name.as_str())
+            .or_insert(registration);
+    }
+    index
+}
+
+fn match_internal_calls<'a>(
+    calls: &'a [Value],
+    index: &std::collections::HashMap<&str, &'a RuntimeInternalToolRegistration>,
+) -> Vec<(&'a Value, &'a RuntimeInternalToolRegistration)> {
+    calls
+        .iter()
+        .filter_map(|call| {
+            if call.get("namespace").is_some() {
+                return None;
+            }
+            let name = call
+                .get("name")
+                .or_else(|| call.pointer("/function/name"))?
+                .as_str()?;
+            index.get(name).map(|&registration| (call, registration))
+        })
+        .collect()
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn execute_llm_node_tools<I>(
     plan: &CompiledPlan,
@@ -229,6 +264,7 @@ where
         )
         .await;
     }
+    let index = std::sync::LazyLock::new(|| registration_index(&registrations));
     let internal_invoker = runtime_context
         .runtime_internal_tool_invoker
         .as_ref()
@@ -259,25 +295,7 @@ where
             attach_runtime_internal_tool_events(&mut execution, &internal_events);
             return Ok(execution);
         };
-        let internal_calls = tool_calls
-            .iter()
-            .filter_map(|call| {
-                if call.get("namespace").is_some() {
-                    return None;
-                }
-                let name = call
-                    .get("name")
-                    .or_else(|| {
-                        call.get("function")
-                            .and_then(|function| function.get("name"))
-                    })
-                    .and_then(Value::as_str)?;
-                registrations
-                    .iter()
-                    .find(|registration| registration.provider_name == name)
-                    .map(|registration| (call.clone(), registration.clone()))
-            })
-            .collect::<Vec<_>>();
+        let internal_calls = match_internal_calls(&tool_calls, &index);
         if internal_calls.is_empty() {
             round_metrics.apply(&mut execution);
             attach_runtime_internal_tool_events(&mut execution, &internal_events);
@@ -306,7 +324,7 @@ where
             .cloned()
             .collect::<Vec<_>>();
         let mut results = Vec::with_capacity(internal_calls.len());
-        for (call, registration) in &internal_calls {
+        for (call, registration) in internal_calls {
             if let Some(communication) = &runtime_context.communication {
                 communication.check_active().await?;
             }
