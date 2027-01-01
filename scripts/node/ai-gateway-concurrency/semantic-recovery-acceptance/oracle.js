@@ -22,8 +22,8 @@ function assertInventory(rows) {
   assert.deepEqual(rows.map(({ id, verdict }) => [id, verdict]), cases.map(({ id }) => [id, 'PASS']));
 }
 
-function assertAttempts({ id, developer, committed, nextTool, newUser, double, exhausted }, attempts) {
-  const count = committed ? 2 : exhausted ? 5 : (double || nextTool || newUser) ? 4 : 3;
+function assertAttempts({ id, developer, committed, nextTool, newUser, double }, attempts) {
+  const count = committed ? 2 : (double || nextTool || newUser) ? 4 : 3;
   assert.equal(attempts.length, count, 'physical response.create count including tool seed');
   const [seed, delta, retry, followup] = attempts;
   const user = { role: 'user', content: 'fixture ' + id };

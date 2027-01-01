@@ -71,11 +71,28 @@ test('a successor spends only the remaining attempts on the same ordered input',
   const success = [...attempts, attempts[2]];
   assertAttempts(double, success);
   const exhausted = { ...double, exhausted: true };
+  // The tool seed is a separate invocation. The resumed node has exactly
+  // three sends, including its single durable successor, even on failure.
   const all = [...success, attempts[2]];
-  assertAttempts(exhausted, all);
-  assert.throws(() => assertAttempts(exhausted, success));
+  assertAttempts(exhausted, success);
+  assert.throws(() => assertAttempts(exhausted, attempts));
+  assert.throws(() => assertAttempts(exhausted, all));
   assert.throws(() => assertAttempts(double, all));
   assert.throws(() => assertAttempts(exhausted, [...all, attempts[2]]));
   assert.throws(() => assertAttempts(double, [...attempts, attempts[1]]));
   assert.throws(() => assertAttempts(double, [...attempts, { ...attempts[2], input: [result] }]));
+});
+
+
+test('recovery node retries are explicit and scoped to their fixture', () => {
+  const { configureDraft } = require('../../gateway-fixture/bootstrap');
+  function config(provider) {
+    const llm = { type: 'llm', config: {} };
+    configureDraft({ graph: { nodes: [{type: 'start', config: {}}, llm] } }, provider, 'model');
+    return llm.config;
+  }
+  const configured = config({ max_retries: 2 });
+  assert.equal(configured.retry_enabled, true);
+  assert.equal(configured.max_retries, 2);
+  assert.equal(config({}).retry_enabled, undefined);
 });

@@ -33,6 +33,9 @@ same successful response ID and answer without another provider send. This
 barrier observes the client write and does not measure server admission time.
 
 The double-close case interrupts both the cursor and the first complete retry.
+Only this fixture opts into two node retries. The seed is separate; the
+continuation has three sends: cursor, automatic rebuild and one idempotent
+successor. Even an exhausted successor may not send a fourth time.
 A changed tool result must fail before any new upstream send. The same receipt
 can then recover once through SSE, and WS redelivery must return the same answer.
 The standalone run restarts its own API process before recovery. The shared

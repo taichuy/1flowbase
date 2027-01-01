@@ -46,6 +46,7 @@ async function publishCase(client, baseUrl, installation, origin, secrets) {
   });
   const app = await createPublishedApplication(client, {
     ...installation, model, provider_instance_id: instance.id, responses_transport_policy: 'inherit',
+    max_retries: 2,
   }, model, 1, secrets);
   return { instance: instance.id, endpoint: baseUrl + '/v1/responses', authorization: 'Bearer ' + app.api_key };
 }
@@ -159,7 +160,7 @@ async function exercise(target, run) {
     }
   }
   if (run.error) throw run.error;
-  assert.equal(run.faults, run.exhausted ? 4 : run.double ? 2 : 1);
+  assert.equal(run.faults, run.exhausted ? 3 : run.double ? 2 : 1);
   assert.equal(run.http, 0);
   assertAttempts(run, run.attempts);
 }
