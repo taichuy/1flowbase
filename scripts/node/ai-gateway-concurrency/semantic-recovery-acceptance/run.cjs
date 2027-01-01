@@ -16,7 +16,7 @@ const { startMock } = require('./mock');
 async function publish(client, baseUrl, installation, origin, secrets) {
   const targets = {};
   for (const row of cases) {
-    targets[row.id] = await publishCase(client, baseUrl, installation, origin, secrets);
+    targets[row.id] = await publishCase(client, baseUrl, installation, origin, secrets, row);
   }
   // Fixed-model routing resolves the main instance at invocation time.
   // source_instance_id in the draft alone does not pin the retry partition.
@@ -39,16 +39,14 @@ async function publish(client, baseUrl, installation, origin, secrets) {
   return targets;
 }
 
-async function publishCase(client, baseUrl, installation, origin, secrets) {
+async function publishCase(client, baseUrl, installation, origin, secrets, row) {
   const instance = await createConfiguredInstance(client, installation, model, {
     base_url: origin + '/v1', api_key: 'fixture-openai-token',
     validate_model: false, transport_mode: 'responses_websocket',
   });
-  // The seed is a separate round. The callback needs a cursor send and a
-  // rebuild, then the same two-send allowance for its sole successor.
   const app = await createPublishedApplication(client, {
-    max_retries: 3,
     ...installation, model, provider_instance_id: instance.id, responses_transport_policy: 'inherit',
+    retry_enabled: !row.reissue || Boolean(row.zeroRetries), max_retries: row.zeroRetries ? 0 : 2,
   }, model, 1, secrets);
   return { instance: instance.id, endpoint: baseUrl + '/v1/responses', authorization: 'Bearer ' + app.api_key };
 }
@@ -113,8 +111,31 @@ async function exercise(target, run) {
     };
   }
   const events = await send(payload, run.sse);
-  if (!run.double && !run.newUser && !run.nextTool) assertAttempts(run, run.attempts);
-  if (run.double) {
+  if (!run.reissue && !run.double && !run.newUser && !run.nextTool) assertAttempts(run, run.attempts);
+  if (run.partial) {
+    terminal(events, 'response.failed');
+    assert.equal(run.attempts.length, 2);
+    const retry = await send(payload, false);
+    const failed = terminal(retry, 'response.failed');
+    assert.ok(retry.some((event) => event.type === 'response.output_text.delta' && event.delta === 'VISIBLE'));
+    assert.equal(terminal(await send(payload, true), 'response.failed').id, failed.id);
+  } else if (run.reissue) {
+    const failed = terminal(events, 'response.failed');
+    assert.equal(run.attempts.length, 2, 'no automatic send after the failed continuation');
+    if (run.repeatFailure) {
+      const next = terminal(await send(payload, true), 'response.failed');
+      assert.notEqual(next.id, failed.id);
+      assert.equal(run.attempts.length, 3, 'no automatic send after the failed reissue');
+    }
+    const answer = assertCompletion(await send(payload, run.fallback));
+    assert.notEqual(answer.id, failed.id);
+    if (run.parallel) assert.equal(assertCompletion(await duplicate).id, answer.id);
+    assertAttempts(run, run.attempts);
+    // A duplicate on the other transport must attach, not consume the tool again.
+    assert.equal(assertCompletion(await send(payload, !run.fallback)).id, answer.id);
+    await send({ ...payload, input: [...payload.input.slice(0, -1), { ...result, output: 'changed' }] },
+      true, { conflict: true });
+  } else if (run.double) {
     terminal(events, 'response.failed');
     assertAttempts({ id: run.id }, run.attempts);
     if (target.restart && !run.exhausted) {
@@ -124,14 +145,17 @@ async function exercise(target, run) {
     await send({ ...payload, input: [{ ...result, output: 'changed' }] }, true, { conflict: true });
     assert.equal(run.attempts.length, 3);
     const successor = await send(payload, true);
-    const repeated = await send(payload, false);
+    assert.equal(run.attempts.length, 4);
     if (run.exhausted) {
-      assert.equal(terminal(successor, 'response.failed').id, terminal(repeated, 'response.failed').id);
+      terminal(successor, 'response.failed');
+      const answer = assertCompletion(await send(payload, false));
+      assert.equal(assertCompletion(await send(payload, true)).id, answer.id);
     } else {
-      assert.equal(assertCompletion(successor).id, assertCompletion(repeated).id);
+      assert.equal(assertCompletion(successor).id, assertCompletion(await send(payload, false)).id);
     }
   } else if (run.committed) {
-    terminal(events, 'response.failed');
+    const failed = terminal(events, 'response.failed');
+    assert.equal(terminal(await send(payload, true), 'response.failed').id, failed.id);
     assert.equal(events.filter((event) => event.type === 'response.output_text.delta')
       .map((event) => event.delta).join(''), 'VISIBLE');
   } else if (run.nextTool) {
@@ -162,7 +186,7 @@ async function exercise(target, run) {
     }
   }
   if (run.error) throw run.error;
-  assert.equal(run.faults, run.exhausted ? 4 : run.double ? 2 : 1);
+  assert.equal(run.faults, run.exhausted ? 3 : (run.double || run.repeatFailure || run.partial) ? 2 : 1);
   assert.equal(run.http, 0);
   assertAttempts(run, run.attempts);
 }
@@ -184,6 +208,7 @@ async function verifySemanticRecovery(bootstrap) {
         evidence.verdict = 'FAIL';
         evidence.message = publicError(error, [target.authorization.slice('Bearer '.length)]).message;
       }
+      if (run.reissue) evidence.client_reissue = run.fallback ? 'sse' : 'ws';
       if (run.restarted) evidence.restarted = true;
       evidence.close_1011 = run.faults;
       evidence.http_attempts = run.http;

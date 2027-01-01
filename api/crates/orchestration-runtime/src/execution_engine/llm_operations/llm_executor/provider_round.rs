@@ -37,6 +37,30 @@ fn billing_allows_replay(fee: Option<&Value>, allow_missing_usage: bool) -> bool
                 && fee["billing_error_code"] == "provider_usage_unavailable"))
 }
 
+// The host may have recorded an uncharged attempt without provider usage.
+// Only a validated, lifecycle-only WebSocket retry can use that observation;
+// a missing ledger, live reservation or failed settlement still vetoes replay.
+fn precommit_ws_retry(receipt: &extension_contracts::ProviderRecoveryReceipt) -> bool {
+    use extension_contracts::{
+        CommitLevel, RecoveryDisposition, RecoveryReason, RecoveryTransport,
+    };
+    receipt.transport == RecoveryTransport::AiNativeWebSocket
+        && receipt.commit_level == CommitLevel::LifecycleOnly
+        && receipt.disposition == RecoveryDisposition::LogicalInvocationRetry
+        && matches!(
+            receipt.reason,
+            RecoveryReason::BudgetExhausted | RecoveryReason::TransportDisconnected
+        )
+}
+
+fn permits_missing_ws_usage(receipt: &AiNativeRecoveryReceipt) -> bool {
+    receipt.decision == OuterReplayDecision::Retry
+        && receipt
+            .provider_inner_receipt
+            .as_ref()
+            .is_some_and(precommit_ws_retry)
+}
+
 #[derive(Clone)]
 struct SelectedLlmInvocation {
     invocation: BuiltProviderInvocation,
@@ -84,6 +108,7 @@ impl SelectedLlmInvocation {
 struct NativeReplayRecovery<'a, I: ProviderInvoker + ?Sized> {
     ledger: &'a mut AiNativeRecoveryLedger,
     callback: Option<&'a Map<String, Value>>,
+    billing: Option<&'a Value>,
     invoker: &'a I,
     replay: &'a mut AutomaticTransportReplay,
     rebuild_attempted: &'a mut bool,
@@ -102,6 +127,7 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
         let Self {
             ledger,
             callback,
+            billing,
             invoker,
             replay,
             rebuild_attempted,
@@ -142,16 +168,16 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
                 .is_some()
             && !ledger.semantic_replay_blocked()
             && receipt.as_ref().is_some_and(|receipt| {
-                receipt.transport == extension_contracts::RecoveryTransport::AiNativeWebSocket
-                    && receipt.commit_level == extension_contracts::CommitLevel::LifecycleOnly
-                    && receipt.disposition
-                        == extension_contracts::RecoveryDisposition::LogicalInvocationRetry
-                    && (owner_loss
-                        || receipt.reason
-                            == extension_contracts::RecoveryReason::TransportDisconnected)
+                // A local owner miss can prepare the first send. A disconnect or
+                // inner exhaustion always consumes the node's existing budget.
+                (precommit_ws_retry(receipt)
+                    || (owner_loss
+                        && receipt.transport
+                            == extension_contracts::RecoveryTransport::AiNativeWebSocket))
                     && receipt
                         .validate_against(&ledger.provider_directive())
                         .is_ok()
+                    && billing_allows_replay(billing, !owner_loss)
             });
         let rebuilt_projection = if semantic {
             callback.and_then(|state| {
@@ -167,6 +193,20 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
         } else if owner_loss && !materializable {
             // A repeated owner failure cannot reopen generic opaque reconstruction.
             ledger.select_input_representation(replay.selected.input_mode, false);
+        }
+        // A failed rebuilt send can be resumed by an idempotent client request.
+        // Never let an uncertain charge mint a durable successor grant.
+        if (*rebuild_attempted
+            || callback
+                .is_some_and(|state| state.get("semantic_rebuild") == Some(&Value::Bool(true))))
+            && replay.selected.input_mode == RecoveryInputMode::SemanticMapped
+            && (!failed
+                || !billing_allows_replay(
+                    billing,
+                    receipt.as_ref().is_some_and(precommit_ws_retry),
+                ))
+        {
+            ledger.select_input_representation(RecoveryInputMode::SemanticMapped, false);
         }
         let preparation = receipt
             .as_ref()
@@ -381,29 +421,9 @@ where
         .input
         .run_context
         .get("native_inference_recovery");
-    let remaining_attempts = grant
-        .and_then(|value| value.get("remaining_attempts"))
-        .and_then(Value::as_u64)
-        .and_then(|remaining| u32::try_from(remaining).ok());
-    if semantic_successor
-        && (remaining_attempts.is_none()
-            || !grant.is_some_and(|value| {
-                value.get("semantic_rebuild") == Some(&Value::Bool(true))
-                    && value
-                        .get("absolute_deadline_unix_ms")
-                        .and_then(Value::as_i64)
-                        .is_some()
-            }))
-    {
-        return Err(anyhow!("semantic recovery grant missing or incomplete"));
-    }
     let recovery_deadline =
         recovery_absolute_deadline(&routing_probe.input, OffsetDateTime::now_utc());
-    let budget = AiNativeRecoveryLedger::round_budget(
-        llm_request_count(node),
-        remaining_attempts,
-        semantic_successor,
-    );
+    let budget = inference_round_budget(llm_request_count(node), grant, semantic_successor)?;
     let request_count = budget as usize;
     let mut recovery_ledger = AiNativeRecoveryLedger::with_total_attempt_budget(
         recovery_deadline,
@@ -659,22 +679,6 @@ where
         {
             recovery_ledger.authorize_native_exact_transport_replay();
         }
-        // A pre-output disconnect has no provider usage. Only an approved
-        // semantic WS replay may use the host's uncharged observation below.
-        let semantic_responses =
-            !native_responses_passthrough && invocation.input.protocol == "openai_responses";
-        let approved_disconnect = |receipt: &AiNativeRecoveryReceipt| {
-            semantic_responses
-                && receipt.decision == OuterReplayDecision::Retry
-                && receipt
-                    .provider_inner_receipt
-                    .as_ref()
-                    .is_some_and(|inner| {
-                        inner.transport == extension_contracts::RecoveryTransport::AiNativeWebSocket
-                            && inner.reason
-                                == extension_contracts::RecoveryReason::TransportDisconnected
-                    })
-        };
         let reasoning_effort = invocation
             .input
             .model_parameters
@@ -836,10 +840,8 @@ where
                     &mut attempt,
                     distribution_selection_receipt.as_ref(),
                 );
-                attach_provider_billing(
-                    &mut attempt,
-                    fee_details.and_then(|details| details.get("_1flowbase_billing")),
-                );
+                let billing = fee_details.and_then(|details| details.get("_1flowbase_billing"));
+                attach_provider_billing(&mut attempt, billing);
                 if let Some(account) = fee_details
                     .and_then(|details| details.get("_1flowbase_user_account"))
                     .and_then(Value::as_str)
@@ -854,6 +856,7 @@ where
                 let recovery_receipt = NativeReplayRecovery {
                     ledger: &mut recovery_ledger,
                     callback,
+                    billing,
                     invoker,
                     replay: &mut replay_attempt,
                     rebuild_attempted: &mut rebuild_attempted,
@@ -874,10 +877,12 @@ where
                         | OuterReplayDecision::StaleEpochNoop
                 );
                 attach_ai_native_recovery_receipt(&mut attempt, &recovery_receipt);
-                error_payload["ai_native_recovery"] = json!(recovery_receipt);
-                if semantic_cursor_rebuilt {
-                    error_payload["semantic_cursor_rebuilt"] = json!(true);
-                }
+                record_recovery_failure(
+                    &mut error_payload,
+                    &recovery_receipt,
+                    cursor_round,
+                    semantic_cursor_rebuilt,
+                );
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
                 let observed_rejection = !cursor_round
@@ -898,10 +903,11 @@ where
                         })
                     });
                 let billing_allows_retry = billing_allows_replay(
-                    fee_details.and_then(|details| details.get("_1flowbase_billing")),
+                    billing,
                     observed_rejection
-                        || (is_transport_failure(&provider_error)
-                            && approved_disconnect(&recovery_receipt)),
+                        || (!native_responses_passthrough
+                            && is_transport_failure(&provider_error)
+                            && permits_missing_ws_usage(&recovery_receipt)),
                 );
                 if billing_allows_retry && recovery_receipt.prepares_first_send() {
                     automatic_replay = Some(replay_attempt);
@@ -1193,6 +1199,7 @@ where
             NativeReplayRecovery {
                 ledger: &mut recovery_ledger,
                 callback,
+                billing: provider_observability.billing.as_ref(),
                 invoker,
                 replay: &mut replay_attempt,
                 rebuild_attempted: &mut rebuild_attempted,
@@ -1210,10 +1217,7 @@ where
         if let Some(receipt) = ai_native_recovery.as_ref() {
             attach_ai_native_recovery_receipt(&mut attempt, receipt);
             if let Some(payload) = error_payload.as_mut() {
-                payload["ai_native_recovery"] = json!(receipt);
-                if semantic_cursor_rebuilt {
-                    payload["semantic_cursor_rebuilt"] = json!(true);
-                }
+                record_recovery_failure(payload, receipt, cursor_round, semantic_cursor_rebuilt);
             }
         }
         attempt_metrics.push(attempt.clone());
@@ -1232,8 +1236,11 @@ where
             let billing_allows_retry = billing_allows_replay(
                 provider_observability.billing.as_ref(),
                 correction
-                    || (provider_error.as_ref().is_some_and(is_transport_failure)
-                        && ai_native_recovery.as_ref().is_some_and(approved_disconnect)),
+                    || (!native_responses_passthrough
+                        && provider_error.as_ref().is_some_and(is_transport_failure)
+                        && ai_native_recovery
+                            .as_ref()
+                            .is_some_and(permits_missing_ws_usage)),
             );
             if billing_allows_retry
                 && ai_native_recovery

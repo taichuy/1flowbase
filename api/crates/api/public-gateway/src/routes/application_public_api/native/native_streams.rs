@@ -98,7 +98,9 @@ pub(super) async fn start_native_run_event_channel_for_actor_with_dependencies(
     .await
 }
 
-pub(super) async fn start_native_run_event_channel_with_dependencies(
+test_support_item! { pub(super), [
+]
+async fn start_native_run_event_channel_with_dependencies(
     dependencies: ApplicationNativeRunDependencies,
     runtime_internal_tool_invoker: Arc<
         dyn orchestration_runtime::execution_engine::RuntimeInternalToolInvoker,
@@ -118,12 +120,19 @@ pub(super) async fn start_native_run_event_channel_with_dependencies(
         .await
         .map_err(service_error)?;
 
+    // Capture the same generation for the consumer and producer before launch.
+    let subscription = dependencies
+        .runtime_event_stream
+        .subscribe(run.id, None)
+        .await
+        .map_err(service_error)?;
+    let terminal_writer = subscription.terminal_writer.clone();
     let (sender, receiver) = mpsc::channel(32);
-    tokio::spawn(sse::send_native_runtime_event_stream_with_dependencies(
+    tokio::spawn(sse::send_subscribed_native_runtime_event_stream(
         native_run_sse_dependencies(&dependencies),
         run.clone(),
         include_workflow_events,
-        None,
+        subscription,
         None,
         sender,
     ));
@@ -142,7 +151,7 @@ pub(super) async fn start_native_run_event_channel_with_dependencies(
         )
         .with_runtime_event_stream(background_dependencies.runtime_event_stream.clone());
         let _execution_invoker = runtime_internal_tool_invoker;
-        if let Err(runtime_error) = scope_application_activity(
+        if scope_application_activity(
             background_run.application_id,
             api_host_kernel::runtime_execution::start_published_flow_run(
                 &runtime_service,
@@ -156,28 +165,22 @@ pub(super) async fn start_native_run_event_channel_with_dependencies(
             ),
         )
         .await
+        .is_err()
         {
-            if let Err(recovery_error) = recover_missing_stream_terminal_winner_with_dependencies(
+            recover_failed_stream_start(
                 &native_run_terminal_dependencies(&background_dependencies),
                 &background_run,
+                terminal_writer.as_ref(),
             )
-            .await
-            {
-                error!(
-                    application_id = %background_run.application_id,
-                    flow_run_id = %background_run.id,
-                    error = %recovery_error,
-                    "failed to recover the durable winner after native streaming execution ended"
-                );
-            }
+            .await;
             error!(
                 application_id = %background_run.application_id,
                 flow_run_id = %background_run.id,
-                error = %runtime_error,
                 "failed to execute native streaming published run"
             );
         }
     });
 
     Ok(receiver)
+}
 }

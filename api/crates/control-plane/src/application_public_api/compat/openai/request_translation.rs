@@ -333,7 +333,7 @@ pub fn translate_recovery_envelope(
         context,
         previous_response,
         recovery
-            .filter(|grant| grant.semantic_rebuild)
+            .filter(|grant| grant.semantic_rebuild())
             .map(|grant| &grant.history),
         report,
     )

@@ -18,7 +18,8 @@ use crate::routes::application_public_api::stream_terminal_fallback::{
     load_durable_native_run_for_terminal_projection_with_dependencies,
     recover_missing_stream_terminal_winner_with_dependencies, terminal_answer_deltas_from_payload,
     terminal_answer_text_from_payload, terminal_runtime_event_from_native_run,
-    NativeRunTerminalDependencies, TerminalAnswerDelta, TerminalAnswerDeltaKind,
+    unverified_stream_error, NativeRunTerminalDependencies, TerminalAnswerDelta,
+    TerminalAnswerDeltaKind,
 };
 
 pub type NativeRunSseStream = tokio_stream::wrappers::ReceiverStream<Result<Event, Infallible>>;
@@ -395,7 +396,7 @@ async fn send_native_runtime_event_stream_with_dependencies(
     sender: mpsc::Sender<Result<Event, Infallible>>,
 ) {
     let stream = dependencies.runtime_event_stream.clone();
-    let mut subscription = match stream.subscribe(initial_run.id, from_sequence).await {
+    let subscription = match stream.subscribe(initial_run.id, from_sequence).await {
         Ok(subscription) => subscription,
         Err(_) => match cold_runtime_event_subscription(
             &dependencies.terminal,
@@ -412,6 +413,26 @@ async fn send_native_runtime_event_stream_with_dependencies(
         },
     };
 
+    send_subscribed_native_runtime_event_stream(
+        dependencies,
+        initial_run,
+        include_workflow_events,
+        subscription,
+        ignored_waiting_callback_task_id,
+        sender,
+    )
+    .await;
+}
+}
+
+pub(super) async fn send_subscribed_native_runtime_event_stream(
+    dependencies: NativeRunSseDependencies,
+    initial_run: NativeRunResult,
+    include_workflow_events: IncludeWorkflowEvents,
+    mut subscription: control_plane::ports::RuntimeEventSubscription,
+    ignored_waiting_callback_task_id: Option<Uuid>,
+    sender: mpsc::Sender<Result<Event, Infallible>>,
+) {
     let mut emitted_public_event = false;
     let mut emitted_answer_delta = false;
     for event in subscription.replay {
@@ -558,7 +579,6 @@ async fn send_native_runtime_event_stream_with_dependencies(
     })
     .await;
 }
-}
 
 async fn send_native_sse_event(
     sender: &mpsc::Sender<Result<Event, Infallible>>,
@@ -614,15 +634,24 @@ async fn emit_native_terminal_fallback(fallback: NativeTerminalFallback<'_>) -> 
     .await
     {
         Ok(run) => run,
-        Err(error) => {
+        Err(_) => {
             warn!(
                 flow_run_id = %initial_run.id,
                 application_id = %initial_run.application_id,
-                error = %error,
                 trigger = %trigger,
                 "failed to recover the durable winner after native stream EOF"
             );
-            return false;
+            // EOF with no verified outcome is a stream failure, not a durable
+            // transition. Never expose the storage error, synthesize an answer
+            // or publish a resumable event id for this client-only signal.
+            let failure = Event::default().event("run.failed").json_data(json!({
+                "run_id": initial_run.id,
+                "status": "failed",
+                "created_at": time::OffsetDateTime::now_utc().format(&Rfc3339).expect("UTC timestamp"),
+                "error": unverified_stream_error(),
+            })).expect("native stream failure should serialize");
+            let _ = sender.send(Ok(failure)).await;
+            return true;
         }
     };
     let Some(terminal_event) = terminal_runtime_event_from_native_run(&latest_run) else {

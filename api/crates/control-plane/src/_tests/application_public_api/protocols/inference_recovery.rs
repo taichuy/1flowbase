@@ -347,7 +347,7 @@ async fn native_full_context_precommit_transport_admits_inference_only() {
     };
     assert_eq!(grant.callback_task_id, f.callback_task_id);
     assert_eq!(grant.failed_flow_run_id, f.flow_run_id);
-    assert_eq!(grant.remaining_attempts, 2);
+    assert_eq!(grant.durable_value()["remaining_attempts"], 2);
     assert_eq!(grant.node_id, "node-published-llm");
     assert_eq!(grant.binding, inference_binding());
     assert_eq!(grant.provider_instance_id, Uuid::from_u128(99).to_string());
@@ -387,7 +387,7 @@ async fn exhausted_provider_inner_budget_keeps_uncommitted_native_recovery_avail
     else {
         panic!("an exhausted provider inner budget must allow the remaining Native budget")
     };
-    assert_eq!(grant.remaining_attempts, 2);
+    assert_eq!(grant.durable_value()["remaining_attempts"], 2);
     f.assert_receipt_unchanged();
 }
 
@@ -668,8 +668,7 @@ async fn assert_recovery_successor_context(current_context: Option<ProtocolConte
         serde_json::from_value(json!({"query":"reconstructed"})).unwrap();
     request.client_protocol_envelope = current_context.clone();
     let frozen_input = grant.frozen_input_payload.clone();
-    let expected_budget = grant.remaining_attempts;
-    let expected_deadline = grant.absolute_deadline_unix_ms;
+    let expected_grant = grant.durable_value();
     request.metadata.set_inference_recovery(*grant);
     let actor = ApplicationApiKeyService::new(f.repository.clone())
         .authenticate_bearer_token(&f.command.bearer_token)
@@ -720,11 +719,11 @@ async fn assert_recovery_successor_context(current_context: Option<ProtocolConte
     );
     assert_eq!(
         persisted.input_payload["sys"]["native_inference_recovery"]["remaining_attempts"],
-        json!(expected_budget)
+        expected_grant["remaining_attempts"]
     );
     assert_eq!(
         persisted.input_payload["sys"]["native_inference_recovery"]["absolute_deadline_unix_ms"],
-        json!(expected_deadline)
+        expected_grant["absolute_deadline_unix_ms"]
     );
     assert_eq!(
         persisted.input_payload["sys"]["native_inference_recovery"]["failed_flow_run_id"],

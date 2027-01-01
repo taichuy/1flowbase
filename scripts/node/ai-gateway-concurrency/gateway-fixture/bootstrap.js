@@ -79,6 +79,11 @@ function configureDraft(document, provider, publicModel) {
       structured_output: true,
     },
   }];
+  if (provider.max_retries !== undefined) {
+    llm.config.retry_enabled = provider.retry_enabled ?? true;
+    llm.config.max_retries = provider.max_retries;
+    llm.config.retry_interval_ms = 0;
+  }
   llm.config.model_provider = {
     provider_code: provider.provider_code,
     source_instance_id: provider.provider_instance_id,
@@ -91,10 +96,6 @@ function configureDraft(document, provider, publicModel) {
   llm.config.external_reasoning_policy = {
     follow_external_reasoning: true,
   };
-  if (provider.max_retries !== undefined) {
-    llm.config.retry_enabled = provider.max_retries > 0;
-    llm.config.max_retries = provider.max_retries;
-  }
   if (provider.responses_transport_policy) {
     llm.config.llm_parameters ??= {};
     llm.config.llm_parameters.items ??= {};

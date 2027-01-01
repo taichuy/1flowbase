@@ -5,20 +5,29 @@ use extension_contracts::provider_contract::{
     RecoveryReason,
 };
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum InferenceAdmission {
+    InternalRetry {
+        remaining_attempts: u32,
+        absolute_deadline_unix_ms: i64,
+    },
+    SemanticClientReissue {
+        after: Option<Uuid>,
+    },
+}
+
 /// Host-created, non-deserializable admission. Public request metadata cannot mint this grant.
 #[derive(Clone, PartialEq, Eq)]
 pub struct NativeInferenceRecoveryGrant {
     pub(crate) callback_task_id: Uuid,
     pub(crate) failed_flow_run_id: Uuid,
     pub(crate) publication_version_id: Uuid,
-    pub(crate) remaining_attempts: u32,
-    pub(crate) absolute_deadline_unix_ms: i64,
+    admission: InferenceAdmission,
     pub(crate) provider_instance_id: String,
     pub(crate) node_id: String,
     pub(crate) node_run_id: Uuid,
     pub(crate) binding: Value,
     pub(crate) history: Value,
-    pub(crate) semantic_rebuild: bool,
     pub(crate) frozen_input_payload: Value,
 }
 
@@ -29,22 +38,94 @@ impl std::fmt::Debug for NativeInferenceRecoveryGrant {
             .field("callback_task_id", &self.callback_task_id)
             .field("failed_flow_run_id", &self.failed_flow_run_id)
             .field("node_id", &self.node_id)
-            .field("remaining_attempts", &self.remaining_attempts)
+            .field("admission", &self.admission)
             .finish_non_exhaustive()
     }
 }
 
-pub(crate) fn recovery_key(callback_task_id: Uuid) -> String {
-    format!("native-inference-recovery:{callback_task_id}")
+pub(crate) fn recovery_key(callback_task_id: Uuid, after: Option<Uuid>) -> String {
+    match after {
+        None => format!("native-inference-recovery:{callback_task_id}"),
+        Some(id) => format!("native-inference-recovery:{callback_task_id}:{id}"),
+    }
 }
 
 impl NativeInferenceRecoveryGrant {
+    pub(crate) fn semantic_rebuild(&self) -> bool {
+        matches!(
+            self.admission,
+            InferenceAdmission::SemanticClientReissue { .. }
+        )
+    }
+
+    pub(crate) fn idempotency_key(&self) -> String {
+        let after = match self.admission {
+            InferenceAdmission::InternalRetry { .. } => None,
+            InferenceAdmission::SemanticClientReissue { after } => after,
+        };
+        recovery_key(self.callback_task_id, after)
+    }
+
+    // Retain the original tool checkpoint. Only the failed inference changes
+    // identity; a concurrent create must share the same next execution owner.
+    pub(super) fn advance_after_failure(
+        &mut self,
+        run: &domain::FlowRunRecord,
+        started: OffsetDateTime,
+    ) -> bool {
+        let Some(error) = run.error_payload.as_ref() else {
+            return false;
+        };
+        let Some(grant) = run.input_payload.pointer("/sys/native_inference_recovery") else {
+            return false;
+        };
+        if run.status != domain::FlowRunStatus::Failed
+            || run.finished_at.is_none_or(|finished| finished > started)
+            || run.publication_version_id != Some(self.publication_version_id)
+            || run.idempotency_key.as_deref() != Some(self.idempotency_key().as_str())
+            || grant["client_reissue"] != true
+            || grant["callback_task_id"] != json!(self.callback_task_id)
+            || grant["failed_flow_run_id"] != json!(self.failed_flow_run_id)
+            // A later tool round can also fail in this run. Its callback owns
+            // that failure; never rewind through an intervening tool execution.
+            || error.get("native_inference_callback_id").is_some()
+            || error["native_inference_binding"] != self.binding
+            || error["semantic_reissue_ready"] != true
+            || check_receipt(error, true).is_err()
+        {
+            return false;
+        }
+        self.admission = InferenceAdmission::SemanticClientReissue {
+            after: Some(run.id),
+        };
+        true
+    }
+
+    pub(crate) fn expired(&self, now_ms: i64) -> bool {
+        matches!(self.admission, InferenceAdmission::InternalRetry { absolute_deadline_unix_ms, .. } if now_ms >= absolute_deadline_unix_ms)
+    }
+
     pub(crate) fn durable_value(&self) -> Value {
-        json!({"callback_task_id":self.callback_task_id,"failed_flow_run_id":self.failed_flow_run_id,
-            "remaining_attempts":self.remaining_attempts,"absolute_deadline_unix_ms":self.absolute_deadline_unix_ms,
+        let mut grant = json!({"callback_task_id":self.callback_task_id,"failed_flow_run_id":self.failed_flow_run_id,
             "provider_instance_id":self.provider_instance_id, "node_id":self.node_id,
             "node_run_id":self.node_run_id, "binding":self.binding, "history":self.history,
-            "semantic_rebuild": self.semantic_rebuild})
+            "semantic_rebuild": self.semantic_rebuild()});
+        match self.admission {
+            InferenceAdmission::InternalRetry {
+                remaining_attempts,
+                absolute_deadline_unix_ms,
+            } => {
+                grant["remaining_attempts"] = json!(remaining_attempts);
+                grant["absolute_deadline_unix_ms"] = json!(absolute_deadline_unix_ms);
+            }
+            InferenceAdmission::SemanticClientReissue { after } => {
+                grant["client_reissue"] = json!(true);
+                if let Some(id) = after {
+                    grant["reissue_after"] = json!(id);
+                }
+            }
+        }
+        grant
     }
 }
 
@@ -91,40 +172,21 @@ fn callback_call_ids(callback: &domain::CallbackTaskRecord) -> Result<Vec<String
         .collect()
 }
 
-pub(super) fn qualify(
-    flow: &domain::FlowRunRecord,
-    callback: &domain::CallbackTaskRecord,
-    command: &ResumePublishedCallbackCommand,
-    now_ms: i64,
-) -> Result<NativeInferenceRecoveryGrant> {
+fn check_receipt(error: &Value, semantic: bool) -> Result<InferenceAdmission> {
     let reject = |code| anyhow::Error::from(ControlPlaneError::Conflict(code));
-    if flow.status != domain::FlowRunStatus::Failed
-        || callback.status != domain::CallbackTaskStatus::Completed
-        || callback.callback_kind != "llm_tool_calls"
-    {
-        return Err(reject("native_recovery_not_failed_inference"));
-    }
-    let error = flow
-        .error_payload
-        .as_ref()
-        .ok_or_else(|| reject("native_recovery_missing_receipt"))?;
     let audit = error
         .get("ai_native_recovery")
         .ok_or_else(|| reject("native_recovery_missing_receipt"))?;
     // A semantic cursor can exhaust its outer retry slot before spending
     // the total budget. Committed outputs and rate-limited decisions stay terminal.
-    let semantic = command.responses_continuation.as_ref();
-    let eligible = if semantic.is_some() {
-        // A fresh client request may spend leftover budget only after the
-        // engine proved and actually sent a complete replay of this callback.
+    let eligible = if semantic {
+        // A sealed, precommit cursor can be rebuilt even when the original node
+        // was not allowed to send it. Older runs only recorded actual rebuilds.
         audit["decision"] == "attempt_budget_exhausted"
-            && error["semantic_cursor_rebuilt"] == true
-            && error["native_inference_callback_id"] == json!(callback.id)
+            && (error["semantic_reissue_ready"] == true || error["semantic_cursor_rebuilt"] == true)
             && error["native_inference_binding"]["provider_instance_id"]
                 == error["provider_instance_id"]
             && error["native_inference_binding"]["protocol"] == "openai_responses"
-            && callback.flow_run_id == flow.id
-            && command.source == PublishedCallbackResumeSource::OpenAiResponses
     } else {
         audit["decision"] == "non_reproducible"
     };
@@ -159,26 +221,68 @@ pub(super) fn qualify(
     let charged = audit["total_attempts_charged"]
         .as_u64()
         .ok_or_else(|| reject("native_recovery_invalid_budget"))?;
-    if charged == 0 || charged >= total {
+    if charged == 0 || charged > total {
         return Err(reject("native_recovery_budget_exhausted"));
     }
-    let deadline = directive.policy.budget().absolute_deadline_unix_ms;
-    if now_ms >= deadline {
-        return Err(reject("native_recovery_deadline_exceeded"));
-    }
-    if semantic.is_some() {
+    if semantic {
         if !matches!(
             directive.policy,
             extension_contracts::provider_contract::RecoveryPolicy::SemanticMapped { .. }
         ) || receipt.transport
             != extension_contracts::provider_contract::RecoveryTransport::AiNativeWebSocket
-            || command.native_transport.is_some()
-            || receipt.reason != RecoveryReason::TransportDisconnected
+            || !matches!(
+                error["error_code"].as_str(),
+                Some("provider_transport_unavailable" | "endpoint_unreachable")
+            )
         {
             return Err(reject("semantic_recovery_invalid_receipt"));
         }
+        Ok(InferenceAdmission::SemanticClientReissue { after: None })
     } else {
+        if charged == total {
+            return Err(reject("native_recovery_budget_exhausted"));
+        }
+        Ok(InferenceAdmission::InternalRetry {
+            remaining_attempts: (total - charged) as u32,
+            absolute_deadline_unix_ms: directive.policy.budget().absolute_deadline_unix_ms,
+        })
+    }
+}
+
+pub(super) fn qualify(
+    flow: &domain::FlowRunRecord,
+    callback: &domain::CallbackTaskRecord,
+    command: &ResumePublishedCallbackCommand,
+    now_ms: i64,
+) -> Result<NativeInferenceRecoveryGrant> {
+    let reject = |code| anyhow::Error::from(ControlPlaneError::Conflict(code));
+    if flow.status != domain::FlowRunStatus::Failed
+        || callback.status != domain::CallbackTaskStatus::Completed
+        || callback.callback_kind != "llm_tool_calls"
+    {
+        return Err(reject("native_recovery_not_failed_inference"));
+    }
+    let error = flow
+        .error_payload
+        .as_ref()
+        .ok_or_else(|| reject("native_recovery_missing_receipt"))?;
+    let semantic = command.responses_continuation.as_ref();
+    let admission = check_receipt(error, semantic.is_some())?;
+    if let InferenceAdmission::InternalRetry {
+        absolute_deadline_unix_ms,
+        ..
+    } = admission
+    {
+        if now_ms >= absolute_deadline_unix_ms {
+            return Err(reject("native_recovery_deadline_exceeded"));
+        }
         validate_context(flow, callback, command)?;
+    } else if error["native_inference_callback_id"] != json!(callback.id)
+        || callback.flow_run_id != flow.id
+        || command.source != PublishedCallbackResumeSource::OpenAiResponses
+        || command.native_transport.is_some()
+    {
+        return Err(reject("semantic_recovery_invalid_receipt"));
     }
     let binding = error
         .get("native_inference_binding")
@@ -201,7 +305,7 @@ pub(super) fn qualify(
         node_id: node_id.to_owned(),
         node_run_id: callback.node_run_id,
         binding: binding.clone(),
-        semantic_rebuild: semantic.is_some(),
+        admission,
         history: match semantic {
             Some(verified) => verified.input_history().clone(),
             None => {
@@ -214,8 +318,6 @@ pub(super) fn qualify(
         publication_version_id: flow
             .publication_version_id
             .ok_or_else(|| reject("native_recovery_publication_missing"))?,
-        remaining_attempts: (total - charged) as u32,
-        absolute_deadline_unix_ms: deadline,
         provider_instance_id: error["provider_instance_id"]
             .as_str()
             .filter(|s| !s.is_empty())

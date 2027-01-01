@@ -1,5 +1,8 @@
 use super::*;
 
+#[path = "_tests/lock_footprint.rs"]
+mod lock_footprint;
+
 #[path = "_tests/projection_cost.rs"]
 mod projection_cost;
 

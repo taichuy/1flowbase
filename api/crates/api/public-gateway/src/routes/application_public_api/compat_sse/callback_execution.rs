@@ -307,37 +307,30 @@ async fn open_compatible_turn_with_invoker(
                 transport_connection_scope,
                 observation_context,
             } => {
-                if let Err(runtime_error) = api_host_kernel::runtime_execution::start_published_flow_run(&runtime_service, StartPublishedFlowRunCommand {
+                if api_host_kernel::runtime_execution::start_published_flow_run(
+                    &runtime_service,
+                    StartPublishedFlowRunCommand {
                         application_id: background_run.application_id,
                         flow_run_id: background_run.id,
                         provider_transport_slot,
                         transport_connection_scope,
                         observation_context,
-                    })
-                    .await
+                    },
+                )
+                .await
+                .is_err()
                 {
                     warn!(
                         flow_run_id = %background_run.id,
                         application_id = %background_run.application_id,
-                        error = %runtime_error,
                         "compatible public API streamed run failed"
                     );
-                    if let Err(recovery_error) =
-                        recover_missing_stream_terminal_winner_with_dependencies(
-                            &native::native_run_terminal_dependencies(
-                                &background_dependencies.native,
-                            ),
-                            &background_run,
-                        )
-                        .await
-                    {
-                        warn!(
-                            flow_run_id = %background_run.id,
-                            application_id = %background_run.application_id,
-                            error = %recovery_error,
-                            "failed to recover the durable winner after compatible streaming execution ended"
-                        );
-                    }
+                    recover_failed_stream_start(
+                        &native::native_run_terminal_dependencies(&background_dependencies.native),
+                        &background_run,
+                        terminal_writer.as_ref(),
+                    )
+                    .await;
                 }
             }
             CompatibleTurnAction::ResumeForActor { command, actor, .. } => {
@@ -357,18 +350,14 @@ async fn open_compatible_turn_with_invoker(
                         )
                         .await
                     }
-                    Err(error) => {
-                        warn!(
-                            flow_run_id = %background_run.id,
-                            error = %error,
-                            "compatible callback resume failed"
-                        );
-                        let _ = terminal_writer
-                            .append_terminal_if_missing_and_close(debug_stream_events::flow_failed(
-                                background_run.id,
-                                json!({ "message": error.to_string() }),
-                            ))
-                            .await;
+                    Err(_) => {
+                        warn!(flow_run_id = %background_run.id, "compatible callback resume failed");
+                        close_failed_stream_generation(
+                            terminal_writer.as_ref(),
+                            background_run.id,
+                            None,
+                        )
+                        .await;
                     }
                 }
             }

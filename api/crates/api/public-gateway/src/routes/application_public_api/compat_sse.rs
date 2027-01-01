@@ -37,6 +37,8 @@ use crate::routes::application_public_api::delivery_receipt::RuntimeEventDeliver
 use tracing::warn;
 
 #[cfg(any(test, feature = "test-support"))]
+use super::stream_terminal_fallback::recover_missing_stream_terminal_winner_with_dependencies;
+#[cfg(any(test, feature = "test-support"))]
 use tracing::{debug, info};
 
 use crate::routes::application_public_api::tool_callback_ids::{
@@ -48,12 +50,12 @@ use crate::{
         compatibility_interface::CompatibilityExecutionDependencies,
         native::{self, service_error, NativeApiError},
         stream_terminal_fallback::{
-            cold_runtime_event_subscription,
+            close_failed_stream_generation, cold_runtime_event_subscription,
             durable_canonical_partial_runtime_events_from_native_run,
             durable_native_run_matches_terminal,
             load_durable_native_run_for_terminal_projection_with_dependencies,
-            recover_missing_stream_terminal_winner_with_dependencies,
-            terminal_runtime_event_from_native_run, NativeRunTerminalDependencies,
+            recover_failed_stream_start, terminal_runtime_event_from_native_run,
+            unverified_stream_error, NativeRunTerminalDependencies,
         },
     },
 };

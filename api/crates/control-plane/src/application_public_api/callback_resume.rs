@@ -2,6 +2,7 @@ mod anthropic_successor;
 mod inference_recovery;
 mod prepared;
 mod reservation;
+pub(crate) use inference_recovery::recovery_key;
 pub use inference_recovery::NativeInferenceRecoveryGrant;
 pub use prepared::{
     PendingNativeWaitingReceipt, PreparedPublishedCallback, PreparedPublishedCallbackExecution,
@@ -296,6 +297,7 @@ where
         actor: super::api_keys::ApplicationApiKeyActor,
         command: &ResumePublishedCallbackCommand,
     ) -> Result<PreparedPublishedCallbackResume> {
+        let started = OffsetDateTime::now_utc();
         let mut context = self
             .resolve_resume_context_for_actor(actor.clone(), command)
             .await?;
@@ -433,16 +435,31 @@ where
                 && context.flow_run.status == domain::FlowRunStatus::Failed
                 && existing.status == domain::FlowRunCallbackResumeAttemptStatus::Succeeded
             {
-                // One durable successor per consumed tool receipt across all client transports.
-                if let Some(successor) = self
+                let mut grant = inference_recovery::qualify(
+                    &context.flow_run,
+                    &context.callback_task,
+                    command,
+                    (started.unix_timestamp_nanos() / 1_000_000) as i64,
+                )
+                .ok();
+                // One successor per failed inference across transports. Walking
+                // prior failures is read-only: a create can start at most one run.
+                let mut key = recovery_key(context.callback_task.id, None);
+                while let Some(successor) = self
                     .repository
                     .find_published_flow_run_by_idempotency_key(
                         context.actor.application_id,
                         Some(context.actor.api_key_id),
-                        &inference_recovery::recovery_key(context.callback_task.id),
+                        &key,
                     )
                     .await?
                 {
+                    if let Some(grant) = grant.as_mut() {
+                        if grant.advance_after_failure(&successor, started) {
+                            key = grant.idempotency_key();
+                            continue;
+                        }
+                    }
                     let mut replay = self.native_result_for_flow_run(&successor).await?;
                     replay.metadata["native_inference_recovery_replay"] = json!(true);
                     replay.metadata["response_round_id"] = json!(successor.id);
@@ -451,12 +468,7 @@ where
                         initial_run: Box::new(replay),
                     });
                 }
-                if let Ok(grant) = inference_recovery::qualify(
-                    &context.flow_run,
-                    &context.callback_task,
-                    command,
-                    (OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000) as i64,
-                ) {
+                if let Some(grant) = grant {
                     return Ok(PreparedPublishedCallbackResume::RecoverInference {
                         grant: Box::new(grant),
                     });
@@ -503,7 +515,7 @@ where
                     .find_published_flow_run_by_idempotency_key(
                         context.actor.application_id,
                         Some(context.actor.api_key_id),
-                        &inference_recovery::recovery_key(context.callback_task.id),
+                        &recovery_key(context.callback_task.id, None),
                     )
                     .await?
                 {
@@ -1081,7 +1093,7 @@ where
                 .find_published_flow_run_by_idempotency_key(
                     actor.application_id,
                     Some(actor.api_key_id),
-                    &inference_recovery::recovery_key(callback_task.id),
+                    &recovery_key(callback_task.id, None),
                 )
                 .await?
         } else {
