@@ -109,6 +109,12 @@ function isBlankValue(value: unknown) {
   return typeof value === 'undefined' || value === null || value === '';
 }
 
+function requiredArgumentError(parameter: string) {
+  return new Error(
+    i18nText('settings', 'auto.mcp_debug_required_argument', { parameter })
+  );
+}
+
 function buildMcpArguments(
   fields: DebugField[],
   argumentValues: Record<string, unknown>
@@ -117,7 +123,7 @@ function buildMcpArguments(
   for (const field of fields) {
     const rawValue = argumentValues[field.mcp_param];
     if (field.required && isBlankValue(rawValue)) {
-      throw new Error(`${field.mcp_param} 是必填参数`);
+      throw requiredArgumentError(field.mcp_param);
     }
 
     if (isBlankValue(rawValue)) {
@@ -132,7 +138,11 @@ function buildMcpArguments(
           typeof rawValue === 'string' ? JSON.parse(rawValue) : rawValue
         );
       } catch {
-        throw new Error(`${field.mcp_param} 请输入有效 JSON`);
+        throw new Error(
+          i18nText('settings', 'auto.mcp_debug_invalid_json', {
+            parameter: field.mcp_param
+          })
+        );
       }
       continue;
     }
@@ -190,7 +200,7 @@ export function McpToolDebugPanel({
   const runDebug = async (responseMode: DebugResponseMode) => {
     try {
       if (!interfaceId || !executeDebug) {
-        throw new Error('operation 是必填参数');
+        throw requiredArgumentError('operation');
       }
       const mcpArguments = buildMcpArguments(debugFields, argumentValues);
       setDebugRunningMode(responseMode);
@@ -268,15 +278,19 @@ export function McpToolDebugPanel({
 
   const canRunDebug =
     can('mcp.debug.execute') && Boolean(interfaceId && executeDebug);
+  const runLabel = i18nText('settings', 'auto.mcp_debug_run');
+  const detailsLabel = i18nText('settings', 'auto.mcp_debug_view_full_content');
   const debugResultTitle =
-    debugResultMode === 'debug_details' ? '完整内容' : '返回值';
+    debugResultMode === 'debug_details'
+      ? i18nText('settings', 'auto.mcp_debug_full_content')
+      : i18nText('settings', 'auto.mcp_debug_return_value');
 
   return (
     <Space className="mcp-tool-debug-panel" orientation="vertical" size={12}>
       <Flex
         className="mcp-tool-debug-panel__header"
         align="center"
-        aria-label="调试操作"
+        aria-label={i18nText('settings', 'auto.mcp_debug_actions')}
         gap={12}
         justify={operationLabel ? 'space-between' : 'flex-end'}
         role="group"
@@ -288,21 +302,21 @@ export function McpToolDebugPanel({
         ) : null}
         <Flex gap={8} justify="flex-end" wrap>
           <Button
-            aria-label="查看完整内容"
+            aria-label={detailsLabel}
             disabled={!canRunDebug || debugRunningMode !== null}
             loading={debugRunningMode === 'debug_details'}
             onClick={() => void runDebug('debug_details')}
           >
-            查看完整内容
+            {detailsLabel}
           </Button>
           <Button
-            aria-label="运行"
+            aria-label={runLabel}
             disabled={!canRunDebug || debugRunningMode !== null}
             loading={debugRunningMode === 'tool_result'}
             type="primary"
             onClick={() => void runDebug('tool_result')}
           >
-            运行
+            {runLabel}
           </Button>
         </Flex>
       </Flex>

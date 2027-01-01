@@ -78,8 +78,8 @@ function emptyInterfaceParameter(
 
 function parameterTypeOptions() {
   return [
-    { label: 'URL', value: 'url' },
-    { label: 'form', value: 'form' },
+    { label: i18nText('settings', 'auto.mcp_parameter_url'), value: 'url' },
+    { label: i18nText('settings', 'auto.mcp_parameter_form'), value: 'form' },
     {
       label: i18nText('settings', 'auto.json_request_body'),
       value: 'json_body'
@@ -414,6 +414,8 @@ function InputMappingLayerSection({
     mapping.mappings,
     (entry) => entry.interface_param
   );
+  const addLabel = i18nText('settings', 'auto.create_api_key');
+  const allLabel = i18nText('settings', 'auto.api_key_status_all');
 
   return (
     <Space
@@ -434,20 +436,20 @@ function InputMappingLayerSection({
           onChange={onPendingInterfaceParamChange}
         />
         <Button
-          aria-label="添加"
+          aria-label={addLabel}
           autoInsertSpace={false}
           disabled={!pendingInterfaceParam}
           onClick={() => onAddMapping(pendingInterfaceParam)}
         >
-          添加
+          {addLabel}
         </Button>
         <Button
-          aria-label="全部"
+          aria-label={allLabel}
           autoInsertSpace={false}
           disabled={addableOptions.length === 0}
           onClick={onAddAllMappings}
         >
-          <span>全部</span>
+          <span>{allLabel}</span>
         </Button>
       </Flex>
       {mapping.mappings.length > 0 ? (
