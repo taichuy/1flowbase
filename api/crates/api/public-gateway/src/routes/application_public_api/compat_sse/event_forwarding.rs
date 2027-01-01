@@ -227,16 +227,15 @@ pub(super) fn terminal_projection_failure(
         .filter(|error| error.is_object());
     let mut snapshot = initial_run.clone();
     snapshot.status = NativeRunStatus::Failed;
-    snapshot.error = Some(control_plane::application_public_api::native::NativeError {
-        code: "runtime_terminal_unavailable".into(),
-        message: "The stream ended without a verified run outcome".into(),
-        details: upstream.map_or_else(|| json!({}), |error| json!({"upstream_error":error})),
-    });
-    let envelope = RuntimeEventEnvelope::new(
-        snapshot.id,
-        last_sequence.saturating_add(1),
-        debug_stream_events::flow_failed(snapshot.id, json!(snapshot.error)),
-    );
+    let mut error = unverified_stream_error();
+    if let Some(upstream) = upstream {
+        error.details = json!({"upstream_error": upstream});
+    }
+    let mut failure = debug_stream_events::flow_failed(snapshot.id, json!(error));
+    failure.persist_required = false;
+    failure.durability = control_plane::ports::RuntimeEventDurability::Ephemeral;
+    snapshot.error = Some(error);
+    let envelope = RuntimeEventEnvelope::new(snapshot.id, last_sequence.saturating_add(1), failure);
     CompatibleProjectionInput {
         run_snapshot: Arc::new(snapshot),
         envelope,

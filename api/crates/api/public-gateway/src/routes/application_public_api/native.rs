@@ -65,8 +65,7 @@ use crate::{
             sse,
             stream_terminal_fallback::{
                 load_durable_native_run_for_terminal_projection_with_dependencies,
-                recover_missing_stream_terminal_winner_with_dependencies,
-                NativeRunTerminalDependencies,
+                recover_failed_stream_start, NativeRunTerminalDependencies,
             },
         },
         files::UploadedFileResponse,
@@ -1178,7 +1177,9 @@ use native_streams::*;
 #[doc(hidden)]
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support {
-    pub use super::native_streams::application_runtime_target;
+    pub use super::native_streams::{
+        application_runtime_target, start_native_run_event_channel_with_dependencies,
+    };
     pub use super::response_projection::native_error;
     pub use super::runtime_invoker::compiled_plan_has_mcp_bindings;
 }

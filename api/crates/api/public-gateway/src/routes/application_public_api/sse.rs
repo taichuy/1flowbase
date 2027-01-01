@@ -395,7 +395,7 @@ async fn send_native_runtime_event_stream_with_dependencies(
     sender: mpsc::Sender<Result<Event, Infallible>>,
 ) {
     let stream = dependencies.runtime_event_stream.clone();
-    let mut subscription = match stream.subscribe(initial_run.id, from_sequence).await {
+    let subscription = match stream.subscribe(initial_run.id, from_sequence).await {
         Ok(subscription) => subscription,
         Err(_) => match cold_runtime_event_subscription(
             &dependencies.terminal,
@@ -412,6 +412,26 @@ async fn send_native_runtime_event_stream_with_dependencies(
         },
     };
 
+    send_subscribed_native_runtime_event_stream(
+        dependencies,
+        initial_run,
+        include_workflow_events,
+        subscription,
+        ignored_waiting_callback_task_id,
+        sender,
+    )
+    .await;
+}
+}
+
+pub(super) async fn send_subscribed_native_runtime_event_stream(
+    dependencies: NativeRunSseDependencies,
+    initial_run: NativeRunResult,
+    include_workflow_events: IncludeWorkflowEvents,
+    mut subscription: control_plane::ports::RuntimeEventSubscription,
+    ignored_waiting_callback_task_id: Option<Uuid>,
+    sender: mpsc::Sender<Result<Event, Infallible>>,
+) {
     let mut emitted_public_event = false;
     let mut emitted_answer_delta = false;
     for event in subscription.replay {
@@ -557,7 +577,6 @@ async fn send_native_runtime_event_stream_with_dependencies(
         ignored_waiting_callback_task_id,
     })
     .await;
-}
 }
 
 async fn send_native_sse_event(

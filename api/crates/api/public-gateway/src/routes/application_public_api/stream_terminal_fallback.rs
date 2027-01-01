@@ -2,7 +2,8 @@ use control_plane::{
     application_public_api::{
         native::{
             answer_segments_from_value, answer_segments_value, AnswerProjectionSegment,
-            AnswerProjectionSegmentKind, NativeRunResult, NativeRunStatus, ANSWER_SEGMENTS_KEY,
+            AnswerProjectionSegmentKind, NativeError, NativeRunResult, NativeRunStatus,
+            ANSWER_SEGMENTS_KEY,
         },
         run_service::{
             native_result_from_run_stream_state, ApplicationPublishedRunControlRepository,
@@ -15,8 +16,9 @@ use control_plane::{
     ports::{
         AckRuntimeEventDeliveryInput, ClaimRuntimeEventDeliveriesInput,
         MarkRuntimeEventDeliveryUncertainInput, OrchestrationRuntimeRepository,
-        ReleaseRuntimeEventDeliveryInput, RuntimeEventDeliveryClaim, RuntimeEventDurability,
-        RuntimeEventEnvelope, RuntimeEventPayload, RuntimeEventSource,
+        ReleaseRuntimeEventDeliveryInput, RuntimeEventCloseReason, RuntimeEventDeliveryClaim,
+        RuntimeEventDurability, RuntimeEventEnvelope, RuntimeEventPayload, RuntimeEventSource,
+        RuntimeEventTerminalWriter,
     },
 };
 use serde_json::{json, Value};
@@ -279,6 +281,72 @@ fn durable_native_run_matches_terminal(run: &NativeRunResult, event_type: &str) 
 }
 }
 
+pub(super) fn unverified_stream_error() -> NativeError {
+    NativeError {
+        code: "runtime_terminal_unavailable".into(),
+        message: "The stream ended without a verified run outcome".into(),
+        details: json!({}),
+    }
+}
+
+// The execution owner must release both forwarding and persistence subscribers.
+// A live signal is neither a new durable fact nor evidence of a successful commit.
+pub(super) async fn close_failed_stream_generation(
+    writer: &dyn RuntimeEventTerminalWriter,
+    run_id: uuid::Uuid,
+    winner: Option<&NativeRunResult>,
+) {
+    let mut terminal = winner
+        .and_then(terminal_payload_from_native_run)
+        .unwrap_or_else(|| {
+            debug_stream_events::flow_failed(run_id, json!(unverified_stream_error()))
+        });
+    terminal.persist_required = false;
+    terminal.durability = RuntimeEventDurability::Ephemeral;
+    if writer
+        .append_terminal_if_missing_and_close(terminal)
+        .await
+        .is_err()
+    {
+        // Never look up a writer by run ID here: a callback may already own it.
+        warn!(flow_run_id = %run_id, "failed to publish stream terminal; closing generation");
+        if writer
+            .close_generation(RuntimeEventCloseReason::Failed)
+            .await
+            .is_err()
+        {
+            warn!(flow_run_id = %run_id, "failed to close runtime stream generation");
+        }
+    }
+}
+
+test_support_item! { pub(super), [
+]
+async fn recover_failed_stream_start(
+    dependencies: &NativeRunTerminalDependencies,
+    initial_run: &NativeRunResult,
+    writer: &dyn RuntimeEventTerminalWriter,
+) {
+    let winner = match recover_missing_stream_terminal_winner_with_dependencies(
+        dependencies,
+        initial_run,
+    )
+    .await
+    {
+        Ok(run) => Some(run),
+        Err(_) => {
+            warn!(
+                flow_run_id = %initial_run.id,
+                application_id = %initial_run.application_id,
+                "failed to recover the durable winner after streaming execution ended"
+            );
+            None
+        }
+    };
+    close_failed_stream_generation(writer, initial_run.id, winner.as_ref()).await;
+}
+}
+
 test_support_item! { pub(crate), [
 /// Resolves a confirmed producer EOF to the durable winner before an API adapter projects it.
 /// Callers must use this only after execution has ended or a runtime stream closed without a
@@ -297,6 +365,9 @@ async fn recover_missing_stream_terminal_winner_with_dependencies(
         return Ok(current);
     }
 
+    // Resolve only the durable CAS here. Publishing by run ID could close a
+    // replacement generation. Start owns its captured writer; EOF readers
+    // project the freshly loaded snapshot directly.
     let mut recovery_service = OrchestrationRuntimeService::new(
         dependencies.store.clone(),
         ApiProviderRuntime::new(dependencies.provider_runtime.clone()),
@@ -304,8 +375,7 @@ async fn recover_missing_stream_terminal_winner_with_dependencies(
         dependencies.provider_secret_master_key.clone(),
         dependencies.provider_transport_store.clone(),
         dependencies.model_billing_require_provider_usage,
-    )
-    .with_runtime_event_stream(dependencies.runtime_event_stream.clone());
+    );
     if let Some(cache) = &dependencies.published_plan_cache {
         recovery_service = recovery_service.with_published_plan_cache(cache.clone());
     }
@@ -318,20 +388,17 @@ async fn recover_missing_stream_terminal_winner_with_dependencies(
         )
         .await;
 
-    // Live publication can fail after the durable transaction commits (for example a stream
-    // already closed). The fresh durable winner, rather than that delivery error, is the source
-    // of truth for the fallback projection.
+    // A concurrent commit can win even if this recovery attempt failed.
     let winner = load_latest_native_run_strict_with_dependencies(dependencies, initial_run).await?;
     if !matches!(
         winner.status,
         NativeRunStatus::Queued | NativeRunStatus::Running
     ) {
-        if let Err(error) = recovery_result {
+        if recovery_result.is_err() {
             warn!(
                 flow_run_id = %initial_run.id,
                 application_id = %initial_run.application_id,
-                error = %error,
-                "published stream EOF recovery committed a durable winner but could not publish its live terminal"
+                "published stream EOF recovery failed but a durable winner exists"
             );
         }
         return Ok(winner);
@@ -366,7 +433,13 @@ test_support_item! { pub(crate), [
 fn terminal_runtime_event_from_native_run(
     run: &NativeRunResult,
 ) -> Option<RuntimeEventEnvelope> {
-    let payload = match run.status {
+    let payload = terminal_payload_from_native_run(run)?;
+    Some(RuntimeEventEnvelope::new(run.id, 0, payload))
+}
+}
+
+fn terminal_payload_from_native_run(run: &NativeRunResult) -> Option<RuntimeEventPayload> {
+    Some(match run.status {
         NativeRunStatus::Succeeded => {
             debug_stream_events::flow_finished(run.id, terminal_output_payload(run))
         }
@@ -381,9 +454,7 @@ fn terminal_runtime_event_from_native_run(
         NativeRunStatus::Created | NativeRunStatus::Queued | NativeRunStatus::Running => {
             return None;
         }
-    };
-    Some(RuntimeEventEnvelope::new(run.id, 0, payload))
-}
+    })
 }
 
 test_support_item! { pub(crate), [

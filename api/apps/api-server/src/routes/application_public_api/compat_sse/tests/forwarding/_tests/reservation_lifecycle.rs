@@ -16,7 +16,7 @@ use orchestration_runtime::{
     },
 };
 
-struct NoTools;
+pub(super) struct NoTools;
 #[async_trait::async_trait]
 impl RuntimeInternalToolInvoker for NoTools {
     fn registrations_for_node(&self, _: &CompiledNode) -> Vec<RuntimeInternalToolRegistration> {
