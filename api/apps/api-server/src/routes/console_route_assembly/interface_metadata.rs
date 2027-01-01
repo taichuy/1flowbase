@@ -305,6 +305,46 @@ pub(super) fn expand_core_interface_registrations(
 
 fn static_english_interface_summary(interface_id: &str, documented: Option<&str>) -> String {
     let owned_summary = match interface_id {
+        // These summaries are also translation identities. Do not silently replace them
+        // with handler doc comments from an unrelated OpenAPI edit.
+        "agent_flow.http_node_proxy_options.list" => Some("List agent flow http node proxy options"),
+        "communications.files.image" => Some("Communications files image"),
+        "communications.files.info" => Some("Communications files info"),
+        "create_application" => Some("Create application"),
+        "delete_frontstage_block_leaf" => Some("Delete frontstage block leaf"),
+        "delete_frontstage_block_subtree" => Some("Delete frontstage block subtree"),
+        "frontend_blocks.view" => Some("View frontend blocks"),
+        "frontstage.blocks.create" => Some("Create frontstage blocks"),
+        "frontstage.blocks.move" => Some("Move frontstage blocks"),
+        "frontstage.blocks.open" => Some("Frontstage blocks open"),
+        "frontstage.blocks.runtime.view" => Some("View frontstage blocks runtime"),
+        "get_application_api_publication" => Some("Get application API publication"),
+        "get_application_catalog" => Some("Get application catalog"),
+        "get_frontstage_block_code_fragment" => Some("Get frontstage block code fragment"),
+        "get_frontstage_block_node" => Some("Get frontstage block node"),
+        "get_workflow_schedule_trigger" => Some("Get workflow schedule trigger"),
+        "i18n_catalog.custom_keys.delete" => Some("Delete i18n catalog custom keys"),
+        "i18n_catalog.custom_translations.upsert" => Some("Upsert i18n catalog custom translations"),
+        "i18n_catalog.entries.detail" => Some("I18n catalog entries detail"),
+        "i18n_catalog.entries.list" => Some("List i18n catalog entries"),
+        "i18n_catalog.overrides.restore" => Some("Restore i18n catalog overrides"),
+        "i18n_catalog.overrides.restore_all" => Some("I18n catalog overrides restore all"),
+        "i18n_catalog.overrides.upsert" => Some("Upsert i18n catalog overrides"),
+        "i18n_catalog.update.activate" => Some("I18n catalog update activate"),
+        "list_frontstage_block_roots" => Some("List frontstage block roots"),
+        "mcp.directory.replace" => Some("Replace MCP directory"),
+        "mcp.directory.view" => Some("View MCP directory"),
+        "node_contributions.view" => Some("View node contributions"),
+        "patch_frontstage_block_node_code" => Some("Patch frontstage block node code"),
+        "publish_application_api" => Some("Publish application API"),
+        "replace_frontstage_block_code" => Some("Replace frontstage block code"),
+        "replace_workflow_schedule_trigger" => Some("Replace workflow schedule trigger"),
+        "search_frontstage_block_code" => Some("Search frontstage block code"),
+        "ui_management.blocks.create" => Some("Create UI management blocks"),
+        "ui_management.blocks.delete" => Some("Delete UI management blocks"),
+        "ui_management.blocks.list" => Some("List UI management blocks"),
+        "ui_management.blocks.update" => Some("Update UI management blocks"),
+        "update_frontstage_block_descriptors" => Some("Update frontstage block descriptors"),
         "auth_center.overview.view" => Some("View auth center overview"),
         "billing.pricing_targets.list" => Some("List billing pricing targets"),
         "evaluate" => Some("Evaluate console access"),
@@ -448,7 +488,7 @@ fn static_english_interface_summary(interface_id: &str, documented: Option<&str>
         "mcp.bundle_library.sync" => Some("Sync MCP bundle library release"),
         _ => None,
     };
-    if let Some(summary) = owned_summary.or(documented) {
+    if let Some(summary) = owned_summary.or(documented.filter(|text| !text.contains('\n'))) {
         return summary.to_string();
     }
 
