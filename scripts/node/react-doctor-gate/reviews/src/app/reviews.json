@@ -15,7 +15,7 @@
       "sourceSha256": "448768b482a644c7f5cd1a2cffd9674bdb29c88ae2471c22d3e9e64accbd46bb",
       "reason": "These two early returns are post-request freshness checks, not invariant skip predicates. A startup generation or actor/workspace can be superseded during the page-tree or tabs request. Hoisting the tree check starts stale tabs work and changes the fallback target; hoisting the tabs check allows stale execution to reach content preparation.",
       "evidenceSet": 1,
-      "targets": ["97ef5ae039f5fc25c7d19deb6e54b228a0eefeb75bd7698a9d24e2311d8f153c"]
+      "targets": ["d9724acb6f2e2a97dee1b9946f80e974b09ea1aae2d09a1123f8ad9570c6818d"]
     },
     {
       "file": "web/app/src/app/AuthenticatedAppRuntime.tsx",
