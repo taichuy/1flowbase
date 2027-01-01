@@ -303,7 +303,7 @@ pub(super) fn expand_core_interface_registrations(
     Ok(expanded)
 }
 
-pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
+fn static_english_interface_summary(interface_id: &str, documented: Option<&str>) -> String {
     let owned_summary = match interface_id {
         "auth_center.overview.view" => Some("View auth center overview"),
         "billing.pricing_targets.list" => Some("List billing pricing targets"),
@@ -314,7 +314,6 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "extension_center.installed.view" => Some("View extension center installed"),
         "extension_center.update" => Some("Update extension center"),
         "frontend_blocks.type_declarations.view" => Some("View frontend blocks type declarations"),
-        "frontend_blocks.view" => Some("View frontend blocks"),
         "get_frontstage_bootstrap" => Some("Bootstrap Frontstage workspace landing and visible block source codes"),
         "get_log_record_instructions" => Some("Get log record instructions"),
         "get_mcp_interface_capability" => Some("Get MCP interface capability"),
@@ -449,7 +448,7 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "mcp.bundle_library.sync" => Some("Sync MCP bundle library release"),
         _ => None,
     };
-    if let Some(summary) = owned_summary {
+    if let Some(summary) = owned_summary.or(documented) {
         return summary.to_string();
     }
 
@@ -617,9 +616,10 @@ pub(super) fn compile_console_interface_metadata(
             "system.theme.update" => "Update system theme preset".to_owned(),
             "system.theme.delete" => "Delete system theme preset".to_owned(),
             "system.theme.activate" => "Activate system theme preset".to_owned(),
-            _ => documented_route
-                .and_then(|route| route.summary.clone())
-                .unwrap_or_else(|| static_english_interface_summary(&interface_id)),
+            _ => static_english_interface_summary(
+                &interface_id,
+                documented_route.and_then(|route| route.summary.as_deref()),
+            ),
         };
         let description = match interface_id.as_str() {
             "patch_me" => "Update the signed-in user's profile and preferred locale. Requires the independent personal profile operation; does not change passwords or sign-in methods.".to_owned(),
