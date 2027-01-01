@@ -26,6 +26,38 @@ describe('AuthBootstrap', () => {
     resetAuthStore();
   });
 
+  test.each(['authenticated', 'anonymous'])(
+    'online recovers once to %s',
+    async (status) => {
+      fetchCurrentSession
+        .mockRejectedValueOnce({ status: 502 })
+        .mockResolvedValue({ actor: {} });
+      fetchCurrentMe.mockResolvedValue({ id: 'me' });
+      const view = render(<AuthBootstrap>app</AuthBootstrap>);
+      await waitFor(() =>
+        expect(useAuthStore.getState()).toMatchObject({
+          sessionStatus: 'anonymous',
+          bootstrapUnavailable: true,
+          sessionNotice: null
+        })
+      );
+      expect(view.getByText('app')).toBeVisible();
+      expect(view.queryByRole('alert')).toBeNull();
+      if (status === 'anonymous')
+        fetchCurrentMe.mockRejectedValueOnce({ status: 401 });
+      window.dispatchEvent(new Event('online'));
+      window.dispatchEvent(new Event('online'));
+      await waitFor(() =>
+        expect(useAuthStore.getState()).toMatchObject({
+          sessionStatus: status,
+          bootstrapUnavailable: false,
+          sessionNotice: null
+        })
+      );
+      expect(fetchCurrentSession).toHaveBeenCalledTimes(2);
+    }
+  );
+
   test('starts session and me discovery concurrently on non-sign-in routes before either settles', async () => {
     let resolveSession!: (value: unknown) => void;
     let resolveMe!: (value: unknown) => void;

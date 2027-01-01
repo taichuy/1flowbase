@@ -188,6 +188,7 @@ test('Android stops automatic retries and keeps manual recovery available', asyn
       { timeout: 3000 }
     );
     expect(fetchTree).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('dock.server')).toBeNull();
     fetchTree.mockResolvedValue([{ placement: 'topbar', slug: 'work' }]);
     fireEvent.click(button);
     expect(await screen.findByRole('link')).toHaveAttribute('href', '/work');

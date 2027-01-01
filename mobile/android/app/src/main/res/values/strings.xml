@@ -16,7 +16,11 @@
     <string name="invalid_server_address">Enter a complete HTTP or HTTPS server address.</string>
     <string name="checking_server">Verifying server…</string>
     <string name="connected_to_server">Connected · %1$s</string>
-    <string name="connection_failed">Connection failed. Check your network, certificate, and server address.</string>
+    <string name="workspace_open_failed">Could not open the workspace</string>
+    <string name="reconnect">Reconnect</string>
+    <string name="connection_failed">Cannot reach the server. Check your network, certificate, and server address.</string>
+    <string name="server_unavailable">The server is temporarily unavailable. Try again later.</string>
+    <string name="invalid_server">This address did not return a valid 1flowbase response. Check the server address.</string>
     <string name="save_and_open">Save and open</string>
     <string name="test_connection">Test connection</string>
     <string name="switch_server_hint">Switching servers clears your current session. You will need to sign in again.</string>
@@ -25,7 +29,6 @@
     <string name="switch_server_message">This will clear your current sign-in session and web storage, then connect to %1$s.</string>
     <string name="switch_server_action">Switch</string>
     <string name="clear_site_data_failed">Could not clear site data. Please try again.</string>
-    <string name="workspace_open_retry">Could not open the workspace. Tap to retry.</string>
     <string name="page_crash_retry">The page closed unexpectedly. Tap to retry.</string>
     <string name="download_title">Download file?</string>
     <string name="download_action">Download</string>

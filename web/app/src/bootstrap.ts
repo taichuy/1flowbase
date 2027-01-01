@@ -56,7 +56,7 @@ if (/^\/sign-in\/?$/.test(location.pathname) || hasFastStartScene) {
   void sessionFlight
     .then((discovery) => {
       if (
-        discovery.status === 'anonymous' &&
+        discovery.status !== 'authenticated' &&
         !/^\/mcp\/authorize\/?$/.test(location.pathname)
       ) {
         void import('./app/AnonymousAppRuntime').catch(() => undefined);

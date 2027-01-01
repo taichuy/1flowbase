@@ -16,7 +16,11 @@
     <string name="invalid_server_address">请输入完整的 HTTP 或 HTTPS 服务端地址</string>
     <string name="checking_server">正在验证服务端…</string>
     <string name="connected_to_server">已连接 · %1$s</string>
-    <string name="connection_failed">连接失败，请检查网络、证书和服务端地址。</string>
+    <string name="workspace_open_failed">无法打开工作空间</string>
+    <string name="reconnect">重新连接</string>
+    <string name="connection_failed">无法连接服务端，请检查网络、证书和服务端地址。</string>
+    <string name="server_unavailable">服务端暂时不可用，请稍后重试。</string>
+    <string name="invalid_server">该地址未返回有效的 1flowbase 服务响应，请检查服务端地址。</string>
     <string name="save_and_open">保存并进入</string>
     <string name="test_connection">测试连接</string>
     <string name="switch_server_hint">切换服务器会清除当前会话，需要重新登录。</string>
@@ -25,7 +29,6 @@
     <string name="switch_server_message">将清理当前登录会话和网页存储，连接到 %1$s。</string>
     <string name="switch_server_action">切换</string>
     <string name="clear_site_data_failed">清理站点数据失败，请重试</string>
-    <string name="workspace_open_retry">无法打开工作空间，点此重试</string>
     <string name="page_crash_retry">页面意外退出，点此重试</string>
     <string name="download_title">下载文件？</string>
     <string name="download_action">下载</string>

@@ -25,6 +25,9 @@ test('semantic recovery publishes the retry policy of each scenario independentl
   };
   for (const [id, enabled, retries] of [
     ['delta_ws', true, 2],
+    ['stale_ws', false, 2],
+    ['stale_sse', false, 2],
+    ['stale_auto', true, 2],
     ['client_ws', false, 2],
     ['client_full', true, 0],
   ]) {

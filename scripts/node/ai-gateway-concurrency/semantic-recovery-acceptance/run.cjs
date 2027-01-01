@@ -133,7 +133,7 @@ async function exercise(target, run) {
     assertAttempts(run, run.attempts);
     // A duplicate on the other transport must attach, not consume the tool again.
     assert.equal(assertCompletion(await send(payload, !run.fallback)).id, answer.id);
-    await send({ ...payload, input: [...payload.input.slice(0, -1), { ...result, output: 'changed' }] },
+    await send({ ...payload, input: payload.input.map((item) => item === result ? { ...result, output: 'changed' } : item) },
       true, { conflict: true });
   } else if (run.double) {
     terminal(events, 'response.failed');
@@ -210,7 +210,9 @@ async function verifySemanticRecovery(bootstrap) {
       }
       if (run.reissue) evidence.client_reissue = run.fallback ? 'sse' : 'ws';
       if (run.restarted) evidence.restarted = true;
-      evidence.close_1011 = run.faults;
+      evidence.close_1011 = run.stale || run.idle ? 0 : run.faults;
+      if (run.idle) evidence.close_1000 = run.faults;
+      if (run.stale) evidence.close_1008 = run.faults;
       evidence.http_attempts = run.http;
       evidence.attempts = run.attempts.map((request) => ({
         cursor: Object.hasOwn(request, 'previous_response_id'),
@@ -228,7 +230,7 @@ async function main() {
   const { createOwnedGateway } = require('../native-recovery-acceptance/gateway-owner.cjs');
   const root = path.resolve(__dirname, '../../../..');
   const archive = process.env.NRA_PLUGIN_PACKAGE ||
-    path.join(root, 'api/plugins/packages/openai/openai@0.2.86.1flowbasepkg');
+    path.join(root, 'api/plugins/packages/openai/openai@0.7.1.1flowbasepkg');
   const artifactRoot = path.resolve(process.env.NRA_ARTIFACT_DIR ||
     path.join(root, 'tmp/test-governance/semantic-recovery'));
   fs.mkdirSync(artifactRoot, { recursive: true });
