@@ -436,6 +436,7 @@ jobs:
         run: node scripts/node/test-frontend.js fast -- src/shared/i18n/_tests/format.test.ts -t decimal
       - uses: ./.github/actions/quality-gate
         env:
+          ONEFLOWBASE_PAIRED_FRONTEND_COVERAGE: '1'
           GITHUB_REF_NAME: ${{ env.QUALITY_GATE_TARGET_BRANCH }}
           GITHUB_SHA: ${{ env.QUALITY_GATE_TARGET_SHA }}
         with:
