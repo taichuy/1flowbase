@@ -18,7 +18,11 @@ function sendResponse(socket, run, nth) {
   const emit = (type, fields) => sendJson(socket, { type, ...fields, sequence_number: sequence++ });
   const fault = () => {
     run.faults++;
-    sendClose(socket, 1011, 'upstream websocket proxy failed');
+    if (run.stale) {
+      sendClose(socket, 1008, 'upstream continuation connection is unavailable; please restart the conversation');
+    } else {
+      sendClose(socket, 1011, 'upstream websocket proxy failed');
+    }
   };
   if ((nth === 2 && !run.committed) || ((run.double || run.repeatFailure) && nth === 3)
     || (run.exhausted && nth === 4)) return fault();
