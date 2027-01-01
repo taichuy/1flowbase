@@ -425,8 +425,7 @@ impl McpToolsAdapter {
                     HashMap::new()
                 };
                 let query = McpToolPageQuery {
-                    page: query.page.unwrap_or(1).max(1),
-                    page_size: query.page_size.unwrap_or(20).clamp(1, 100),
+                    pagination: dto::management_page(query.page, query.page_size),
                     keyword,
                     interface_operations,
                     execution_target_kind: query.execution_target_kind,

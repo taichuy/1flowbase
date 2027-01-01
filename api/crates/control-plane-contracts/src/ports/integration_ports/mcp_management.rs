@@ -9,8 +9,7 @@ pub struct McpInstanceSummaryRecord {
 
 #[derive(Debug, Clone)]
 pub struct McpInstancePageQuery {
-    pub page: usize,
-    pub page_size: usize,
+    pub pagination: domain::PageRequest,
     pub status: Option<domain::McpInstanceStatus>,
     pub keyword: Option<String>,
 }
@@ -19,8 +18,8 @@ pub struct McpInstancePageQuery {
 pub struct McpInstancePage {
     pub items: Vec<McpInstanceSummaryRecord>,
     pub total: i64,
-    pub page: usize,
-    pub page_size: usize,
+    pub page: u32,
+    pub page_size: u32,
 }
 
 #[derive(Debug, Clone)]
@@ -42,8 +41,7 @@ pub struct McpToolSummaryRecord {
 
 #[derive(Debug, Clone)]
 pub struct McpToolPageQuery {
-    pub page: usize,
-    pub page_size: usize,
+    pub pagination: domain::PageRequest,
     pub keyword: Option<String>,
     /// Actor-visible wrapper operations used to search the same text as the catalog.
     pub interface_operations: std::collections::HashMap<String, String>,
@@ -59,8 +57,8 @@ pub struct McpToolPageQuery {
 pub struct McpToolPage {
     pub items: Vec<McpToolSummaryRecord>,
     pub total: i64,
-    pub page: usize,
-    pub page_size: usize,
+    pub page: u32,
+    pub page_size: u32,
 }
 
 #[derive(Debug, Clone)]

@@ -34,10 +34,10 @@ pub(crate) fn query_schema(tag: &str, position: &str, size: &str) -> Value {
     )
 }
 
-pub(crate) fn query(
+pub(crate) fn query<T: serde::Serialize>(
     tag: &str,
-    position: (&str, Option<usize>),
-    size: (&str, Option<usize>),
+    position: (&str, Option<T>),
+    size: (&str, Option<T>),
     search: Option<&str>,
 ) -> Value {
     project(

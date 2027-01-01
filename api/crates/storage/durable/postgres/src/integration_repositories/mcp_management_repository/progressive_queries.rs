@@ -53,10 +53,9 @@ impl PgControlPlaneStore {
         workspace_id: Uuid,
         status: Option<domain::McpInstanceStatus>,
         keyword: Option<&str>,
-        page: Option<(usize, usize)>,
+        limit_offset: Option<(i64, i64)>,
     ) -> Result<Vec<McpInstanceSummaryRecord>> {
-        let offset = page.map(|(page, page_size)| page_offset(page, page_size));
-        let size = page.map(|(_, page_size)| page_size as i64);
+        let (size, offset) = limit_offset.unzip();
         let sql = format!(
             r#"
             with selected_instances as (
@@ -102,6 +101,8 @@ impl PgControlPlaneStore {
         workspace_id: Uuid,
         query: &McpInstancePageQuery,
     ) -> Result<McpInstancePage> {
+        let pagination = query.pagination;
+        let offset = pagination.offset_i64()?;
         let keyword = query.keyword.as_deref();
         let total = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
             "select count(*) from mcp_instances {INSTANCE_FILTER}"
@@ -116,14 +117,14 @@ impl PgControlPlaneStore {
                 workspace_id,
                 query.status,
                 keyword,
-                Some((query.page, query.page_size)),
+                Some((i64::from(pagination.page_size), offset)),
             )
             .await?;
         Ok(McpInstancePage {
             items,
             total,
-            page: query.page,
-            page_size: query.page_size,
+            page: pagination.page,
+            page_size: pagination.page_size,
         })
     }
 
@@ -132,6 +133,8 @@ impl PgControlPlaneStore {
         workspace_id: Uuid,
         query: &McpToolPageQuery,
     ) -> Result<McpToolPage> {
+        let pagination = query.pagination;
+        let offset = pagination.offset_i64()?;
         let filter = "from tool_summaries where ($9::boolean is null or des_id_required = $9)";
         let count_sql = format!("{TOOL_PAGE_SOURCE} select count(*) {filter}");
         let page_sql = format!("{TOOL_PAGE_SOURCE} select * {filter} order by updated_at desc, tool_id asc limit $10 offset $11");
@@ -149,8 +152,8 @@ impl PgControlPlaneStore {
         };
         let total = bind(count_sql).fetch_one(self.pool()).await?.get(0);
         let rows = bind(page_sql)
-            .bind(query.page_size as i64)
-            .bind(page_offset(query.page, query.page_size))
+            .bind(i64::from(pagination.page_size))
+            .bind(offset)
             .fetch_all(self.pool())
             .await?;
         let items = rows
@@ -176,8 +179,8 @@ impl PgControlPlaneStore {
         Ok(McpToolPage {
             items,
             total,
-            page: query.page,
-            page_size: query.page_size,
+            page: pagination.page,
+            page_size: pagination.page_size,
         })
     }
 }
@@ -190,10 +193,4 @@ fn keyword_pattern(keyword: &str) -> String {
             .replace('%', "\\%")
             .replace('_', "\\_")
     )
-}
-
-fn page_offset(page: usize, page_size: usize) -> i64 {
-    page.saturating_sub(1)
-        .saturating_mul(page_size)
-        .min(i64::MAX as usize) as i64
 }

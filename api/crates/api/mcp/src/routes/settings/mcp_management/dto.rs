@@ -1,5 +1,9 @@
 use super::*;
 
+#[cfg(test)]
+#[path = "_tests/paging.rs"]
+mod paging;
+
 #[derive(Debug, Serialize, ToSchema)]
 pub struct McpInstanceResponse {
     pub id: String,
@@ -376,13 +380,17 @@ pub struct McpInstancesQuery {
     pub status: Option<String>,
 }
 
+pub(super) fn management_page(page: Option<u32>, page_size: Option<u32>) -> domain::PageRequest {
+    domain::PageRequest::clamped(page, page_size, 20, 100)
+}
+
 #[derive(Debug, Default, Deserialize, IntoParams, Serialize)]
 #[serde(default)]
 pub struct McpInstancePageHttpQuery {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub page: Option<usize>,
+    pub page: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub page_size: Option<usize>,
+    pub page_size: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -393,17 +401,17 @@ pub struct McpInstancePageHttpQuery {
 pub struct McpInstancePageResponse {
     pub items: Vec<McpInstanceResponse>,
     pub total: i64,
-    pub page: usize,
-    pub page_size: usize,
+    pub page: u32,
+    pub page_size: u32,
 }
 
 #[derive(Debug, Default, Deserialize, IntoParams, Serialize)]
 #[serde(default)]
 pub struct McpToolPageHttpQuery {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub page: Option<usize>,
+    pub page: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub page_size: Option<usize>,
+    pub page_size: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub keyword: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -448,8 +456,8 @@ pub struct McpToolSummaryResponse {
 pub struct McpToolSummaryPageResponse {
     pub items: Vec<McpToolSummaryResponse>,
     pub total: i64,
-    pub page: usize,
-    pub page_size: usize,
+    pub page: u32,
+    pub page_size: u32,
 }
 
 #[derive(Debug, Default, Deserialize, IntoParams, Serialize)]

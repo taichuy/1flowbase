@@ -113,8 +113,7 @@ impl McpCoreAdapter {
                     .list_instances_page_for_actor(
                         actor,
                         &McpInstancePageQuery {
-                            page: query.page.unwrap_or(1).max(1),
-                            page_size: query.page_size.unwrap_or(20).clamp(1, 100),
+                            pagination: dto::management_page(query.page, query.page_size),
                             status: query
                                 .status
                                 .as_deref()
