@@ -661,7 +661,7 @@ describe('ModelProvidersPage - catalog and family version', () => {
     );
     expect(officialCard).toHaveTextContent('0.1.0');
     expect(officialCard).toHaveTextContent('无法确定更新状态');
-    expect(officialCard).not.toHaveTextContent('latest');
+    expect(officialCard).not.toHaveTextContent('最新版本');
     expect(
       within(officialCard).getByRole('button', { name: '无法确定更新状态' })
     ).toBeDisabled();

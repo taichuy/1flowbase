@@ -581,8 +581,8 @@ describe('ModelProvidersPage - official install and upload', () => {
     });
 
     expect(await screen.findByText('0.2.0')).toBeInTheDocument();
-    expect(screen.getByText('latest')).toBeInTheDocument();
-    expect(screen.getByText('hybrid')).toBeInTheDocument();
+    expect(screen.getByText('最新版本')).toBeInTheDocument();
+    expect(screen.getByText('混合发现')).toBeInTheDocument();
     expect(screen.queryByText('0.1.0')).not.toBeInTheDocument();
   });
 

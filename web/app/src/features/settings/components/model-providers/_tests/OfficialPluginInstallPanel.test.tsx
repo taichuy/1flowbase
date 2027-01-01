@@ -94,6 +94,8 @@ describe('OfficialPluginInstallPanel', () => {
         registryUrl: 'https://example.com/registry.json',
         sourceFreshness: 'stale'
       });
+      expect(screen.getByText('Latest version')).toBeVisible();
+      expect(screen.getByText('Hybrid discovery')).toBeVisible();
       expect(screen.getByText(
         'Browse providers from Team Mirror, view their documentation, and install them in this workspace.'
       )).toBeVisible();

@@ -2,6 +2,11 @@
   "events": {
     "title": "事件中心"
   },
+  "discovery": {
+    "hybrid": "混合发现",
+    "dynamic": "动态发现",
+    "static": "静态发现"
+  },
   "auto": {
     "resize_data_model_details": "调整 Data Model 详情宽度",
     "resize_data_model_drawer": "调整 Data Model 抽屉宽度",

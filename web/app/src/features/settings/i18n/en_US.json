@@ -2,6 +2,11 @@
   "events": {
     "title": "Event center"
   },
+  "discovery": {
+    "hybrid": "Hybrid discovery",
+    "dynamic": "Dynamic discovery",
+    "static": "Static discovery"
+  },
   "auto": {
     "resize_data_model_details": "Resize data model details",
     "resize_data_model_drawer": "Resize data model drawer",
