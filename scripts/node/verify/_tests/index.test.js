@@ -3,85 +3,26 @@ const assert = require('node:assert/strict');
 
 const { buildRepoCommands, main } = require('../index.js');
 
-test('verify index dispatches repo subcommand', async () => {
-  let capturedArgv = null;
-
-  const status = await main(['repo'], {
-    runRepoImpl(argv) {
-      capturedArgv = argv;
-      return 0;
-    },
-  });
-
-  assert.equal(status, 0);
-  assert.deepEqual(capturedArgv, []);
-});
-
-test('verify index dispatches coverage subcommand with remaining args', async () => {
-  let capturedArgv = null;
-
-  const status = await main(['coverage', 'backend'], {
-    runCoverageImpl(argv) {
-      capturedArgv = argv;
-      return 0;
-    },
-  });
-
-  assert.equal(status, 0);
-  assert.deepEqual(capturedArgv, ['backend']);
-});
-
-test('verify index dispatches backend consistency subcommand', async () => {
-  let capturedArgv = null;
-
-  const status = await main(['backend-consistency'], {
-    runBackendConsistencyImpl(argv) {
-      capturedArgv = argv;
-      return 0;
-    },
-  });
-
-  assert.equal(status, 0);
-  assert.deepEqual(capturedArgv, []);
-});
-
-test('verify index dispatches state protocol subcommand', async () => {
-  let capturedArgv = null;
-
-  const status = await main(['state-protocols', '--model', '1flowbase'], {
-    runStateProtocolsImpl(argv) {
-      capturedArgv = argv;
-      return 0;
-    },
-  });
-
-  assert.equal(status, 0);
-  assert.deepEqual(capturedArgv, ['--model', '1flowbase']);
-});
-
-test('verify index dispatches console operation registry hygiene subcommand', async () => {
-  let capturedArgv = null;
-
-  const status = await main([
-    'console-operation-registry-hygiene',
-    '--compiled-inventory',
-    'tmp/compiled.json',
-  ], {
-    runConsoleOperationRegistryHygieneImpl(argv) {
-      capturedArgv = argv;
-      return 0;
-    },
-  });
-
-  assert.equal(status, 0);
-  assert.deepEqual(capturedArgv, ['--compiled-inventory', 'tmp/compiled.json']);
+test('verify preserves subcommand arguments and failure status across dispatch', async () => {
+  for (const [command, owner, args] of [
+    ['repo', 'runRepo', []],
+    ['backend', 'runBackend', ['test', 'apps']],
+    ['backend-consistency', 'runBackendConsistency', []],
+    ['ci', 'runCi', []],
+    ['coverage', 'runCoverage', ['backend']],
+    ['state-protocols', 'runStateProtocols', ['--model', '1flowbase']],
+    ['console-operation-registry-hygiene', 'runConsoleOperationRegistryHygiene', ['--compiled-inventory', 'tmp/compiled.json']],
+  ]) {
+    assert.equal(await main([command, ...args], {
+      [`${owner}Impl`](received) { assert.deepEqual(received, args); return 17; },
+    }), 17, command);
+  }
 });
 
 test('verify index rejects unknown subcommands', async () => {
-  await assert.rejects(
-    () => main(['unknown']),
-    /Unknown verify command: unknown/u
-  );
+  for (const command of ['unknown', 'toString', '__proto__']) {
+    await assert.rejects(() => main([command]), /Unknown verify command:/u);
+  }
 });
 
 test('verify repo tooling target includes frontstage governance hygiene', () => {
@@ -123,7 +64,7 @@ test('three tiers reuse the existing scoped and release commands without layerin
   const options = { repoRoot: '/repo-root', env: { PATH: process.env.PATH } };
   const fast = buildRepoCommands({ ...options, target: 'level1' });
   assert.deepEqual(fast.at(-1).args.slice(1), ['scripts', 'gate-router', 'testing/resources', '.test.cjs', 'plugin-hygiene.test.js']);
-  assert.deepEqual(fast.map(({ label }) => label), ['repo-gate-router', 'repo-hygiene', 'repo-i18n-hygiene',
+  assert.deepEqual(fast.map(({ label }) => label), ['repo-hygiene', 'repo-i18n-hygiene',
     'repo-pagination-hygiene',
     'repo-vite-lazy-deps-gate', 'repo-backend-static', 'repo-backend-fmt', 'repo-fast-script-tests']);
   const pr = buildRepoCommands({ ...options, target: 'level2', plan: buildPrVerifyPlan({ changedFiles: ['web/app/src/shared/layout.tsx'] }) });

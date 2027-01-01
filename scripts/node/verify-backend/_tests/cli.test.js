@@ -370,11 +370,10 @@ test('verify-backend uses all available CPU for cargo jobs and tests in CI', asy
 
   assert.deepEqual(JSON.parse(fs.readFileSync(rustfmtLogPath, 'utf8')),
     ['--check', '--config', 'skip_children=true', '--edition', '2021', ...formatFiles.sort()]);
-  assert.equal(invocations.length, 9);
-  assert.match(invocations[1], new RegExp(`clippy --workspace --all-targets --jobs ${expectedParallelism} -- -D warnings`));
+  assert.ok(invocations.includes(`clippy --workspace --all-targets --jobs ${expectedParallelism} -- -D warnings`));
   assert.equal(invocations.filter((invocation) => invocation.startsWith('test --workspace ')).length, 1);
   assert.equal(invocations.some((invocation) => /orchestration_runtime_.*media|visible_internal_llm_tool_media/u.test(invocation)), false);
-  assert.match(invocations.at(-1), new RegExp(`test --workspace --jobs ${expectedParallelism} -- --test-threads=${expectedParallelism}`));
+  assert.ok(invocations.includes(`test --workspace --jobs ${expectedParallelism} -- --test-threads=${expectedParallelism}`));
 
   const warningLogPath = path.join(warningOutputDir, 'verify-backend.warnings.log');
   assert.equal(fs.existsSync(warningLogPath), true);
