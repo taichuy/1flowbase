@@ -352,6 +352,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/system/release-status",
+    summary = "View system release status",
     description = "Allow users to view release status",
     responses(
         (status = 200, body = ConsoleReleaseStatusResponse),
@@ -379,6 +380,7 @@ pub async fn get_release_status(
 #[utoipa::path(
     get,
     path = "/api/console/system/runtime-profile",
+    summary = "View system runtime profile",
     description = "Allow users to view runtime profile",
     params(SystemRuntimeProfileQuery),
     responses(

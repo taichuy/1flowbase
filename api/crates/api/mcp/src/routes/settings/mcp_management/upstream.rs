@@ -233,6 +233,7 @@ async fn invoke(
 }
 
 #[utoipa::path(get, path = "/api/console/mcp/upstream-connections",
+    summary = "View MCP upstream connections",
     description = "Allow users to view MCP upstream connections", responses((status = 200, body = [McpUpstreamConnectionResponse])))]
 pub async fn list_connections(
     State(state): State<Arc<ApiState>>,
@@ -253,6 +254,7 @@ pub async fn list_connections(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/upstream-connections",
+    summary = "Create MCP upstream connections",
     description = "Allow users to create MCP upstream connections", request_body = SaveMcpUpstreamConnectionBody, responses((status = 201, body = McpUpstreamConnectionResponse)))]
 pub async fn create_connection(
     State(state): State<Arc<ApiState>>,
@@ -274,6 +276,7 @@ pub async fn create_connection(
 }
 
 #[utoipa::path(put, path = "/api/console/mcp/upstream-connections/{connection_id}",
+    summary = "Update MCP upstream connections",
     description = "Allow users to update MCP upstream connections", request_body = SaveMcpUpstreamConnectionBody, responses((status = 200, body = McpUpstreamConnectionResponse)))]
 pub async fn update_connection(
     State(state): State<Arc<ApiState>>,
@@ -299,6 +302,7 @@ pub async fn update_connection(
 }
 
 #[utoipa::path(delete, path = "/api/console/mcp/upstream-connections/{connection_id}",
+    summary = "Delete MCP upstream connections",
     description = "Allow users to delete MCP upstream connections", responses((status = 204)))]
 pub async fn delete_connection(
     State(state): State<Arc<ApiState>>,
@@ -320,6 +324,7 @@ pub async fn delete_connection(
 }
 
 #[utoipa::path(put, path = "/api/console/mcp/upstream-connections/{connection_id}/credentials",
+    summary = "Update MCP upstream credentials",
     description = "Allow users to update MCP upstream credentials", request_body = SaveMcpUpstreamCredentialBody, responses((status = 204)))]
 pub async fn save_credentials(
     State(state): State<Arc<ApiState>>,
@@ -345,6 +350,7 @@ pub async fn save_credentials(
 }
 
 #[utoipa::path(delete, path = "/api/console/mcp/upstream-connections/{connection_id}/credentials",
+    summary = "Delete MCP upstream credentials",
     description = "Allow users to delete MCP upstream credentials", responses((status = 204)))]
 pub async fn delete_credentials(
     State(state): State<Arc<ApiState>>,
@@ -366,6 +372,7 @@ pub async fn delete_credentials(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/upstream-connections/test",
+    summary = "Test draft connection",
     description = "Test an MCP upstream connection using a draft configuration.", request_body = TestMcpUpstreamConnectionDraftBody, responses((status = 200, body = McpUpstreamDraftTestResponse)))]
 pub async fn test_draft_connection(
     State(state): State<Arc<ApiState>>,
@@ -387,6 +394,7 @@ pub async fn test_draft_connection(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/upstream-connections/{connection_id}/test",
+    summary = "Test connection",
     description = "Test the saved MCP upstream connection identified by ID.", responses((status = 200, body = McpUpstreamTestResponse)))]
 pub async fn test_connection(
     State(state): State<Arc<ApiState>>,
@@ -408,6 +416,7 @@ pub async fn test_connection(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/upstream-connections/{connection_id}/discover",
+    summary = "Discover MCP upstream connections",
     description = "Allow users to discover MCP upstream connections", responses((status = 200, body = McpUpstreamDiscoverResponse)))]
 pub async fn discover_tools(
     State(state): State<Arc<ApiState>>,
@@ -429,6 +438,7 @@ pub async fn discover_tools(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/upstream-connections/{connection_id}/imports",
+    summary = "Import MCP upstream tools",
     description = "Allow users to import MCP upstream tools", request_body = ImportMcpUpstreamToolsBody, responses((status = 200, body = [McpToolResponse])))]
 pub async fn import_tools(
     State(state): State<Arc<ApiState>>,
@@ -454,6 +464,7 @@ pub async fn import_tools(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/tools/{tool_id}/debug",
+    summary = "MCP upstream tools debug",
     description = "Allow users to debug MCP upstream tools", request_body = DebugMcpProxyToolBody, responses((status = 200, body = DebugMcpProxyToolResponse)))]
 pub async fn debug_proxy_tool(
     State(state): State<Arc<ApiState>>,

@@ -54,6 +54,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/workspace",
+    summary = "Get workspace",
     description = "Read the workspace selected in the current session.",
     responses((status = 200, body = WorkspaceResponse), (status = 401, body = crate::error_response::ErrorBody))
 )]
@@ -80,6 +81,7 @@ pub async fn get_workspace(
 #[utoipa::path(
     patch,
     path = "/api/console/workspace",
+    summary = "Update workspace",
     description = "Allow users to update current workspace",
     request_body = PatchWorkspaceBody,
     responses((status = 200, body = WorkspaceResponse), (status = 403, body = crate::error_response::ErrorBody))

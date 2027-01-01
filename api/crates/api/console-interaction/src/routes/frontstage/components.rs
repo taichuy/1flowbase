@@ -76,6 +76,7 @@ pub struct FrontstageComponentPageResponse {
 #[utoipa::path(
     get,
     path = "/api/console/frontstage/components",
+    summary = "List frontstage components",
     description = "List UI components exposed to Frontstage.",
     params(FrontstageComponentQuery),
     responses(
@@ -105,6 +106,7 @@ pub async fn list_frontstage_components(
 #[utoipa::path(
     get,
     path = "/api/console/frontstage/components/{component_id}",
+    summary = "Get frontstage component",
     description = "Read the Frontstage component identified by its reference.",
     params(("component_id" = Uuid, Path, description = "Persisted component record id")),
     responses(
@@ -135,6 +137,7 @@ pub async fn get_frontstage_component(
 #[utoipa::path(
     get,
     path = "/api/console/frontstage/component-module-assets/{sha256}",
+    summary = "Get frontstage component module asset",
     description = "Retrieve the requested asset from a Frontstage component module.",
     params(("sha256" = String, Path, description = "Registered module asset SHA-256")),
     responses(

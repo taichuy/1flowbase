@@ -363,6 +363,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/settings/applications",
+    summary = "Settings feature access system applications",
     description = "Allow access to application management",
     params(ApplicationManagementQueryParams),
     responses(

@@ -457,6 +457,7 @@ pub async fn delete_mcp_client_credential(
 }
 
 #[utoipa::path(get, path = "/api/console/mcp/catalog",
+    summary = "Get MCP catalog",
     description = "Read the MCP catalog exposed to the caller.", responses((status = 200, body = McpCatalogResponse)))]
 pub async fn get_mcp_catalog(
     State(state): State<Arc<ApiState>>,
@@ -476,6 +477,7 @@ pub async fn get_mcp_catalog(
 }
 
 #[utoipa::path(get, path = "/api/console/mcp/interface-capabilities",
+    summary = "List MCP interface capabilities",
     description = "List interface capabilities available to MCP.", params(McpInterfaceCatalogQuery), responses((status = 200, body = [McpInterfaceCatalogEntryResponse])))]
 pub async fn list_mcp_interface_capabilities(
     State(state): State<Arc<ApiState>>,
@@ -496,6 +498,7 @@ pub async fn list_mcp_interface_capabilities(
 }
 
 #[utoipa::path(get, path = "/api/console/mcp/list",
+    summary = "List MCP items",
     description = "List entries of the requested MCP item collection.", params(McpListQuery), responses((status = 200, body = [McpListItemSummaryResponse])))]
 pub async fn list_mcp_items(
     State(state): State<Arc<ApiState>>,
@@ -516,6 +519,7 @@ pub async fn list_mcp_items(
 }
 
 #[utoipa::path(get, path = "/api/console/mcp/export",
+    summary = "Export MCP catalog",
     description = "Allow users to export MCP catalog", responses((status = 200, body = McpExportPackageResponse)))]
 pub async fn export_mcp_catalog(
     State(state): State<Arc<ApiState>>,
@@ -535,6 +539,7 @@ pub async fn export_mcp_catalog(
 }
 
 #[utoipa::path(get, path = "/api/console/mcp/instances",
+    summary = "View MCP instances",
     description = "Allow users to view MCP instances", params(McpInstancesQuery), responses((status = 200, body = [McpInstanceResponse])))]
 pub async fn list_mcp_instances(
     State(state): State<Arc<ApiState>>,
@@ -556,6 +561,7 @@ pub async fn list_mcp_instances(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/instances",
+    summary = "Create MCP instances",
     description = "Allow users to create MCP instances", request_body = CreateMcpInstanceBody, responses((status = 201, body = McpInstanceResponse)))]
 pub async fn create_mcp_instance(
     State(state): State<Arc<ApiState>>,
@@ -577,6 +583,7 @@ pub async fn create_mcp_instance(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/instances/{instance_id}/copy",
+    summary = "Copy MCP instances",
     description = "Allow users to copy MCP instances", request_body = CopyMcpInstanceBody, responses((status = 201, body = McpInstanceResponse)))]
 pub async fn copy_mcp_instance(
     State(state): State<Arc<ApiState>>,
@@ -599,6 +606,7 @@ pub async fn copy_mcp_instance(
 }
 
 #[utoipa::path(put, path = "/api/console/mcp/instances/{instance_id}",
+    summary = "Update MCP instances",
     description = "Allow users to update MCP instances", request_body = CreateMcpInstanceBody, responses((status = 200, body = McpInstanceResponse)))]
 pub async fn update_mcp_instance(
     State(state): State<Arc<ApiState>>,
@@ -621,6 +629,7 @@ pub async fn update_mcp_instance(
 }
 
 #[utoipa::path(delete, path = "/api/console/mcp/instances/{instance_id}",
+    summary = "Delete MCP instances",
     description = "Allow users to delete MCP instances", responses((status = 204)))]
 pub async fn delete_mcp_instance(
     State(state): State<Arc<ApiState>>,
@@ -642,6 +651,7 @@ pub async fn delete_mcp_instance(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/instances/{instance_id}/groups",
+    summary = "Upsert MCP groups",
     description = "Allow users to save MCP groups", request_body = UpsertMcpGroupBody, responses((status = 200, body = McpGroupResponse)))]
 pub async fn upsert_mcp_group(
     State(state): State<Arc<ApiState>>,
@@ -687,6 +697,7 @@ pub async fn move_mcp_group(
 }
 
 #[utoipa::path(delete, path = "/api/console/mcp/instances/{instance_id}/groups",
+    summary = "Delete MCP groups",
     description = "Allow users to delete MCP groups", params(DeleteMcpGroupQuery), responses((status = 204)))]
 pub async fn delete_mcp_group(
     State(state): State<Arc<ApiState>>,
@@ -709,6 +720,7 @@ pub async fn delete_mcp_group(
 }
 
 #[utoipa::path(get, path = "/api/console/mcp/tools",
+    summary = "List MCP tools",
     description = "Retrieve the MCP tool collection.", responses((status = 200, body = [McpToolResponse])))]
 pub async fn list_mcp_tools(
     State(state): State<Arc<ApiState>>,
@@ -729,6 +741,7 @@ pub async fn list_mcp_tools(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/tools",
+    summary = "Create MCP tools",
     description = "Allow users to create MCP tools", request_body = CreateMcpToolBody, responses((status = 201, body = McpToolResponse)))]
 pub async fn create_mcp_tool(
     State(state): State<Arc<ApiState>>,
@@ -750,6 +763,7 @@ pub async fn create_mcp_tool(
 }
 
 #[utoipa::path(get, path = "/api/console/mcp/tools/{tool_id}",
+    summary = "Get MCP tool",
     description = "Read the definition of a single MCP tool.", params(("tool_id" = String, Path, description = "Tool ID"), ("tool_id" = Option<String>, Query, description = "Only on tools/by-id: use page to read the tool whose ID is page.")), responses((status = 200, body = McpToolResponse)))]
 pub async fn get_mcp_tool(
     State(state): State<Arc<ApiState>>,
@@ -773,6 +787,7 @@ pub async fn get_mcp_tool(
 }
 
 #[utoipa::path(put, path = "/api/console/mcp/tools/{tool_id}",
+    summary = "Update MCP tools",
     description = "Allow users to update MCP tools", request_body = UpdateMcpToolBody, responses((status = 200, body = McpToolResponse)))]
 pub async fn update_mcp_tool(
     State(state): State<Arc<ApiState>>,
@@ -795,6 +810,7 @@ pub async fn update_mcp_tool(
 }
 
 #[utoipa::path(delete, path = "/api/console/mcp/tools/{tool_id}",
+    summary = "Delete MCP tools",
     description = "Allow users to delete MCP tools", responses((status = 204)))]
 pub async fn delete_mcp_tool(
     State(state): State<Arc<ApiState>>,
@@ -816,6 +832,7 @@ pub async fn delete_mcp_tool(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/tools/{tool_id}/description/refresh",
+    summary = "Refresh MCP tools description",
     description = "Allow users to refresh MCP tool descriptions", responses((status = 200, body = McpToolResponse)))]
 pub async fn refresh_mcp_tool_description(
     State(state): State<Arc<ApiState>>,
@@ -837,6 +854,7 @@ pub async fn refresh_mcp_tool_description(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/tools/{tool_id}/description-check",
+    summary = "Check MCP tools description",
     description = "Allow users to check MCP tool descriptions", request_body = McpDescriptionCheckBody, responses((status = 200, body = McpDescriptionCheckResponse)))]
 pub async fn check_mcp_tool_description(
     State(state): State<Arc<ApiState>>,
@@ -859,6 +877,7 @@ pub async fn check_mcp_tool_description(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/debug/execute",
+    summary = "Execute MCP debug",
     description = "Allow users to execute MCP request", request_body = McpDebugExecuteBody, responses((status = 200, body = Value)))]
 pub async fn execute_mcp_debug(
     State(state): State<Arc<ApiState>>,
@@ -937,6 +956,7 @@ fn debug_target_response(
 }
 
 #[utoipa::path(post, path = "/api/console/mcp/instances/{instance_id}/tool-bindings",
+    summary = "Create MCP tool bindings",
     description = "Allow users to create MCP tool bindings", request_body = CreateMcpToolBindingBody, responses((status = 201, body = McpToolBindingResponse)))]
 pub async fn create_mcp_tool_binding(
     State(state): State<Arc<ApiState>>,
@@ -959,6 +979,7 @@ pub async fn create_mcp_tool_binding(
 }
 
 #[utoipa::path(put, path = "/api/console/mcp/tool-bindings/{binding_id}",
+    summary = "Update MCP tool bindings",
     description = "Allow users to update MCP tool bindings", request_body = UpdateMcpToolBindingBody, responses((status = 200, body = McpToolBindingResponse)))]
 pub async fn update_mcp_tool_binding(
     State(state): State<Arc<ApiState>>,
@@ -981,6 +1002,7 @@ pub async fn update_mcp_tool_binding(
 }
 
 #[utoipa::path(delete, path = "/api/console/mcp/tool-bindings/{binding_id}",
+    summary = "Delete MCP tool bindings",
     description = "Allow users to delete MCP tool bindings", responses((status = 204)))]
 pub async fn delete_mcp_tool_binding(
     State(state): State<Arc<ApiState>>,
@@ -1002,6 +1024,7 @@ pub async fn delete_mcp_tool_binding(
 }
 
 #[utoipa::path(get, path = "/api/console/mcp/instances/{instance_id}/discovery-policy",
+    summary = "View MCP discovery policy",
     description = "Allow users to view MCP discovery policy", responses((status = 200, body = McpInstanceDiscoveryPolicyResponse)))]
 pub async fn get_mcp_instance_discovery_policy(
     State(state): State<Arc<ApiState>>,
@@ -1023,6 +1046,7 @@ pub async fn get_mcp_instance_discovery_policy(
 }
 
 #[utoipa::path(put, path = "/api/console/mcp/instances/{instance_id}/discovery-policy",
+    summary = "Update MCP discovery policy",
     description = "Allow users to update MCP discovery policy", request_body = UpdateMcpInstanceDiscoveryPolicyBody, responses((status = 200, body = McpInstanceDiscoveryPolicyResponse)))]
 pub async fn update_mcp_instance_discovery_policy(
     State(state): State<Arc<ApiState>>,

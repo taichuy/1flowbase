@@ -305,6 +305,7 @@ pub struct BackupCatalogResponse {
 }
 
 #[utoipa::path(get, path = "/api/console/settings/system-backups/catalog",
+    summary = "System backups catalog",
     description = "Read the catalog of system backup resources.", responses((status = 200, body = BackupCatalogResponse)))]
 pub async fn get_catalog(
     State(state): State<Arc<ApiState>>,
@@ -325,6 +326,7 @@ pub async fn get_catalog(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/system-backups",
+    summary = "List system backups",
     description = "List backup sets known to the system.", responses((status = 200, body = BackupSetListResponse)))]
 pub async fn list_backups(
     State(state): State<Arc<ApiState>>,
@@ -345,6 +347,7 @@ pub async fn list_backups(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/system-backups",
+    summary = "Create system backups",
     description = "Start creation of a new system backup set.", request_body = CreateBackupRequest, responses((status = 202, body = QueuedBackupResponse)))]
 pub async fn create_backup(
     State(state): State<Arc<ApiState>>,
@@ -369,6 +372,7 @@ pub async fn create_backup(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/system-backups/jobs/status/{backup_job_id}",
+    summary = "System backups status",
     description = "Read the status of a backup job by job ID.", params(("backup_job_id" = Uuid, Path)), responses((status = 200, body = BackupJobStatusResponse)))]
 pub async fn get_backup_job_status(
     State(state): State<Arc<ApiState>>,
@@ -390,6 +394,7 @@ pub async fn get_backup_job_status(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/system-backups/{backup_set_id}",
+    summary = "System backups detail",
     description = "Inspect a backup set by its set ID.", params(("backup_set_id" = Uuid, Path)), responses((status = 200, body = BackupSetDetailResponse)))]
 pub async fn get_backup(
     State(state): State<Arc<ApiState>>,
@@ -411,6 +416,7 @@ pub async fn get_backup(
 }
 
 #[utoipa::path(delete, path = "/api/console/settings/system-backups/{backup_set_id}",
+    summary = "Delete system backups",
     description = "Remove the identified backup set.", params(("backup_set_id" = Uuid, Path)), responses((status = 204)))]
 pub async fn delete_backup(
     State(state): State<Arc<ApiState>>,
@@ -432,6 +438,7 @@ pub async fn delete_backup(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/system-backups/{backup_set_id}/verify",
+    summary = "System backups verify",
     description = "Verify the specified system backup set before use.", params(("backup_set_id" = Uuid, Path)), responses((status = 200, body = BackupVerificationResponse)))]
 pub async fn verify_backup(
     State(state): State<Arc<ApiState>>,
@@ -460,6 +467,7 @@ pub async fn verify_backup(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/system-backups/import",
+    summary = "Import system backups",
     description = "Import a previously exported system backup.", request_body(content = String, content_type = "application/octet-stream"), responses((status = 200, body = BackupMutationResponse)))]
 pub async fn import_backup(
     State(state): State<Arc<ApiState>>,
@@ -518,6 +526,7 @@ pub async fn import_backup(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/system-backups/{backup_set_id}/download",
+    summary = "System backups download",
     description = "Download the selected system backup set.", params(("backup_set_id" = Uuid, Path)), responses((status = 200, content_type = "application/octet-stream", body = String)))]
 pub async fn download_backup(
     State(state): State<Arc<ApiState>>,
@@ -563,6 +572,7 @@ pub async fn download_backup(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/system-backups/{backup_set_id}/recovery/preflight",
+    summary = "System backups recovery preflight",
     description = "Check recovery prerequisites for the selected backup set.", params(("backup_set_id" = Uuid, Path)), responses((status = 200, body = RecoveryPreflightResponse)))]
 pub async fn preflight_recovery(
     State(state): State<Arc<ApiState>>,
@@ -591,6 +601,7 @@ pub async fn preflight_recovery(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/system-backups/recovery/reauth",
+    summary = "System backups recovery reauth",
     description = "Reauthenticate the caller for a system recovery operation.", request_body = RecoveryReauthRequest, responses((status = 200, body = RecoveryReauthResponse)))]
 pub async fn reauthenticate_recovery(
     State(state): State<Arc<ApiState>>,
@@ -612,6 +623,7 @@ pub async fn reauthenticate_recovery(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/system-backups/{backup_set_id}/recovery/intents",
+    summary = "System backups recovery intent",
     description = "Create a recovery intent targeting the selected backup set.", params(("backup_set_id" = Uuid, Path)), request_body = CreateRecoveryIntentRequest, responses((status = 202, body = RecoveryIntentResponse)))]
 pub async fn create_recovery_intent(
     State(state): State<Arc<ApiState>>,
@@ -637,6 +649,7 @@ pub async fn create_recovery_intent(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/system-backups/recovery/status",
+    summary = "System backups recovery status",
     description = "Read the current state of system recovery.", params(RecoveryStatusQuery), responses((status = 200, body = RecoveryStatusResponse)))]
 pub async fn get_recovery_status(
     State(state): State<Arc<ApiState>>,

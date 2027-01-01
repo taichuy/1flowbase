@@ -609,6 +609,7 @@ pub fn compile_registry(
 #[utoipa::path(
     get,
     path = "/api/console/settings/files/tables",
+    summary = "List file tables",
     description = "List the configured file tables available in file settings.",
     responses((status = 200, body = [FileTableResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -633,6 +634,7 @@ pub async fn list_file_tables(
 #[utoipa::path(
     post,
     path = "/api/console/settings/files/tables",
+    summary = "Create file tables",
     description = "Create a file table",
     request_body = CreateFileTableBody,
     responses((status = 201, body = FileTableResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -658,6 +660,7 @@ pub async fn create_file_table(
 #[utoipa::path(
     put,
     path = "/api/console/settings/files/tables/{id}/binding",
+    summary = "Bind file tables storage",
     description = "Bind a file table to file storage",
     request_body = BindFileTableStorageBody,
     params(("id" = String, Path, description = "File table id")),

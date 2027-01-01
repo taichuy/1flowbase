@@ -3,6 +3,7 @@ use std::sync::OnceLock;
 
 struct DocumentedOperation {
     id: String,
+    summary: Option<String>,
     description: Option<String>,
 }
 
@@ -37,6 +38,7 @@ fn build_documented_operations() -> anyhow::Result<BTreeMap<(String, String), Do
                     key,
                     DocumentedOperation {
                         id: operation_id.to_string(),
+                        summary: operation["summary"].as_str().map(str::to_owned),
                         description: operation["description"].as_str().map(str::to_owned),
                     },
                 )
@@ -250,6 +252,7 @@ fn build_documented_operations() -> anyhow::Result<BTreeMap<(String, String), Do
             .entry((method.to_string(), path.to_string()))
             .or_insert_with(|| DocumentedOperation {
                 id: operation_id.to_string(),
+                summary: None,
                 description: None,
             });
     }
@@ -584,16 +587,16 @@ pub(super) fn compile_console_interface_metadata(
                     && route_templates_match(&route.path, &binding.route.path)
             })
         });
+        let documented_route = documented.get(&(
+            binding.route.method.to_ascii_uppercase(),
+            route_identity_shape(&binding.route.path),
+        ));
         let interface_id = match (&binding.ownership, operation) {
             (ConsoleRouteOwnership::ConsoleOperation(_), Some(operation)) => {
                 operation.operation_id.clone()
             }
             (ConsoleRouteOwnership::Authenticated, Some(_)) => {
-                let key = (
-                    binding.route.method.to_ascii_uppercase(),
-                    route_identity_shape(&binding.route.path),
-                );
-                let Some(interface_id) = documented.get(&key) else {
+                let Some(interface_id) = documented_route else {
                     missing.push(format!("{} {}", binding.route.method, binding.route.path));
                     continue;
                 };
@@ -614,7 +617,9 @@ pub(super) fn compile_console_interface_metadata(
             "system.theme.update" => "Update system theme preset".to_owned(),
             "system.theme.delete" => "Delete system theme preset".to_owned(),
             "system.theme.activate" => "Activate system theme preset".to_owned(),
-            _ => static_english_interface_summary(&interface_id),
+            _ => documented_route
+                .and_then(|route| route.summary.clone())
+                .unwrap_or_else(|| static_english_interface_summary(&interface_id)),
         };
         let description = match interface_id.as_str() {
             "patch_me" => "Update the signed-in user's profile and preferred locale. Requires the independent personal profile operation; does not change passwords or sign-in methods.".to_owned(),
@@ -703,7 +708,7 @@ pub(super) fn compile_console_interface_metadata(
             "extension_center.managed_executions.retire" => "Reject retirement while the target is current or retains frozen invocations, future publications, admitted work or unfinished durable deliveries; preserve every delivery record.".to_string(),
             "system.branding.get" => "Read installation-wide logo, system name, login tagline visibility, description and filing HTML.".to_owned(),
             "system.branding.save" => "Replace installation-wide public branding. Store administrator-authored filing HTML verbatim.".to_owned(),
-            _ => documented.get(&(binding.route.method.to_ascii_uppercase(), route_identity_shape(&binding.route.path))).and_then(|operation| operation.description.as_deref())
+            _ => documented_route.and_then(|operation| operation.description.as_deref())
                 .or_else(|| linked_description(operation?, &binding.route, registry, settings))
                 .unwrap_or_default().to_owned(),
         };

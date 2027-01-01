@@ -141,6 +141,7 @@ pub(super) fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/options",
+    summary = "View model providers settings options",
     description = "Allow users to view options used to configure model providers",
     operation_id = "model_provider_settings_list_options",
     params(ModelProviderCatalogQuery),

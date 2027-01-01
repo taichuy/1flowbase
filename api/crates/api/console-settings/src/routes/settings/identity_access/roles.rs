@@ -443,6 +443,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/settings/roles/data-model-options",
+    summary = "List roles data model options",
     description = "Allow users to list role data model options",
     responses((status = 200, body = [RoleDataModelOptionResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -470,6 +471,7 @@ pub async fn list_data_model_options(
 #[utoipa::path(
     get,
     path = "/api/console/settings/roles/console-policy-catalog",
+    summary = "View roles console policy catalog",
     description = "Allow users to view console policy catalog",
     responses(
         (status = 200, body = ConsolePolicyCatalogResponse),
@@ -504,6 +506,7 @@ pub async fn get_console_policy_catalog(
 #[utoipa::path(
     put,
     path = "/api/console/settings/roles/console-policy-catalog/order",
+    summary = "Replace roles console settings order",
     description = "Replace the ordering of settings in the role policy catalog.",
     request_body = ReplaceConsoleSettingsOrderBody,
     responses(
@@ -544,6 +547,7 @@ pub async fn replace_console_settings_order(
 #[utoipa::path(
     get,
     path = "/api/console/settings/roles/{id}/console-policy",
+    summary = "View roles console policy",
     description = "Allow users to view role console policy",
     operation_id = "roles.console_policy.view",
     security(("sessionCookie" = []), ("patBearer" = [])),
@@ -580,6 +584,7 @@ pub async fn get_role_console_policy(
 #[utoipa::path(
     put,
     path = "/api/console/settings/roles/{id}/console-policy",
+    summary = "Replace roles console policy",
     description = "Allow users to replace role console policy",
     operation_id = "roles.console_policy.replace",
     security(("sessionCookie" = [], "csrfHeader" = []), ("patBearer" = [])),
@@ -705,6 +710,7 @@ pub(crate) fn to_role_data_policy_response(
 #[utoipa::path(
     get,
     path = "/api/console/settings/roles",
+    summary = "List roles",
     description = "Allow users to list roles",
     responses((status = 200, body = [RoleResponse]), (status = 401, body = crate::error_response::ErrorBody))
 )]
@@ -731,6 +737,7 @@ pub async fn list_roles(
 #[utoipa::path(
     post,
     path = "/api/console/settings/roles",
+    summary = "Create roles",
     description = "Allow users to create roles",
     request_body = CreateRoleBody,
     responses((status = 201, body = RoleResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -759,6 +766,7 @@ pub async fn create_role(
 #[utoipa::path(
     patch,
     path = "/api/console/settings/roles/{id}",
+    summary = "Update roles",
     description = "Allow users to update roles",
     request_body = UpdateRoleBody,
     params(("id" = String, Path, description = "Role code")),
@@ -790,6 +798,7 @@ pub async fn update_role(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/roles/{id}",
+    summary = "Delete roles",
     description = "Allow users to delete roles",
     params(("id" = String, Path, description = "Role code")),
     responses((status = 204), (status = 403, body = crate::error_response::ErrorBody))
@@ -819,6 +828,7 @@ pub async fn delete_role(
 #[utoipa::path(
     get,
     path = "/api/console/settings/roles/{id}/permissions",
+    summary = "View roles permissions",
     description = "Allow users to view role permissions",
     params(("id" = String, Path, description = "Role code")),
     responses((status = 200, body = RolePermissionsResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -849,6 +859,7 @@ pub async fn get_role_permissions(
 #[utoipa::path(
     put,
     path = "/api/console/settings/roles/{id}/permissions",
+    summary = "Replace roles permissions",
     description = "Allow users to replace role permissions",
     request_body = ReplaceRolePermissionsBody,
     params(("id" = String, Path, description = "Role code")),
@@ -941,6 +952,7 @@ pub(crate) fn build_frontstage_route_tree(
 #[utoipa::path(
     get,
     path = "/api/console/settings/roles/{id}/frontstage-routes",
+    summary = "View roles frontstage routes",
     description = "Allow users to view role frontstage routes",
     operation_id = "roles.frontstage_routes.view",
     security(("sessionCookie" = []), ("patBearer" = [])),
@@ -980,6 +992,7 @@ pub async fn get_role_frontstage_routes(
 #[utoipa::path(
     put,
     path = "/api/console/settings/roles/{id}/frontstage-routes",
+    summary = "Replace roles frontstage routes",
     description = "Allow users to replace role frontstage routes",
     operation_id = "roles.frontstage_routes.replace",
     security(("sessionCookie" = [], "csrfHeader" = []), ("patBearer" = [])),
@@ -1021,6 +1034,7 @@ pub async fn replace_role_frontstage_routes(
 #[utoipa::path(
     get,
     path = "/api/console/settings/roles/{id}/data-policy",
+    summary = "View roles data policy",
     description = "Allow users to view role data policy",
     params(("id" = String, Path, description = "Role code")),
     responses((status = 200, body = RoleDataPolicyResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -1050,6 +1064,7 @@ pub async fn get_role_data_policy(
 #[utoipa::path(
     put,
     path = "/api/console/settings/roles/{id}/data-policy",
+    summary = "Replace roles data policy",
     description = "Allow users to replace role data policy",
     request_body = ReplaceRoleDataPolicyBody,
     params(("id" = String, Path, description = "Role code")),
