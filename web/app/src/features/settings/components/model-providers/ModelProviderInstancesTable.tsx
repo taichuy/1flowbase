@@ -16,7 +16,7 @@ function renderStatusTag(status: string) {
           color="green"
           variant="filled"
         >
-          ready
+          {i18nText('settings', 'auto.ready')}
         </Tag>
       );
     case 'invalid':
@@ -26,13 +26,13 @@ function renderStatusTag(status: string) {
           color="red"
           variant="filled"
         >
-          invalid
+          {i18nText('settings', 'auto.network_center_health_invalid')}
         </Tag>
       );
     case 'disabled':
       return (
         <Tag className="model-provider-panel__instance-status-tag" variant="filled">
-          disabled
+          {i18nText('settings', 'auto.disabled')}
         </Tag>
       );
     default:

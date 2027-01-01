@@ -1,3 +1,4 @@
+import { i18nText } from '../../../../shared/i18n/text';
 import type {
   SettingsAuthenticateModelProviderInstanceResult,
   SettingsModelProviderCatalogEntry,
@@ -105,7 +106,7 @@ export function buildFieldLabel(key: string) {
   }
 
   if (key === 'api_protocol') {
-    return 'API 协议';
+    return i18nText('settings', 'auto.api_protocol');
   }
 
   return key;

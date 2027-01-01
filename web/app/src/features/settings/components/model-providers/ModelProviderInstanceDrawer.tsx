@@ -129,7 +129,7 @@ function ModelProviderInstanceDrawerContent({
         title={title}
         onClose={onClose}
         destroyOnClose
-        resizeLabel="调整供应商抽屉宽度"
+        resizeLabel={i18nText('settings', 'auto.resize_model_provider_drawer')}
         footer={
           <div style={{ textAlign: 'right' }}>
             <Space>
