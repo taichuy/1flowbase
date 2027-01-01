@@ -595,6 +595,7 @@ pub async fn import_installed_application_extension(
 #[utoipa::path(
     post,
     path = "/api/console/applications/archive/preview",
+    summary = "Preview application archive",
     description = "Inspect an application archive before importing it.",
     request_body(content = inline(ApplicationArchiveUploadBody), content_type = "multipart/form-data"),
     responses(
@@ -623,6 +624,7 @@ pub async fn preview_application_archive(
 #[utoipa::path(
     post,
     path = "/api/console/applications/archive/import",
+    summary = "Import applications orchestration template",
     description = "Import an application orchestration template",
     request_body(content = inline(ApplicationArchiveUploadBody), content_type = "multipart/form-data"),
     responses(
@@ -740,6 +742,7 @@ fn application_archive_content_disposition(filename: &str) -> Result<HeaderValue
 #[utoipa::path(
     post,
     path = "/api/console/applications/archive/export",
+    summary = "Export applications orchestration template",
     description = "Export an application orchestration template",
     request_body = ExportApplicationArchiveBody,
     responses(
@@ -1026,6 +1029,7 @@ fn parse_change_kind(value: &str) -> Result<domain::FlowChangeKind, ApiError> {
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/orchestration",
+    summary = "Get orchestration",
     description = "Read the application's orchestration definition.",
     params(
         ("id" = String, Path, description = "Application id")
@@ -1099,6 +1103,7 @@ pub async fn analyze_draft(
 #[utoipa::path(
     put,
     path = "/api/console/applications/{id}/orchestration/draft",
+    summary = "Save draft",
     description = "Save changes to the application's draft orchestration.",
     request_body = SaveDraftBody,
     params(
@@ -1140,6 +1145,7 @@ pub async fn save_draft(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/orchestration/versions/{version_id}/restore",
+    summary = "Restore applications orchestration version",
     description = "Restore an application orchestration version",
     params(
         ("id" = String, Path, description = "Application id"),
@@ -1179,6 +1185,7 @@ pub async fn restore_version(
 #[utoipa::path(
     patch,
     path = "/api/console/applications/{id}/orchestration/versions/{version_id}",
+    summary = "Update version",
     description = "Update the selected version of the application's orchestration.",
     request_body = UpdateVersionBody,
     params(

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { useAuthStore } from '../state/auth-store';
 import { SignInPage } from '../features/auth/pages/SignInPage';
 import { AnonymousLoadingState } from '../features/auth/components/anonymous-loading/AnonymousLoadingState';
 import { discardDocumentScene } from '../features/auth/components/hero/document-motion';
@@ -14,6 +15,7 @@ const McpAuthRuntime = lazy(() =>
 );
 
 export function PublicRouterProvider() {
+  const bootstrapUnavailable = useAuthStore((s) => s.bootstrapUnavailable);
   const location = usePublicLocation();
   const url = new URL(location, window.location.origin);
   const signIn = /^\/sign-in\/?$/.test(url.pathname);
@@ -23,8 +25,13 @@ export function PublicRouterProvider() {
   const requestId = url.searchParams.get('request_id') ?? undefined;
   useEffect(() => {
     if (mcp) discardDocumentScene();
-    else if (!signIn) navigatePublicRoute({ to: '/sign-in', replace: true });
-  }, [mcp, signIn]);
+    else if (
+      !signIn &&
+      !bootstrapUnavailable &&
+      useAuthStore.getState().sessionStatus !== 'authenticated'
+    )
+      navigatePublicRoute({ to: '/sign-in', replace: true });
+  }, [mcp, signIn, bootstrapUnavailable]);
   if (mcp)
     return (
       <Suspense fallback={<AnonymousLoadingState fullscreen />}>

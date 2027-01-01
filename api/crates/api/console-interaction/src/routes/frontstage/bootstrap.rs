@@ -135,7 +135,7 @@ pub async fn get_frontstage_bootstrap(
 
 pub(super) async fn execute_frontstage_bootstrap(
     deps: &FrontstagePagesDependencies,
-    service: &FrontstagePageService<storage_durable_postgres::MainDurableStore>,
+    service: &FrontstagePageService<crate::app_state::MainDurableStore>,
     actor: &domain::ActorContext,
     query: FrontstageBootstrapQuery,
     locale: ConsoleLocaleHints,

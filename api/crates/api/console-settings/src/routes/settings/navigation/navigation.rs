@@ -64,6 +64,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/navigation",
+    summary = "Get console navigation",
     description = "Read the console navigation available in the current session.",
     responses(
         (status = 200, body = ConsoleNavigationResponse),

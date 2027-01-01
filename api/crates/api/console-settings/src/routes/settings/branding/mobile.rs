@@ -39,7 +39,7 @@ impl InterfaceContract for Output {
         Some(serde_json::json!({"shortcut_count": self.0.shortcuts.len()}))
     }
 }
-struct Adapter(storage_durable_postgres::MainDurableStore);
+struct Adapter(crate::app_state::MainDurableStore);
 impl ConsoleInterfacePort<Input, Output> for Adapter {
     fn execute<'a>(
         &'a self,
@@ -63,7 +63,7 @@ impl ConsoleInterfacePort<Input, Output> for Adapter {
 const GET: &str = "http.console.mobile-navigation.get.v1";
 const PUT: &str = "http.console.mobile-navigation.put.v1";
 pub fn compile_registry(
-    store: storage_durable_postgres::MainDurableStore,
+    store: crate::app_state::MainDurableStore,
 ) -> Result<
     Arc<interface_runtime::CompiledInterfaceRegistry>,
     interface_runtime::RegistryCompilationError,

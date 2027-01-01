@@ -363,3 +363,37 @@ fn optional_import_blocks_provider_removal_only_after_explicit_binding() {
         .guard_removal(&[p.id], None, None)
         .unwrap();
 }
+
+#[test]
+fn batch_removal_uses_surviving_healthy_providers_independent_of_order() {
+    let first = provider();
+    let second = provider();
+    let dependent = consumer();
+    let ids = [first.id, second.id, dependent.id];
+    let mut graph = facts(&[first, second, dependent]);
+    for healthy in 0..4 {
+        graph.healthy_selections = graph.selected_contexts.clone();
+        for (i, id) in ids[..2].iter().enumerate() {
+            if healthy & (1 << i) == 0 {
+                graph.healthy_selections.remove(id);
+            }
+        }
+        for mask in 0..8 {
+            let mut removed: Vec<_> = ids
+                .iter()
+                .enumerate()
+                .filter_map(|(i, id)| (mask & (1 << i) != 0).then_some(*id))
+                .collect();
+            // A surviving consumer may not lose its last healthy provider.
+            let blocked = healthy != 0 && mask & healthy == healthy && mask & 4 == 0;
+            for _ in 0..2 {
+                let result = graph.guard_removal(&removed, None, None);
+                assert_eq!(result.is_err(), blocked, "healthy={healthy}, mask={mask}");
+                if let Err(error) = result {
+                    assert_dependency(error, "plugin_dependency_in_use");
+                }
+                removed.reverse();
+            }
+        }
+    }
+}

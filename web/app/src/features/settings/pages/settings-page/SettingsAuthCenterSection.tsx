@@ -248,7 +248,7 @@ function LoginEntryConfigDrawer({
       defaultWidth={DEFAULT_AUTH_CENTER_DRAWER_WIDTH}
       minWidth={MIN_AUTH_CENTER_DRAWER_WIDTH}
       maxWidth={MAX_AUTH_CENTER_DRAWER_WIDTH}
-      resizeLabel="调整认证器配置抽屉宽度"
+      resizeLabel={i18nText('settings', 'auto.resize_authenticator_config_drawer')}
       onCancel={onClose}
       onSubmit={(values) =>
         onSubmit(

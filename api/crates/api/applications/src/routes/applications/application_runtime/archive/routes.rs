@@ -3,6 +3,7 @@ use super::*;
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/archive",
+    summary = "Export application run archive",
     description = "Export archive data for a single logged application run.",
     params(
         ("id" = String, Path, description = "Application id"),
@@ -44,6 +45,7 @@ pub async fn export_application_run_archive(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/logs/runs/archive",
+    summary = "Export application runs archive",
     description = "Export the selected application runs as archive data.",
     request_body = ApplicationRunArchiveBody,
     params(("id" = String, Path, description = "Application id")),
@@ -81,6 +83,7 @@ pub async fn export_application_runs_archive(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/logs/runs/archive/import-sessions",
+    summary = "Create run archive upload session",
     description = "Open an upload session for importing an application run archive.",
     request_body = RunArchiveUploadSessionCreateBody,
     params(("id" = String, Path, description = "Application id")),
@@ -123,6 +126,7 @@ pub async fn create_run_archive_upload_session(
 #[utoipa::path(
     put,
     path = "/api/console/applications/{id}/logs/runs/archive/import-sessions/{session_id}/chunks/{chunk_index}",
+    summary = "Upload run archive chunk",
     description = "Upload an indexed chunk to the specified run archive import session.",
     request_body(content = Vec<u8>, content_type = "application/octet-stream"),
     params(
@@ -169,6 +173,7 @@ pub async fn upload_run_archive_chunk(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/logs/runs/archive/import-sessions/{session_id}/complete",
+    summary = "Complete run archive upload session",
     description = "Finish the specified archive upload session for import.",
     params(
         ("id" = String, Path, description = "Application id"),
@@ -206,6 +211,7 @@ pub async fn complete_run_archive_upload_session(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/archive/import-jobs/{job_id}",
+    summary = "Get run archive import job",
     description = "Read an application run archive import job by ID.",
     params(
         ("id" = String, Path, description = "Application id"),

@@ -10,17 +10,14 @@ const { parseCoverageCliArgs, buildCoverageFrontendCommand, buildCoverageFronten
 const { collectFrontendCoverageFailures, collectBackendCoverageFailures } = require("./coverage-report.js");
 const { parseRepoCliArgs, buildRepoCommands, runRepo } = require("./repo.js");
 
-const VERIFY_COMMANDS = new Set([
-  'backend',
-  'backend-consistency',
-  'ci',
-  'console-operation-registry-hygiene',
-  'coverage',
-  'repo',
-  'state-protocols',
-  'level1',
-  'level2',
-  'level3',
+const VERIFY_COMMANDS = new Map([
+  ['backend', [runBackend, 'runBackendImpl']],
+  ['backend-consistency', [runBackendConsistency, 'runBackendConsistencyImpl']],
+  ['ci', [runCi, 'runCiImpl']],
+  ['console-operation-registry-hygiene', [runConsoleOperationRegistryHygiene, 'runConsoleOperationRegistryHygieneImpl']],
+  ['coverage', [runCoverage, 'runCoverageImpl']],
+  ['repo', [runRepo, 'runRepoImpl']],
+  ['state-protocols', [runStateProtocols, 'runStateProtocolsImpl']],
 ]);
 
 function parseVerifyCliArgs(argv) {
@@ -55,39 +52,11 @@ async function main(argv = [], deps = {}) {
     return 0;
   }
 
-  if (!VERIFY_COMMANDS.has(options.command)) {
-    throw new Error(`Unknown verify command: ${options.command}`);
-  }
-
-  if (options.command === 'backend') {
-    return (deps.runBackendImpl || runBackend)(options.rest, deps);
-  }
-
-  if (options.command === 'backend-consistency') {
-    return (deps.runBackendConsistencyImpl || runBackendConsistency)(options.rest, deps);
-  }
-
-  if (options.command === 'ci') {
-    return (deps.runCiImpl || runCi)(options.rest, deps);
-  }
-
-  if (options.command === 'console-operation-registry-hygiene') {
-    return (deps.runConsoleOperationRegistryHygieneImpl || runConsoleOperationRegistryHygiene)(
-      options.rest,
-      deps
-    );
-  }
-
-  if (options.command === 'coverage') {
-    return (deps.runCoverageImpl || runCoverage)(options.rest, deps);
-  }
-
-  if (options.command === 'state-protocols') {
-    return (deps.runStateProtocolsImpl || runStateProtocols)(options.rest, deps);
-  }
-
-  const repoArgs = options.command === 'repo' ? options.rest : [options.command, ...options.rest];
-  return (deps.runRepoImpl || runRepo)(repoArgs, deps);
+  const tier = ['level1', 'level2', 'level3'].includes(options.command);
+  const handler = VERIFY_COMMANDS.get(tier ? 'repo' : options.command);
+  if (!handler) throw new Error(`Unknown verify command: ${options.command}`);
+  const [run, override] = handler;
+  return (deps[override] || run)(tier ? argv : options.rest, deps);
 }
 
 module.exports = {

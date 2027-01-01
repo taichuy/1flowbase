@@ -80,8 +80,10 @@ fn added_console_routes_share_independent_static_metadata_with_openapi() {
     use std::collections::BTreeSet;
     use utoipa::OpenApi;
 
-    let routes: [(&str, &str); 29] = [
+    let routes: [(&str, &str); 31] = [
         ("POST", "/access/evaluate"),
+        ("GET", "/applications/:application_id/api-keys"),
+        ("GET", "/assistant/runs/websocket"),
         ("POST", "/applications/:id/deletion/resume"),
         ("POST", "/applications/:id/deletion/stop"),
         (

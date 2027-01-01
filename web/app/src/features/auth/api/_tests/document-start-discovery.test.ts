@@ -41,7 +41,9 @@ afterEach(() => {
 });
 
 test('starts session and entries together, exactly once per document, outside React', async () => {
-  const pendingSession = new Promise<Awaited<ReturnType<typeof fetchCurrentSession>>>(() => {});
+  const pendingSession = new Promise<
+    Awaited<ReturnType<typeof fetchCurrentSession>>
+  >(() => {});
   vi.mocked(fetchCurrentSession).mockReturnValue(pendingSession);
   startDocumentAuthDiscovery();
   startDocumentAuthDiscovery();
@@ -57,7 +59,9 @@ test('starts session and entries together, exactly once per document, outside Re
 
 test('starts session and entries on root / when served the credential-free opening document', async () => {
   window.history.replaceState({}, '', '/');
-  const pendingSession = new Promise<Awaited<ReturnType<typeof fetchCurrentSession>>>(() => {});
+  const pendingSession = new Promise<
+    Awaited<ReturnType<typeof fetchCurrentSession>>
+  >(() => {});
   vi.mocked(fetchCurrentSession).mockReturnValue(pendingSession);
   startDocumentAuthDiscovery();
   expect(fetchCurrentSession).toHaveBeenCalledTimes(1);
@@ -88,7 +92,7 @@ test('resolved inline entries reach bootstrap and StrictMode consumers without a
 });
 
 test('consumes the inline session with existing anonymous/error semantics', async () => {
-  vi.mocked(fetchCurrentSession).mockRejectedValue({status:401});
+  vi.mocked(fetchCurrentSession).mockRejectedValue({ status: 401 });
   startDocumentAuthDiscovery();
   await expect(startAuthSessionDiscovery()).resolves.toEqual({
     status: 'anonymous'
@@ -98,7 +102,7 @@ test('consumes the inline session with existing anonymous/error semantics', asyn
 });
 
 test('failed inline entry discovery reaches its consumer and does not poison a revisit', async () => {
-  vi.mocked(fetchCurrentSession).mockRejectedValue({status:401});
+  vi.mocked(fetchCurrentSession).mockRejectedValue({ status: 401 });
   vi.mocked(fetchLoginEntries).mockRejectedValueOnce(new Error('offline'));
   startDocumentAuthDiscovery();
   await expect(consumeLoginEntryDiscovery()).rejects.toThrow('offline');
@@ -107,14 +111,50 @@ test('failed inline entry discovery reaches its consumer and does not poison a r
 });
 
 test('discard on authentication prevents later consumers from using anonymous data', async () => {
-  vi.mocked(fetchCurrentSession).mockRejectedValue({status:401});
+  vi.mocked(fetchCurrentSession).mockRejectedValue({ status: 401 });
   startDocumentAuthDiscovery();
   discardDocumentLoginEntryDiscovery();
   await consumeLoginEntryDiscovery();
   expect(fetchLoginEntries).toHaveBeenCalledTimes(2);
 });
 
-test.each([new TypeError('offline'), {status:503}, {status:403}])('unavailable session is not a logout: %o', async error => {
-  vi.mocked(fetchCurrentSession).mockRejectedValue(error);
-  await expect(startAuthSessionDiscovery()).resolves.toEqual({status:'unavailable'});
+for (const path of ['/sign-in', '/route/pages/42']) {
+  for (const endpoint of ['session', 'me']) {
+    test.each([200, 401, 403, 408, 500, 502, 503, 504, 'offline', 'empty'])(
+      path + ' ' + endpoint + ' response %s',
+      async (code) => {
+        history.replaceState({}, '', path);
+        const session = vi.mocked(fetchCurrentSession);
+        const me = vi.mocked(fetchCurrentMe);
+        session.mockResolvedValue({ actor: {} } as Awaited<
+          ReturnType<typeof session>
+        >);
+        me.mockResolvedValue({ id: 'me' } as Awaited<ReturnType<typeof me>>);
+        const request = endpoint === 'session' ? session : me;
+        if (code === 'empty') request.mockResolvedValue(null as never);
+        else if (code !== 200)
+          request.mockRejectedValue(
+            code === 'offline' ? new TypeError() : { status: code }
+          );
+        const status =
+          code === 200
+            ? 'authenticated'
+            : code === 401
+              ? 'anonymous'
+              : 'unavailable';
+        await expect(startAuthSessionDiscovery()).resolves.toMatchObject({
+          status
+        });
+      }
+    );
+  }
+}
+
+test('explicit me 401 takes precedence over concurrent session failure', async () => {
+  history.replaceState({}, '', '/route/pages/42');
+  vi.mocked(fetchCurrentSession).mockRejectedValue({ status: 503 });
+  vi.mocked(fetchCurrentMe).mockRejectedValue({ status: 401 });
+  await expect(startAuthSessionDiscovery()).resolves.toEqual({
+    status: 'anonymous'
+  });
 });

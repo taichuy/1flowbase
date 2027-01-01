@@ -174,6 +174,7 @@ pub(crate) fn role_options_response(
 #[utoipa::path(
     get,
     path = "/api/console/user-api-keys",
+    summary = "List user API keys",
     description = "List API keys belonging to the signed-in user.",
     responses((status = 200, body = UserApiKeyListResponse), (status = 401, body = crate::error_response::ErrorBody))
 )]
@@ -201,6 +202,7 @@ pub async fn list_user_api_keys(
 #[utoipa::path(
     get,
     path = "/api/console/user-api-keys/role-options",
+    summary = "List user API key role options",
     description = "List the roles available when configuring a personal API key.",
     responses((status = 200, body = UserApiKeyRoleOptionsResponse), (status = 401, body = crate::error_response::ErrorBody))
 )]
@@ -229,6 +231,7 @@ pub async fn list_user_api_key_role_options(
 #[utoipa::path(
     post,
     path = "/api/console/user-api-keys",
+    summary = "Create user API key",
     description = "Issue a personal API key for the signed-in user.",
     request_body = CreateUserApiKeyRequest,
     responses((status = 201, body = UserApiKeyResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
@@ -259,6 +262,7 @@ pub async fn create_user_api_key(
 #[utoipa::path(
     post,
     path = "/api/console/user-api-keys/{api_key_id}/revoke",
+    summary = "Revoke user API key",
     description = "Revoke the identified key belonging to the signed-in user.",
     params(("api_key_id" = Uuid, Path, description = "User API key id")),
     responses((status = 200, body = RevokeUserApiKeyResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))

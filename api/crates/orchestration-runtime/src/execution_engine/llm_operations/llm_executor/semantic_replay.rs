@@ -80,16 +80,19 @@ pub(super) fn materialize(
     let history = state.get("history")?.as_array()?;
     let prefix = history.strip_suffix(delta.as_slice())?;
     let (assistant, prior) = prefix.split_last()?;
+    let cursor = input.previous_response_id.as_deref();
+    let response_id = state.get("response_id")?.as_str()?;
     if prior.is_empty()
         || assistant.get("role")? != "assistant"
-        || input.previous_response_id.as_deref()? != state.get("response_id")?.as_str()?
+        || response_id.trim().is_empty()
+        || cursor.is_some_and(|id| id != response_id)
         || state.get("host_tool_continuation_owner")? != "agentflow"
         || state.get("semantic_replay_digest")?.as_str()? != digest(input, pipeline, state, prefix)?
     {
         return None;
     }
     let calls = assistant.get("tool_calls")?.as_array()?;
-    if calls.len() != delta.len() || calls.is_empty() {
+    if calls.is_empty() {
         return None;
     }
     let mut pending = BTreeMap::new();
@@ -101,15 +104,29 @@ pub(super) fn materialize(
         }
     }
     for result in delta {
+        // Ordered instructions force a full send. They must survive in place,
+        // never masquerade as a tool result or enter a cursor-only delta.
+        if cursor.is_none()
+            && result.get("role")? == "system"
+            && result.get("__ordered_instruction") == Some(&Value::Bool(true))
+            && result.get("tool_call_id").is_none()
+            && result.get("tool_calls").is_none()
+        {
+            continue;
+        }
         let name = pending.remove(result.get("tool_call_id")?.as_str()?)?;
         if result.get("role")? != "tool" || result.get("name")?.as_str()? != name {
             return None;
         }
     }
+    if !pending.is_empty() {
+        return None;
+    }
     let context = provider_context_from_prompt_messages(history.clone()).ok()?;
+    let offset = if cursor.is_some() { prefix.len() } else { 0 };
     if !context.system.is_empty()
         || context.messages.len() != history.len()
-        || context.messages[prefix.len()..] != input.messages[..]
+        || context.messages[offset..] != input.messages[..]
     {
         return None;
     }

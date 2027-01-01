@@ -1,3 +1,4 @@
+use crate::app_state::MainDurableStore;
 use crate::extension_bus::{managed_projection, ConsoleAuthenticationCredential};
 use crate::openapi_interface::json_contract::{self, JsonApiInput, JsonApiOutput};
 use crate::routes::{
@@ -21,7 +22,6 @@ use interface_runtime::{InterfaceContract, UserPrincipal};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::Arc;
-use storage_durable_postgres::MainDurableStore;
 use utoipa::ToSchema;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema)]

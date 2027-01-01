@@ -195,6 +195,7 @@ fn requested_locales(locale_meta: &LocaleMetaResponse) -> control_plane::i18n::R
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/catalog",
+    summary = "View model providers catalog",
     description = "Allow users to view model provider catalog",
     operation_id = "model_provider_list_catalog",
     params(ModelProviderCatalogQuery),
@@ -222,6 +223,7 @@ pub async fn list_catalog(
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/request-logs",
+    summary = "View model providers request logs",
     description = "Allow users to view model provider request logs",
     params(ModelProviderRequestLogsQuery),
     responses((status = 200, body = ModelProviderRequestLogsPageResponse), (status = 401, body = crate::error_response::ErrorBody))
@@ -247,6 +249,7 @@ pub async fn list_request_logs(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/model-providers/request-logs",
+    summary = "Delete model providers request logs",
     description = "Allow users to delete model provider request logs",
     operation_id = "model_provider_delete_selected_request_logs",
     request_body = DeleteModelProviderRequestLogsBody,
@@ -278,6 +281,7 @@ pub async fn delete_selected_request_logs(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/request-logs/clear",
+    summary = "Clear model providers request logs",
     description = "Allow users to clear model provider request logs",
     operation_id = "model_provider_clear_request_logs_batch",
     request_body = ClearModelProviderRequestLogsBody,
@@ -353,6 +357,7 @@ fn to_request_log_response(
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/instances",
+    summary = "View model providers instances",
     description = "Allow users to view model provider instances",
     operation_id = "model_provider_list_instances",
     responses((status = 200, body = [ModelProviderInstanceResponse]), (status = 401, body = crate::error_response::ErrorBody))
@@ -379,6 +384,7 @@ pub async fn list_instances(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/instances",
+    summary = "Create model providers instances",
     description = "Allow users to create model provider instances",
     operation_id = "model_provider_create_instance",
     request_body = CreateModelProviderBody,
@@ -406,6 +412,7 @@ pub async fn create_instance(
 #[utoipa::path(
     patch,
     path = "/api/console/settings/model-providers/instances/{id}",
+    summary = "Update model providers instances",
     description = "Allow users to update model provider instances",
     operation_id = "model_provider_update_instance",
     request_body = UpdateModelProviderBody,
@@ -434,6 +441,7 @@ pub async fn update_instance(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/instances/{id}/validate",
+    summary = "Model providers instances validate",
     description = "Allow users to validate model provider instances",
     operation_id = "model_provider_validate_instance",
     responses((status = 200, body = ValidateModelProviderResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -460,6 +468,7 @@ pub async fn validate_instance(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/instances/{id}/authenticate",
+    summary = "Model providers instances authenticate",
     description = "Authenticate the selected model provider instance.",
     operation_id = "model_providers.instances.authenticate",
     request_body = AuthenticateModelProviderInstanceBody,
@@ -489,6 +498,7 @@ pub async fn authenticate_instance(
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/instances/{id}/usage",
+    summary = "View model providers instances usage",
     description = "Retrieve usage for the identified model provider instance.",
     operation_id = "model_providers.instances.usage.view",
     responses((status = 200, body = ModelProviderUsageWindowsResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -515,6 +525,7 @@ pub async fn get_usage_windows(
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/instances/{id}/reset-credits",
+    summary = "View model providers instances reset credits",
     description = "Inspect reset credits for the selected model provider instance.",
     operation_id = "model_providers.instances.reset_credits.view",
     responses((status = 200, body = ModelProviderResetCreditCountResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -542,6 +553,7 @@ pub async fn count_reset_credits(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/instances/{id}/reset-credits/consume",
+    summary = "Model providers instances reset credits consume",
     description = "Consume a reset credit for the identified provider instance.",
     operation_id = "model_providers.instances.reset_credits.consume",
     request_body = ConsumeModelProviderResetCreditBody,
@@ -574,6 +586,7 @@ pub async fn consume_reset_credit(
 #[utoipa::path(
     get,
     path = "/api/console/model-providers/{id}/balance",
+    summary = "View model providers balance",
     description = "Allow users to view model provider balance",
     operation_id = "model_provider_get_balance",
     responses((status = 200, body = ModelProviderBalanceResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -600,6 +613,7 @@ pub async fn get_balance(
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/providers/{provider_code}/main-instance",
+    summary = "View model providers main instance",
     description = "Allow users to view model provider main instance",
     operation_id = "model_provider_get_main_instance",
     responses(
@@ -628,6 +642,7 @@ pub async fn get_main_instance(
 #[utoipa::path(
     put,
     path = "/api/console/settings/model-providers/providers/{provider_code}/main-instance",
+    summary = "Update model providers main instance",
     description = "Allow users to update model provider main instance",
     operation_id = "model_provider_update_main_instance",
     request_body = UpdateModelProviderMainInstanceBody,
@@ -664,6 +679,7 @@ pub async fn update_main_instance(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/preview-models",
+    summary = "View model providers preview",
     description = "Allow users to view model provider preview",
     operation_id = "model_provider_preview_models",
     request_body = PreviewModelProviderModelsBody,
@@ -691,6 +707,7 @@ pub async fn preview_models(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/instances/{id}/secrets/reveal",
+    summary = "Reveal model providers instances secrets",
     description = "Allow users to reveal model provider instance secrets",
     operation_id = "model_provider_reveal_secret",
     request_body = RevealModelProviderSecretBody,
@@ -719,6 +736,7 @@ pub async fn reveal_secret(
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/instances/{id}/models",
+    summary = "View model providers instances models",
     description = "Allow users to view model provider instance models",
     operation_id = "model_provider_list_models",
     responses((status = 200, body = ModelProviderModelCatalogResponse), (status = 401, body = crate::error_response::ErrorBody))
@@ -744,6 +762,7 @@ pub async fn list_models(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/instances/{id}/models/refresh",
+    summary = "Refresh model providers instances models",
     description = "Allow users to refresh model provider instance models",
     operation_id = "model_provider_refresh_models",
     responses((status = 200, body = ModelProviderModelCatalogResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -769,6 +788,7 @@ pub async fn refresh_models(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/model-providers/instances/{id}",
+    summary = "Delete model providers instances",
     description = "Allow users to delete model provider instances",
     operation_id = "model_provider_delete_instance",
     responses((status = 200, body = DeletedResponse), (status = 409, body = crate::error_response::ErrorBody))
@@ -795,6 +815,7 @@ pub async fn delete_instance(
 #[utoipa::path(
     get,
     path = "/api/console/model-providers/options",
+    summary = "View model providers options",
     description = "Allow users to view model provider options used by applications",
     operation_id = "model_provider_list_options",
     params(ModelProviderCatalogQuery),

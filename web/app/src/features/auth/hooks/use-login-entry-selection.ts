@@ -10,6 +10,7 @@ export function useLoginEntrySelection(
   const [onboardingMode, setOnboardingMode] = useState<
     PublicOnboardingMode | undefined
   >(undefined);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [discoveryFailed, setDiscoveryFailed] = useState(false);
 
@@ -60,9 +61,13 @@ export function useLoginEntrySelection(
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   return {
+    retry: () => {
+      setLoading(true);
+      setAttempt((value) => value + 1);
+    },
     loginEntries,
     loading,
     discoveryFailed,

@@ -739,6 +739,7 @@ async fn parse_multipart(mut multipart: Multipart) -> Result<MultipartFile, ApiE
 #[utoipa::path(
     post,
     path = "/api/console/files/upload",
+    summary = "Upload file",
     description = "Upload file data to the selected file table.",
     request_body(content = inline(UploadFileMultipartBody), content_type = "multipart/form-data"),
     responses((status = 201, body = UploadedFileResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
@@ -779,6 +780,7 @@ pub async fn upload_file(
 #[utoipa::path(
     post,
     path = "/api/console/files/import-remote",
+    summary = "Import remote file",
     description = "Import a file from the supplied remote location.",
     request_body = ImportRemoteFileBody,
     responses((status = 201, body = UploadedFileResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
@@ -817,6 +819,7 @@ pub struct FileContentQuery {
 #[utoipa::path(
     get,
     path = "/api/console/files/{file_table_id}/records/{record_id}/content",
+    summary = "Read file content",
     description = "Retrieve content from the selected file record.",
     params(
         ("file_table_id" = String, Path, description = "File table id"),

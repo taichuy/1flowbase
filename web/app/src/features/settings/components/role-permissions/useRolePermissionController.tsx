@@ -521,7 +521,7 @@ export function useRolePermissionController({
             function toNode(node): TreeDataNode {
               return {
                 key: node.id,
-                title: node.title ?? '未命名',
+                title: node.title ?? i18nText('settings', 'auto.unnamed'),
                 children: node.children.map(toNode)
               };
             }

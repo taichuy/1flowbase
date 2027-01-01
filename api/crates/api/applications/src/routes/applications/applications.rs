@@ -702,6 +702,7 @@ fn to_application_detail(
 #[utoipa::path(
     get,
     path = "/api/console/applications",
+    summary = "List applications",
     description = "Return applications visible to the caller in the current workspace.",
     responses(
         (status = 200, body = [ApplicationSummaryResponse]),
@@ -794,6 +795,7 @@ pub async fn create_application(
 #[utoipa::path(
     post,
     path = "/api/console/applications/tags",
+    summary = "Create application tag",
     description = "Create a tag for categorizing applications.",
     request_body = CreateApplicationTagBody,
     responses(
@@ -824,6 +826,7 @@ pub async fn create_application_tag(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}",
+    summary = "Get application",
     description = "Read the application identified by its workspace application ID.",
     params(
         ("id" = String, Path, description = "Application id")
@@ -856,6 +859,7 @@ pub async fn get_application(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/environment-variables",
+    summary = "List application environment variables",
     description = "Read the environment variable definitions for this application.",
     params(
         ("id" = String, Path, description = "Application id")
@@ -891,6 +895,7 @@ pub async fn list_application_environment_variables(
 #[utoipa::path(
     put,
     path = "/api/console/applications/{id}/environment-variables",
+    summary = "Replace application environment variables",
     description = "Replace the application's environment variable definitions.",
     params(
         ("id" = String, Path, description = "Application id")
@@ -932,6 +937,7 @@ pub async fn replace_application_environment_variables(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/js-dependencies",
+    summary = "List application JS dependency selections",
     description = "Read the application's selections of JavaScript dependencies.",
     params(
         ("id" = String, Path, description = "Application id")
@@ -966,6 +972,7 @@ pub async fn list_application_js_dependency_selections(
 #[utoipa::path(
     put,
     path = "/api/console/applications/{id}/js-dependencies",
+    summary = "Replace application JS dependency selection",
     description = "Save the application's JavaScript dependency selection.",
     params(
         ("id" = String, Path, description = "Application id")
@@ -1039,6 +1046,7 @@ pub async fn set_application_sharing(
 #[utoipa::path(
     patch,
     path = "/api/console/applications/{id}",
+    summary = "Patch application",
     description = "Apply changes to the identified application's editable fields.",
     params(
         ("id" = String, Path, description = "Application id")
@@ -1077,6 +1085,7 @@ pub async fn patch_application(
 #[utoipa::path(
     delete,
     path = "/api/console/applications/{id}",
+    summary = "Delete applications",
     description = "Delete applications within the permitted row scope",
     params(
         ("id" = String, Path, description = "Application id")

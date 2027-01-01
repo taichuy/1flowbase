@@ -120,7 +120,7 @@ pub enum McpBundlesOutput {
 }
 
 pub struct McpBundlesDependencies {
-    pub store: storage_durable_postgres::MainDurableStore,
+    pub store: crate::app_state::MainDurableStore,
     pub official_mcp_bundle_source: Arc<dyn OfficialMcpBundleSourcePort>,
     pub official_extension_catalog_source: Arc<dyn OfficialExtensionCatalogSourcePort>,
     pub provider_install_root: String,
@@ -154,7 +154,7 @@ impl McpBundlesAdapter {
     fn service(
         &self,
         principal: &UserPrincipal,
-    ) -> McpManagementService<storage_durable_postgres::MainDurableStore> {
+    ) -> McpManagementService<crate::app_state::MainDurableStore> {
         McpManagementService::new(self.0.store.for_actor(principal.actor().clone()))
     }
 

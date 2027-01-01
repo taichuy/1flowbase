@@ -131,6 +131,7 @@ pub struct DispatchFrontstageCallableBody {
 #[utoipa::path(
     get,
     path = "/api/console/frontstage/interface-capabilities",
+    summary = "List frontstage interface capabilities",
     description = "List interface capabilities available for use on Frontstage.",
     params(
         FrontstageInterfaceCapabilityQuery,
@@ -183,6 +184,7 @@ pub(super) fn page_response(
 #[utoipa::path(
     get,
     path = "/api/console/frontstage/interface-capabilities/{interface_id}",
+    summary = "Get frontstage interface capability",
     description = "Read the contract of one Frontstage interface capability.",
     params(
         ("interface_id" = String, Path, description = "Interface capability id")

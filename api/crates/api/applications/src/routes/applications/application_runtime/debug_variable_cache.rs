@@ -32,6 +32,7 @@ pub struct DeleteDebugVariableCacheEntriesBody {
 #[utoipa::path(
     put,
     path = "/api/console/applications/{id}/orchestration/debug-variable-cache",
+    summary = "Upsert debug variable cache entry",
     description = "Write a variable entry to the application's debugger cache.",
     params(("id" = String, Path, description = "Application id")),
     request_body = UpsertDebugVariableCacheEntryBody,
@@ -68,6 +69,7 @@ pub async fn upsert_debug_variable_cache_entry(
 #[utoipa::path(
     delete,
     path = "/api/console/applications/{id}/orchestration/debug-variable-cache",
+    summary = "Delete debug variable cache entries",
     description = "Remove cached variable entries from the application's orchestration debugger.",
     params(("id" = String, Path, description = "Application id")),
     request_body = DeleteDebugVariableCacheEntriesBody,

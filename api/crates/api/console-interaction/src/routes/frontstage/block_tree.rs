@@ -503,6 +503,7 @@ pub async fn create_frontstage_block_node(
 }
 
 #[utoipa::path(get, path = "/api/console/frontstage/pages/{page_id}/blocks/search",
+    summary = "Search frontstage blocks",
     description = "Find blocks matching the search criteria on this page.", params(("page_id" = String, Path), FrontstageBlockSearchQuery), responses((status = 200, body = Vec<FrontstageBlockSearchResultResponse>), (status = 400, body = crate::error_response::ErrorBody)))]
 pub async fn search_frontstage_blocks(
     State(state): State<Arc<ApiState>>,
@@ -545,6 +546,7 @@ pub async fn get_frontstage_block_node(
 }
 
 #[utoipa::path(patch, path = "/api/console/frontstage/pages/{page_id}/blocks/{block_id}",
+    summary = "Update frontstage block node",
     description = "Apply changes to a single block within its page.", request_body = UpdateFrontstageBlockNodeBody, responses((status = 200, body = FrontstageBlockNodeResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody)))]
 pub async fn update_frontstage_block_node(
     State(state): State<Arc<ApiState>>,
@@ -620,6 +622,7 @@ pub async fn delete_frontstage_block_leaf(
 }
 
 #[utoipa::path(get, path = "/api/console/frontstage/pages/{page_id}/blocks/{block_id}/children",
+    summary = "List frontstage block children",
     description = "List the immediate children of a page block.", params(FrontstageBlockListQuery), responses((status = 200, body = Vec<FrontstageBlockNodeSummaryResponse>)))]
 pub async fn list_frontstage_block_children(
     State(state): State<Arc<ApiState>>,
@@ -642,6 +645,7 @@ pub async fn list_frontstage_block_children(
 }
 
 #[utoipa::path(get, path = "/api/console/frontstage/pages/{page_id}/blocks/{block_id}/ancestors",
+    summary = "List frontstage block ancestors",
     description = "Trace a block's parent chain within the page.", responses((status = 200, body = Vec<FrontstageBlockNodeSummaryResponse>), (status = 404, body = crate::error_response::ErrorBody)))]
 pub async fn list_frontstage_block_ancestors(
     State(state): State<Arc<ApiState>>,
@@ -663,6 +667,7 @@ pub async fn list_frontstage_block_ancestors(
 }
 
 #[utoipa::path(get, path = "/api/console/frontstage/pages/{page_id}/blocks/{block_id}/descendants",
+    summary = "List frontstage block descendants",
     description = "Traverse descendants of the specified page block.", params(FrontstageBlockDescendantsQuery), responses((status = 200, body = Vec<FrontstageBlockDescendantResponse>), (status = 400, body = crate::error_response::ErrorBody)))]
 pub async fn list_frontstage_block_descendants(
     State(state): State<Arc<ApiState>>,
@@ -685,6 +690,7 @@ pub async fn list_frontstage_block_descendants(
 }
 
 #[utoipa::path(get, path = "/api/console/frontstage/pages/{page_id}/blocks/{block_id}/delete-impact",
+    summary = "Get frontstage block delete impact",
     description = "Inspect the impact of deleting this block before changing the page.", responses((status = 200, body = FrontstageBlockDeleteImpactResponse), (status = 404, body = crate::error_response::ErrorBody)))]
 pub async fn get_frontstage_block_delete_impact(
     State(state): State<Arc<ApiState>>,
@@ -748,6 +754,7 @@ pub async fn delete_frontstage_block_subtree(
 }
 
 #[utoipa::path(get, path = "/api/console/frontstage/pages/{page_id}/blocks/{block_id}/code",
+    summary = "Get frontstage block node code",
     description = "Read the source code associated with the selected block.", params(("If-None-Match" = Option<String>, Header, description = "Source SHA-256 ETag")), responses((status = 200, body = FrontstageBlockNodeCodeResponse), (status = 304, description = "Source unchanged"), (status = 404, body = crate::error_response::ErrorBody)))]
 pub async fn get_frontstage_block_node_code(
     State(state): State<Arc<ApiState>>,
@@ -862,6 +869,7 @@ pub async fn get_frontstage_block_runtime_assembly(
 }
 
 #[utoipa::path(put, path = "/api/console/frontstage/pages/{page_id}/blocks/{block_id}/code",
+    summary = "Save frontstage block node code",
     description = "Replace the code associated with a specific page block.", request_body = SaveFrontstageBlockNodeCodeBody, responses((status = 200, body = FrontstageBlockNodeCodeResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody)))]
 pub async fn save_frontstage_block_node_code(
     State(state): State<Arc<ApiState>>,

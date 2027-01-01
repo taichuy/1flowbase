@@ -39,7 +39,7 @@ use super::{enforce_plugin_upload_limit, format_time, to_task_response, PluginTa
 
 #[derive(Clone)]
 pub struct ExtensionCenterDependencies {
-    pub store: storage_durable_postgres::MainDurableStore,
+    pub store: crate::app_state::MainDurableStore,
     pub provider_runtime: Arc<crate::provider_runtime::ApiRuntimeServices>,
     pub official_plugin_source: Arc<dyn control_plane::ports::OfficialPluginSourcePort>,
     pub official_mcp_bundle_source:
@@ -53,7 +53,7 @@ pub struct ExtensionCenterDependencies {
 }
 
 pub(super) async fn installed_catalog_id(
-    store: &storage_durable_postgres::MainDurableStore,
+    store: &crate::app_state::MainDurableStore,
     node: &str,
     id: Uuid,
 ) -> Result<String, ApiError> {
@@ -69,7 +69,7 @@ pub(super) async fn installed_catalog_id(
 }
 
 pub(super) async fn run_owned<T: Send + 'static>(
-    store: &storage_durable_postgres::MainDurableStore,
+    store: &crate::app_state::MainDurableStore,
     work: impl std::future::Future<Output = Result<T, ApiError>> + Send + 'static,
 ) -> Result<T, ApiError> {
     let permit = store
@@ -579,6 +579,7 @@ fn paginate_installed_families(
 #[utoipa::path(
     get,
     path = "/api/console/settings/extension-center/installed",
+    summary = "View extension center installed",
     description = "List extensions installed on this system.",
     params(LocalExtensionInventoryQuery),
     operation_id = "extension_center_list_installed",
@@ -754,6 +755,7 @@ impl InstalledCatalogJoinStatus {
 #[utoipa::path(
     get,
     path = "/api/console/settings/extension-center/catalog/{category}",
+    summary = "View extension center catalog",
     description = "List extension catalog entries in the selected category.",
     params(ExtensionCatalogGatewayQuery),
     operation_id = "extension_center_list_catalog",
@@ -782,6 +784,7 @@ pub async fn list_extension_catalog_gateway(
 #[utoipa::path(
     get,
     path = "/api/console/settings/extension-center/catalog/{category}/{catalog_id}",
+    summary = "Extension center catalog detail",
     description = "Read one extension catalog entry within its category.",
     params(ExtensionCatalogGatewayQuery),
     operation_id = "extension_center_get_catalog_entry",
@@ -813,6 +816,7 @@ pub async fn get_extension_catalog_entry(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/update-check",
+    summary = "Check extension center update",
     description = "Check whether an extension update is available without installing it.",
     operation_id = "extension_center_check_updates",
     request_body = ExtensionUpdateCheckBody,
@@ -1258,6 +1262,7 @@ async fn inspect_node_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/install",
+    summary = "Install extension center",
     description = "Install the selected extension catalog entry.",
     operation_id = "extension_center_install",
     request_body = InstallOfficialExtensionBody,
@@ -1285,6 +1290,7 @@ pub async fn install_official_extension(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/update",
+    summary = "Update extension center",
     description = "Apply an update to the selected extension.",
     operation_id = "extension_center_update",
     request_body = InstallOfficialExtensionBody,

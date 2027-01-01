@@ -383,3 +383,14 @@ test('CI planner fails closed for workflow and lockfile changes, unknown root an
     assert.deepEqual(readPrVerifyPlan({ baseRef, spawnSyncImpl: () => ({ status: 128, stderr: 'missing base' }) }), all);
   }
 });
+
+test('memory notes need tooling, not application builds; mixed inputs retain their full impact', () => {
+  const notes = ['.memory/feedback-memory/repository/check.md', '.memory/project-memory/session.md'];
+  for (const note of notes) {
+    const plan = (...others) => buildPrVerifyPlan({ changedFiles: [note, ...others] });
+    assert.deepEqual(plan().expectedScopes, ['repo-tooling', 'foundation-contracts']);
+    assert.ok(plan('web/app/src/App.tsx').frontend);
+    assert.ok(plan('api/crates/api/kernel/src/lib.rs').backendScopes.includes('repo-backend-check-apps'));
+    assert.deepEqual(plan('.memory/project-memory/task.js'), buildPrVerifyPlan());
+  }
+});

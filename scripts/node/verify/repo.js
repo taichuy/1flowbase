@@ -134,7 +134,6 @@ function buildRepoCommands({ repoRoot, env = process.env, target = 'all', plan, 
 
   if (target === 'level1') {
     return [
-      nodeCommand('repo-gate-router', 'tooling', 'gate-router'),
       ...fastToolingCommands,
       viteLazyDepsCommand,
       nodeCommand('repo-backend-static', 'tooling', 'check-rust-backend'),

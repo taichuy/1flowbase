@@ -163,6 +163,7 @@ pub(crate) fn route_assembly_with_plugin_upload_max_bytes(
 #[utoipa::path(
     get,
     path = "/api/console/settings/network-center/proxy-plugins/official-catalog",
+    summary = "View network egress plugins official catalog",
     description = "Read the official catalog of network proxy plugins.",
     params(OfficialPluginCatalogQuery),
     operation_id = "network_egress_plugins_list_official_catalog",
@@ -190,6 +191,7 @@ pub async fn list_official_catalog(
 #[utoipa::path(
     get,
     path = "/api/console/settings/network-center/proxy-plugins/families",
+    summary = "View network egress plugins families",
     description = "Read installed proxy plugin families and their versions.",
     operation_id = "network_egress_plugins_list_families",
     responses((status = 200, body = [NetworkEgressPluginFamilyResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
@@ -215,6 +217,7 @@ pub async fn list_plugin_families(
 #[utoipa::path(
     post,
     path = "/api/console/settings/network-center/proxy-plugins/families/{provider_code}/switch-version",
+    summary = "Network egress plugins families switch",
     description = "Select the active installation in a proxy plugin family.",
     operation_id = "network_egress_plugins_switch_family_version",
     request_body = SwitchNetworkEgressPluginVersionBody,
@@ -247,6 +250,7 @@ pub async fn switch_plugin_version(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/network-center/proxy-plugins/families/{provider_code}/versions/{installation_id}",
+    summary = "Network egress plugins uninstall family version",
     description = "Uninstall one installation of the proxy plugin family.",
     operation_id = "network_egress_plugins_uninstall_family_version",
     responses((status = 204), (status = 400, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
@@ -277,6 +281,7 @@ pub async fn uninstall_plugin_version(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/network-center/proxy-plugins/families/{provider_code}",
+    summary = "Network egress plugins uninstall family",
     description = "Uninstall the proxy plugin family identified by its provider code.",
     operation_id = "network_egress_plugins_uninstall_family",
     responses((status = 204), (status = 403, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
@@ -306,6 +311,7 @@ pub async fn uninstall_plugin_family(
 #[utoipa::path(
     post,
     path = "/api/console/settings/network-center/proxy-plugins/install-official",
+    summary = "Network egress plugins install official",
     description = "Install a proxy plugin from the official catalog.",
     operation_id = "network_egress_plugins_install_official",
     request_body = InstallOfficialPluginBody,
@@ -332,6 +338,7 @@ pub async fn install_official_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/settings/network-center/proxy-plugins/install-upload",
+    summary = "Upload network egress plugins install",
     description = "Install a proxy plugin supplied by upload.",
     operation_id = "network_egress_plugins_install_uploaded",
     request_body(content = inline(PluginUploadMultipartBody), content_type = "multipart/form-data"),

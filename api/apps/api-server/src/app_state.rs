@@ -6,7 +6,6 @@ use std::{
 
 use plugin_framework::HostExtensionContributionManifest;
 use serde::Serialize;
-use storage_durable_postgres::MainDurableStore;
 
 /// Durable store selected by the API composition root.
 ///

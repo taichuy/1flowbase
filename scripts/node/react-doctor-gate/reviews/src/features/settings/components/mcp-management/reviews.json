@@ -275,7 +275,7 @@
           "witnesses": ["00c490e68781cf2829bb7490cea496eb660b81971c0685640fc45e7fae5f37f7","208098a11a32657883576a1bba5eb0fc231c3ee227f7616d5f2733fc557c4159","2483493be665d12ebaace425dff4cd5ee3596236841c559b9246277905aa4eb8","60ddcdd1a07d3d05da3ea84de642e180bd71f9e43b22c12c3563a43ca84ae65f","743d04cda50846920bed29476e79090a6e3debbd2e395099d995d56862ffbdea","b57c940394485540eceffba6329451300bd2488ea1060d4808eac7f8cdeb33e9","bd2424a89b7e744e8aee4231005285788c18fbc0e9732c181577cfa423bc4138","e209add0365cae712c58715d1e26d376ea8e97eb787faed72e6b07d3826c4d9a","e71289f3db6a75c24bc6567fbf98fe85cdba89666c2c13eb542e213c4b8d2cda","f145024b2f0dd4fc916506cb6364c40c56e7718bb3a2ea6deba612d7795f1f46"]
         }
       ],
-      "targets": ["01ced6bdcf6b5a0fdce6965def97759fa6aa8f84b902b17d4e229cb5103c66ed"]
+      "targets": ["c946858ad5018993df0f1783e8176cf59f5cd960b3df4f604a64e70121f97619"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolDebugPanel.tsx",
@@ -289,7 +289,7 @@
           "witnesses": ["208098a11a32657883576a1bba5eb0fc231c3ee227f7616d5f2733fc557c4159","2483493be665d12ebaace425dff4cd5ee3596236841c559b9246277905aa4eb8"]
         }
       ],
-      "targets": ["01ced6bdcf6b5a0fdce6965def97759fa6aa8f84b902b17d4e229cb5103c66ed"]
+      "targets": ["c946858ad5018993df0f1783e8176cf59f5cd960b3df4f604a64e70121f97619"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab.tsx",

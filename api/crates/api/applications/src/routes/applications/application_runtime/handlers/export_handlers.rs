@@ -1,6 +1,7 @@
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/export",
+    summary = "Export application run trace dump",
     description = "Export trace data for the specified application run.",
     params(
         ("id" = String, Path, description = "Application id"),
@@ -35,6 +36,7 @@ pub async fn export_application_run_trace_dump(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/logs/runs/export",
+    summary = "Export application runs zip",
     description = "Export selected application runs as a ZIP file.",
     request_body = ApplicationRunSelectedExportBody,
     params(

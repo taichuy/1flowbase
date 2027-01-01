@@ -1,6 +1,6 @@
 use super::*;
 use control_plane::ports::{McpInstancePageQuery, McpToolPageQuery};
-use domain::{McpInstanceStatus, McpToolExecutionTarget};
+use domain::{McpInstanceStatus, McpToolExecutionTarget, PageRequest, PaginationError};
 use serde_json::json;
 
 #[tokio::test]
@@ -53,8 +53,7 @@ async fn progressive_queries_filter_and_count_the_actual_workspace_rows() {
         (1, 2)
     );
     let mut instances = McpInstancePageQuery {
-        page: 2,
-        page_size: 1,
+        pagination: PageRequest::new(2, 1, 100).unwrap(),
         status: None,
         keyword: None,
     };
@@ -64,7 +63,17 @@ async fn progressive_queries_filter_and_count_the_actual_workspace_rows() {
         .unwrap();
     assert_eq!((page.total, page.page, page.page_size), (2, 2, 1));
     assert_eq!(page.items[0].instance.instance_id, "frontstage_browser");
-    instances.page = 1;
+    instances.pagination = PageRequest::new(u32::MAX, 100, 100).unwrap();
+    let empty = store
+        .list_mcp_instances_page(workspace_id, &instances)
+        .await
+        .unwrap();
+    assert!(empty.items.is_empty());
+    assert_eq!(
+        (empty.total, empty.page, empty.page_size),
+        (2, u32::MAX, 100)
+    );
+    instances.pagination = PageRequest::new(1, 1, 100).unwrap();
     instances.status = Some(McpInstanceStatus::Enabled);
     instances.keyword = Some("mANagEd".into());
     assert_eq!(
@@ -88,9 +97,11 @@ async fn progressive_queries_filter_and_count_the_actual_workspace_rows() {
         "empty"
     );
 
+    // First one-based page whose offset exceeds PostgreSQL bigint at this size.
+    let first_invalid = u32::try_from(i64::MAX / i64::from(u32::MAX) + 2).unwrap();
+    instances.pagination = PageRequest::new(first_invalid, u32::MAX, u32::MAX).unwrap();
     let mut tools = McpToolPageQuery {
-        page: 1,
-        page_size: 1,
+        pagination: instances.pagination,
         keyword: None,
         interface_operations: Default::default(),
         execution_target_kind: None,
@@ -100,9 +111,24 @@ async fn progressive_queries_filter_and_count_the_actual_workspace_rows() {
         des_id_required: None,
         tool_ids: None,
     };
+    for error in [
+        store
+            .list_mcp_instances_page(workspace_id, &instances)
+            .await
+            .unwrap_err(),
+        store
+            .list_mcp_tools_page(workspace_id, &tools)
+            .await
+            .unwrap_err(),
+    ] {
+        assert_eq!(
+            error.downcast_ref::<PaginationError>(),
+            Some(&PaginationError::OffsetOverflow)
+        );
+    }
     let full = store.list_mcp_tools(workspace_id).await.unwrap();
-    for page_number in [1, 2, 3] {
-        tools.page = page_number;
+    for (index, page_number) in [1, 2, 3].into_iter().enumerate() {
+        tools.pagination = PageRequest::new(page_number, 1, 100).unwrap();
         let page = store
             .list_mcp_tools_page(workspace_id, &tools)
             .await
@@ -110,17 +136,17 @@ async fn progressive_queries_filter_and_count_the_actual_workspace_rows() {
         assert_eq!(page.total, 2);
         assert_eq!(
             page.items.first().map(|tool| &tool.tool_id),
-            full.get(page_number - 1).map(|tool| &tool.tool_id)
+            full.get(index).map(|tool| &tool.tool_id)
         );
         if let Some(item) = page.items.first() {
             assert_eq!(
                 item.des_id_required,
-                domain::mcp_management::mcp_des_id_required(&full[page_number - 1].input_mapping)
+                domain::mcp_management::mcp_des_id_required(&full[index].input_mapping)
             );
             assert!(item.managed_by.is_some());
         }
     }
-    tools.page = 1;
+    tools.pagination = PageRequest::new(1, 1, 100).unwrap();
     // The second seeded tool is an Assistant client. Match its displayed operation,
     // including a search crossing from the tool ID into the operation's prefix.
     let assistant = &input.tools[1];

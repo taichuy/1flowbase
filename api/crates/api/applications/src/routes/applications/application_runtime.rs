@@ -96,7 +96,7 @@ pub fn router() -> Router<Arc<ApiState>> {
 }
 
 async fn application_for_operation(
-    store: &storage_durable_postgres::MainDurableStore,
+    store: &crate::app_state::MainDurableStore,
     actor: &domain::ActorContext,
     application_id: Uuid,
     operation: control_plane::application::ApplicationOperation,

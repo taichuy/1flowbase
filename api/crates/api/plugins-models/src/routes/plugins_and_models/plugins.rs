@@ -432,6 +432,7 @@ fn official_filter_from_query(query: &OfficialPluginCatalogQuery) -> OfficialPlu
 #[utoipa::path(
     get,
     path = "/api/console/plugins/catalog",
+    summary = "View plugins catalog",
     description = "Allow users to view plugin catalog",
     params(PluginCatalogQuery),
     operation_id = "plugin_list_catalog",
@@ -460,6 +461,7 @@ pub async fn list_catalog(
 #[utoipa::path(
     get,
     path = "/api/console/plugins/families",
+    summary = "View plugins families",
     description = "Allow users to view plugin families",
     params(PluginCatalogQuery),
     operation_id = "plugin_list_families",
@@ -488,6 +490,7 @@ pub async fn list_families(
 #[utoipa::path(
     get,
     path = "/api/console/plugins/official-catalog",
+    summary = "View plugins official catalog",
     description = "Allow users to view official plugin catalog",
     params(OfficialPluginCatalogQuery),
     operation_id = "plugin_list_official_catalog",
@@ -516,6 +519,7 @@ pub async fn list_official_catalog(
 #[utoipa::path(
     post,
     path = "/api/console/plugins/install",
+    summary = "Install plugins",
     description = "Allow users to install plugins",
     operation_id = "plugin_install",
     request_body = InstallPluginBody,
@@ -543,6 +547,7 @@ pub async fn install_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/plugins/install-upload",
+    summary = "Upload plugins install",
     description = "Allow users to install an uploaded plugin",
     operation_id = "plugin_install_upload",
     request_body(content = inline(PluginUploadMultipartBody), content_type = "multipart/form-data"),
@@ -574,6 +579,7 @@ pub async fn install_uploaded_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/plugins/install-official",
+    summary = "Plugins install official",
     description = "Allow users to install an official plugin",
     operation_id = "plugin_install_official",
     request_body = InstallOfficialPluginBody,
@@ -601,6 +607,7 @@ pub async fn install_official_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/plugins/{installation_id}/catalog-projection/refresh",
+    summary = "Refresh plugins catalog projection",
     description = "Allow users to refresh plugin catalog projection",
     operation_id = "plugin_refresh_catalog_projection",
     responses((status = 200, body = PluginCatalogProjectionResponse), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -627,6 +634,7 @@ pub async fn refresh_catalog_projection(
 #[utoipa::path(
     post,
     path = "/api/console/plugins/{installation_id}/artifact/refresh",
+    summary = "Refresh plugins artifact",
     description = "Allow users to refresh plugin artifact",
     operation_id = "plugins.artifact.refresh",
     responses((status = 200, body = PluginArtifactInstanceResponse), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -653,6 +661,7 @@ pub async fn refresh_current_node_artifact(
 #[utoipa::path(
     post,
     path = "/api/console/plugins/{installation_id}/artifact/install-current-node",
+    summary = "Install plugins artifact",
     description = "Allow users to install plugin artifact",
     operation_id = "plugins.artifact.install",
     responses((status = 200, body = PluginArtifactInstanceResponse), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -679,6 +688,7 @@ pub async fn install_current_node_artifact(
 #[utoipa::path(
     post,
     path = "/api/console/plugins/families/{provider_code}/upgrade-latest",
+    summary = "Plugins families upgrade",
     description = "Allow users to upgrade plugin families",
     operation_id = "plugin_upgrade_family_latest",
     request_body = Option<UpgradeLatestPluginFamilyBody>,
@@ -712,6 +722,7 @@ pub async fn upgrade_latest(
 #[utoipa::path(
     post,
     path = "/api/console/plugins/families/{provider_code}/switch-version",
+    summary = "Plugins families switch",
     description = "Allow users to switch plugin families",
     operation_id = "plugin_switch_family_version",
     request_body = SwitchPluginVersionBody,
@@ -743,6 +754,7 @@ pub async fn switch_version(
 #[utoipa::path(
     delete,
     path = "/api/console/plugins/families/{provider_code}",
+    summary = "Delete plugins families",
     description = "Allow users to delete plugin families",
     operation_id = "plugin_delete_family",
     responses((status = 200, body = PluginTaskResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -800,6 +812,7 @@ mod enable_tests;
 #[utoipa::path(
     post,
     path = "/api/console/plugins/{installation_id}/enable",
+    summary = "Enable plugins",
     description = "Allow users to enable plugins",
     operation_id = "plugin_enable",
     request_body = Option<EnablePluginBody>,
@@ -832,6 +845,7 @@ pub async fn enable_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/plugins/{installation_id}/assign",
+    summary = "Plugins assign",
     description = "Allow users to assign plugins",
     operation_id = "plugin_assign",
     responses((status = 200, body = PluginTaskResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -858,6 +872,7 @@ pub async fn assign_plugin(
 #[utoipa::path(
     get,
     path = "/api/console/plugins/tasks",
+    summary = "Plugin list tasks",
     description = "List tasks managed by the plugin subsystem.",
     operation_id = "plugin_list_tasks",
     responses((status = 200, body = [PluginTaskResponse]), (status = 401, body = crate::error_response::ErrorBody))
@@ -883,6 +898,7 @@ pub async fn list_tasks(
 #[utoipa::path(
     get,
     path = "/api/console/plugins/tasks/{task_id}",
+    summary = "Plugin get task",
     description = "Read the status of a specific plugin task.",
     operation_id = "plugin_get_task",
     responses((status = 200, body = PluginTaskResponse), (status = 404, body = crate::error_response::ErrorBody))

@@ -32,7 +32,7 @@ export const llmNodeDefinition: NodeDefinition = {
         },
         {
           key: 'config.context_policy',
-          label: '上下文',
+          label: i18nText('agentFlow', 'auto.context_alt'),
           editor: 'llm_context_policy'
         },
         {

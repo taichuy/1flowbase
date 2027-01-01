@@ -9,7 +9,7 @@ temporary owner session and isolated database in docker-db-1.
 
 ```sh
 NRA_API_BINARY="$PWD/api/target/debug/api-server" \
-NRA_PLUGIN_PACKAGE="$PWD/api/plugins/packages/openai/openai@0.2.86.1flowbasepkg" \
+NRA_PLUGIN_PACKAGE="$PWD/api/plugins/packages/openai/openai@0.7.1.1flowbasepkg" \
 node scripts/node/ai-gateway-concurrency/semantic-recovery-acceptance/run.cjs
 ```
 
@@ -18,7 +18,13 @@ by default. Set `NRA_ARTIFACT_DIR` to separate runs. Workflow evidence goes to
 `tmp/test-governance/ai-gateway-concurrency/semantic-recovery.json`.
 
 Each row starts with one successful WS tool call. The mock closes the second
-physical request with 1011. WS and SSE continuations use both explicit cursor
+physical request with 1011 (proxy failure) or 1008 (lost continuation).
+`stale_ws` and `stale_sse` require a new client create with automatic retries
+disabled; `stale_auto` allows a node retry. `stale_committed` must preserve
+visible output and never issue another send. These cases require a provider
+with semantic cursor-loss recovery (OpenAI 0.7.1 or later).
+
+WS and SSE continuations use both explicit cursor
 and full history inputs. The provider must see a semantic tool delta with a
 cursor, then an ordered cursorless rebuild. The developer case must instead
 use complete history on both sends. A duplicate SSE delivery must reuse the

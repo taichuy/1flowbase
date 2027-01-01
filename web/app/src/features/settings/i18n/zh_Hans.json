@@ -2,6 +2,11 @@
   "events": {
     "title": "事件中心"
   },
+  "discovery": {
+    "hybrid": "混合发现",
+    "dynamic": "动态发现",
+    "static": "静态发现"
+  },
   "auto": {
     "resize_data_model_details": "调整 Data Model 详情宽度",
     "resize_data_model_drawer": "调整 Data Model 抽屉宽度",
@@ -123,6 +128,7 @@
     "permission_policy_updated_successfully": "权限配置已更新",
     "permission_policy_update_failed": "权限配置更新失败",
     "dynamic_routes": "动态路由",
+    "unnamed": "未命名",
     "enum_options": "枚举选项",
     "external_field_mapping_key": "外部字段映射 Key",
     "edit_file_table": "编辑文件表",
@@ -135,6 +141,8 @@
     "cache_model_yet": "暂无缓存模型",
     "character_update_failed": "角色更新失败",
     "discovery_mode": "发现模式：",
+    "resize_model_provider_drawer": "调整供应商抽屉宽度",
+    "api_protocol": "API 协议",
     "api_exposed_fields": "暴露字段",
     "api_status": "API 状态",
     "open_api": "开放 API",
@@ -194,6 +202,7 @@
     "auth_center_auth_type": "认证类型",
     "auth_center_category": "分类",
     "auth_center_sequence": "序号",
+    "resize_authenticator_config_drawer": "调整认证器配置抽屉宽度",
     "auth_center_auth_type_required": "请选择认证类型。",
     "auth_center_drag_sort_authenticator": "拖拽排序登录入口 {{value1}}",
     "auth_center_ui_action": "UI",
@@ -748,6 +757,15 @@
     "mcp_get_interface_parameters": "获取接口参数",
     "mcp_get_interface_result": "获取返回结构",
     "mcp_debug_no_arguments": "无需填写业务参数，可直接运行。",
+    "mcp_debug_required_argument": "{{parameter}} 是必填参数",
+    "mcp_debug_invalid_json": "{{parameter}} 请输入有效 JSON",
+    "mcp_debug_actions": "调试操作",
+    "mcp_debug_run": "运行",
+    "mcp_debug_view_full_content": "查看完整内容",
+    "mcp_debug_full_content": "完整内容",
+    "mcp_debug_return_value": "返回值",
+    "mcp_parameter_url": "URL",
+    "mcp_parameter_form": "form",
     "mcp_mapping_overwrite_confirm_title": "覆盖当前 mapping？",
     "mcp_mapping_overwrite_confirm_content": "当前 mapping 已有内容，继续会用接口 schema 覆盖现有编辑内容。",
     "mcp_input_interface_layer": "接口层",

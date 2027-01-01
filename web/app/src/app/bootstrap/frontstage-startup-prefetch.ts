@@ -60,7 +60,7 @@ import {
   getSeededPublicSystemMetadataUpdatedAt
 } from '../../shared/api/system-metadata-seed';
 import { resolveAuthenticatedLocale } from '../../shared/i18n/initial-locale';
-import { resolveAppLocale } from '../../shared/i18n/locales';
+import { type AppLocale, resolveAppLocale } from '../../shared/i18n/locales';
 import {
   resolveRuntimeConcurrencyProfile,
   type RuntimeConcurrencyProfile
@@ -102,7 +102,8 @@ interface FrontstageStartupHydrationResult {
 }
 
 interface ActiveHydrationRecord {
-  keys: Set<string>;
+  identity: string;
+  paths: Set<string>;
   promise: Promise<FrontstageStartupHydrationResult>;
 }
 
@@ -170,15 +171,6 @@ export function clearFrontstageStartupHydrationState(
     activeHydrationFlights.delete(queryClient);
   }
   clearStartupPrefetchedBlockNodeCodes();
-}
-
-function buildHydrationKey(
-  scope: string,
-  workspaceId: string,
-  actorId: string,
-  pathname: string
-): string {
-  return JSON.stringify([scope, workspaceId, actorId, pathname]);
 }
 
 function parseFrontstagePathname(
@@ -289,17 +281,18 @@ function seedSupportingFrontstageQueries({
   workspaceId,
   actorId,
   me,
+  locale,
   deferSupportingCatalogs = false
 }: {
   queryClient: QueryClient;
   workspaceId: string;
   actorId: string;
   me: NonNullable<AuthSnapshot['me']>;
+  locale: AppLocale;
   deferSupportingCatalogs?: boolean;
 }): () => void {
   const permissionFingerprint =
     createFrontstageBlockCatalogPermissionFingerprint(me);
-  const locale = resolveAppLocale(resolveAuthenticatedLocale(me));
 
   let catalogStarted = false;
   const runSupportingCatalogs = () => {
@@ -593,7 +586,7 @@ function ensureFrontstageStartupHydration({
   me,
   scope,
   pathname,
-  isCurrent,
+  isCurrent: isOwnerCurrent,
   preloadWorkspaceRoute,
   preloadHomeRoute,
   deferRoutePreloads = false,
@@ -621,16 +614,12 @@ function ensureFrontstageStartupHydration({
     });
   }
 
-  const initialKey = buildHydrationKey(
-    scope,
-    workspaceId,
-    actor.id,
-    effectivePathname
-  );
+  const locale = resolveAuthenticatedLocale(me);
+  const identity = JSON.stringify([scope, workspaceId, actor.id, locale]);
   const existing = activeHydrationFlights.get(queryClient);
   let preloadedRoutes = false;
   const triggerRoutePreloads = () => {
-    if (preloadedRoutes || !isCurrent()) return;
+    if (preloadedRoutes || !isOwnerCurrent()) return;
     preloadedRoutes = true;
     void preloadWorkspaceRoute().catch(() => undefined);
     if (effectivePathname === '/') {
@@ -638,7 +627,7 @@ function ensureFrontstageStartupHydration({
     }
   };
   if (!deferRoutePreloads) triggerRoutePreloads();
-  if (existing?.keys.has(initialKey)) {
+  if (existing?.identity === identity && existing.paths.has(effectivePathname)) {
     if (!preloadedRoutes) void existing.promise.finally(triggerRoutePreloads);
     return existing.promise;
   }
@@ -648,6 +637,7 @@ function ensureFrontstageStartupHydration({
     workspaceId,
     actorId: actor.id,
     me,
+    locale,
     deferSupportingCatalogs
   });
 
@@ -661,6 +651,10 @@ function ensureFrontstageStartupHydration({
     });
   }
 
+  const paths = new Set([effectivePathname]);
+  // A committed prewarm owner can outlive its flight on the same client.
+  const isCurrent = () =>
+    isOwnerCurrent() && activeHydrationFlights.get(queryClient)?.paths === paths;
   const prewarmRuntime = (
     entries: ReadonlyArray<StartupPrefetchedBlockCodeEntry>
   ) => {
@@ -672,7 +666,6 @@ function ensureFrontstageStartupHydration({
       .catch(() => undefined);
   };
 
-  const keys = new Set<string>([initialKey]);
   const promise = (async (): Promise<FrontstageStartupHydrationResult> => {
     try {
       if (useBootstrapEndpoint) {
@@ -686,15 +679,11 @@ function ensureFrontstageStartupHydration({
           parsedRoute,
           isCancelled: () => !isCurrent()
         });
+        if (!isCurrent()) {
+          return { targetPath: effectivePathname, prefetchedCodeEntries: [] };
+        }
         if (bootstrapResult.hydrated) {
-          keys.add(
-            buildHydrationKey(
-              scope,
-              workspaceId,
-              actor.id,
-              bootstrapResult.targetPath
-            )
-          );
+          paths.add(bootstrapResult.targetPath);
           prewarmRuntime(bootstrapResult.prefetchedCodeEntries);
           return {
             targetPath: bootstrapResult.targetPath,
@@ -717,7 +706,7 @@ function ensureFrontstageStartupHydration({
         (selectedPageId
           ? targetPathFromResolvedSelection(pageTree, selectedPageId)
           : null) ?? landing.targetPath;
-      keys.add(buildHydrationKey(scope, workspaceId, actor.id, targetPath));
+      paths.add(targetPath);
 
       if (!selectedPageId) {
         return { targetPath, prefetchedCodeEntries: [] };
@@ -818,8 +807,7 @@ function ensureFrontstageStartupHydration({
     }
   })();
 
-  const record: ActiveHydrationRecord = { keys, promise };
-  activeHydrationFlights.set(queryClient, record);
+  activeHydrationFlights.set(queryClient, { identity, paths, promise });
   return promise;
 }
 

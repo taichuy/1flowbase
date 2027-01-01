@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import org.mozilla.geckoview.*
@@ -31,6 +32,7 @@ class MainActivity : Activity() {
     private var switching = false
     private var canGoBack = false
     private var failed = false
+    private lateinit var lastRetryUrl: String
     private val state = HostState()
     private val backDispatcher = HostBackDispatcher(::trace, ::nativeBack)
     private val control = HostControlBridge(state, backDispatcher)
@@ -60,7 +62,9 @@ class MainActivity : Activity() {
         }
         network = HostNetworkMonitor(getSystemService(android.net.ConnectivityManager::class.java), state) {
             trace("network ${state.networkSeq}")
-            if (state.running) control.snapshot()
+            if (state.online == true && failed && state.running && !switching) {
+                site?.let { reconnect(it) }
+            } else if (state.running) control.snapshot()
         }
         network.start()
         site?.let { open(it) } ?: configure()
@@ -122,7 +126,16 @@ class MainActivity : Activity() {
         open(next)
     }
 
+    private fun reconnect(origin: String) {
+        if (!failed) return
+        dispose()
+        recovering = false
+        open(origin, lastRetryUrl)
+    }
+
     private fun open(origin: String, target: String = origin) {
+        lastRetryUrl = target
+        var probeFailure: ProbeStatus? = null
         root.removeAllViews()
         val web = GeckoView(this)
         browser = web
@@ -135,16 +148,21 @@ class MainActivity : Activity() {
         val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
         root.addView(progress, -1, dp(2))
         root.addView(web, 0)
-        var retryUrl = target
+        val reason = label(getString(R.string.connection_failed), 15, muted).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(12), 0, dp(28))
+        }
         val errorView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER
-            addView(button(getString(R.string.workspace_open_retry)) {
-                dispose()
-                recovering = false
-                open(origin, retryUrl)
+            gravity = Gravity.CENTER
+            setPadding(dp(28), dp(24), dp(28), dp(24))
+            addView(label(getString(R.string.workspace_open_failed), 24).apply {
+                gravity = Gravity.CENTER
+                setTypeface(null, android.graphics.Typeface.BOLD)
             })
-            addView(button(getString(R.string.server_settings)) { configure() })
+            addView(reason)
+            addView(primaryButton(getString(R.string.reconnect)) { reconnect(origin) }, -1, dp(52))
+            addView(button(getString(R.string.server_settings)) { configure() }, -1, dp(52))
         }
         root.addView(errorView)
         fun showFailure(value: Boolean) {
@@ -181,7 +199,7 @@ class MainActivity : Activity() {
             }
             override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
                 if (uri != null && sameSite(origin, uri)) {
-                    retryUrl = uri
+                    if (probeFailure == null) lastRetryUrl = uri
                     trace("load failed code=${error.code}")
                     showFailure(true)
                 }
@@ -192,6 +210,7 @@ class MainActivity : Activity() {
             override fun onPageStart(session: GeckoSession, url: String) {
                 port.closeDocument()
                 prompts.close()
+                if (probeFailure != null) return
                 showFailure(false)
                 progress.progress = 0
                 progress.visibility = View.VISIBLE
@@ -225,6 +244,17 @@ class MainActivity : Activity() {
                 port.bind(extension)
                 trace("GeckoView UA=$ua")
                 page.loadUri(target)
+                Thread {
+                    val status = probeServer(origin)
+                    if (status != ProbeStatus.REACHABLE) runOnUiThread {
+                        if (session === page && !isFinishing && !isDestroyed) {
+                            probeFailure = status
+                            page.stop()
+                            reason.setText(status.failureMessage())
+                            showFailure(true)
+                        }
+                    }
+                }.start()
             }
         }, {
             if (session === page) {
@@ -283,7 +313,7 @@ class MainActivity : Activity() {
                 }
                 val actions = linkedMapOf<String, () -> Unit>(
                     getString(R.string.refresh) to {
-                        if (failed) site?.let { origin -> dispose(); open(origin) } else web.reload()
+                        if (failed) site?.let(::reconnect) else web.reload()
                     },
                     getString(R.string.server_settings) to { configure() }
                 )

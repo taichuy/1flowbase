@@ -22,7 +22,7 @@ import {
   Typography
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import type { DataNode } from 'antd/es/tree';
+import { projectScopeTree, type TreeMetaNode } from './scope-tree';
 import PlusOutlined from '@ant-design/icons/es/icons/PlusOutlined';
 import SaveOutlined from '@ant-design/icons/es/icons/SaveOutlined';
 
@@ -42,7 +42,6 @@ import {
   settingsRoleApplicationScopeQueryKey,
   type SettingsRoleApplicationKind,
   type SettingsRoleApplicationScopeItem,
-  type SettingsRoleApplicationScopeKindNode,
   type SettingsRoleApplicationScopeLocale,
   type SettingsRoleApplicationScopeMode,
   type SettingsRoleApplicationScopeRule
@@ -58,19 +57,6 @@ type RuleState = Omit<SettingsRoleApplicationScopeRule, 'kind'>;
 interface ScopeDraft {
   roleCode: string;
   rulesByKind: Partial<Record<SettingsRoleApplicationKind, RuleState>>;
-}
-
-interface LeafEntry {
-  kind: SettingsRoleApplicationKind;
-  key: string;
-  label: string;
-  parentLabel: string | null;
-}
-
-interface TreeMetaNode extends DataNode {
-  key: string;
-  node: SettingsRoleApplicationScopeKindNode;
-  children?: TreeMetaNode[];
 }
 
 type ScopeItem = SettingsRoleApplicationScopeItem;
@@ -102,64 +88,6 @@ function buildRuleMap(
     };
   }
   return map;
-}
-
-function collectLeafEntries(
-  nodes: SettingsRoleApplicationScopeKindNode[],
-  parentLabel: string | null = null
-): LeafEntry[] {
-  const result: LeafEntry[] = [];
-  for (const node of nodes) {
-    if (node.kind) {
-      result.push({
-        kind: node.kind,
-        key: node.key,
-        label: node.label,
-        parentLabel
-      });
-    }
-    if (node.children.length > 0) {
-      result.push(...collectLeafEntries(node.children, node.label));
-    }
-  }
-  return result;
-}
-
-function collectGroupKeys(
-  nodes: SettingsRoleApplicationScopeKindNode[]
-): string[] {
-  const keys: string[] = [];
-  for (const node of nodes) {
-    if (node.children.length > 0) {
-      keys.push(node.key);
-      keys.push(...collectGroupKeys(node.children));
-    }
-  }
-  return keys;
-}
-
-function collectDescendantKinds(
-  node: SettingsRoleApplicationScopeKindNode
-): SettingsRoleApplicationKind[] {
-  const kinds: SettingsRoleApplicationKind[] = [];
-  if (node.kind) {
-    kinds.push(node.kind);
-  }
-  for (const child of node.children) {
-    kinds.push(...collectDescendantKinds(child));
-  }
-  return kinds;
-}
-
-function toTreeData(
-  nodes: SettingsRoleApplicationScopeKindNode[]
-): TreeMetaNode[] {
-  return nodes.map((node) => ({
-    key: node.key,
-    node,
-    selectable: Boolean(node.kind),
-    children: node.children.length > 0 ? toTreeData(node.children) : undefined
-  }));
 }
 
 function formatKindStatus(rule: RuleState): string {
@@ -546,14 +474,24 @@ function RoleApplicationScopeEditor({
     [serverScope?.kind_tree]
   );
 
-  const leafEntries = useMemo(() => collectLeafEntries(kindTree), [kindTree]);
-  const allGroupKeys = useMemo(() => collectGroupKeys(kindTree), [kindTree]);
-  const treeData = useMemo(() => toTreeData(kindTree), [kindTree]);
-
-  const expandedKeys = useMemo(
-    () => allGroupKeys.filter((key) => !collapsedGroupKeys.includes(key)),
-    [allGroupKeys, collapsedGroupKeys]
+  const serverRulesByKind = useMemo(
+    () => buildRuleMap(serverScope?.rules ?? []),
+    [serverScope?.rules]
   );
+
+  const activeDraft = draft && draft.roleCode === roleCode ? draft : null;
+  const effectiveRulesByKind = activeDraft?.rulesByKind ?? serverRulesByKind;
+
+  const { leafEntries, allGroupKeys, treeData } = useMemo(
+    () => projectScopeTree(kindTree, kind =>
+      (effectiveRulesByKind[kind] ?? DEFAULT_RULE).mode !== 'unrestricted'
+    ),
+    [kindTree, effectiveRulesByKind]
+  );
+  const expandedKeys = useMemo(() => {
+    const collapsed = new Set(collapsedGroupKeys);
+    return allGroupKeys.filter(key => !collapsed.has(key));
+  }, [allGroupKeys, collapsedGroupKeys]);
 
   const activeLeaf = useMemo(() => {
     if (leafEntries.length === 0) return null;
@@ -564,14 +502,6 @@ function RoleApplicationScopeEditor({
     return leafEntries[0];
   }, [leafEntries, selectedKind]);
   const activeKind = activeLeaf?.kind ?? null;
-
-  const serverRulesByKind = useMemo(
-    () => buildRuleMap(serverScope?.rules ?? []),
-    [serverScope?.rules]
-  );
-
-  const activeDraft = draft && draft.roleCode === roleCode ? draft : null;
-  const effectiveRulesByKind = activeDraft?.rulesByKind ?? serverRulesByKind;
 
   const getRuleForKind = (kind: SettingsRoleApplicationKind): RuleState =>
     effectiveRulesByKind[kind] ?? DEFAULT_RULE;
@@ -845,10 +775,7 @@ function RoleApplicationScopeEditor({
             titleRender={(treeNode) => {
               const { node } = treeNode;
               if (!node.kind) {
-                const restrictedCount = collectDescendantKinds(node).filter(
-                  (childKind) =>
-                    getRuleForKind(childKind).mode !== 'unrestricted'
-                ).length;
+                const { restrictedCount } = treeNode;
                 return (
                   <div className="role-application-scope__tree-row role-application-scope__tree-row--group">
                     <span className="role-application-scope__kind-label">

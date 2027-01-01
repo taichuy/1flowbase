@@ -278,7 +278,7 @@
         },
         {
           "file": "api/crates/api/plugins-models/src/routes/plugins_and_models/data_sources.rs",
-          "sha256": "9ffeed1aa8d5ec087c5dcac9235bf7aaadd605c2f7cb1db8a6ab291a055cc07a"
+          "sha256": "97ba161fd726be2aa5769262e7ae7d52bb5d7b8dbde0f4edf6b833c1a3321139"
         },
         {
           "file": "api/crates/control-plane/src/data_source/mod.rs",

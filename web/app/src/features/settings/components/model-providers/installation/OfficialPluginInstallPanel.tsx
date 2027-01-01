@@ -150,67 +150,43 @@ function getTagColor(tag: string) {
 }
 
 function OfficialPluginTagLabel({ tag }: { tag: string }) {
-  if (tag === 'latest') {
-    return (
-      <span className="model-provider-panel__tag-label">
-        latest
-        <Tooltip
-          title={i18nText(
-            'settings',
-            'auto.indicates_version_already_latest_official_version'
-          )}
-        >
-          <QuestionCircleOutlined className="model-provider-panel__tag-help" />
-        </Tooltip>
-      </span>
-    );
+  let label: string;
+  let help: string;
+  switch (tag) {
+    case 'active': return i18nText('settings', 'auto.enabled_alt');
+    case 'installed': return i18nText('settings', 'auto.network_center_proxy_plugin_installed');
+    case 'installing': return i18nText('settings', 'auto.installing');
+    case 'failed': return i18nText('settings', 'auto.request_log_failed');
+    case BELOW_MINIMUM_HOST_VERSION: return i18nText('settings', 'auto.host_version_risk');
+    case UPDATE_STATUS_UNKNOWN: return i18nText('settings', 'auto.update_check_failed');
+    case 'artifact_missing': return i18nText('settings', 'auto.product_missing');
+    case 'uninstalled': return i18nText('settings', 'auto.uninstalled');
+    case 'latest':
+      label = i18nText('settings', 'auto.latest_version');
+      help = i18nText('settings', 'auto.indicates_version_already_latest_official_version');
+      break;
+    case 'hybrid':
+      label = i18nText('settings', 'discovery.hybrid');
+      help = i18nText('settings', 'auto.discovery_mode_preset_model_list_plus_dynamically_pull_model_list');
+      break;
+    case 'dynamic':
+      label = i18nText('settings', 'discovery.dynamic');
+      help = i18nText('settings', 'auto.discovery_mode_dynamically_pull_list_models_runtime');
+      break;
+    case 'static':
+      label = i18nText('settings', 'discovery.static');
+      help = i18nText('settings', 'auto.discovery_mode_use_preset_model_list_plug');
+      break;
+    default: return tag;
   }
-
-  if (tag === BELOW_MINIMUM_HOST_VERSION) {
-    return i18nText('settings', 'auto.host_version_risk');
-  }
-
-  if (tag === UPDATE_STATUS_UNKNOWN) {
-    return i18nText('settings', 'auto.update_check_failed');
-  }
-
-  if (tag === 'artifact_missing') {
-    return i18nText('settings', 'auto.product_missing');
-  }
-
-  if (tag === 'uninstalled') {
-    return i18nText('settings', 'auto.uninstalled');
-  }
-
-  if (tag === 'hybrid' || tag === 'dynamic' || tag === 'static') {
-    return (
-      <span className="model-provider-panel__tag-label">
-        {tag}
-        <Tooltip
-          title={
-            tag === 'hybrid'
-              ? i18nText(
-                  'settings',
-                  'auto.discovery_mode_preset_model_list_plus_dynamically_pull_model_list'
-                )
-              : tag === 'dynamic'
-                ? i18nText(
-                    'settings',
-                    'auto.discovery_mode_dynamically_pull_list_models_runtime'
-                  )
-                : i18nText(
-                    'settings',
-                    'auto.discovery_mode_use_preset_model_list_plug'
-                  )
-          }
-        >
-          <QuestionCircleOutlined className="model-provider-panel__tag-help" />
-        </Tooltip>
-      </span>
-    );
-  }
-
-  return tag;
+  return (
+    <span className="model-provider-panel__tag-label">
+      {label}
+      <Tooltip title={help}>
+        <QuestionCircleOutlined className="model-provider-panel__tag-help" />
+      </Tooltip>
+    </span>
+  );
 }
 
 function getStatusTags(

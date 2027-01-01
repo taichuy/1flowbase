@@ -622,6 +622,7 @@ pub async fn dispatch_frontstage_action(
 #[utoipa::path(
     get,
     path = "/api/console/frontstage/pages",
+    summary = "List frontstage pages",
     description = "List pages in the Frontstage page collection.",
     responses(
         (status = 200, body = [FrontstagePageTreeNodeResponse]),
@@ -651,6 +652,7 @@ pub async fn list_frontstage_pages(
 #[utoipa::path(
     post,
     path = "/api/console/frontstage/pages/groups",
+    summary = "Create frontstage groups",
     description = "Create a group for organizing Frontstage pages.",
     request_body = CreateFrontstageGroupBody,
     responses(
@@ -682,6 +684,7 @@ pub async fn create_frontstage_group(
 #[utoipa::path(
     post,
     path = "/api/console/frontstage/pages",
+    summary = "Create frontstage pages",
     description = "Add a page to the Frontstage page collection.",
     request_body = CreateFrontstagePageBody,
     responses(
@@ -714,6 +717,7 @@ pub async fn create_frontstage_page(
 #[utoipa::path(
     get,
     path = "/api/console/frontstage/pages/{page_id}/tabs/{tab_reference}",
+    summary = "Get frontstage page detail",
     description = "Resolve a tab reference and return its page detail.",
     params(
         ("page_id" = String, Path, description = "Page id")
@@ -750,6 +754,7 @@ pub async fn get_frontstage_page_detail(
 #[utoipa::path(
     patch,
     path = "/api/console/frontstage/pages/{page_id}",
+    summary = "Update frontstage pages",
     description = "Change the properties of the specified Frontstage page.",
     request_body = UpdateFrontstagePageMetadataBody,
     params(
@@ -786,6 +791,7 @@ pub async fn update_frontstage_page_title(
 #[utoipa::path(
     post,
     path = "/api/console/frontstage/pages/{page_id}/move",
+    summary = "Move frontstage pages",
     description = "Change a Frontstage page's placement in the page hierarchy.",
     request_body = MoveFrontstagePageBody,
     params(
@@ -822,6 +828,7 @@ pub async fn move_frontstage_page(
 #[utoipa::path(
     delete,
     path = "/api/console/frontstage/pages/{page_id}",
+    summary = "Delete frontstage pages",
     description = "Remove the selected page from the Frontstage page collection.",
     params(
         ("page_id" = String, Path, description = "Page or group id")
@@ -854,6 +861,7 @@ pub async fn delete_frontstage_page(
 }
 
 #[utoipa::path(get, path = "/api/console/frontstage/pages/{page_id}/tabs",
+    summary = "View frontstage tabs",
     description = "List tabs belonging to the specified Frontstage page.", responses((status = 200, body = Vec<FrontstagePageTabResponse>)))]
 pub async fn list_frontstage_page_tabs(
     State(state): State<Arc<ApiState>>,
@@ -876,6 +884,7 @@ pub async fn list_frontstage_page_tabs(
 }
 
 #[utoipa::path(post, path = "/api/console/frontstage/pages/{page_id}/tabs",
+    summary = "Create frontstage tabs",
     description = "Add a tab to the identified Frontstage page.", request_body = CreateFrontstagePageTabBody, responses((status = 201, body = FrontstagePageTabResponse)))]
 pub async fn create_frontstage_page_tab(
     State(state): State<Arc<ApiState>>,
@@ -898,6 +907,7 @@ pub async fn create_frontstage_page_tab(
 }
 
 #[utoipa::path(patch, path = "/api/console/frontstage/pages/{page_id}/tabs/{tab_id}",
+    summary = "Update frontstage tabs",
     description = "Change the selected tab's properties on its Frontstage page.", request_body = UpdateFrontstagePageTabBody, responses((status = 200, body = FrontstagePageTabResponse)))]
 pub async fn update_frontstage_page_tab(
     State(state): State<Arc<ApiState>>,
@@ -920,6 +930,7 @@ pub async fn update_frontstage_page_tab(
 }
 
 #[utoipa::path(delete, path = "/api/console/frontstage/pages/{page_id}/tabs/{tab_id}",
+    summary = "Delete frontstage tabs",
     description = "Remove the tab identified by its reference on this page.", responses((status = 204), (status = 409, body = crate::error_response::ErrorBody)))]
 pub async fn delete_frontstage_page_tab(
     State(state): State<Arc<ApiState>>,
@@ -941,6 +952,7 @@ pub async fn delete_frontstage_page_tab(
 }
 
 #[utoipa::path(put, path = "/api/console/frontstage/pages/{page_id}/tabs/{tab_id}/document",
+    summary = "Save frontstage tabs document",
     description = "Save the document associated with the selected Frontstage tab.", request_body = SaveFrontstageTabDocumentBody, responses((status = 200, body = FrontstagePageDetailResponse)))]
 pub async fn save_frontstage_tab_document(
     State(state): State<Arc<ApiState>>,
@@ -965,6 +977,7 @@ pub async fn save_frontstage_tab_document(
 #[utoipa::path(
     get,
     path = "/api/console/frontstage/ui-templates",
+    summary = "View frontstage UI templates",
     description = "List UI templates exposed for Frontstage use.",
     responses((status = 200, body = [FrontstageUiTemplateResponse]), (status = 403, body = crate::error_response::ErrorBody))
 )]

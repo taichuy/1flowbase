@@ -90,7 +90,7 @@ pub enum McpProxyTransportError {
 
 #[derive(Clone)]
 pub struct McpUpstreamDependencies {
-    pub store: storage_durable_postgres::MainDurableStore,
+    pub store: crate::app_state::MainDurableStore,
     pub provider_secret_master_key: String,
     pub transport: Arc<dyn McpUpstreamTransportPort>,
 }
@@ -145,7 +145,7 @@ impl McpUpstreamAdapter {
     fn service(
         &self,
         principal: &UserPrincipal,
-    ) -> McpManagementService<storage_durable_postgres::MainDurableStore> {
+    ) -> McpManagementService<crate::app_state::MainDurableStore> {
         McpManagementService::new(self.0.store.for_actor(principal.actor().clone()))
     }
 

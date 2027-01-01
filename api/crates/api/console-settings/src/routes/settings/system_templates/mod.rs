@@ -54,6 +54,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 }
 
 #[utoipa::path(get, path = "/api/console/settings/system-templates/catalog",
+    summary = "List portable template resources",
     description = "Read the system templates available from the catalog.", params(CatalogQuery), responses((status = 200, body = Object)))]
 pub async fn catalog(
     State(state): State<Arc<ApiState>>,

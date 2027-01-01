@@ -516,6 +516,7 @@ pub(super) fn module_asset_response(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/ui-management/templates",
+    summary = "List UI management templates",
     description = "List templates managed by UI settings.", responses((status = 200, body = TemplateListResponse), (status = 403, body = crate::error_response::ErrorBody)))]
 pub async fn list_templates(
     State(state): State<Arc<ApiState>>,
@@ -536,6 +537,7 @@ pub async fn list_templates(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/ui-management/templates",
+    summary = "Create UI management templates",
     description = "Create a template in UI management.", request_body = TemplateBody, responses((status = 201, body = ManagedTemplateResponse), (status = 403, body = crate::error_response::ErrorBody)))]
 pub async fn create_template(
     State(state): State<Arc<ApiState>>,
@@ -557,6 +559,7 @@ pub async fn create_template(
 }
 
 #[utoipa::path(put, path = "/api/console/settings/ui-management/templates/{id}",
+    summary = "Update UI management templates",
     description = "Update the identified template in UI management.", request_body = UpdateTemplateBody, params(("id" = String, Path)), responses((status = 200, body = ManagedTemplateResponse)))]
 pub async fn update_template(
     State(state): State<Arc<ApiState>>,
@@ -579,6 +582,7 @@ pub async fn update_template(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/ui-management/templates/{id}/publish",
+    summary = "Publish UI management templates",
     description = "Publish the identified managed UI template.", request_body = PublishTemplateBody, params(("id" = String, Path)), responses((status = 200, body = ManagedTemplateResponse)))]
 pub async fn publish_template(
     State(state): State<Arc<ApiState>>,
@@ -600,6 +604,7 @@ pub async fn publish_template(
     Ok(Json(ApiSuccess::new(value)))
 }
 #[utoipa::path(put, path = "/api/console/settings/ui-management/templates/{id}/default",
+    summary = "UI management templates default set",
     description = "Select the identified template as the UI default.", params(("id" = String, Path)), responses((status = 204)))]
 pub async fn set_default_template(
     State(state): State<Arc<ApiState>>,
@@ -620,6 +625,7 @@ pub async fn set_default_template(
     Ok(StatusCode::NO_CONTENT)
 }
 #[utoipa::path(delete, path = "/api/console/settings/ui-management/templates/default",
+    summary = "Reset UI management templates default",
     description = "Clear the default UI template selection.", request_body = ResetDefaultTemplateBody, responses((status = 204)))]
 pub async fn reset_default_template(
     State(state): State<Arc<ApiState>>,
@@ -640,6 +646,7 @@ pub async fn reset_default_template(
     Ok(StatusCode::NO_CONTENT)
 }
 #[utoipa::path(delete, path = "/api/console/settings/ui-management/templates/{id}",
+    summary = "Delete UI management templates",
     description = "Delete the specified UI template.", params(("id" = String, Path)), responses((status = 204), (status = 404, body = crate::error_response::ErrorBody)))]
 pub async fn delete_template(
     State(state): State<Arc<ApiState>>,
@@ -661,6 +668,7 @@ pub async fn delete_template(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/ui-management/components",
+    summary = "List UI management components",
     description = "List registered components in UI management.", responses((status = 200, body = [ComponentRecordResponse])))]
 pub async fn list_components(
     State(state): State<Arc<ApiState>>,
@@ -681,6 +689,7 @@ pub async fn list_components(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/ui-management/components/{id}",
+    summary = "View UI management components",
     description = "Inspect one managed UI component by ID.", params(("id" = String, Path)), responses((status = 200, body = ComponentRecordResponse), (status = 404, body = crate::error_response::ErrorBody)))]
 pub async fn get_component(
     State(state): State<Arc<ApiState>>,
@@ -702,6 +711,7 @@ pub async fn get_component(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/ui-management/components",
+    summary = "Create UI management components",
     description = "Register a new managed UI component.", request_body = CreateComponentBody, responses((status = 201, body = ComponentRecordResponse), (status = 400, body = crate::error_response::ErrorBody)))]
 pub async fn create_component(
     State(state): State<Arc<ApiState>>,
@@ -723,6 +733,7 @@ pub async fn create_component(
 }
 
 #[utoipa::path(put, path = "/api/console/settings/ui-management/components/{id}",
+    summary = "Update UI management components",
     description = "Change the definition of a registered UI component.", params(("id" = String, Path)), request_body = UpdateComponentBody, responses((status = 200, body = ComponentRecordResponse), (status = 409, body = crate::error_response::ErrorBody)))]
 pub async fn update_component(
     State(state): State<Arc<ApiState>>,
@@ -745,6 +756,7 @@ pub async fn update_component(
 }
 
 #[utoipa::path(delete, path = "/api/console/settings/ui-management/components/{id}",
+    summary = "Delete UI management components",
     description = "Remove a registered UI component by ID.", params(("id" = String, Path)), responses((status = 204), (status = 409, body = crate::error_response::ErrorBody)))]
 pub async fn delete_component(
     State(state): State<Arc<ApiState>>,
@@ -766,6 +778,7 @@ pub async fn delete_component(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/index",
+    summary = "UI management catalog index",
     description = "Read the index of the UI component catalog.", responses((status = 200, body = CatalogIndexResponse), (status = 403, body = crate::error_response::ErrorBody)))]
 pub async fn catalog_index(
     State(state): State<Arc<ApiState>>,
@@ -786,6 +799,7 @@ pub async fn catalog_index(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/pages/{page}",
+    summary = "UI management catalog page",
     description = "Read one numbered page from the UI component catalog.", params(("page" = u32, Path)), responses((status = 200, body = CatalogPageResponse)))]
 pub async fn catalog_page(
     State(state): State<Arc<ApiState>>,
@@ -807,6 +821,7 @@ pub async fn catalog_page(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/search",
+    summary = "Search UI management catalog",
     description = "Search the UI component catalog for matching entries.", params(("q" = String, Query), ("page" = Option<u32>, Query), ("page_size" = Option<usize>, Query)), responses((status = 200, body = CatalogSearchResponse)))]
 pub async fn catalog_search(
     State(state): State<Arc<ApiState>>,
@@ -828,6 +843,7 @@ pub async fn catalog_search(
 }
 
 #[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/update-status",
+    summary = "UI management catalog update status",
     description = "Check the UI component catalog's update status.", responses((status = 200, body = CatalogUpdateStatusResponse)))]
 pub async fn catalog_update_status(
     State(state): State<Arc<ApiState>>,
@@ -848,6 +864,7 @@ pub async fn catalog_update_status(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/ui-management/components/catalog/{component_code}/download",
+    summary = "UI management catalog download",
     description = "Download the catalog component identified by its component code.", params(("component_code" = String, Path)), responses((status = 200, body = CatalogComponentResponse)))]
 pub async fn catalog_download(
     State(state): State<Arc<ApiState>>,
@@ -869,6 +886,7 @@ pub async fn catalog_download(
 }
 
 #[utoipa::path(post, path = "/api/console/settings/ui-management/components/catalog/groups/{source}/{group}/sync",
+    summary = "UI management catalog sync group",
     description = "Synchronize the identified source group of the UI component catalog.", params(("source" = String, Path), ("group" = String, Path)), responses((status = 200, body = CatalogSyncResponse)))]
 pub async fn catalog_sync_group(
     State(state): State<Arc<ApiState>>,

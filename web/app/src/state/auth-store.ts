@@ -15,6 +15,8 @@ export interface AuthSnapshot {
 
 interface AuthState {
   sessionStatus: 'unknown' | 'authenticated' | 'anonymous';
+  bootstrapUnavailable: boolean;
+  setBootstrapUnavailable: () => void;
   csrfToken: string | null;
   actor: ConsoleSessionActor | null;
   me: ConsoleMe | null;
@@ -36,6 +38,7 @@ const initialState = {
   sessionNotice: null,
   expired: null,
   sessionStatus: 'unknown' as const,
+  bootstrapUnavailable: false,
   csrfToken: null,
   actor: null,
   me: null,
@@ -49,6 +52,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       sessionNotice: null,
       expired: null,
       sessionStatus: 'authenticated',
+      bootstrapUnavailable: false,
       csrfToken,
       actor,
       me,
@@ -67,6 +71,12 @@ export const useAuthStore = create<AuthState>((set) => ({
           }
         : null
     })),
+  setBootstrapUnavailable: () =>
+    set({
+      ...initialState,
+      sessionStatus: 'anonymous',
+      bootstrapUnavailable: true
+    }),
   setAnonymous: (notice) =>
     set({
       ...initialState,

@@ -562,6 +562,7 @@ pub fn compile_registry(
 #[utoipa::path(
     get,
     path = "/api/console/settings/files/storages",
+    summary = "List file storages",
     description = "List configured file storages",
     responses((status = 200, body = [FileStorageResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -586,6 +587,7 @@ pub async fn list_file_storages(
 #[utoipa::path(
     post,
     path = "/api/console/settings/files/storages",
+    summary = "Create file storages",
     description = "Create a file storage configuration",
     request_body = CreateFileStorageBody,
     responses((status = 201, body = FileStorageResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))

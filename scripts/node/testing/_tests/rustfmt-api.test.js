@@ -34,7 +34,7 @@ test('format retains workspace Cargo coverage and explicitly includes shared roo
     return { status: 0 };
   } }), 0);
   assert.deepEqual(calls.map(({ command }) => command), ['cargo', 'rustfmt']);
-  assert.deepEqual(calls[0].args, ['fmt', '--all', '--', '--check']);
+  assert.deepEqual(calls[0].args, ['fmt', '--all', '--', '--check', '--verbose']);
   assert.deepEqual(calls[1].args, ['--check', '--config', 'skip_children=true', '--edition', '2021', ...f.files.sort()]);
   for (const call of calls) {
     assert.equal(call.options.cwd, path.join(f.root, 'api'));
@@ -120,4 +120,16 @@ test('explicit file formatting does not resolve optional or separately generated
     return command === 'cargo' ? { status: 0 }
       : spawnSync(command, args, { ...options, encoding: 'utf8' });
   } }), 1, 'an unformatted explicit file must still fail');
+});
+
+test('only exact workspace format hits absorb explicit checks, including CRLF paths with spaces', (t) => {
+  const f = fixture(t);
+  const leaf = f.write('api/apps/api-server/src/standalone leaf.rs', 'fn leaf() {}\n');
+  const output = [...f.files, `${leaf}.bak`].map(file => `Formatting ${file}\r\n`).join('');
+  const status = runRustFormat({ repoRoot: f.root, spawnSyncImpl(command, args) {
+    if (command === 'cargo') return { status: 0, stdout: output };
+    assert.deepEqual(args.slice(5), [leaf]);
+    return { status: 1 };
+  } });
+  assert.equal(status, 1);
 });

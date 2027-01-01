@@ -3,6 +3,7 @@ use std::sync::OnceLock;
 
 struct DocumentedOperation {
     id: String,
+    summary: Option<String>,
     description: Option<String>,
 }
 
@@ -37,6 +38,7 @@ fn build_documented_operations() -> anyhow::Result<BTreeMap<(String, String), Do
                     key,
                     DocumentedOperation {
                         id: operation_id.to_string(),
+                        summary: operation["summary"].as_str().map(str::to_owned),
                         description: operation["description"].as_str().map(str::to_owned),
                     },
                 )
@@ -250,6 +252,7 @@ fn build_documented_operations() -> anyhow::Result<BTreeMap<(String, String), Do
             .entry((method.to_string(), path.to_string()))
             .or_insert_with(|| DocumentedOperation {
                 id: operation_id.to_string(),
+                summary: None,
                 description: None,
             });
     }
@@ -300,8 +303,48 @@ pub(super) fn expand_core_interface_registrations(
     Ok(expanded)
 }
 
-pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
+fn static_english_interface_summary(interface_id: &str, documented: Option<&str>) -> String {
     let owned_summary = match interface_id {
+        // These summaries are also translation identities. Do not silently replace them
+        // with handler doc comments from an unrelated OpenAPI edit.
+        "agent_flow.http_node_proxy_options.list" => Some("List agent flow http node proxy options"),
+        "communications.files.image" => Some("Communications files image"),
+        "communications.files.info" => Some("Communications files info"),
+        "create_application" => Some("Create application"),
+        "delete_frontstage_block_leaf" => Some("Delete frontstage block leaf"),
+        "delete_frontstage_block_subtree" => Some("Delete frontstage block subtree"),
+        "frontend_blocks.view" => Some("View frontend blocks"),
+        "frontstage.blocks.create" => Some("Create frontstage blocks"),
+        "frontstage.blocks.move" => Some("Move frontstage blocks"),
+        "frontstage.blocks.open" => Some("Frontstage blocks open"),
+        "frontstage.blocks.runtime.view" => Some("View frontstage blocks runtime"),
+        "get_application_api_publication" => Some("Get application API publication"),
+        "get_application_catalog" => Some("Get application catalog"),
+        "get_frontstage_block_code_fragment" => Some("Get frontstage block code fragment"),
+        "get_frontstage_block_node" => Some("Get frontstage block node"),
+        "get_workflow_schedule_trigger" => Some("Get workflow schedule trigger"),
+        "i18n_catalog.custom_keys.delete" => Some("Delete i18n catalog custom keys"),
+        "i18n_catalog.custom_translations.upsert" => Some("Upsert i18n catalog custom translations"),
+        "i18n_catalog.entries.detail" => Some("I18n catalog entries detail"),
+        "i18n_catalog.entries.list" => Some("List i18n catalog entries"),
+        "i18n_catalog.overrides.restore" => Some("Restore i18n catalog overrides"),
+        "i18n_catalog.overrides.restore_all" => Some("I18n catalog overrides restore all"),
+        "i18n_catalog.overrides.upsert" => Some("Upsert i18n catalog overrides"),
+        "i18n_catalog.update.activate" => Some("I18n catalog update activate"),
+        "list_frontstage_block_roots" => Some("List frontstage block roots"),
+        "mcp.directory.replace" => Some("Replace MCP directory"),
+        "mcp.directory.view" => Some("View MCP directory"),
+        "node_contributions.view" => Some("View node contributions"),
+        "patch_frontstage_block_node_code" => Some("Patch frontstage block node code"),
+        "publish_application_api" => Some("Publish application API"),
+        "replace_frontstage_block_code" => Some("Replace frontstage block code"),
+        "replace_workflow_schedule_trigger" => Some("Replace workflow schedule trigger"),
+        "search_frontstage_block_code" => Some("Search frontstage block code"),
+        "ui_management.blocks.create" => Some("Create UI management blocks"),
+        "ui_management.blocks.delete" => Some("Delete UI management blocks"),
+        "ui_management.blocks.list" => Some("List UI management blocks"),
+        "ui_management.blocks.update" => Some("Update UI management blocks"),
+        "update_frontstage_block_descriptors" => Some("Update frontstage block descriptors"),
         "auth_center.overview.view" => Some("View auth center overview"),
         "billing.pricing_targets.list" => Some("List billing pricing targets"),
         "evaluate" => Some("Evaluate console access"),
@@ -311,7 +354,6 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "extension_center.installed.view" => Some("View extension center installed"),
         "extension_center.update" => Some("Update extension center"),
         "frontend_blocks.type_declarations.view" => Some("View frontend blocks type declarations"),
-        "frontend_blocks.view" => Some("View frontend blocks"),
         "get_frontstage_bootstrap" => Some("Bootstrap Frontstage workspace landing and visible block source codes"),
         "get_log_record_instructions" => Some("Get log record instructions"),
         "get_mcp_interface_capability" => Some("Get MCP interface capability"),
@@ -446,7 +488,7 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "mcp.bundle_library.sync" => Some("Sync MCP bundle library release"),
         _ => None,
     };
-    if let Some(summary) = owned_summary {
+    if let Some(summary) = owned_summary.or(documented.filter(|text| !text.contains('\n'))) {
         return summary.to_string();
     }
 
@@ -584,16 +626,16 @@ pub(super) fn compile_console_interface_metadata(
                     && route_templates_match(&route.path, &binding.route.path)
             })
         });
+        let documented_route = documented.get(&(
+            binding.route.method.to_ascii_uppercase(),
+            route_identity_shape(&binding.route.path),
+        ));
         let interface_id = match (&binding.ownership, operation) {
             (ConsoleRouteOwnership::ConsoleOperation(_), Some(operation)) => {
                 operation.operation_id.clone()
             }
             (ConsoleRouteOwnership::Authenticated, Some(_)) => {
-                let key = (
-                    binding.route.method.to_ascii_uppercase(),
-                    route_identity_shape(&binding.route.path),
-                );
-                let Some(interface_id) = documented.get(&key) else {
+                let Some(interface_id) = documented_route else {
                     missing.push(format!("{} {}", binding.route.method, binding.route.path));
                     continue;
                 };
@@ -614,7 +656,10 @@ pub(super) fn compile_console_interface_metadata(
             "system.theme.update" => "Update system theme preset".to_owned(),
             "system.theme.delete" => "Delete system theme preset".to_owned(),
             "system.theme.activate" => "Activate system theme preset".to_owned(),
-            _ => static_english_interface_summary(&interface_id),
+            _ => static_english_interface_summary(
+                &interface_id,
+                documented_route.and_then(|route| route.summary.as_deref()),
+            ),
         };
         let description = match interface_id.as_str() {
             "patch_me" => "Update the signed-in user's profile and preferred locale. Requires the independent personal profile operation; does not change passwords or sign-in methods.".to_owned(),
@@ -703,7 +748,7 @@ pub(super) fn compile_console_interface_metadata(
             "extension_center.managed_executions.retire" => "Reject retirement while the target is current or retains frozen invocations, future publications, admitted work or unfinished durable deliveries; preserve every delivery record.".to_string(),
             "system.branding.get" => "Read installation-wide logo, system name, login tagline visibility, description and filing HTML.".to_owned(),
             "system.branding.save" => "Replace installation-wide public branding. Store administrator-authored filing HTML verbatim.".to_owned(),
-            _ => documented.get(&(binding.route.method.to_ascii_uppercase(), route_identity_shape(&binding.route.path))).and_then(|operation| operation.description.as_deref())
+            _ => documented_route.and_then(|operation| operation.description.as_deref())
                 .or_else(|| linked_description(operation?, &binding.route, registry, settings))
                 .unwrap_or_default().to_owned(),
         };

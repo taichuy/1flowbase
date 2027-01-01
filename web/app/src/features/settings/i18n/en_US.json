@@ -2,6 +2,11 @@
   "events": {
     "title": "Event center"
   },
+  "discovery": {
+    "hybrid": "Hybrid discovery",
+    "dynamic": "Dynamic discovery",
+    "static": "Static discovery"
+  },
   "auto": {
     "resize_data_model_details": "Resize data model details",
     "resize_data_model_drawer": "Resize data model drawer",
@@ -123,6 +128,7 @@
     "permission_policy_updated_successfully": "Permission configuration updated",
     "permission_policy_update_failed": "Permission configuration update failed",
     "dynamic_routes": "Dynamic routes",
+    "unnamed": "Unnamed",
     "enum_options": "Enum options",
     "external_field_mapping_key": "External field mapping Key",
     "edit_file_table": "Edit file table",
@@ -135,6 +141,8 @@
     "cache_model_yet": "No cache model yet",
     "character_update_failed": "Character update failed",
     "discovery_mode": "Discovery mode:",
+    "resize_model_provider_drawer": "Resize model provider drawer",
+    "api_protocol": "API protocol",
     "api_exposed_fields": "Exposed fields",
     "api_status": "API status",
     "open_api": "Open API",
@@ -194,6 +202,7 @@
     "auth_center_auth_type": "Authentication type",
     "auth_center_category": "Category",
     "auth_center_sequence": "No.",
+    "resize_authenticator_config_drawer": "Resize authenticator configuration drawer",
     "auth_center_auth_type_required": "Select an authentication type.",
     "auth_center_drag_sort_authenticator": "Drag to sort login entry {{value1}}",
     "auth_center_ui_action": "UI",
@@ -748,6 +757,15 @@
     "mcp_get_interface_parameters": "Get interface parameters",
     "mcp_get_interface_result": "Get result structure",
     "mcp_debug_no_arguments": "No business parameters to enter. Run directly.",
+    "mcp_debug_required_argument": "{{parameter}} is required",
+    "mcp_debug_invalid_json": "Enter valid JSON for {{parameter}}",
+    "mcp_debug_actions": "Debug actions",
+    "mcp_debug_run": "Run",
+    "mcp_debug_view_full_content": "View full content",
+    "mcp_debug_full_content": "Full content",
+    "mcp_debug_return_value": "Return value",
+    "mcp_parameter_url": "URL",
+    "mcp_parameter_form": "Form",
     "mcp_mapping_overwrite_confirm_title": "Overwrite current mapping?",
     "mcp_mapping_overwrite_confirm_content": "The current mapping has content. Continuing will overwrite the existing edits with the interface schema.",
     "mcp_input_interface_layer": "Interface layer",
