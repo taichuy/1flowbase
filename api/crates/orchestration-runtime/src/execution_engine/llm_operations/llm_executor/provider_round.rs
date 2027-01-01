@@ -84,6 +84,7 @@ impl SelectedLlmInvocation {
 struct NativeReplayRecovery<'a, I: ProviderInvoker + ?Sized> {
     ledger: &'a mut AiNativeRecoveryLedger,
     callback: Option<&'a Map<String, Value>>,
+    billing: Option<&'a Value>,
     invoker: &'a I,
     replay: &'a mut AutomaticTransportReplay,
     rebuild_attempted: &'a mut bool,
@@ -102,6 +103,7 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
         let Self {
             ledger,
             callback,
+            billing,
             invoker,
             replay,
             rebuild_attempted,
@@ -141,14 +143,22 @@ impl<I: ProviderInvoker + ?Sized> NativeReplayRecovery<'_, I> {
                 .previous_response_id
                 .is_some()
             && !ledger.semantic_replay_blocked()
+            // Do not spend a partition token or report Retry for a billed cursor.
+            && billing_allows_replay(billing, false)
             && receipt.as_ref().is_some_and(|receipt| {
                 receipt.transport == extension_contracts::RecoveryTransport::AiNativeWebSocket
                     && receipt.commit_level == extension_contracts::CommitLevel::LifecycleOnly
                     && receipt.disposition
                         == extension_contracts::RecoveryDisposition::LogicalInvocationRetry
-                    && (owner_loss
-                        || receipt.reason
-                            == extension_contracts::RecoveryReason::TransportDisconnected)
+                    // BudgetExhausted ends the provider's inner allocation, not
+                    // necessarily the node's budget. Unlike a local owner miss,
+                    // this attempt is always debited by the outer ledger.
+                    && matches!(
+                        receipt.reason,
+                        extension_contracts::RecoveryReason::ContinuationOwnerUnavailable
+                            | extension_contracts::RecoveryReason::TransportDisconnected
+                            | extension_contracts::RecoveryReason::BudgetExhausted
+                    )
                     && receipt
                         .validate_against(&ledger.provider_directive())
                         .is_ok()
@@ -819,10 +829,8 @@ where
                     &mut attempt,
                     distribution_selection_receipt.as_ref(),
                 );
-                attach_provider_billing(
-                    &mut attempt,
-                    fee_details.and_then(|details| details.get("_1flowbase_billing")),
-                );
+                let billing = fee_details.and_then(|details| details.get("_1flowbase_billing"));
+                attach_provider_billing(&mut attempt, billing);
                 if let Some(account) = fee_details
                     .and_then(|details| details.get("_1flowbase_user_account"))
                     .and_then(Value::as_str)
@@ -837,6 +845,7 @@ where
                 let recovery_receipt = NativeReplayRecovery {
                     ledger: &mut recovery_ledger,
                     callback,
+                    billing,
                     invoker,
                     replay: &mut replay_attempt,
                     rebuild_attempted: &mut rebuild_attempted,
@@ -864,7 +873,7 @@ where
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
                 let billing_allows_retry = billing_allows_replay(
-                    fee_details.and_then(|details| details.get("_1flowbase_billing")),
+                    billing,
                     !cursor_round
                         && !native_responses_passthrough
                         && known_upstream_failure(&provider_error)
@@ -1175,6 +1184,7 @@ where
             NativeReplayRecovery {
                 ledger: &mut recovery_ledger,
                 callback,
+                billing: provider_observability.billing.as_ref(),
                 invoker,
                 replay: &mut replay_attempt,
                 rebuild_attempted: &mut rebuild_attempted,
