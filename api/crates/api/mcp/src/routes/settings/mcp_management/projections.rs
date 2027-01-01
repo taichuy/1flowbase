@@ -137,7 +137,7 @@ pub(super) fn to_tool_response(
 type ProxyAvailabilities = HashMap<(Uuid, String), domain::McpToolAvailabilityStatus>;
 
 pub(super) async fn tool_proxy_availabilities<'a>(
-    service: &McpManagementService<storage_durable_postgres::MainDurableStore>,
+    service: &McpManagementService<crate::app_state::MainDurableStore>,
     actor: &domain::ActorContext,
     targets: impl IntoIterator<Item = &'a domain::McpToolExecutionTarget>,
 ) -> Result<ProxyAvailabilities, ApiError> {

@@ -43,11 +43,9 @@ pub fn route_assembly() -> crate::external_route_assembly::ExternalRouteAssembly
 }
 
 struct TemporaryFileAdapter {
-    uploads: FileUploadService<storage_durable_postgres::MainDurableStore>,
+    uploads: FileUploadService<crate::app_state::MainDurableStore>,
     grants: Arc<dyn control_plane::ports::EphemeralKvStore>,
-    service: control_plane::file_management::FileAccessService<
-        storage_durable_postgres::MainDurableStore,
-    >,
+    service: control_plane::file_management::FileAccessService<crate::app_state::MainDurableStore>,
 }
 
 impl TemporaryFilePort for TemporaryFileAdapter {

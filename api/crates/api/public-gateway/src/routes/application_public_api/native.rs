@@ -91,7 +91,7 @@ pub fn api_provider_runtime(state: &ApiState) -> ApiProviderRuntime {
 
 #[derive(Clone)]
 pub struct ApplicationNativeRunDependencies {
-    pub store: storage_durable_postgres::MainDurableStore,
+    pub store: crate::app_state::MainDurableStore,
     pub cache_store: Arc<dyn crate::host_infrastructure::CacheStore>,
     pub published_plan_cache: Arc<dyn control_plane::ports::PublishedPlanCache>,
     pub published_publication_cache: Arc<dyn control_plane::ports::PublishedPublicationCache>,
@@ -114,9 +114,7 @@ pub struct ApplicationNativeRunDependencies {
 pub struct ApplicationNativeRunAdapter(ApplicationNativeRunDependencies);
 
 impl ApplicationNativeRunAdapter {
-    fn published_runs(
-        &self,
-    ) -> ApplicationPublishedRunService<storage_durable_postgres::MainDurableStore> {
+    fn published_runs(&self) -> ApplicationPublishedRunService<crate::app_state::MainDurableStore> {
         ApplicationPublishedRunService::new(self.0.store.clone())
             .with_last_used_cache(self.0.cache_store.clone())
             .with_published_plan_cache(self.0.published_plan_cache.clone())
@@ -261,7 +259,7 @@ fn native_runtime_service(
     runtime_internal_tool_invoker: Arc<
         dyn orchestration_runtime::execution_engine::RuntimeInternalToolInvoker,
     >,
-) -> OrchestrationRuntimeService<storage_durable_postgres::MainDurableStore, ApiProviderRuntime> {
+) -> OrchestrationRuntimeService<crate::app_state::MainDurableStore, ApiProviderRuntime> {
     OrchestrationRuntimeService::new(
         dependencies.store.clone(),
         ApiProviderRuntime::new_with_activity(

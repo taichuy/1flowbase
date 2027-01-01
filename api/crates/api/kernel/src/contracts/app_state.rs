@@ -11,11 +11,12 @@ use control_plane::ports::{
 };
 use domain::{CatalogLocale, CatalogMessageIdentity};
 use runtime_core::runtime_engine::RuntimeEngine;
-use storage_durable_postgres::MainDurableStore;
 
 /// Durable store selected by the API composition root.
 ///
 /// Protocol modules depend on this state-owned name instead of importing a concrete adapter.
+pub use storage_durable_postgres::MainDurableStore;
+
 pub type ApiNotificationService =
     control_plane::notifications::NotificationService<MainDurableStore>;
 

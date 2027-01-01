@@ -197,16 +197,16 @@ pub(super) fn records_filter(
 
 #[derive(serde::Serialize, ToSchema)]
 pub(crate) struct RecordedInstructions {
-    #[schema(value_type=Vec<RecordedInstructionSchema>,inline)]
-    pub items: Vec<storage_durable_postgres::orchestration_runtime_repository::AgentLogInstruction>,
+    #[schema(inline)]
+    pub(super) items: Vec<RecordedInstruction>,
 }
-#[derive(ToSchema)]
-#[allow(dead_code)]
-struct RecordedInstructionSchema {
-    record_id: Uuid,
-    sequence: i64,
-    kind: String,
-    content: String,
+
+#[derive(serde::Serialize, ToSchema)]
+pub(super) struct RecordedInstruction {
+    pub(super) record_id: Uuid,
+    pub(super) sequence: i64,
+    pub(super) kind: String,
+    pub(super) content: String,
 }
 
 #[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}/instructions",

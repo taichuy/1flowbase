@@ -39,7 +39,7 @@ use super::{enforce_plugin_upload_limit, format_time, to_task_response, PluginTa
 
 #[derive(Clone)]
 pub struct ExtensionCenterDependencies {
-    pub store: storage_durable_postgres::MainDurableStore,
+    pub store: crate::app_state::MainDurableStore,
     pub provider_runtime: Arc<crate::provider_runtime::ApiRuntimeServices>,
     pub official_plugin_source: Arc<dyn control_plane::ports::OfficialPluginSourcePort>,
     pub official_mcp_bundle_source:
@@ -53,7 +53,7 @@ pub struct ExtensionCenterDependencies {
 }
 
 pub(super) async fn installed_catalog_id(
-    store: &storage_durable_postgres::MainDurableStore,
+    store: &crate::app_state::MainDurableStore,
     node: &str,
     id: Uuid,
 ) -> Result<String, ApiError> {
@@ -69,7 +69,7 @@ pub(super) async fn installed_catalog_id(
 }
 
 pub(super) async fn run_owned<T: Send + 'static>(
-    store: &storage_durable_postgres::MainDurableStore,
+    store: &crate::app_state::MainDurableStore,
     work: impl std::future::Future<Output = Result<T, ApiError>> + Send + 'static,
 ) -> Result<T, ApiError> {
     let permit = store

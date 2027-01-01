@@ -633,7 +633,7 @@ impl InterfaceAuthorizationPort<ApplicationPrincipal> for CompatibilityBlockingA
 
 pub fn compile_registry_from_dependencies(
     dependencies: CompatibilityExecutionDependencies,
-    store: storage_durable_postgres::MainDurableStore,
+    store: crate::app_state::MainDurableStore,
 ) -> Result<Arc<CompiledInterfaceRegistry>, interface_runtime::RegistryCompilationError> {
     compile_registry(
         compatibility_execution_port(dependencies),
@@ -1356,7 +1356,7 @@ async fn clear_local_summary_predecessor_provider_state(
 
 fn compatibility_native_run_service(
     dependencies: &native::ApplicationNativeRunDependencies,
-) -> ApplicationNativeRunService<storage_durable_postgres::MainDurableStore> {
+) -> ApplicationNativeRunService<crate::app_state::MainDurableStore> {
     ApplicationNativeRunService::new(dependencies.store.clone())
         .with_last_used_cache(dependencies.cache_store.clone())
         .with_published_plan_cache(dependencies.published_plan_cache.clone())

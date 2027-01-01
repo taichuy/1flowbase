@@ -1,4 +1,5 @@
 use super::*;
+use crate::app_state::MainDurableStore;
 use crate::extension_bus::managed_projection as mp;
 use crate::{
     console_surface_registry::{ConsoleSurfaceRegistry, RegisteredShellSurface},
@@ -15,7 +16,6 @@ use control_plane::errors::ControlPlaneError;
 use domain::{event_center::ApiEventUnavailableReason, ActorContext};
 use interface_runtime::{InterfaceContract, UserPrincipal};
 use serde_json::{json, Value};
-use storage_durable_postgres::MainDurableStore;
 
 pub(super) const LIST: &str = "http.console.shell-surfaces.list.get.v1";
 pub(super) const DOCUMENT: &str = "http.console.shell-surfaces.document.get.v1";

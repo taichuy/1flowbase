@@ -612,7 +612,17 @@ impl ApplicationRuntimeReadsAdapter {
                     .await?
                     .ok_or(ControlPlaneError::NotFound("log_record"))?;
                 Ok(ApplicationRuntimeReadsOutput::RecordInstructions(
-                    log_query::RecordedInstructions { items },
+                    log_query::RecordedInstructions {
+                        items: items
+                            .into_iter()
+                            .map(|item| log_query::RecordedInstruction {
+                                record_id: item.record_id,
+                                sequence: item.sequence,
+                                kind: item.kind,
+                                content: item.content,
+                            })
+                            .collect(),
+                    },
                 ))
             }
             ApplicationRuntimeReadsInput::QueryConversationTrajectory {

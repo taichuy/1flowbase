@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::app_state::MainDurableStore;
 use axum::{
     extract::{Path, State},
     http::HeaderMap,
@@ -9,7 +10,6 @@ use control_plane::agent_logs::AgentLogsService;
 use interface_runtime::{InterfaceContract, UserPrincipal};
 use serde::Serialize;
 use serde_json::json;
-use storage_durable_postgres::MainDurableStore;
 use uuid::Uuid;
 
 use crate::routes::console_interface::{
