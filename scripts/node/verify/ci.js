@@ -9,6 +9,7 @@ function buildCiCommands({ repoRoot, env = process.env }) {
   return [
     {
       label: 'ci-verify-repo',
+      env: { ONEFLOWBASE_PAIRED_FRONTEND_COVERAGE: '1' },
       command: nodeBinary,
       args: [resolveScriptsNodeCliEntry(repoRoot, 'verify'), 'repo'],
       cwd: repoRoot,

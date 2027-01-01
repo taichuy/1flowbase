@@ -535,7 +535,8 @@ where
                 );
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
-                if can_retry && provider_error_allows_retry(&provider_error) {
+                if !semantic_successor && can_retry && provider_error_allows_retry(&provider_error)
+                {
                     configured_retries_used += 1;
                     recovery_ledger
                         .rotate_epoch_for_configured_retry()
@@ -884,30 +885,29 @@ where
                 );
                 attempt_metrics.push(attempt.clone());
                 failed_attempts.push(attempt);
+                let observed_rejection = !cursor_round
+                    && !native_responses_passthrough
+                    && known_upstream_failure(&provider_error)
+                    && provider_error_allows_retry(&provider_error)
+                    && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
+                        receipt.as_ref().is_none_or(|r| {
+                            // The automatic replay allowance may be spent before
+                            // the node budget. The configured branch still checks
+                            // remaining sends, reproducibility and deadline below.
+                            matches!(
+                                recovery_receipt.decision,
+                                OuterReplayDecision::Retry
+                                    | OuterReplayDecision::AttemptBudgetExhausted
+                            ) && r.transport == extension_contracts::RecoveryTransport::ProviderHttp
+                                && r.commit_level == extension_contracts::CommitLevel::LifecycleOnly
+                        })
+                    });
                 let billing_allows_retry = billing_allows_replay(
                     billing,
-                    (is_transport_failure(&provider_error)
-                        && !native_responses_passthrough
-                        && permits_missing_ws_usage(&recovery_receipt))
-                        || !cursor_round
-                            && !native_responses_passthrough
-                            && known_upstream_failure(&provider_error)
-                            && provider_error_allows_retry(&provider_error)
-                            && provider_recovery_receipt.as_ref().is_ok_and(|receipt| {
-                                receipt.as_ref().is_none_or(|r| {
-                                    // The automatic replay allowance may be spent before
-                                    // the node budget. The configured branch still checks
-                                    // remaining sends, reproducibility and deadline below.
-                                    matches!(
-                                        recovery_receipt.decision,
-                                        OuterReplayDecision::Retry
-                                            | OuterReplayDecision::AttemptBudgetExhausted
-                                    ) && r.transport
-                                        == extension_contracts::RecoveryTransport::ProviderHttp
-                                        && r.commit_level
-                                            == extension_contracts::CommitLevel::LifecycleOnly
-                                })
-                            }),
+                    observed_rejection
+                        || (!native_responses_passthrough
+                            && is_transport_failure(&provider_error)
+                            && permits_missing_ws_usage(&recovery_receipt)),
                 );
                 if billing_allows_retry && recovery_receipt.prepares_first_send() {
                     automatic_replay = Some(replay_attempt);

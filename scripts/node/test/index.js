@@ -275,12 +275,15 @@ function buildFrontendCommands({ layer, repoRoot, env = process.env, passThrough
     ];
   }
 
+  const pairedCoverage = env.ONEFLOWBASE_PAIRED_FRONTEND_COVERAGE === "1";
   if (layer === "page-regression") {
     return [
       {
         label: "frontend-page-regression",
         command: "pnpm",
-        args: ["--dir", "web/app", "test:page-regression"],
+        // Coverage instrumentation cannot certify the solver latency budget.
+        args: ["--dir", "web/app", "test:page-regression",
+          ...(pairedCoverage ? ["src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.bench.test.ts"] : [])],
         cwd: ".",
       },
     ];
@@ -298,7 +301,8 @@ function buildFrontendCommands({ layer, repoRoot, env = process.env, passThrough
     {
       label: "frontend-test",
       command: "pnpm",
-      args: ["--dir", "web", "test"],
+      args: ["--dir", "web", "test",
+        ...(pairedCoverage ? ["--filter=!@1flowbase/web", "--filter=!@1flowbase/page-runtime"] : [])],
       cwd: ".",
     },
     {

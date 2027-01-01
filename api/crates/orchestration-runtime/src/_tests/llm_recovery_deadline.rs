@@ -25,14 +25,14 @@ fn client_create_and_persisted_internal_retry_have_distinct_send_authority() {
     let client = json!({"semantic_rebuild":true, "client_reissue":true});
     let internal =
         json!({"semantic_rebuild":true, "remaining_attempts":1,"absolute_deadline_unix_ms":1});
-    for configured in [1, 3] {
+    for configured in [1, 2, 3] {
         assert_eq!(
             inference_round_budget(configured, Some(&client), true).unwrap(),
             1
         );
         assert_eq!(
             inference_round_budget(configured, Some(&internal), true).unwrap(),
-            u32::from(configured > 1)
+            u32::from(configured > 2)
         );
         assert_eq!(
             inference_round_budget(configured, None, false).unwrap(),

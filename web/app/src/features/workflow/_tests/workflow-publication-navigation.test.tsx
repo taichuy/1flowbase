@@ -45,6 +45,12 @@ import * as management from '../../settings/api/application-management';
 import * as members from '../../settings/api/identity-access/members';
 import { ApplicationManagementPanel } from '../../settings/components/application-management/ApplicationManagementPanel';
 
+// Load the three real route modules during collection, not on the first timed
+// navigation. ApplicationDetailPage still owns the lazy boundaries and routing.
+import '../pages/WorkflowEditorPage';
+import '../../applications/pages/WorkflowExtensionApiPage';
+import '../../applications/pages/ApplicationLogsPage';
+
 const timestamp = '2026-11-17T00:00:00Z';
 function workflow(id: string): ConsoleApplicationManagementItem {
   return {
@@ -320,11 +326,20 @@ async function mount() {
   );
   return history;
 }
-async function selectWorkflow(id: string) {
-  const row = await screen.findByRole('row', {
-    name: new RegExp(`Workflow ${id}`)
+
+async function click(element: HTMLElement) {
+  await act(async () => {
+    fireEvent.click(element);
   });
-  fireEvent.click(within(row).getByRole('link', { name: /查\s*看/ }));
+}
+
+async function selectWorkflow(id: string) {
+  // Compute the accessible name only for the matching row, not the entire table.
+  const name = await screen.findByText(`Workflow ${id}`);
+  const row = name.closest<HTMLElement>('tr, [role="row"]')!;
+  expect(row).toHaveRole('row');
+  expect(row).toHaveAccessibleName(new RegExp(`Workflow ${id}`));
+  await click(within(row).getByRole('link', { name: /查\s*看/ }));
   const editor = await screen.findByRole(
     'region',
     {
@@ -337,13 +352,19 @@ async function selectWorkflow(id: string) {
     screen.queryByText(`Start ${id === 'A' ? 'B' : 'A'}`)
   ).not.toBeInTheDocument();
 }
+
+function workflowAction(name: string) {
+  const toolbar = screen.getByRole('region', { name: 'Workflow 操作栏' });
+  return within(toolbar).getByRole('button', { name });
+}
+
 async function openMenu() {
-  fireEvent.click(screen.getByRole('button', { name: '更多发布操作' }));
+  await click(workflowAction('更多发布操作'));
   const revert = await screen.findByRole('menuitem', { name: '退回草稿' });
   return revert.closest<HTMLElement>('[role=menu]')!;
 }
 async function publish(id: string) {
-  fireEvent.click(screen.getByRole('button', { name: '发布' }));
+  await click(workflowAction('发布'));
   await waitFor(() =>
     expect(publicApi.publishApplicationApiVersion).toHaveBeenCalledWith(
       id,
@@ -367,20 +388,20 @@ test('member publishes A without leaving its canvas, opens the published operati
     'aria-disabled',
     'true'
   );
-  fireEvent.click(api);
+  await click(api);
   expect(
     await screen.findByText('published_workflow_operation:A')
   ).toBeVisible();
   expect(screen.getByText('/api/ex/orders/{id}')).toBeVisible();
   expect(history.location.pathname).toBe('/applications/A/api');
-  fireEvent.click(screen.getByRole('link', { name: '工作流' }));
+  await click(screen.getByRole('link', { name: '工作流' }));
   expect(await screen.findByText('Start A')).toBeVisible();
   await act(async () => history.go(-3));
   await selectWorkflow('B');
   expect(within(await openMenu()).queryByRole('link')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: '更多发布操作' }));
+  await click(workflowAction('更多发布操作'));
   await publish('B');
-  fireEvent.click(
+  await click(
     await within(await openMenu()).findByRole('link', { name: '查看运行日志' })
   );
   expect(
@@ -396,7 +417,7 @@ test('member publishes A without leaving its canvas, opens the published operati
   await act(async () => history.go(-2));
   await selectWorkflow('A');
   expect(
-    within(await openMenu()).getByRole('link', { name: '查看已发布 API' })
+    await within(await openMenu()).findByRole('link', { name: '查看已发布 API' })
   ).toHaveAttribute('href', '/applications/A/api');
 });
 
