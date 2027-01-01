@@ -337,7 +337,7 @@ async fn start_and_recovery_failure_end_typed_stream_without_persisting_a_termin
 }
 
 #[tokio::test]
-async fn native_start_and_recovery_failure_close_without_unverified_public_success() {
+async fn native_start_and_recovery_failure_emit_one_safe_public_failure_before_eof() {
     let (state, stream, run) = missing_start().await;
     let dependencies = delivery_proof::execution_dependencies(&state, stream.clone());
     let mut events = native::start_native_run_event_channel_with_dependencies(
@@ -349,10 +349,27 @@ async fn native_start_and_recovery_failure_close_without_unverified_public_succe
     .await
     .unwrap();
     tokio::time::timeout(Duration::from_secs(3), async {
-        assert!(
-            events.recv().await.is_none(),
-            "native terminal requires a durable snapshot"
+        let failure = events.recv().await.expect("public failure before EOF");
+        assert!(events.recv().await.is_none(), "only one terminal");
+        let body = sse_body(vec![failure]).await;
+        assert_eq!(body.matches("event: run.failed").count(), 1, "{body}");
+        let data = body
+            .lines()
+            .find_map(|line| line.strip_prefix("data: "))
+            .unwrap();
+        let payload: Value = serde_json::from_str(data).unwrap();
+        assert_eq!(payload["run_id"], json!(run.id));
+        assert_eq!(payload["status"], "failed");
+        assert_eq!(
+            payload["error"],
+            json!({
+                "code":"runtime_terminal_unavailable",
+                "message":"The stream ended without a verified run outcome",
+                "details":{}
+            })
         );
+        assert!(payload.get("answer").is_none());
+        assert!(payload.get("usage").is_none());
     })
     .await
     .expect("native Start must close the subscriber on double failure");
