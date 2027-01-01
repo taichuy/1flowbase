@@ -21,6 +21,7 @@ const fixture = vi.hoisted(() => ({
   callbacks: [] as PublicAuthBlockProps['onAuthenticated'][]
 }));
 vi.mock('../api/login-entry-discovery', () => ({
+  discardLoginEntryDiscovery: vi.fn(),
   consumeLoginEntryDiscovery: fixture.discover
 }));
 vi.mock('../api/session', async () => ({
@@ -114,6 +115,16 @@ beforeEach(() => {
   });
 });
 
+test('sign-out feedback loads alongside the usable login form', async () => {
+  history.replaceState({}, '', '/sign-in?language=en');
+  useAuthStore.getState().setAnonymous('signed_out');
+  render(<PublicRouterProvider />);
+  expect(await screen.findByTestId('default-password-sign-in')).toBeVisible();
+  expect(await screen.findByText('Signed out')).toBeVisible();
+  fireEvent.keyDown(document.body);
+  expect(screen.queryByText('Signed out')).toBeNull();
+});
+
 test('exact default source renders the real fast form in StrictMode without custom/MCP runtime imports', async () => {
   render(
     <StrictMode>
@@ -144,6 +155,27 @@ test('a one-byte mismatch chooses custom runtime and still hydrates canonical me
   expect(useAuthStore.getState().me?.account).toBe('canonical');
   expect(useAuthStore.getState().actor?.current_workspace_id).toBe('workspace');
 });
+test('manual sign-in after entry selection retains the business URL', async () => {
+  const target = '/route/pages/42?filter=recent#details';
+  history.replaceState({}, '', target);
+  useAuthStore.getState().setBootstrapUnavailable();
+  fixture.discover.mockResolvedValue({
+    login_entries: [
+      password,
+      { ...password, id: 'custom', title: 'Custom', public_ui_block: 'custom' }
+    ]
+  });
+  render(<PublicRouterProvider />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Custom' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Custom sign in' })
+  );
+  await waitFor(() =>
+    expect(useAuthStore.getState().sessionStatus).toBe('authenticated')
+  );
+  expect(location.href).toBe(location.origin + target);
+});
+
 test('entry choice and native Back/Forward preserve language/error without re-discovery', async () => {
   history.replaceState({}, '', '/sign-in?language=en&auth_error=cancelled');
   fixture.discover.mockResolvedValue({
@@ -184,7 +216,42 @@ test('entry choice and native Back/Forward preserve language/error without re-di
   ).toBeVisible();
   expect(fixture.discover).toHaveBeenCalledTimes(1);
 });
+test.each(['authenticated', 'anonymous'])(
+  'inline retry restores %s without reloading',
+  async (result) => {
+    const target = '/route/pages/42?language=en#tab';
+    history.replaceState({}, '', target);
+    useAuthStore.getState().setBootstrapUnavailable();
+    fixture.discover.mockRejectedValueOnce(new TypeError());
+    fixture.me.mockRejectedValueOnce({ status: 503 });
+    render(<PublicRouterProvider />);
+    const retry = await screen.findByRole('button', { name: 'Reconnect' });
+    expect(location.href).toBe(location.origin + target);
+    fireEvent.click(retry);
+    expect(retry).toBeDisabled();
+    expect(await screen.findByTestId('default-password-sign-in')).toBeVisible();
+    expect(fixture.discover).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(retry).toBeEnabled());
+    if (result === 'anonymous')
+      fixture.me.mockRejectedValueOnce({ status: 401 });
+    fireEvent.click(retry);
+    await waitFor(() =>
+      expect(useAuthStore.getState()).toMatchObject({
+        sessionStatus: result,
+        bootstrapUnavailable: false
+      })
+    );
+    expect(screen.queryByText('Reconnect')).toBeNull();
+    expect(location.pathname).toBe(
+      result === 'authenticated' ? '/route/pages/42' : '/sign-in'
+    );
+    if (result === 'authenticated')
+      expect(location.href).toBe(location.origin + target);
+  }
+);
+
 test('MCP selection is lazy and keeps request_id/origin through popstate', async () => {
+  useAuthStore.getState().setBootstrapUnavailable();
   history.replaceState(
     {},
     '',

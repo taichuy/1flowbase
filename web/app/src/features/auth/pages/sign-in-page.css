@@ -59,6 +59,21 @@
     sans-serif;
 }
 
+.auth-sign-in-error button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary-text, #008f5f);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-sign-in-error button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .auth-sign-in-error svg {
   flex: none;
   width: 14px;
@@ -77,29 +92,4 @@
   color: var(--color-primary-text, #008f5f);
   font-size: 13px;
   line-height: 1.5;
-}
-
-.auth-sign-in-notice {
-  position: fixed;
-  z-index: 30;
-  top: calc(24px + env(safe-area-inset-top, 0px));
-  inset-inline: 16px;
-  margin-inline: auto;
-  width: fit-content;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: var(--bg-surface, Canvas);
-  color: var(--text-primary, CanvasText);
-  box-shadow: var(--shadow-card, 0 4px 18px rgb(0 0 0 / 10%));
-  font-size: 14px;
-  line-height: 20px;
-  pointer-events: none;
-}
-
-.auth-sign-in-notice svg {
-  flex: none;
-  color: var(--color-primary-text, currentColor);
 }
