@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import './session-notice.css';
 import { useAuthStore } from '../../../state/auth-store';
 import { useAuthTranslation } from '../lib/auth-i18n';
 

@@ -1,4 +1,5 @@
 import {
+  type ReactNode,
   Suspense,
   lazy,
   useCallback,
@@ -17,12 +18,18 @@ import {
 import { AnonymousLoadingState as LoadingState } from '../components/anonymous-loading/AnonymousLoadingState';
 import { AUTH_ERROR_ICON_PATH } from '../components/anonymous-loading/AnonymousLoadingView';
 import { useAuthStore } from '../../../state/auth-store';
+import { retryAuthSession } from '../components/AuthBootstrap';
 import { prepareConsoleStartup } from '../api/auth-session-discovery';
 import {
   fetchCurrentMe,
   fetchCurrentSession,
   type PublicLoginEntry
 } from '../api/session';
+// Only an existing session can expire or sign out after startup.
+const SessionNotice = lazy(() =>
+  import('./SessionNotice').then((module) => ({ default: module.SessionNotice }))
+);
+
 const BuiltinPasswordSignIn = lazy(() =>
   import('../components/BuiltinPasswordSignIn').then((module) => ({
     default: module.BuiltinPasswordSignIn
@@ -30,7 +37,6 @@ const BuiltinPasswordSignIn = lazy(() =>
 );
 
 import { useLoginEntrySelection } from '../hooks/use-login-entry-selection';
-import { SessionNotice } from './SessionNotice';
 import { SignInPanel } from '../components/hero/SignInPanel';
 import { HeroAnimation } from '../components/HeroAnimation';
 
@@ -68,6 +74,12 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
     inviteToken?.trim() ||
     locationUrl.searchParams.get('invite')?.trim() ||
     undefined;
+  const notice = useAuthStore((s) => s.sessionNotice);
+  const bootstrapUnavailable = useAuthStore((s) => s.bootstrapUnavailable);
+  const inPlace =
+    bootstrapUnavailable && !/^\/sign-in\/?$/.test(locationUrl.pathname);
+  const [localEntryId, setLocalEntryId] = useState<string>();
+  const [retrying, setRetrying] = useState(false);
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
   const [startingEntryId, setStartingEntryId] = useState<string | null>(null);
   const [startFailed, setStartFailed] = useState(false);
@@ -102,20 +114,29 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
           setStartingEntryId(null);
           setStartFailed(true);
         }
+      } else if (inPlace) {
+        setLocalEntryId(entry.id);
       } else {
         void navigate({ to: '/sign-in', search: { login_entry_id: entry.id } });
       }
     },
-    [effectiveInviteToken, navigate]
+    [effectiveInviteToken, inPlace, navigate]
   );
   const {
     loginEntries,
     loading,
     discoveryFailed,
+    retry,
     selectedLoginEntry,
     effectiveLoginEntry
-  } = useLoginEntrySelection(loginEntryId, Boolean(effectiveInviteToken));
-  const errorEntries = effectiveLoginEntry?.entry_action === 'external_login' ? [effectiveLoginEntry] : loginEntries;
+  } = useLoginEntrySelection(
+    inPlace ? localEntryId : loginEntryId,
+    Boolean(effectiveInviteToken)
+  );
+  const errorEntries =
+    effectiveLoginEntry?.entry_action === 'external_login'
+      ? [effectiveLoginEntry]
+      : loginEntries;
   const choices =
     effectiveLoginEntry?.entry_action === 'external_login'
       ? [effectiveLoginEntry]
@@ -146,12 +167,13 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
   }, [authOwner]);
 
   const requestLoginEntrySelector = useCallback(() => {
+    if (inPlace) return setLocalEntryId(undefined);
     void navigate({
       to: '/sign-in',
       search: { login_entry_id: undefined },
       replace: true
     });
-  }, [navigate]);
+  }, [inPlace, navigate]);
 
   const loginEntrySelector = useMemo(
     () =>
@@ -194,17 +216,23 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
           availableRoles: currentSession.available_roles
         };
         const previous = useAuthStore.getState().expired;
-        const target =
-          previous &&
-          previous.actorId === snapshot.actor.id &&
-          previous.workspaceId === snapshot.actor.current_workspace_id &&
-          /^\/(?![/\\])/.test(previous.path)
+        const { pathname, search, hash } = window.location;
+        const keepPath =
+          /^\/(?![/\\])/.test(pathname) &&
+          !/^\/(?:sign-in|mcp\/authorize)\/?$/.test(pathname);
+        const target = keepPath
+          ? pathname + search + hash
+          : previous &&
+              previous.actorId === snapshot.actor.id &&
+              previous.workspaceId === snapshot.actor.current_workspace_id &&
+              /^\/(?![/\\])/.test(previous.path)
             ? previous.path
             : '/';
         prepareConsoleStartup(snapshot, target);
-        if (target !== '/') window.history.replaceState(null, '', target);
+        if (!keepPath && target !== '/')
+          window.history.replaceState(null, '', target);
         setAuthenticated(snapshot);
-        if (target === '/') navigate({ to: '/' });
+        if (!keepPath && target === '/') navigate({ to: '/' });
       }
     },
     [authOwner, navigate, setAuthenticated]
@@ -220,7 +248,11 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
 
   return (
     <div className="auth-sign-in-page">
-      <SessionNotice />
+      {notice && (
+        <Suspense fallback={null}>
+          <SessionNotice />
+        </Suspense>
+      )}
       <HeroAnimation
         hide_login_tagline={metadata?.hide_login_tagline !== false}
         login_hero_title={metadata?.login_hero_title}
@@ -243,11 +275,32 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
               {t('sign_in.invitation_detected')}
             </output>
           ) : null}
+          {bootstrapUnavailable && (
+            <AuthError>
+              {t('sign_in.unavailable')}{' '}
+              <button
+                type="button"
+                disabled={retrying || (loading && discoveryFailed)}
+                onClick={async () => {
+                  setRetrying(true);
+                  if (discoveryFailed) retry();
+                  await retryAuthSession();
+                  setRetrying(false);
+                }}
+              >
+                {t('sign_in.reconnect')}
+              </button>
+            </AuthError>
+          )}
           {externalError ? (
-            <AuthError>{externalAuthErrorText(externalError, errorEntries, locale)}</AuthError>
+            <AuthError>
+              {externalAuthErrorText(externalError, errorEntries, locale)}
+            </AuthError>
           ) : null}
           {startFailed ? (
-            <AuthError>{externalAuthErrorText('failed', errorEntries, locale)}</AuthError>
+            <AuthError>
+              {externalAuthErrorText('failed', errorEntries, locale)}
+            </AuthError>
           ) : null}
           {loading ? <LoadingState compact /> : null}
           {!loading && choices.length > 0 ? (
@@ -325,7 +378,7 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
   );
 }
 
-function AuthError({ children }: { children: string }) {
+function AuthError({ children }: { children: ReactNode }) {
   return (
     <div className="auth-sign-in-error" role="alert">
       <svg

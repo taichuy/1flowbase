@@ -8,13 +8,16 @@ import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.widget.*
+import org.json.JSONException
 import org.json.JSONObject
+import org.json.JSONTokener
+import java.io.IOException
 import java.net.URL
 import java.net.HttpURLConnection
 
-internal val green = Color.rgb(0, 124, 84)
-internal val ink = Color.rgb(21, 43, 39)
-internal val muted = Color.rgb(80, 103, 99)
+internal val green get() = Color.rgb(0, 124, 84)
+internal val ink get() = Color.rgb(21, 43, 39)
+internal val muted get() = Color.rgb(80, 103, 99)
 internal fun Activity.dp(n: Int) = (n * resources.displayMetrics.density).toInt()
 internal fun Activity.label(copy: String, size: Int, tint: Int = ink) = TextView(this).apply {
     text = copy; textSize = size.toFloat(); setTextColor(tint); gravity = Gravity.CENTER_VERTICAL
@@ -24,17 +27,45 @@ internal fun Activity.button(copy: String, run: () -> Unit) = Button(this, null,
     setOnClickListener { run() }
 }
 
-private fun reachable(site: String): Boolean {
+internal fun Activity.primaryButton(copy: String, run: () -> Unit) = button(copy, run).apply {
+    setTextColor(Color.WHITE)
+    background = GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(green) }
+}
+
+internal enum class ProbeStatus { REACHABLE, NETWORK_ERROR, SERVER_ERROR, INVALID_SERVER }
+
+internal fun classifyProbeResponse(responseCode: Int, body: String?): ProbeStatus {
+    if (responseCode in 500..599) return ProbeStatus.SERVER_ERROR
+    if (responseCode != 200 || body == null) return ProbeStatus.INVALID_SERVER
+    return try {
+        val json = JSONTokener(body)
+        val entries = JSONObject(json).optJSONObject("data")?.optJSONArray("login_entries")
+        if (entries != null && json.nextClean() == '\u0000') ProbeStatus.REACHABLE else ProbeStatus.INVALID_SERVER
+    } catch (_: JSONException) {
+        ProbeStatus.INVALID_SERVER
+    }
+}
+
+internal fun probeServer(site: String): ProbeStatus {
     val conn = URL("$site/api/public/auth/login-entries").openConnection() as HttpURLConnection
     return try {
         conn.instanceFollowRedirects = false
         conn.connectTimeout = 8000
         conn.readTimeout = 8000
         conn.useCaches = false
-        if (conn.responseCode != 200) return false
-        val payload = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-        payload.optJSONObject("data")?.optJSONArray("login_entries") != null
+        val code = conn.responseCode
+        val body = if (code == 200) conn.inputStream.bufferedReader().use { it.readText() } else null
+        classifyProbeResponse(code, body)
+    } catch (_: IOException) {
+        ProbeStatus.NETWORK_ERROR
     } finally { conn.disconnect() }
+}
+
+internal fun ProbeStatus.failureMessage() = when (this) {
+    ProbeStatus.NETWORK_ERROR -> R.string.connection_failed
+    ProbeStatus.SERVER_ERROR -> R.string.server_unavailable
+    ProbeStatus.INVALID_SERVER -> R.string.invalid_server
+    ProbeStatus.REACHABLE -> error("Successful probe has no failure message")
 }
 
 internal fun Activity.connectPage(current: String?, save: (String) -> Unit): View {
@@ -86,21 +117,19 @@ internal fun Activity.connectPage(current: String?, save: (String) -> Unit): Vie
         input.isEnabled = false
         status.text = getString(R.string.checking_server); status.setTextColor(muted)
         Thread {
-            val ok = runCatching { reachable(site) }.getOrDefault(false)
+            val result = probeServer(site)
+            val ok = result == ProbeStatus.REACHABLE
             runOnUiThread {
                 if (!input.isAttachedToWindow || isFinishing) return@runOnUiThread
                 input.isEnabled = true
                 status.setTextColor(if (ok) green else Color.rgb(177, 50, 37))
                 status.text = if (ok) getString(R.string.connected_to_server, site)
-                    else getString(R.string.connection_failed)
+                    else getString(result.failureMessage())
                 if (ok && commit) save(site)
             }
         }.start()
     }
-    row(button(getString(R.string.save_and_open)) { connect(true) }.apply {
-        setTextColor(Color.WHITE)
-        background = GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(green) }
-    }, 28, 52)
+    row(primaryButton(getString(R.string.save_and_open)) { connect(true) }, 28, 52)
     row(button(getString(R.string.test_connection)) { connect(false) }, 6)
     if (current != null) row(label(getString(R.string.switch_server_hint), 13, muted), 12)
     return ScrollView(this).apply { addView(content) }

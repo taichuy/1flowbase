@@ -1,13 +1,12 @@
 import { isTemporaryReadFailure } from '../features/frontstage/lib/api-errors';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { ApiClientError } from '@1flowbase/api-client/auth';
-import { mobile as host } from '../features/frontstage/lib/native-modules/mobile/runtime';
 import { rendererFor } from '../shared/surface';
 import { useMobileNavigation } from '../features/frontstage/api/mobile-navigation';
 import { mobilePages } from '../features/frontstage/api/mobile-pages';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate } from '@tanstack/react-router';
-import { App, Button, Space } from 'antd';
+import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -32,7 +31,6 @@ function HomeFailure({
   retry: () => void;
 }) {
   const { t } = useTranslation('appShell');
-  const { message } = App.useApp();
   return (
     <LazyRouteResult
       status={denied ? 'warning' : 'info'}
@@ -45,23 +43,9 @@ function HomeFailure({
       }
       subTitle={denied ? t('dock.home_workspace') : t('dock.home_connection')}
       extra={
-        <Space wrap>
-          <Button type="primary" disabled={offline} onClick={retry}>
-            {t('auto.retry')}
-          </Button>
-          {!denied && rendererFor('shell.home') === 'mobile' && (
-            <Button
-              onClick={() =>
-                void host.settings.open().catch((error) => {
-                  if (error?.message !== 'cancelled')
-                    void message.error(t('dock.unavailable'));
-                })
-              }
-            >
-              {t('dock.server')}
-            </Button>
-          )}
-        </Space>
+        <Button type="primary" disabled={offline} onClick={retry}>
+          {t('auto.retry')}
+        </Button>
       }
     />
   );
