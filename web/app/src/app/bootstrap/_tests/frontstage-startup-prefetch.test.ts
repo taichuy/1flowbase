@@ -133,6 +133,7 @@ vi.mock(
 
 import { waitFor } from '@testing-library/react';
 import { frontstagePageContentQueryKey } from '../../../features/frontstage/api/page-content';
+import { frontstagePageTreeQueryKey } from '../../../features/frontstage/api/page-tree';
 import {
   createApplicationQueryClient,
   startAuthenticatedNavigation
@@ -576,6 +577,73 @@ describe('frontstage startup prefetch', () => {
     stopPrefetch();
     stopNav();
   });
+
+  test.each(['prefetch', 'prewarm'])(
+    'a locale-only switch supersedes pending %s without publishing stale data or duplicating the new flight',
+    async (owner) => {
+      authenticateWithMe();
+      const { actor, csrfToken, me, setMe } = useAuthStore.getState();
+      const english = { ...me!, preferred_locale: 'en_US' };
+      setMe(english);
+      const deferBootstrap = (title: string) => {
+        const page = {
+          id: 'reports', kind: 'page', placement: 'topbar', slug: 'reports',
+          title, children: []
+        };
+        let finish!: () => void;
+        apiMocks.getConsoleFrontstageBootstrap.mockReturnValue(
+          new Promise((resolve) => {
+            finish = () => resolve({ pages: [page], resolved_page_id: page.id });
+          })
+        );
+        return finish;
+      };
+      const finishEnglish = deferBootstrap('Reports');
+      const options = {
+        getPathname: () => '/',
+        preloadWorkspaceRoute: async () => undefined,
+        preloadHomeRoute: async () => undefined,
+        preloadShellAndRoute: async () => undefined
+      };
+      const client =
+        owner === 'prewarm'
+          ? prewarmAuthenticatedStartup(
+              { actor: actor!, csrfToken: csrfToken!, me: english },
+              options
+            )
+          : createApplicationQueryClient();
+      if (owner === 'prewarm') commitPrewarmedAuthenticatedQueryClient(client);
+      const stop = startFrontstageStartupPrefetch(client, options);
+      const mount = (path: string) =>
+        prepareAuthenticatedStartupMount(client, () => false, {
+          ...options,
+          getPathname: () => path
+        });
+      const treeKey = frontstagePageTreeQueryKey('workspace-1');
+      try {
+        const previous = mount('/');
+        expect(apiMocks.getConsoleFrontstageBootstrap).toHaveBeenCalledTimes(1);
+        const finishChinese = deferBootstrap('报表');
+        setMe({ ...english, preferred_locale: 'zh_Hans' });
+        finishEnglish();
+        await previous;
+        expect(apiMocks.getConsoleFrontstageBootstrap).toHaveBeenCalledTimes(2);
+        expect(client.getQueryData(treeKey)).toBeUndefined();
+        expect(apiMocks.fetchFrontstagePageTree).not.toHaveBeenCalled();
+
+        const current = mount('/');
+        finishChinese();
+        expect(await current).toEqual({ targetPath: '/reports' });
+        expect(client.getQueryData(treeKey)).toMatchObject([{ title: '报表' }]);
+        await mount('/reports');
+        expect(apiMocks.getConsoleFrontstageBootstrap).toHaveBeenCalledTimes(2);
+      } finally {
+        stop();
+        client.clear();
+        apiMocks.getConsoleFrontstageBootstrap.mockReset();
+      }
+    }
+  );
 
   test('startup-block-code-cache shares a single in-flight/settled code fetch across multiple reads without duplicate HTTP calls', async () => {
     clearStartupPrefetchedBlockNodeCodes();
